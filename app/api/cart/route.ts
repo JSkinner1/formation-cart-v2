@@ -1,28 +1,28 @@
 import { NextResponse } from "next/server";
+import { getPricingConfiguration, isEntityType, isPackageName, isStateCode } from "@/lib/pricing";
 
 const WIX_API = "https://www.wixapis.com/ecom/v2";
-const TEST_FEE_AMOUNT = "1.00";
-const TEST_FEE_NAME = "TEST Filing Fee ($1.00)";
 
 function env(name: string) {
   return process.env[name]?.trim() || "";
 }
 
-function requireConfig() {
+function requireTestConfig() {
   const token = env("WIX_API_ACCESS_TOKEN");
   const siteId = env("WIX_SITE_ID");
-  const starterProductId = env("WIX_STARTER_PRODUCT_ID");
   const storesAppId = env("WIX_STORES_APP_ID");
-  if (!token || !siteId || !starterProductId || !storesAppId ||
-      [token, siteId, starterProductId].some(v => v.startsWith("REPLACE"))) {
-    throw new Error("Wix test configuration is not set. This prototype is intentionally disconnected.");
+  if (env("WIX_CART_MODE").toLowerCase() !== "test") {
+    throw new Error("Wix Cart V2 is disabled unless WIX_CART_MODE=test is explicitly set.");
   }
-  return { token, siteId, starterProductId, storesAppId };
+  if (!token || !siteId || !storesAppId || [token, siteId, storesAppId].some(value => value.startsWith("REPLACE"))) {
+    throw new Error("Wix test configuration is not set. Add test-site credentials server-side to enable cart preparation.");
+  }
+  return { token, siteId };
 }
 
 async function wixFetch(path: string, method: string, body?: unknown) {
-  const { token, siteId } = requireConfig();
-  const res = await fetch(`${WIX_API}${path}`, {
+  const { token, siteId } = requireTestConfig();
+  const response = await fetch(`${WIX_API}${path}`, {
     method,
     headers: {
       Authorization: token,
@@ -32,10 +32,8 @@ async function wixFetch(path: string, method: string, body?: unknown) {
     body: body === undefined ? undefined : JSON.stringify(body),
     cache: "no-store",
   });
-  const payload = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(`Wix API ${res.status}: ${JSON.stringify(payload)}`);
-  }
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(`Wix API ${response.status}: ${JSON.stringify(payload)}`);
   return payload;
 }
 
@@ -46,58 +44,56 @@ export async function POST(request: Request) {
     const entityType = String(input.entityType || "");
     const packageName = String(input.packageName || "");
 
-    // This prototype accepts selection keys only. Never accept a client-supplied price.
-    if (!stateCode || !["LLC", "Corporation", "Nonprofit"].includes(entityType) ||
-        packageName !== "Starter") {
+    if (!isStateCode(stateCode) || !isEntityType(entityType) || !isPackageName(packageName)) {
       return NextResponse.json({ error: "Invalid state/entity/package selection." }, { status: 400 });
     }
 
-    const { starterProductId, storesAppId } = requireConfig();
+    const config = getPricingConfiguration();
+    const price = config.pricing?.[stateCode]?.[entityType]?.[packageName];
+    if (!price) {
+      return NextResponse.json({
+        error: "Pricing configuration needed for this state, entity type, and package. No cart was created.",
+        pricingConfigured: false,
+      }, { status: 409 });
+    }
 
-    // Cart V2: catalog Starter product + fixed $1 test custom service fee.
-    // Dynamic state/entity/package price components are intentionally not added
-    // until the authoritative price matrix is configured and reviewed.
-    const createResponse = await wixFetch("/carts", "POST", {
-      catalogItems: [{
-        catalogReference: {
-          catalogItemId: starterProductId,
-          appId: storesAppId
-        },
-        quantity: 1
-      }],
-      customItems: [{
-        name: { original: TEST_FEE_NAME },
+    requireTestConfig();
+    const customItems = [{
+      name: { original: `${packageName} formation service — ${entityType} (${stateCode})` },
+      quantityInfo: { requestedQuantity: 1 },
+      pricing: { price: { amount: price.packagePrice } },
+      attributes: { itemType: { preset: "SERVICE" } },
+    }];
+    if (Number(price.filingFee) > 0) {
+      customItems.push({
+        name: { original: `State filing fee — ${stateCode}` },
         quantityInfo: { requestedQuantity: 1 },
-        pricing: { price: { amount: TEST_FEE_AMOUNT } },
-        attributes: { itemType: { preset: "SERVICE" } }
-      }],
-      cart: {
-        note: `Prototype selection: ${stateCode} / ${entityType} / ${packageName}`,
-        source: { channelType: "WEB" }
-      }
-    });
+        pricing: { price: { amount: price.filingFee } },
+        attributes: { itemType: { preset: "SERVICE" } },
+      });
+    }
 
-    const cartId = createResponse?.cart?.id;
+    const created = await wixFetch("/carts", "POST", {
+      customItems,
+      cart: {
+        note: `Test formation selection: ${stateCode} / ${entityType} / ${packageName}`,
+        source: { channelType: "WEB" },
+      },
+    });
+    const cartId = created?.cart?.id;
     if (!cartId) throw new Error("Wix Create Cart response did not contain a cart ID.");
 
-    const calculated = await wixFetch(`/carts/${cartId}/calculate`, "POST", {
-      refreshCart: true
-    });
-    const checkoutResponse = await wixFetch(`/carts/${cartId}/get-checkout-url`, "POST", {});
-
+    const calculated = await wixFetch(`/carts/${encodeURIComponent(cartId)}/calculate`, "POST", { refreshCart: true });
+    const checkout = await wixFetch(`/carts/${encodeURIComponent(cartId)}/get-checkout-url`, "POST", {});
     return NextResponse.json({
-      mode: "prototype-test-only",
+      mode: "test-only",
       selection: { stateCode, entityType, packageName },
+      configuredPricing: price,
       cartId,
       cart: calculated?.cart,
       summary: calculated?.summary,
-      checkoutUrl: checkoutResponse?.checkoutUrl,
-      safety: {
-        livePaymentsConfiguredByThisApp: false,
-        orderPlaced: false,
-        paymentInitiated: false,
-        note: "Checkout URL returned only. Do not use a live Wix site/payment setup for testing."
-      }
+      checkoutUrl: checkout?.checkoutUrl,
+      safety: { livePaymentsConfiguredByThisApp: false, orderPlaced: false, paymentInitiated: false },
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unexpected error";
