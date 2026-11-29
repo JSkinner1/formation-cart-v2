@@ -1,0 +1,1672 @@
+{
+  "schemaVersion": 1,
+  "generatedOn": "2026-11-29",
+  "scope": "50 US states; domestic LLC, for-profit corporation, and nonprofit corporation; mandatory one-time charges required to form and commence filing only.",
+  "policy": "Recurring taxes/reports, optional services, optional expedited processing, registered-agent fees not charged by the state, and payment processing are excluded. Mandatory filing-time taxes, reservations, initial lists/licenses, publication, and required reports are included. Any variable amount remains quote-gated until exact inputs or manual quote are available.",
+  "sourceIndex": {
+    "name": "FoundIt State business fee dataset",
+    "url": "https://founditbusiness.com/data/",
+    "license": "CC BY 4.0",
+    "generatedOn": "2026-11-26",
+    "lastCheckedOn": "2026-11-23",
+    "use": "Research index only; not fee authority. Each component must be independently reconciled to its linked official government source."
+  },
+  "coverage": {
+    "states": 50,
+    "entityTypes": 3,
+    "records": 150,
+    "verifiedRecords": 0
+  },
+  "records": [
+    {
+      "stateCode": "AL",
+      "state": "Alabama",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "AL",
+      "state": "Alabama",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "AL",
+      "state": "Alabama",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "AK",
+      "state": "Alaska",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "AK",
+      "state": "Alaska",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "AK",
+      "state": "Alaska",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "AZ",
+      "state": "Arizona",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "AZ",
+      "state": "Arizona",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "AZ",
+      "state": "Arizona",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "AR",
+      "state": "Arkansas",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "AR",
+      "state": "Arkansas",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "AR",
+      "state": "Arkansas",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "CA",
+      "state": "California",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "CA",
+      "state": "California",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "CA",
+      "state": "California",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "CO",
+      "state": "Colorado",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "CO",
+      "state": "Colorado",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "CO",
+      "state": "Colorado",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "CT",
+      "state": "Connecticut",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "CT",
+      "state": "Connecticut",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "CT",
+      "state": "Connecticut",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "DE",
+      "state": "Delaware",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "DE",
+      "state": "Delaware",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "DE",
+      "state": "Delaware",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "FL",
+      "state": "Florida",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "FL",
+      "state": "Florida",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "FL",
+      "state": "Florida",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "GA",
+      "state": "Georgia",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "GA",
+      "state": "Georgia",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "GA",
+      "state": "Georgia",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "HI",
+      "state": "Hawaii",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "HI",
+      "state": "Hawaii",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "HI",
+      "state": "Hawaii",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "ID",
+      "state": "Idaho",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "ID",
+      "state": "Idaho",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "ID",
+      "state": "Idaho",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "IL",
+      "state": "Illinois",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "IL",
+      "state": "Illinois",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "IL",
+      "state": "Illinois",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "IN",
+      "state": "Indiana",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "IN",
+      "state": "Indiana",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "IN",
+      "state": "Indiana",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "IA",
+      "state": "Iowa",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "IA",
+      "state": "Iowa",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "IA",
+      "state": "Iowa",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "KS",
+      "state": "Kansas",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "KS",
+      "state": "Kansas",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "KS",
+      "state": "Kansas",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "KY",
+      "state": "Kentucky",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "KY",
+      "state": "Kentucky",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "KY",
+      "state": "Kentucky",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "LA",
+      "state": "Louisiana",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "LA",
+      "state": "Louisiana",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "LA",
+      "state": "Louisiana",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "ME",
+      "state": "Maine",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "ME",
+      "state": "Maine",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "ME",
+      "state": "Maine",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "MD",
+      "state": "Maryland",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "MD",
+      "state": "Maryland",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "MD",
+      "state": "Maryland",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "MA",
+      "state": "Massachusetts",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "MA",
+      "state": "Massachusetts",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "MA",
+      "state": "Massachusetts",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "MI",
+      "state": "Michigan",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "MI",
+      "state": "Michigan",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "MI",
+      "state": "Michigan",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "MN",
+      "state": "Minnesota",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "MN",
+      "state": "Minnesota",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "MN",
+      "state": "Minnesota",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "MS",
+      "state": "Mississippi",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "MS",
+      "state": "Mississippi",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "MS",
+      "state": "Mississippi",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "MO",
+      "state": "Missouri",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "MO",
+      "state": "Missouri",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "MO",
+      "state": "Missouri",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "MT",
+      "state": "Montana",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "MT",
+      "state": "Montana",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "MT",
+      "state": "Montana",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "NE",
+      "state": "Nebraska",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "NE",
+      "state": "Nebraska",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "NE",
+      "state": "Nebraska",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "NV",
+      "state": "Nevada",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "NV",
+      "state": "Nevada",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "NV",
+      "state": "Nevada",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "NH",
+      "state": "New Hampshire",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "NH",
+      "state": "New Hampshire",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "NH",
+      "state": "New Hampshire",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "NJ",
+      "state": "New Jersey",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "NJ",
+      "state": "New Jersey",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "NJ",
+      "state": "New Jersey",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "NM",
+      "state": "New Mexico",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "NM",
+      "state": "New Mexico",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "NM",
+      "state": "New Mexico",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "NY",
+      "state": "New York",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "NY",
+      "state": "New York",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "NY",
+      "state": "New York",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "NC",
+      "state": "North Carolina",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "NC",
+      "state": "North Carolina",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "NC",
+      "state": "North Carolina",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "ND",
+      "state": "North Dakota",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "ND",
+      "state": "North Dakota",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "ND",
+      "state": "North Dakota",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "OH",
+      "state": "Ohio",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "OH",
+      "state": "Ohio",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "OH",
+      "state": "Ohio",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "OK",
+      "state": "Oklahoma",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "OK",
+      "state": "Oklahoma",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "OK",
+      "state": "Oklahoma",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "OR",
+      "state": "Oregon",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "OR",
+      "state": "Oregon",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "OR",
+      "state": "Oregon",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "PA",
+      "state": "Pennsylvania",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "PA",
+      "state": "Pennsylvania",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "PA",
+      "state": "Pennsylvania",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "RI",
+      "state": "Rhode Island",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "RI",
+      "state": "Rhode Island",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "RI",
+      "state": "Rhode Island",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "SC",
+      "state": "South Carolina",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "SC",
+      "state": "South Carolina",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "SC",
+      "state": "South Carolina",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "SD",
+      "state": "South Dakota",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "SD",
+      "state": "South Dakota",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "SD",
+      "state": "South Dakota",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "TN",
+      "state": "Tennessee",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "TN",
+      "state": "Tennessee",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "TN",
+      "state": "Tennessee",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "TX",
+      "state": "Texas",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "TX",
+      "state": "Texas",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "TX",
+      "state": "Texas",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "UT",
+      "state": "Utah",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "UT",
+      "state": "Utah",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "UT",
+      "state": "Utah",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "VT",
+      "state": "Vermont",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "VT",
+      "state": "Vermont",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "VT",
+      "state": "Vermont",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "VA",
+      "state": "Virginia",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "VA",
+      "state": "Virginia",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "VA",
+      "state": "Virginia",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "WA",
+      "state": "Washington",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "WA",
+      "state": "Washington",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "WA",
+      "state": "Washington",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "WV",
+      "state": "West Virginia",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "WV",
+      "state": "West Virginia",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "WV",
+      "state": "West Virginia",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "WI",
+      "state": "Wisconsin",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "WI",
+      "state": "Wisconsin",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "WI",
+      "state": "Wisconsin",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "WY",
+      "state": "Wyoming",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "WY",
+      "state": "Wyoming",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    },
+    {
+      "stateCode": "WY",
+      "state": "Wyoming",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": null,
+      "components": [],
+      "blockers": [
+        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+      ]
+    }
+  ]
+}
