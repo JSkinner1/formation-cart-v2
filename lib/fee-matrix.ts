@@ -15,6 +15,7 @@ export type FixedFeeComponent = {
   timing: "formation";
   sourceUrl: string;
   verifiedOn: string;
+  officialSourceConfirmed: true;
 };
 
 export type PerUnitFeeComponent = {
@@ -117,7 +118,7 @@ export function validateFeeRecord(record: StateEntityFeeRecord): string[] {
   for (const component of record.components) {
     if (!component.id || !component.label) errors.push("Fee components need an ID and customer-facing label");
     if (component.required !== true || component.timing !== "formation") errors.push(`Component ${component.id} is not a mandatory formation charge`);
-    if (!validSource(component.sourceUrl) || !validDate(component.verifiedOn)) errors.push(`Component ${component.id} needs an official HTTPS source and verification date`);
+    if (!validSource(component.sourceUrl) || !validDate(component.verifiedOn) || component.officialSourceConfirmed !== true) errors.push(`Component ${component.id} needs a manually confirmed official HTTPS source and verification date`);
     if ("amount" in component && (!Number.isFinite(component.amount) || component.amount < 0)) errors.push(`Invalid amount for ${component.id}`);
     if ("amountPerUnit" in component && (!Number.isFinite(component.amountPerUnit) || component.amountPerUnit < 0)) errors.push(`Invalid unit amount for ${component.id}`);
   }
