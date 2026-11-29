@@ -25,27 +25,9 @@ export const PACKAGE_DETAILS: Record<PackageName, {
   supportTier: "standard" | "priority" | "premium";
   supportDescription: string;
 }> = {
-  Starter: {
-    price: "149",
-    tagline: "Get your business started.",
-    resourceTier: "starter",
-    supportTier: "standard",
-    supportDescription: "Standard support",
-  },
-  Pro: {
-    price: "299",
-    tagline: "Everything you need to build and manage your business.",
-    resourceTier: "pro",
-    supportTier: "priority",
-    supportDescription: "Priority support",
-  },
-  "Creator & Influencer": {
-    price: "399",
-    tagline: "Build a business around your creativity.",
-    resourceTier: "creator",
-    supportTier: "premium",
-    supportDescription: "Premium support",
-  },
+  Starter: { price: "149", tagline: "Get your business started.", resourceTier: "starter", supportTier: "standard", supportDescription: "Standard support" },
+  Pro: { price: "299", tagline: "Everything you need to build and manage your business.", resourceTier: "pro", supportTier: "priority", supportDescription: "Priority support" },
+  "Creator & Influencer": { price: "399", tagline: "Build a business around your creativity.", resourceTier: "creator", supportTier: "premium", supportDescription: "Premium support" },
 };
 
 export type FeeEntry = {
@@ -68,10 +50,10 @@ export function isPackageName(value: string): value is PackageName {
 }
 
 function validAmount(value: unknown): value is string {
-  return typeof value === "string" && /^\\d+(?:\\.\\d{1,2})?$/.test(value) && Number.isFinite(Number(value));
+  return typeof value === "string" && /^\d+(?:\.\d{1,2})?$/.test(value) && Number.isFinite(Number(value));
 }
 function validDate(value: unknown): value is string {
-  return typeof value === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
+  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
 }
 
 export function getPricingConfiguration(): { configured: boolean; pricing: PricingMatrix | null } {
@@ -94,7 +76,7 @@ export function getPricingConfiguration(): { configured: boolean; pricing: Prici
             validAmount(entry.filingFee) &&
             validAmount(entry.includedFilingCoverage) &&
             typeof entry.sourceUrl === "string" &&
-            /^https:\\/\\//.test(entry.sourceUrl) &&
+            /^https:\/\//.test(entry.sourceUrl) &&
             validDate(entry.verifiedOn) &&
             entry.status === "verified" &&
             Number(entry.includedFilingCoverage) <= Number(entry.filingFee)
