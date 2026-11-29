@@ -13,12 +13,49 @@ export const STATES = [
 ] as const;
 
 export const ENTITY_TYPES = ["LLC", "Corporation", "Nonprofit"] as const;
-export const PACKAGE_NAMES = ["Starter", "Pro", "Elite"] as const;
+export const PACKAGE_NAMES = ["Starter", "Pro", "Creator & Influencer"] as const;
 
 export type EntityType = typeof ENTITY_TYPES[number];
 export type PackageName = typeof PACKAGE_NAMES[number];
-export type PriceEntry = { packagePrice: string; filingFee: string };
-export type PricingMatrix = Record<string, Record<string, Record<string, PriceEntry>>>;
+
+export const PACKAGE_DETAILS: Record<PackageName, {
+  price: string;
+  tagline: string;
+  resourceTier: "starter" | "pro" | "creator";
+  supportTier: "standard" | "priority" | "premium";
+  supportDescription: string;
+}> = {
+  Starter: {
+    price: "149",
+    tagline: "Get your business started.",
+    resourceTier: "starter",
+    supportTier: "standard",
+    supportDescription: "Standard support",
+  },
+  Pro: {
+    price: "299",
+    tagline: "Everything you need to build and manage your business.",
+    resourceTier: "pro",
+    supportTier: "priority",
+    supportDescription: "Priority support",
+  },
+  "Creator & Influencer": {
+    price: "399",
+    tagline: "Build a business around your creativity.",
+    resourceTier: "creator",
+    supportTier: "premium",
+    supportDescription: "Premium support",
+  },
+};
+
+export type FeeEntry = {
+  filingFee: string;
+  includedFilingCoverage: string;
+  sourceUrl: string;
+  verifiedOn: string;
+  status: "verified";
+};
+export type PricingMatrix = Record<string, Record<string, Record<string, FeeEntry>>>;
 
 export function isStateCode(value: string): boolean {
   return STATES.some(([code]) => code === value);
@@ -31,7 +68,10 @@ export function isPackageName(value: string): value is PackageName {
 }
 
 function validAmount(value: unknown): value is string {
-  return typeof value === "string" && /^\d+(?:\.\d{1,2})?$/.test(value) && Number.isFinite(Number(value));
+  return typeof value === "string" && /^\\d+(?:\\.\\d{1,2})?$/.test(value) && Number.isFinite(Number(value));
+}
+function validDate(value: unknown): value is string {
+  return typeof value === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
 }
 
 export function getPricingConfiguration(): { configured: boolean; pricing: PricingMatrix | null } {
@@ -46,12 +86,26 @@ export function getPricingConfiguration(): { configured: boolean; pricing: Prici
       const validEntities: PricingMatrix[string] = {};
       for (const [entity, packages] of Object.entries(entities)) {
         if (!isEntityType(entity) || !packages || typeof packages !== "object" || Array.isArray(packages)) continue;
-        const validPackages: Record<string, PriceEntry> = {};
-        for (const [packageName, amount] of Object.entries(packages)) {
-          if (!isPackageName(packageName) || !amount || typeof amount !== "object" || Array.isArray(amount)) continue;
-          const entry = amount as Record<string, unknown>;
-          if (validAmount(entry.packagePrice) && validAmount(entry.filingFee)) {
-            validPackages[packageName] = { packagePrice: entry.packagePrice, filingFee: entry.filingFee };
+        const validPackages: Record<string, FeeEntry> = {};
+        for (const [packageName, rawEntry] of Object.entries(packages)) {
+          if (!isPackageName(packageName) || !rawEntry || typeof rawEntry !== "object" || Array.isArray(rawEntry)) continue;
+          const entry = rawEntry as Record<string, unknown>;
+          if (
+            validAmount(entry.filingFee) &&
+            validAmount(entry.includedFilingCoverage) &&
+            typeof entry.sourceUrl === "string" &&
+            /^https:\\/\\//.test(entry.sourceUrl) &&
+            validDate(entry.verifiedOn) &&
+            entry.status === "verified" &&
+            Number(entry.includedFilingCoverage) <= Number(entry.filingFee)
+          ) {
+            validPackages[packageName] = {
+              filingFee: entry.filingFee,
+              includedFilingCoverage: entry.includedFilingCoverage,
+              sourceUrl: entry.sourceUrl,
+              verifiedOn: entry.verifiedOn,
+              status: "verified",
+            };
           }
         }
         if (Object.keys(validPackages).length) validEntities[entity] = validPackages;
@@ -62,4 +116,22 @@ export function getPricingConfiguration(): { configured: boolean; pricing: Prici
   } catch {
     return { configured: false, pricing: null };
   }
+}
+
+export function getQuote(stateCode: string, entityType: EntityType, packageName: PackageName, pricing: PricingMatrix) {
+  const fee = pricing[stateCode]?.[entityType]?.[packageName];
+  if (!fee || fee.status !== "verified") return null;
+  const packagePrice = Number(PACKAGE_DETAILS[packageName].price);
+  const governmentFee = Number(fee.filingFee);
+  const includedCoverage = Number(fee.includedFilingCoverage);
+  const remainingGovernmentFee = Math.max(0, governmentFee - includedCoverage);
+  return {
+    packagePrice: packagePrice.toFixed(2),
+    governmentFee: governmentFee.toFixed(2),
+    includedCoverage: includedCoverage.toFixed(2),
+    remainingGovernmentFee: remainingGovernmentFee.toFixed(2),
+    total: (packagePrice + remainingGovernmentFee).toFixed(2),
+    feeSource: fee.sourceUrl,
+    verifiedOn: fee.verifiedOn,
+  };
 }
