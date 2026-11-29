@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ENTITY_TYPES, PACKAGE_NAMES, STATES, type PricingMatrix } from "@/lib/pricing";
+import { ENTITY_TYPES, PACKAGE_NAMES, PACKAGE_DETAILS, STATES, type PricingMatrix, type PackageName } from "@/lib/pricing";
 
-const packageDescriptions: Record<string, string> = {
-  Starter: "Essential formation support. Pricing is supplied by your configured price matrix.",
-  Pro: "Expanded formation support. Pricing is supplied by your configured price matrix.",
-  Elite: "Comprehensive formation support. Pricing is supplied by your configured price matrix.",
+const resourceCopy: Record<PackageName, string[]> = {
+  Starter: ["Foundational business templates", "Essential contracts and compliance guides", "Business credit and banking education"],
+  Pro: ["Everything in Starter", "Expanded contracts, templates and compliance resources", "Business operations and growth library"],
+  "Creator & Influencer": ["Everything in Pro", "Brand partnership and influencer agreements", "Content, streaming and creator-business resources"],
 };
 
 function normalizedState(value: string | null): string | null {
@@ -18,17 +18,18 @@ function normalizedState(value: string | null): string | null {
 export default function Home() {
   const [stateCode, setStateCode] = useState("CA");
   const [entityType, setEntityType] = useState<string>(ENTITY_TYPES[0]);
-  const [packageName, setPackageName] = useState<string>(PACKAGE_NAMES[0]);
+  const [packageName, setPackageName] = useState<PackageName>(PACKAGE_NAMES[0]);
   const [pricing, setPricing] = useState<PricingMatrix | null>(null);
   const [pricingConfigured, setPricingConfigured] = useState(false);
-  const [pricingMessage, setPricingMessage] = useState("Checking pricing configuration…");
+  const [pricingMessage, setPricingMessage] = useState("Checking verified state-fee configuration…");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<Record<string, unknown> | null>(null);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const incomingPackage = params.get("package");
-    if (incomingPackage && PACKAGE_NAMES.includes(incomingPackage as typeof PACKAGE_NAMES[number])) setPackageName(incomingPackage);
+    if (incomingPackage === "Elite") setPackageName("Creator & Influencer");
+    else if (incomingPackage && PACKAGE_NAMES.includes(incomingPackage as PackageName)) setPackageName(incomingPackage as PackageName);
     const incomingState = normalizedState(params.get("state"));
     if (incomingState) setStateCode(incomingState);
     const incomingEntity = params.get("entityType") ?? params.get("entity");
@@ -39,12 +40,17 @@ export default function Home() {
         const data = await response.json();
         setPricingConfigured(Boolean(data.configured));
         setPricing(data.pricing ?? null);
-        setPricingMessage(data.message ?? "Pricing configuration needed.");
+        setPricingMessage(data.message ?? "Verified state pricing configuration needed.");
       })
-      .catch(() => setPricingMessage("Pricing configuration needed. Could not load configured pricing."));
+      .catch(() => setPricingMessage("Verified state pricing configuration could not be loaded."));
   }, []);
 
-  const selectedPrice = useMemo(() => pricing?.[stateCode]?.[entityType]?.[packageName], [pricing, stateCode, entityType, packageName]);
+  const selectedFee = useMemo(() => pricing?.[stateCode]?.[entityType]?.[packageName], [pricing, stateCode, entityType, packageName]);
+  const packageInfo = PACKAGE_DETAILS[packageName];
+  const governmentFee = selectedFee ? Number(selectedFee.filingFee) : null;
+  const coverage = selectedFee ? Number(selectedFee.includedFilingCoverage) : null;
+  const remainingFee = governmentFee !== null && coverage !== null ? Math.max(0, governmentFee - coverage) : null;
+  const total = remainingFee !== null ? Number(packageInfo.price) + remainingFee : null;
 
   async function createCart() {
     setLoading(true);
@@ -69,17 +75,17 @@ export default function Home() {
       <header>
         <p className="eyebrow">FORMATION SERVICES</p>
         <h1>Build your formation package</h1>
-        <p className="intro">Choose where and how to form your business, then select the support that fits.</p>
+        <p className="intro">Choose your formation state, entity type and the level of support and resources that fits your business.</p>
       </header>
       <div className="notice" role="note">
-        <strong>Test mode only.</strong> Cart preparation does not place an order, initiate payment, or charge customers.
+        <strong>Test mode only.</strong> Cart preparation does not place an order, initiate payment or charge customers.
       </div>
 
       <section className="form-grid" aria-label="Formation selections">
         <div>
-          <label htmlFor="state">Formation state or territory</label>
+          <label htmlFor="state">Formation state</label>
           <select id="state" value={stateCode} onChange={event => setStateCode(event.target.value)}>
-            {STATES.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+            {STATES.filter(([code]) => code !== "PR").map(([code, name]) => <option key={code} value={code}>{name}</option>)}
           </select>
         </div>
         <div>
@@ -97,7 +103,10 @@ export default function Home() {
             <label className={`package-card ${packageName === name ? "selected" : ""}`} key={name}>
               <input type="radio" name="package" value={name} checked={packageName === name} onChange={() => setPackageName(name)} />
               <span className="package-title">{name}</span>
-              <span className="package-description">{packageDescriptions[name]}</span>
+              <strong className="package-price">${PACKAGE_DETAILS[name].price}</strong>
+              <span className="package-description">{PACKAGE_DETAILS[name].tagline}</span>
+              <ul>{resourceCopy[name].map(item => <li key={item}>{item}</li>)}</ul>
+              <span className="package-description">{PACKAGE_DETAILS[name].supportDescription}</span>
             </label>
           ))}
         </div>
@@ -106,19 +115,25 @@ export default function Home() {
       <section className="summary" aria-live="polite">
         <h2>Your selection</h2>
         <dl>
-          <div><dt>Formation location</dt><dd>{STATES.find(([code]) => code === stateCode)?.[1]} ({stateCode})</dd></div>
+          <div><dt>Formation location</dt><dd>{STATES.find(([code]) => code === stateCode)?.[1]}</dd></div>
           <div><dt>Entity type</dt><dd>{entityType}</dd></div>
           <div><dt>Package</dt><dd>{packageName}</dd></div>
-          <div><dt>Package price</dt><dd>{selectedPrice ? `$${selectedPrice.packagePrice}` : "Not configured"}</dd></div>
-          <div><dt>State filing fee</dt><dd>{selectedPrice ? `$${selectedPrice.filingFee}` : "Not configured"}</dd></div>
-          <div className="total"><dt>Configured total</dt><dd>{selectedPrice ? `$${(Number(selectedPrice.packagePrice) + Number(selectedPrice.filingFee)).toFixed(2)}` : "—"}</dd></div>
+          <div><dt>Package service price</dt><dd>${packageInfo.price}.00</dd></div>
+          {selectedFee && <>
+            <div><dt>State filing fee</dt><dd>${governmentFee!.toFixed(2)}</dd></div>
+            <div><dt>Included filing-fee benefit</dt><dd>−${coverage!.toFixed(2)}</dd></div>
+            <div><dt>Remaining state filing fee</dt><dd>${remainingFee!.toFixed(2)}</dd></div>
+            <div className="total"><dt>Estimated total</dt><dd>${total!.toFixed(2)}</dd></div>
+          </>}
         </dl>
-        {!pricingConfigured || !selectedPrice ? <p className="pricing-warning">Pricing configuration needed. No prices or filing fees are estimated or invented.</p> : <p className="pricing-ready">Amounts use configured pricing; Wix calculates the final test-cart total.</p>}
+        {!pricingConfigured || !selectedFee
+          ? <p className="pricing-warning">A verified fee schedule is not configured for this selection. No estimate or checkout cart is available.</p>
+          : <p className="pricing-ready">State fee checked {selectedFee.verifiedOn}. Government filing fees are separate from Formation Cart service pricing. Payment processing costs are included in package economics.</p>}
         <p className="pricing-status">{pricingMessage}</p>
       </section>
 
-      <button onClick={createCart} disabled={loading || !selectedPrice}>
-        {loading ? "Preparing test cart…" : selectedPrice ? "Add selection to test cart" : "Cart unavailable until pricing is configured"}
+      <button onClick={createCart} disabled={loading || !selectedFee}>
+        {loading ? "Preparing test cart…" : selectedFee ? "Add selection to test cart" : "Cart unavailable until verified pricing is configured"}
       </button>
       {result && <section className="result" aria-live="polite">
         <h2>{result.cartId ? "Test cart prepared" : "Cart not prepared"}</h2>
