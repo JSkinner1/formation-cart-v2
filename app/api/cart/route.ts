@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getPricingConfiguration, isEntityType, isPackageName, isStateCode } from "@/lib/pricing";
+import { getPricingConfiguration, getQuote, isEntityType, isPackageName, isStateCode } from "@/lib/pricing";
 
 const WIX_API = "https://www.wixapis.com/ecom/v2";
 
@@ -42,17 +42,18 @@ export async function POST(request: Request) {
     const input = await request.json();
     const stateCode = String(input.stateCode || "").toUpperCase();
     const entityType = String(input.entityType || "");
-    const packageName = String(input.packageName || "");
+    const rawPackage = String(input.packageName || "");
+    const packageName = rawPackage === "Elite" ? "Creator & Influencer" : rawPackage;
 
     if (!isStateCode(stateCode) || !isEntityType(entityType) || !isPackageName(packageName)) {
       return NextResponse.json({ error: "Invalid state/entity/package selection." }, { status: 400 });
     }
 
     const config = getPricingConfiguration();
-    const price = config.pricing?.[stateCode]?.[entityType]?.[packageName];
-    if (!price) {
+    const quote = config.pricing ? getQuote(stateCode, entityType, packageName, config.pricing) : null;
+    if (!quote) {
       return NextResponse.json({
-        error: "Pricing configuration needed for this state, entity type, and package. No cart was created.",
+        error: "A current, verified government fee record is not configured for this state, entity type and package. No cart was created.",
         pricingConfigured: false,
       }, { status: 409 });
     }
@@ -61,14 +62,14 @@ export async function POST(request: Request) {
     const customItems = [{
       name: { original: `${packageName} formation service — ${entityType} (${stateCode})` },
       quantityInfo: { requestedQuantity: 1 },
-      pricing: { price: { amount: price.packagePrice } },
+      pricing: { price: { amount: quote.packagePrice } },
       attributes: { itemType: { preset: "SERVICE" } },
     }];
-    if (Number(price.filingFee) > 0) {
+    if (Number(quote.remainingGovernmentFee) > 0) {
       customItems.push({
-        name: { original: `State filing fee — ${stateCode}` },
+        name: { original: `Remaining state government filing fee — ${stateCode}` },
         quantityInfo: { requestedQuantity: 1 },
-        pricing: { price: { amount: price.filingFee } },
+        pricing: { price: { amount: quote.remainingGovernmentFee } },
         attributes: { itemType: { preset: "SERVICE" } },
       });
     }
@@ -76,7 +77,7 @@ export async function POST(request: Request) {
     const created = await wixFetch("/carts", "POST", {
       customItems,
       cart: {
-        note: `Test formation selection: ${stateCode} / ${entityType} / ${packageName}`,
+        note: `Test formation selection: ${stateCode} / ${entityType} / ${packageName}. Included filing fee benefit: $${quote.includedCoverage}. Government fee source: ${quote.feeSource}`,
         source: { channelType: "WEB" },
       },
     });
@@ -88,7 +89,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       mode: "test-only",
       selection: { stateCode, entityType, packageName },
-      configuredPricing: price,
+      quote,
       cartId,
       cart: calculated?.cart,
       summary: calculated?.summary,
