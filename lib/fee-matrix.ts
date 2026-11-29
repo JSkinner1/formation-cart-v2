@@ -101,7 +101,7 @@ const PACKAGE_PRICES: Record<PackageName, number> = {
 };
 
 function validDate(value: string): boolean {
-  return /^\\d{4}-\\d{2}-\\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
 }
 
 function validSource(url: string): boolean {
