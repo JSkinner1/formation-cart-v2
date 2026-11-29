@@ -1,0 +1,200 @@
+export const PACKAGE_FEE_ALLOWANCES = {
+  Starter: 50,
+  Pro: 100,
+  "Creator & Influencer": 150,
+} as const;
+
+export type PackageName = keyof typeof PACKAGE_FEE_ALLOWANCES;
+export type EntityType = "LLC" | "Corporation" | "Nonprofit";
+
+export type FixedFeeComponent = {
+  id: string;
+  label: string;
+  amount: number;
+  required: true;
+  timing: "formation";
+  sourceUrl: string;
+  verifiedOn: string;
+};
+
+export type PerUnitFeeComponent = {
+  id: string;
+  label: string;
+  amountPerUnit: number;
+  units: "members" | "authorized_shares" | "authorized_capital";
+  minimum?: number;
+  maximum?: number;
+  required: true;
+  timing: "formation";
+  sourceUrl: string;
+  verifiedOn: string;
+};
+
+export type CountyFeeComponent = {
+  id: string;
+  label: string;
+  amountByCounty: Record<string, number>;
+  inputLabel: "county";
+  required: true;
+  timing: "formation";
+  sourceUrl: string;
+  verifiedOn: string;
+};
+
+export type UnresolvedVariableFeeComponent = {
+  id: string;
+  label: string;
+  required: true;
+  timing: "formation";
+  resolution: "manual_quote";
+  explanation: string;
+  sourceUrl: string;
+  verifiedOn: string;
+};
+
+export type FeeComponent =
+  | FixedFeeComponent
+  | PerUnitFeeComponent
+  | CountyFeeComponent
+  | UnresolvedVariableFeeComponent;
+
+export type StateEntityFeeRecord = {
+  stateCode: string;
+  entityType: EntityType;
+  components: FeeComponent[];
+  status: "verified" | "needs_review" | "incomplete";
+  lastReviewedOn: string;
+};
+
+export type FeeMatrix = Record<string, Partial<Record<EntityType, StateEntityFeeRecord>>>;
+
+export type QuoteInputs = {
+  members?: number;
+  authorizedShares?: number;
+  authorizedCapital?: number;
+  county?: string;
+};
+
+export type QuoteResult =
+  | {
+      ready: true;
+      governmentFee: number;
+      includedCoverage: number;
+      remainingGovernmentFee: number;
+      packagePrice: number;
+      total: number;
+      lineItems: Array<{ id: string; label: string; amount: number; sourceUrl: string }>;
+      sources: string[];
+      verifiedOn: string;
+    }
+  | {
+      ready: false;
+      reason: string;
+      missingInputs: string[];
+      sources: string[];
+    };
+
+const PACKAGE_PRICES: Record<PackageName, number> = {
+  Starter: 149,
+  Pro: 299,
+  "Creator & Influencer": 399,
+};
+
+function validDate(value: string): boolean {
+  return /^\\d{4}-\\d{2}-\\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
+}
+
+function validSource(url: string): boolean {
+  return /^https:\\/\\//.test(url);
+}
+
+export function validateFeeRecord(record: StateEntityFeeRecord): string[] {
+  const errors: string[] = [];
+  if (!record.stateCode || !/^[A-Z]{2}$/.test(record.stateCode)) errors.push("Invalid state code");
+  if (!["LLC", "Corporation", "Nonprofit"].includes(record.entityType)) errors.push("Invalid entity type");
+  if (!record.components.length) errors.push("At least one mandatory formation fee component is required");
+  if (!validDate(record.lastReviewedOn)) errors.push("Invalid review date");
+  for (const component of record.components) {
+    if (!component.id || !component.label) errors.push("Fee components need an ID and customer-facing label");
+    if (component.required !== true || component.timing !== "formation") errors.push(`Component ${component.id} is not a mandatory formation charge`);
+    if (!validSource(component.sourceUrl) || !validDate(component.verifiedOn)) errors.push(`Component ${component.id} needs an official HTTPS source and verification date`);
+    if ("amount" in component && (!Number.isFinite(component.amount) || component.amount < 0)) errors.push(`Invalid amount for ${component.id}`);
+    if ("amountPerUnit" in component && (!Number.isFinite(component.amountPerUnit) || component.amountPerUnit < 0)) errors.push(`Invalid unit amount for ${component.id}`);
+  }
+  if (record.status === "verified" && errors.length) return errors;
+  return errors;
+}
+
+export function quoteFormation(
+  record: StateEntityFeeRecord | undefined,
+  packageName: PackageName,
+  inputs: QuoteInputs = {},
+): QuoteResult {
+  if (!record || record.status !== "verified") {
+    return { ready: false, reason: "This state/entity fee record is not verified for quoting.", missingInputs: [], sources: [] };
+  }
+  const validationErrors = validateFeeRecord(record);
+  if (validationErrors.length) {
+    return { ready: false, reason: validationErrors.join("; "), missingInputs: [], sources: [] };
+  }
+
+  const lineItems: Array<{ id: string; label: string; amount: number; sourceUrl: string }> = [];
+  const missingInputs: string[] = [];
+
+  for (const component of record.components) {
+    if ("amount" in component) {
+      lineItems.push({ id: component.id, label: component.label, amount: component.amount, sourceUrl: component.sourceUrl });
+    } else if ("amountPerUnit" in component) {
+      const unitValue = component.units === "members"
+        ? inputs.members
+        : component.units === "authorized_shares"
+          ? inputs.authorizedShares
+          : inputs.authorizedCapital;
+      if (!Number.isInteger(unitValue) || (unitValue as number) < 1) {
+        missingInputs.push(component.units);
+        continue;
+      }
+      const rawAmount = component.amountPerUnit * (unitValue as number);
+      const amount = Math.min(component.maximum ?? Number.POSITIVE_INFINITY, Math.max(component.minimum ?? 0, rawAmount));
+      lineItems.push({ id: component.id, label: component.label, amount, sourceUrl: component.sourceUrl });
+    } else if ("amountByCounty" in component) {
+      const county = inputs.county?.trim().toLowerCase();
+      const match = county
+        ? Object.entries(component.amountByCounty).find(([name]) => name.toLowerCase() === county)
+        : undefined;
+      if (!match) {
+        missingInputs.push("county");
+        continue;
+      }
+      lineItems.push({ id: component.id, label: component.label, amount: match[1], sourceUrl: component.sourceUrl });
+    } else {
+      missingInputs.push(component.id);
+    }
+  }
+
+  const sources = [...new Set(record.components.map(component => component.sourceUrl))];
+  if (missingInputs.length) {
+    return {
+      ready: false,
+      reason: "A required state-specific fee or input is unresolved. Do not present a complete quote or create a cart yet.",
+      missingInputs,
+      sources,
+    };
+  }
+
+  const governmentFee = Number(lineItems.reduce((sum, item) => sum + item.amount, 0).toFixed(2));
+  const includedCoverage = Math.min(governmentFee, PACKAGE_FEE_ALLOWANCES[packageName]);
+  const remainingGovernmentFee = Number((governmentFee - includedCoverage).toFixed(2));
+  const packagePrice = PACKAGE_PRICES[packageName];
+  return {
+    ready: true,
+    governmentFee,
+    includedCoverage,
+    remainingGovernmentFee,
+    packagePrice,
+    total: Number((packagePrice + remainingGovernmentFee).toFixed(2)),
+    lineItems,
+    sources,
+    verifiedOn: record.lastReviewedOn,
+  };
+}
