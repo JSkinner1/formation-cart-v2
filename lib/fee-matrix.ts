@@ -29,6 +29,7 @@ export type PerUnitFeeComponent = {
   timing: "formation";
   sourceUrl: string;
   verifiedOn: string;
+  officialSourceConfirmed: true;
 };
 
 export type CountyFeeComponent = {
@@ -40,6 +41,7 @@ export type CountyFeeComponent = {
   timing: "formation";
   sourceUrl: string;
   verifiedOn: string;
+  officialSourceConfirmed: true;
 };
 
 export type UnresolvedVariableFeeComponent = {
@@ -51,6 +53,7 @@ export type UnresolvedVariableFeeComponent = {
   explanation: string;
   sourceUrl: string;
   verifiedOn: string;
+  officialSourceConfirmed: true;
 };
 
 export type FeeComponent =
@@ -102,11 +105,18 @@ const PACKAGE_PRICES: Record<PackageName, number> = {
 };
 
 function validDate(value: string): boolean {
-  return /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }
 
 function validSource(url: string): boolean {
-  return /^https:\\/\\//.test(url);
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "https:" && Boolean(parsed.hostname);
+  } catch {
+    return false;
+  }
 }
 
 export function validateFeeRecord(record: StateEntityFeeRecord): string[] {
