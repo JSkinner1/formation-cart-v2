@@ -55,7 +55,7 @@ export async function POST(request: Request) {
       }, { status: 409 });
     }
 
-    const quote = quoteFormation(record as never, packageName);
+    const quote = quoteFormation(record as never, packageName, input.inputs ?? {});
     if (!quote.ready) {
       return NextResponse.json({ error: quote.reason, missingInputs: quote.missingInputs, sources: quote.sources }, { status: 409 });
     }
