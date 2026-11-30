@@ -44,7 +44,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Invalid state/entity/package selection." }, { status: 400 });
     }
 
-    const inputErrors = validateQuoteInputs(input.inputs ?? {});\n    if (inputErrors.length) return NextResponse.json({ error: inputErrors.join("; ") }, { status: 400 });\n\n    // The register is the sole authority for cart eligibility. Legacy flat-fee
+    const inputErrors = validateQuoteInputs(input.inputs ?? {});
+    if (inputErrors.length) return NextResponse.json({ error: inputErrors.join("; ") }, { status: 400 });
+
+    // The register is the sole authority for cart eligibility. Legacy flat-fee
     // environment variables cannot override an incomplete or unverified record.
     const record = register.records.find(item => item.stateCode === stateCode && item.entityType === entityType);
     if (!record || record.status !== "verified") {
