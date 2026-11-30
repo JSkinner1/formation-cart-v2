@@ -22,6 +22,7 @@ export default function Home() {
   const [pricing, setPricing] = useState<PricingMatrix | null>(null);
   const [pricingConfigured, setPricingConfigured] = useState(false);
   const [pricingMessage, setPricingMessage] = useState("Checking verified state-fee configuration…");
+  const [feeCoverage, setFeeCoverage] = useState<{ records: number; verifiedRecords: number; needsReviewRecords: number; incompleteRecords: number } | null>(null);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<Record<string, unknown> | null>(null);
 
@@ -40,6 +41,7 @@ export default function Home() {
         const data = await response.json();
         setPricingConfigured(Boolean(data.configured));
         setPricing(data.pricing ?? null);
+        setFeeCoverage(data.coverage ?? null);
         setPricingMessage(data.message ?? "Verified state pricing configuration needed.");
       })
       .catch(() => setPricingMessage("Verified state pricing configuration could not be loaded."));
@@ -130,6 +132,7 @@ export default function Home() {
           ? <p className="pricing-warning">A verified fee schedule is not configured for this selection. No estimate or checkout cart is available.</p>
           : <p className="pricing-ready">State fee checked {selectedFee.verifiedOn}. Government filing fees are separate from Formation Cart service pricing. Payment processing costs are included in package economics.</p>}
         <p className="pricing-status">{pricingMessage}</p>
+        {feeCoverage && <p className="pricing-status">Verification progress: {feeCoverage.verifiedRecords}/{feeCoverage.records} combinations verified; {feeCoverage.needsReviewRecords} need review; {feeCoverage.incompleteRecords} incomplete.</p>}
       </section>
 
       <button onClick={createCart} disabled={loading || !selectedFee}>
