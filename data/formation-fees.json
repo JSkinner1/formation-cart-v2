@@ -15,7 +15,7 @@
     "states": 50,
     "entityTypes": 3,
     "records": 150,
-    "verifiedRecords": 18
+    "verifiedRecords": 17
   },
   "records": [
     {
@@ -1275,12 +1275,12 @@
       "stateCode": "OH",
       "state": "Ohio",
       "entityType": "Corporation",
-      "status": "verified",
+      "status": "incomplete",
       "lastReviewedOn": "2026-11-30",
       "components": [
         {
           "id": "formation-filing",
-          "label": "State formation filing fee",
+          "label": "Minimum state formation filing fee (share-dependent)",
           "amount": 99,
           "required": true,
           "timing": "formation",
@@ -1289,7 +1289,9 @@
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": []
+      "blockers": [
+        "Exact corporation filing fee depends on authorized share count; minimum amount only verified and quote must collect shares or require manual verification."
+      ]
     },
     {
       "stateCode": "OH",
