@@ -9,7 +9,7 @@ export async function GET() {
   const verifiedRecords = records.filter(record => record.status === "verified").length;
   const needsReviewRecords = records.filter(record => record.status === "needs_review").length;
   return NextResponse.json({
-    configured: verifiedRecords > 0,
+    configured: verifiedRecords === records.length,
     packages: PACKAGE_DETAILS,
     message: verifiedRecords === records.length
       ? "All state/entity formation fee records are verified and eligible for quotes."
