@@ -89,10 +89,21 @@
       "state": "Arizona",
       "entityType": "LLC",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of Organization — regular paper filing",
+          "amount": 50,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.azcc.gov/corporations/fee-and-payment-info",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Arizona requires publication after formation in many cases; county-specific newspaper costs and applicability must be determined. LLC online and paper filing fees differ ($85 online, $50 paper). Exact mandatory total cannot be finalized until filing method and publication requirement are known."
       ]
     },
     {
@@ -100,10 +111,21 @@
       "state": "Arizona",
       "entityType": "Corporation",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "For-profit Articles of Incorporation — regular processing",
+          "amount": 60,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.azcc.gov/corporations/fee-and-payment-info",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Arizona requires publication after formation in many cases; county-specific newspaper costs and applicability must be determined. LLC online and paper filing fees differ ($85 online, $50 paper). Exact mandatory total cannot be finalized until filing method and publication requirement are known."
       ]
     },
     {
@@ -111,10 +133,21 @@
       "state": "Arizona",
       "entityType": "Nonprofit",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Nonprofit Articles of Incorporation — regular processing",
+          "amount": 40,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.azcc.gov/corporations/fee-and-payment-info",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Arizona requires publication after formation in many cases; county-specific newspaper costs and applicability must be determined. LLC online and paper filing fees differ ($85 online, $50 paper). Exact mandatory total cannot be finalized until filing method and publication requirement are known."
       ]
     },
     {
