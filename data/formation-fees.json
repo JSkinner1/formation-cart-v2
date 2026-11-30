@@ -15,7 +15,7 @@
     "states": 50,
     "entityTypes": 3,
     "records": 150,
-    "verifiedRecords": 17
+    "verifiedRecords": 23
   },
   "records": [
     {
@@ -403,34 +403,61 @@
       "stateCode": "GA",
       "state": "Georgia",
       "entityType": "LLC",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Formation filing fee plus mandatory service charge",
+          "amount": 110,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.ga.gov/index.php/node/1925",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "GA",
       "state": "Georgia",
       "entityType": "Corporation",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Formation filing fee plus mandatory service charge",
+          "amount": 110,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.ga.gov/index.php/node/1925",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "GA",
       "state": "Georgia",
       "entityType": "Nonprofit",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Formation filing fee plus mandatory service charge",
+          "amount": 110,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.ga.gov/index.php/node/1925",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "HI",
@@ -601,34 +628,61 @@
       "stateCode": "KS",
       "state": "Kansas",
       "entityType": "LLC",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "State formation filing fee",
+          "amount": 75,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.ks.gov/publications/Register/Volume-45/Issues/Issue-07/02-12-26-53865.html",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "KS",
       "state": "Kansas",
       "entityType": "Corporation",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "State formation filing fee",
+          "amount": 75,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.ks.gov/publications/Register/Volume-45/Issues/Issue-07/02-12-26-53865.html",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "KS",
       "state": "Kansas",
       "entityType": "Nonprofit",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "State formation filing fee",
+          "amount": 20,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.ks.gov/publications/Register/Volume-45/Issues/Issue-07/02-12-26-53865.html",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "KY",
