@@ -9,6 +9,9 @@ const register = feeRegister as unknown as { records: Array<{ stateCode: string;
 export async function POST(request: Request) {
   try {
     const input = await request.json();
+    if (!input || typeof input !== "object" || Array.isArray(input)) {
+      return NextResponse.json({ error: "Invalid quote request." }, { status: 400 });
+    }
     const stateCode = String(input.stateCode || "").toUpperCase();
     const entityType = String(input.entityType || "");
     const packageName = String(input.packageName || "");
