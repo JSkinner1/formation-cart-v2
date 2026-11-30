@@ -15,7 +15,7 @@
     "states": 50,
     "entityTypes": 3,
     "records": 150,
-    "verifiedRecords": 9
+    "verifiedRecords": 12
   },
   "records": [
     {
@@ -775,34 +775,61 @@
       "stateCode": "MN",
       "state": "Minnesota",
       "entityType": "LLC",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "State formation filing fee (mail/non-expedited)",
+          "amount": 135,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.mn.gov/business-liens/start-a-business/business-filing-certification-fee-schedule",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "MN",
       "state": "Minnesota",
       "entityType": "Corporation",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "State formation filing fee (mail/non-expedited)",
+          "amount": 135,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.mn.gov/business-liens/start-a-business/business-filing-certification-fee-schedule",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "MN",
       "state": "Minnesota",
       "entityType": "Nonprofit",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "State formation filing fee (mail/non-expedited)",
+          "amount": 70,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.mn.gov/business-liens/start-a-business/business-filing-certification-fee-schedule",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "MS",
