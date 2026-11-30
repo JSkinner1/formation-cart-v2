@@ -113,24 +113,47 @@ function validDate(value: string): boolean {
 function validSource(url: string): boolean {
   try {
     const parsed = new URL(url);
-    return parsed.protocol === "https:" && Boolean(parsed.hostname);
+    const host = parsed.hostname.toLowerCase();
+    const officialHost = host.endsWith(".gov") || host === "gov" ||
+      host.endsWith(".us") || host === "us";
+    return parsed.protocol === "https:" && officialHost &&
+      !parsed.username && !parsed.password && !parsed.port;
   } catch {
     return false;
   }
 }
 
+const MAX_FEE = 1_000_000;
+const MAX_UNITS = 100_000_000;
+
 export function validateFeeRecord(record: StateEntityFeeRecord): string[] {
   const errors: string[] = [];
   if (!record.stateCode || !/^[A-Z]{2}$/.test(record.stateCode)) errors.push("Invalid state code");
   if (!["LLC", "Corporation", "Nonprofit"].includes(record.entityType)) errors.push("Invalid entity type");
-  if (!record.components.length) errors.push("At least one mandatory formation fee component is required");
+  if (!Array.isArray(record.components) || record.components.length === 0) errors.push("At least one mandatory formation fee component is required");
   if (!validDate(record.lastReviewedOn)) errors.push("Invalid review date");
-  for (const component of record.components) {
+  const ids = new Set<string>();
+  for (const component of record.components ?? []) {
     if (!component.id || !component.label) errors.push("Fee components need an ID and customer-facing label");
+    if (ids.has(component.id)) errors.push(`Duplicate component ID: ${component.id}`);
+    ids.add(component.id);
     if (component.required !== true || component.timing !== "formation") errors.push(`Component ${component.id} is not a mandatory formation charge`);
-    if (!validSource(component.sourceUrl) || !validDate(component.verifiedOn) || component.officialSourceConfirmed !== true) errors.push(`Component ${component.id} needs a manually confirmed official HTTPS source and verification date`);
-    if ("amount" in component && (!Number.isFinite(component.amount) || component.amount < 0)) errors.push(`Invalid amount for ${component.id}`);
-    if ("amountPerUnit" in component && (!Number.isFinite(component.amountPerUnit) || component.amountPerUnit < 0)) errors.push(`Invalid unit amount for ${component.id}`);
+    if (!validSource(component.sourceUrl) || !validDate(component.verifiedOn) || component.officialSourceConfirmed !== true) errors.push(`Component ${component.id} needs a confirmed official HTTPS source and verification date`);
+    if ("amount" in component && (!Number.isFinite(component.amount) || component.amount < 0 || component.amount > MAX_FEE)) errors.push(`Invalid fixed amount for ${component.id}`);
+    if ("amountPerUnit" in component) {
+      if (!Number.isFinite(component.amountPerUnit) || component.amountPerUnit < 0 || component.amountPerUnit > MAX_FEE) errors.push(`Invalid unit amount for ${component.id}`);
+      if (!["members", "authorized_shares", "authorized_capital"].includes(component.units)) errors.push(`Invalid units for ${component.id}`);
+      if (component.minimum !== undefined && (!Number.isFinite(component.minimum) || component.minimum < 0 || component.minimum > MAX_FEE)) errors.push(`Invalid minimum for ${component.id}`);
+      if (component.maximum !== undefined && (!Number.isFinite(component.maximum) || component.maximum < 0 || component.maximum > MAX_FEE)) errors.push(`Invalid maximum for ${component.id}`);
+      if (component.minimum !== undefined && component.maximum !== undefined && component.minimum > component.maximum) errors.push(`Minimum exceeds maximum for ${component.id}`);
+    }
+    if ("amountByCounty" in component) {
+      if (!component.amountByCounty || typeof component.amountByCounty !== "object" || Object.keys(component.amountByCounty).length === 0) errors.push(`County map missing for ${component.id}`);
+      for (const [county, amount] of Object.entries(component.amountByCounty ?? {})) {
+        if (!county.trim() || !Number.isFinite(amount) || amount < 0 || amount > MAX_FEE) errors.push(`Invalid county fee for ${component.id}`);
+      }
+    }
+    if ("resolution" in component && (!component.explanation.trim() || component.resolution !== "manual_quote")) errors.push(`Invalid manual quote resolution for ${component.id}`);
   }
   if (record.status === "verified" && errors.length) return errors;
   return errors;
