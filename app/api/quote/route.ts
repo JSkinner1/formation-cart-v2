@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isEntityType, isPackageName, isStateCode } from "@/lib/pricing";
-import { quoteFormation } from "@/lib/fee-matrix";
+import { quoteFormation, validateQuoteInputs } from "@/lib/fee-matrix";
 import feeRegister from "@/data/formation-fees.json";
 
 export const dynamic = "force-dynamic";
@@ -15,6 +15,8 @@ export async function POST(request: Request) {
     if (!isStateCode(stateCode) || stateCode === "PR" || !isEntityType(entityType) || !isPackageName(packageName)) {
       return NextResponse.json({ error: "Invalid state/entity/package selection." }, { status: 400 });
     }
+    const inputErrors = validateQuoteInputs(input.inputs ?? {});
+    if (inputErrors.length) return NextResponse.json({ error: inputErrors.join("; ") }, { status: 400 });
     const record = register.records.find(r => r.stateCode === stateCode && r.entityType === entityType);
     const quote = quoteFormation(record as never, packageName, input.inputs ?? {});
     return NextResponse.json({ selection: { stateCode, entityType, packageName }, recordStatus: record?.status ?? "missing", quote }, { status: quote.ready ? 200 : 409 });
