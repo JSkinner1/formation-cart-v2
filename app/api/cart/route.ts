@@ -35,6 +35,9 @@ async function wixFetch(path: string, method: string, body?: unknown) {
 export async function POST(request: Request) {
   try {
     const input = await request.json();
+    if (!input || typeof input !== "object" || Array.isArray(input)) {
+      return NextResponse.json({ error: "Invalid cart request." }, { status: 400 });
+    }
     const stateCode = String(input.stateCode || "").toUpperCase();
     const entityType = String(input.entityType || "");
     const rawPackage = String(input.packageName || "");
@@ -92,7 +95,7 @@ export async function POST(request: Request) {
       safety: { livePaymentsConfiguredByThisApp: false, orderPlaced: false, paymentInitiated: false },
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Unexpected error";
-    return NextResponse.json({ error: message }, { status: 503 });
+    // Avoid returning upstream Wix details, configuration hints, or payloads to clients.
+    return NextResponse.json({ error: "Cart preparation is temporarily unavailable. Please try again later." }, { status: 503 });
   }
 }
