@@ -15,7 +15,7 @@
     "states": 50,
     "entityTypes": 3,
     "records": 150,
-    "verifiedRecords": 12
+    "verifiedRecords": 18
   },
   "records": [
     {
@@ -154,34 +154,91 @@
       "stateCode": "CA",
       "state": "California",
       "entityType": "LLC",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "State formation filing fee",
+          "amount": 70,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.ca.gov/business-programs/business-entities/forms",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "initial-statement",
+          "label": "Initial Statement of Information (due within 90 days)",
+          "amount": 20,
+          "required": true,
+          "timing": "initial-formation-period",
+          "sourceUrl": "https://www.sos.ca.gov/business-programs/business-entities/forms",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "CA",
       "state": "California",
       "entityType": "Corporation",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "State formation filing fee",
+          "amount": 100,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.ca.gov/business-programs/business-entities/forms",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "initial-statement",
+          "label": "Initial Statement of Information (due within 90 days)",
+          "amount": 25,
+          "required": true,
+          "timing": "initial-formation-period",
+          "sourceUrl": "https://www.sos.ca.gov/business-programs/business-entities/forms",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "CA",
       "state": "California",
       "entityType": "Nonprofit",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "State formation filing fee",
+          "amount": 30,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.ca.gov/business-programs/business-entities/forms",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "initial-statement",
+          "label": "Initial Statement of Information (due within 90 days)",
+          "amount": 20,
+          "required": true,
+          "timing": "initial-formation-period",
+          "sourceUrl": "https://www.sos.ca.gov/business-programs/business-entities/forms",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "CO",
@@ -1198,34 +1255,61 @@
       "stateCode": "OH",
       "state": "Ohio",
       "entityType": "LLC",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "State formation filing fee",
+          "amount": 99,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.ohiosos.gov/business/business-filing-forms",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "OH",
       "state": "Ohio",
       "entityType": "Corporation",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "State formation filing fee",
+          "amount": 99,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.ohiosos.gov/business/business-filing-forms",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "OH",
       "state": "Ohio",
       "entityType": "Nonprofit",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "State formation filing fee",
+          "amount": 99,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.ohiosos.gov/business/business-filing-forms",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "OK",
