@@ -23,7 +23,9 @@ export default function Home() {
   const [pricingConfigured, setPricingConfigured] = useState(false);
   const [pricingMessage, setPricingMessage] = useState("Checking verified state-fee configuration…");
   const [feeCoverage, setFeeCoverage] = useState<{ records: number; verifiedRecords: number; needsReviewRecords: number; incompleteRecords: number } | null>(null);
-  const [loading, setLoading] = useState(false);\n  const [quoteData, setQuoteData] = useState<Record<string, any> | null>(null);\n  const [quoteInputs, setQuoteInputs] = useState({ members: "", authorizedShares: "", authorizedCapital: "", county: "" });
+  const [loading, setLoading] = useState(false);
+  const [quoteData, setQuoteData] = useState<Record<string, any> | null>(null);
+  const [quoteInputs, setQuoteInputs] = useState({ members: "", authorizedShares: "", authorizedCapital: "", county: "" });
   const [result, setResult] = useState<Record<string, unknown> | null>(null);
 
   useEffect(() => {
@@ -51,7 +53,16 @@ export default function Home() {
     () => feeRecords.find(record => record.stateCode === stateCode && record.entityType === entityType),
     [feeRecords, stateCode, entityType],
   );
-  const packageInfo = PACKAGE_DETAILS[packageName];\n\n  useEffect(() => {\n    let active = true;\n    const inputs = Object.fromEntries(Object.entries(quoteInputs).filter(([, value]) => value !== "").map(([key, value]) => [key, key === "county" ? value : Number(value)]));\n    fetch("/api/quote", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ stateCode, entityType, packageName, inputs }) })\n      .then(response => response.json()).then(data => { if (active) setQuoteData(data); })\n      .catch(() => { if (active) setQuoteData(null); });\n    return () => { active = false; };\n  }, [stateCode, entityType, packageName, quoteInputs]);
+  const packageInfo = PACKAGE_DETAILS[packageName];
+
+  useEffect(() => {
+    let active = true;
+    const inputs = Object.fromEntries(Object.entries(quoteInputs).filter(([, value]) => value !== "").map(([key, value]) => [key, key === "county" ? value : Number(value)]));
+    fetch("/api/quote", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ stateCode, entityType, packageName, inputs }) })
+      .then(response => response.json()).then(data => { if (active) setQuoteData(data); })
+      .catch(() => { if (active) setQuoteData(null); });
+    return () => { active = false; };
+  }, [stateCode, entityType, packageName, quoteInputs]);
 
   async function createCart() {
     setLoading(true);
