@@ -1,58 +1,36 @@
 # Formation Cart V2
 
-Next.js formation selection app for 50 U.S. states, LLCs, for-profit corporations and nonprofits. The current flow prepares Wix Cart V2 test carts only; it does not place orders or initiate payment.
+Formation selection and itemized quote app for 50 U.S. states and three entity types (LLC, for-profit corporation, nonprofit corporation).
 
 ## Packages
+- Starter — $149; $50 government-fee allowance
+- Pro — $299; $100 government-fee allowance
+- Creator & Influencer — $399; $150 government-fee allowance
 
-- Starter — $149
-- Pro — $299
-- Creator & Influencer — $399
+Legacy `?package=Elite` is accepted as an alias for Creator & Influencer. Use the current package name in new links.
 
-The legacy `?package=Elite` query parameter is accepted as an alias for Creator & Influencer during transition. New links should use `?package=Creator%20%26%20Influencer`.
+Package metadata describes resource and support tiers. Resource categories are descriptive/planned; this deployment does not provide member accounts, gated resource delivery, or an operational support SLA.
 
-Package metadata defines resource and support tiers. Resource descriptions currently communicate planned library categories; this deployment does not itself provide member accounts, gated resource delivery, or an operational support SLA.
+## Fee register and quote eligibility
 
-## State fee configuration
+The source of truth for state/entity formation fees is `data/formation-fees.json`. The current register has 150 state/entity records (50 states × 3 entity types); all are currently incomplete and unverified. The quote/cart endpoints intentionally fail closed for records that are not marked verified. Do not populate or mark fees verified without reconciling every mandatory one-time formation charge against official state sources.
 
-Set `FORMATION_PRICING_JSON` as a server-side Vercel environment variable. The app intentionally does not guess state filing fees. Each configured state/entity/package record must include a verified official fee amount, package fee coverage, official source URL, verification date and verified status.
+Included scope: mandatory one-time formation charges, including filing-time taxes, required reservations, initial lists/licenses, mandatory publication and initial reports when applicable. Excluded: recurring annual taxes/reports, optional expedited processing, registered-agent services and other optional services. Variable mandatory amounts must be resolved using exact inputs or manual quote; do not guess.
 
-Example shape (illustrative values only; do not deploy these example amounts):
+## Cart endpoint
 
-```json
-{
-  "CA": {
-    "LLC": {
-      "Starter": {
-        "filingFee": "70.00",
-        "includedFilingCoverage": "70.00",
-        "sourceUrl": "https://www.sos.ca.gov/",
-        "verifiedOn": "2026-11-29",
-        "status": "verified"
-      }
-    }
-  }
-}
-```
-
-The example is schema-only and must not be copied as a verified fee ledger without confirming the specific fee against the agency's current filing instructions. Unconfigured or invalid records are excluded from quotes and cart creation.
-
-The quote separates Formation Cart's package service price, state government filing fee, included filing-fee benefit, remaining government filing fee and total due. Payment-method processing costs are treated as internal business costs, not customer-facing surcharges. Variable mandatory state fees require additional state/entity-specific inputs and must not be represented by guessed flat amounts.
-
-## Wix test-cart setup
-
-Configure server-side environment variables only for an isolated Wix test site:
-
-- `WIX_CART_MODE=test` (required; other values disable cart calls)
+The cart API is test-only. It requires server-side environment configuration:
+- `WIX_CART_MODE=test` (any other value disables cart calls)
 - `WIX_API_ACCESS_TOKEN`
 - `WIX_SITE_ID`
 - `WIX_STORES_APP_ID`
 
-The cart endpoint uses only configured, verified pricing. It prepares and calculates a test cart and returns a checkout URL; it does not place an order or initiate payment. Do not configure live payment credentials for this prototype.
+The endpoint validates the selection, requires a verified fee-register record and a ready quote, creates a Wix cart and calculates it. It currently does **not** expose a checkout URL, initiate payment, or place an order. Do not use live payment credentials or enable customer checkout until isolated Wix test configuration and end-to-end testing have been confirmed.
 
-## Vercel
+## Deployment
 
-Connect the GitHub repository to the Vercel project and allow the default-branch commit to trigger the existing deployment. Set server-side environment variables in Vercel only after the fee ledger and isolated Wix test credentials are ready. Never expose Wix credentials in client-side variables.
+The GitHub branch `fee-matrix-accurate-model` is the active development branch. Vercel deployment status should be checked against the exact commit before treating it as deployed. Production branch merge and Wix live-button changes are pending fee verification and integration validation.
 
-## Local development
+## Development
 
-Run `npm install`, then `npm run dev`; run `npm run build` before deployment. Test all entity types, all packages, legacy Elite links, unavailable/unverified fee records and cart creation in Wix test mode.
+Use Node.js/npm with the project package scripts. Run the project's build and tests (if defined) before release. Validate package/state/entity selection, quote input validation, unverified fee gating, API error handling, and test-cart behavior in an isolated Wix test site.
