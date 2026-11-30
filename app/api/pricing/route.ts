@@ -1,16 +1,20 @@
 import { NextResponse } from "next/server";
-import { PACKAGE_DETAILS, getPricingConfiguration } from "@/lib/pricing";
+import { PACKAGE_DETAILS } from "@/lib/pricing";
+import feeRegister from "@/data/formation-fees.json";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const configuration = getPricingConfiguration();
+  const records = feeRegister.records;
+  const verifiedRecords = records.filter(record => record.status === "verified").length;
+  const needsReviewRecords = records.filter(record => record.status === "needs_review").length;
   return NextResponse.json({
-    configured: configuration.configured,
+    configured: verifiedRecords > 0,
     packages: PACKAGE_DETAILS,
-    message: configuration.configured
-      ? "Only verified state filing fee records are eligible for quotes. Package service prices are fixed."
-      : "Verified state filing fee configuration needed. No state fee estimates or checkout carts are available.",
-    pricing: configuration.pricing,
+    message: verifiedRecords === records.length
+      ? "All state/entity formation fee records are verified and eligible for quotes."
+      : `${verifiedRecords} of ${records.length} state/entity fee combinations are verified. Unverified combinations cannot be quoted or added to a cart.`,
+    coverage: { states: 50, entityTypes: 3, records: records.length, verifiedRecords, needsReviewRecords, incompleteRecords: records.length - verifiedRecords - needsReviewRecords },
+    records,
   });
 }
