@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { getPricingConfiguration, isEntityType, isPackageName, isStateCode } from "@/lib/pricing";
-import { quoteFormation, type FeeMatrix } from "@/lib/fee-matrix";
+import { isEntityType, isPackageName, isStateCode } from "@/lib/pricing";
+import { quoteFormation, validateQuoteInputs } from "@/lib/fee-matrix";
 import feeRegister from "@/data/formation-fees.json";
 
 const WIX_API = "https://www.wixapis.com/ecom/v2";
@@ -44,7 +44,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Invalid state/entity/package selection." }, { status: 400 });
     }
 
-    // The register is the sole authority for cart eligibility. Legacy flat-fee
+    const inputErrors = validateQuoteInputs(input.inputs ?? {});\n    if (inputErrors.length) return NextResponse.json({ error: inputErrors.join("; ") }, { status: 400 });\n\n    // The register is the sole authority for cart eligibility. Legacy flat-fee
     // environment variables cannot override an incomplete or unverified record.
     const record = register.records.find(item => item.stateCode === stateCode && item.entityType === entityType);
     if (!record || record.status !== "verified") {
