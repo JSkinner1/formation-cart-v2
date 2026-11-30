@@ -15,7 +15,7 @@
     "states": 50,
     "entityTypes": 3,
     "records": 150,
-    "verifiedRecords": 25
+    "verifiedRecords": 28
   },
   "records": [
     {
@@ -375,8 +375,8 @@
       "components": [
         {
           "id": "formation-filing",
-          "label": "Articles of Organization plus mandatory registered-agent designation",
-          "amount": 125,
+          "label": "Articles of Organization filing fee",
+          "amount": 100,
           "required": true,
           "timing": "formation",
           "sourceUrl": "https://dos.fl.gov/sunbiz/forms/fees/",
@@ -405,8 +405,8 @@
       "components": [
         {
           "id": "formation-filing",
-          "label": "Corporation filing plus mandatory registered-agent designation",
-          "amount": 70,
+          "label": "Articles of Incorporation filing fee",
+          "amount": 35,
           "required": true,
           "timing": "formation",
           "sourceUrl": "https://dos.fl.gov/sunbiz/forms/fees/",
@@ -435,8 +435,8 @@
       "components": [
         {
           "id": "formation-filing",
-          "label": "Nonprofit corporation filing plus mandatory registered-agent designation",
-          "amount": 70,
+          "label": "Articles of Incorporation filing fee",
+          "amount": 35,
           "required": true,
           "timing": "formation",
           "sourceUrl": "https://dos.fl.gov/sunbiz/forms/fees/",
@@ -712,7 +712,7 @@
       "stateCode": "KS",
       "state": "Kansas",
       "entityType": "LLC",
-      "status": "verified",
+      "status": "incomplete",
       "lastReviewedOn": "2026-11-30",
       "components": [
         {
@@ -726,13 +726,15 @@
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": []
+      "blockers": [
+        "2026 fee regulations distinguish base filing, service, and technology charges and filing method; exact mandatory total must be reconciled before quoting."
+      ]
     },
     {
       "stateCode": "KS",
       "state": "Kansas",
       "entityType": "Corporation",
-      "status": "verified",
+      "status": "incomplete",
       "lastReviewedOn": "2026-11-30",
       "components": [
         {
@@ -746,13 +748,15 @@
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": []
+      "blockers": [
+        "2026 fee regulations distinguish base filing, service, and technology charges and filing method; exact mandatory total must be reconciled before quoting."
+      ]
     },
     {
       "stateCode": "KS",
       "state": "Kansas",
       "entityType": "Nonprofit",
-      "status": "verified",
+      "status": "incomplete",
       "lastReviewedOn": "2026-11-30",
       "components": [
         {
@@ -766,7 +770,9 @@
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": []
+      "blockers": [
+        "2026 fee regulations distinguish base filing, service, and technology charges and filing method; exact mandatory total must be reconciled before quoting."
+      ]
     },
     {
       "stateCode": "KY",
