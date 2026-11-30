@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedOn": "2026-11-29",
+  "generatedOn": "2026-11-30",
   "scope": "50 US states; domestic LLC, for-profit corporation, and nonprofit corporation; mandatory one-time charges required to form and commence filing only.",
   "policy": "Recurring taxes/reports, optional services, optional expedited processing, registered-agent fees not charged by the state, and payment processing are excluded. Mandatory filing-time taxes, reservations, initial lists/licenses, publication, and required reports are included. Any variable amount remains quote-gated until exact inputs or manual quote are available.",
   "sourceIndex": {
@@ -8,14 +8,14 @@
     "url": "https://founditbusiness.com/data/",
     "license": "CC BY 4.0",
     "generatedOn": "2026-11-26",
-    "lastCheckedOn": "2026-11-23",
+    "lastCheckedOn": "2026-11-30",
     "use": "Research index only; not fee authority. Each component must be independently reconciled to its linked official government source."
   },
   "coverage": {
     "states": 50,
     "entityTypes": 3,
     "records": 150,
-    "verifiedRecords": 0
+    "verifiedRecords": 3
   },
   "records": [
     {
@@ -1441,34 +1441,61 @@
       "stateCode": "UT",
       "state": "Utah",
       "entityType": "LLC",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "State formation filing fee",
+          "amount": 59,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://commerce.utah.gov/wp-content/uploads/2023/04/currentfees.pdf",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "UT",
       "state": "Utah",
       "entityType": "Corporation",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "State formation filing fee",
+          "amount": 59,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://commerce.utah.gov/wp-content/uploads/2023/04/currentfees.pdf",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "UT",
       "state": "Utah",
       "entityType": "Nonprofit",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "State formation filing fee",
+          "amount": 59,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://commerce.utah.gov/wp-content/uploads/2023/04/currentfees.pdf",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "VT",
