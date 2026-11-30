@@ -86,10 +86,9 @@ export async function POST(request: Request) {
     const cartId = created?.cart?.id;
     if (!cartId) throw new Error("Wix Create Cart response did not contain a cart ID.");
     const calculated = await wixFetch(`/carts/${encodeURIComponent(cartId)}/calculate`, "POST", { refreshCart: true });
-    const checkout = await wixFetch(`/carts/${encodeURIComponent(cartId)}/get-checkout-url`, "POST", {});
     return NextResponse.json({
       mode: "test-only", selection: { stateCode, entityType, packageName }, quote,
-      cartId, cart: calculated?.cart, summary: calculated?.summary, checkoutUrl: checkout?.checkoutUrl,
+      cartId, cart: calculated?.cart, summary: calculated?.summary,
       safety: { livePaymentsConfiguredByThisApp: false, orderPlaced: false, paymentInitiated: false },
     });
   } catch (error) {
