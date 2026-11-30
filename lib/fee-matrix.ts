@@ -159,6 +159,20 @@ export function validateFeeRecord(record: StateEntityFeeRecord): string[] {
   return errors;
 }
 
+export function validateQuoteInputs(value: unknown): string[] {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return ["Quote inputs must be an object"];
+  const inputs = value as Record<string, unknown>;
+  const allowed = new Set(["members", "authorizedShares", "authorizedCapital", "county"]);
+  const errors: string[] = [];
+  for (const key of Object.keys(inputs)) if (!allowed.has(key)) errors.push(`Unexpected input: ${key}`);
+  for (const key of ["members", "authorizedShares", "authorizedCapital"]) {
+    const v = inputs[key];
+    if (v !== undefined && (!Number.isInteger(v) || (v as number) < 1 || (v as number) > MAX_UNITS)) errors.push(`Invalid ${key} value`);
+  }
+  if (inputs.county !== undefined && (typeof inputs.county !== "string" || inputs.county.trim().length > 100)) errors.push("Invalid county value");
+  return errors;
+}
+
 export function quoteFormation(
   record: StateEntityFeeRecord | undefined,
   packageName: PackageName,
