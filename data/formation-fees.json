@@ -15,7 +15,7 @@
     "states": 50,
     "entityTypes": 3,
     "records": 150,
-    "verifiedRecords": 6
+    "verifiedRecords": 9
   },
   "records": [
     {
@@ -1693,34 +1693,61 @@
       "stateCode": "WY",
       "state": "Wyoming",
       "entityType": "LLC",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "State formation filing fee",
+          "amount": 100,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.wyo.gov/Business/Docs/BusinessFees.pdf",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "WY",
       "state": "Wyoming",
       "entityType": "Corporation",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "State formation filing fee",
+          "amount": 100,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.wyo.gov/Business/Docs/BusinessFees.pdf",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "WY",
       "state": "Wyoming",
       "entityType": "Nonprofit",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "State formation filing fee",
+          "amount": 50,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.wyo.gov/Business/Docs/BusinessFees.pdf",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     }
   ]
 }
