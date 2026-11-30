@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ENTITY_TYPES, PACKAGE_NAMES, PACKAGE_DETAILS, STATES, type PricingMatrix, type PackageName } from "@/lib/pricing";
+import { ENTITY_TYPES, PACKAGE_NAMES, PACKAGE_DETAILS, STATES, type PackageName } from "@/lib/pricing";
 
 const resourceCopy: Record<PackageName, string[]> = {
   Starter: ["Foundational business templates", "Essential contracts and compliance guides", "Business credit and banking education"],
@@ -19,7 +19,7 @@ export default function Home() {
   const [stateCode, setStateCode] = useState("CA");
   const [entityType, setEntityType] = useState<string>(ENTITY_TYPES[0]);
   const [packageName, setPackageName] = useState<PackageName>(PACKAGE_NAMES[0]);
-  const [pricing, setPricing] = useState<PricingMatrix | null>(null);
+  const [feeRecords, setFeeRecords] = useState<Array<{ stateCode: string; entityType: string; status: "verified" | "needs_review" | "incomplete"; lastReviewedOn: string | null; components: unknown[] }>>([]);
   const [pricingConfigured, setPricingConfigured] = useState(false);
   const [pricingMessage, setPricingMessage] = useState("Checking verified state-fee configuration…");
   const [feeCoverage, setFeeCoverage] = useState<{ records: number; verifiedRecords: number; needsReviewRecords: number; incompleteRecords: number } | null>(null);
@@ -40,19 +40,18 @@ export default function Home() {
       .then(async response => {
         const data = await response.json();
         setPricingConfigured(Boolean(data.configured));
-        setPricing(data.pricing ?? null);
+        setFeeRecords(data.records ?? []);
         setFeeCoverage(data.coverage ?? null);
         setPricingMessage(data.message ?? "Verified state pricing configuration needed.");
       })
       .catch(() => setPricingMessage("Verified state pricing configuration could not be loaded."));
   }, []);
 
-  const selectedFee = useMemo(() => pricing?.[stateCode]?.[entityType]?.[packageName], [pricing, stateCode, entityType, packageName]);
+  const selectedRecord = useMemo(
+    () => feeRecords.find(record => record.stateCode === stateCode && record.entityType === entityType),
+    [feeRecords, stateCode, entityType],
+  );
   const packageInfo = PACKAGE_DETAILS[packageName];
-  const governmentFee = selectedFee ? Number(selectedFee.filingFee) : null;
-  const coverage = selectedFee ? Number(selectedFee.includedFilingCoverage) : null;
-  const remainingFee = governmentFee !== null && coverage !== null ? Math.max(0, governmentFee - coverage) : null;
-  const total = remainingFee !== null ? Number(packageInfo.price) + remainingFee : null;
 
   async function createCart() {
     setLoading(true);
@@ -121,22 +120,17 @@ export default function Home() {
           <div><dt>Entity type</dt><dd>{entityType}</dd></div>
           <div><dt>Package</dt><dd>{packageName}</dd></div>
           <div><dt>Package service price</dt><dd>${packageInfo.price}.00</dd></div>
-          {selectedFee && <>
-            <div><dt>State filing fee</dt><dd>${governmentFee!.toFixed(2)}</dd></div>
-            <div><dt>Included filing-fee benefit</dt><dd>−${coverage!.toFixed(2)}</dd></div>
-            <div><dt>Remaining state filing fee</dt><dd>${remainingFee!.toFixed(2)}</dd></div>
-            <div className="total"><dt>Estimated total</dt><dd>${total!.toFixed(2)}</dd></div>
-          </>}
+
         </dl>
-        {!pricingConfigured || !selectedFee
-          ? <p className="pricing-warning">A verified fee schedule is not configured for this selection. No estimate or checkout cart is available.</p>
-          : <p className="pricing-ready">State fee checked {selectedFee.verifiedOn}. Government filing fees are separate from Formation Cart service pricing. Payment processing costs are included in package economics.</p>}
+        {!selectedRecord || selectedRecord.status !== "verified"
+          ? <p className="pricing-warning">This state/entity combination is not verified yet. Mandatory government fees will be itemized and automatically calculated once official sources are confirmed. No estimate or cart is available until then.</p>
+          : <p className="pricing-ready">This state/entity fee record is verified. Quote details will be shown after any required inputs are collected.</p>}
         <p className="pricing-status">{pricingMessage}</p>
         {feeCoverage && <p className="pricing-status">Verification progress: {feeCoverage.verifiedRecords}/{feeCoverage.records} combinations verified; {feeCoverage.needsReviewRecords} need review; {feeCoverage.incompleteRecords} incomplete.</p>}
       </section>
 
-      <button onClick={createCart} disabled={loading || !selectedFee}>
-        {loading ? "Preparing test cart…" : selectedFee ? "Add selection to test cart" : "Cart unavailable until verified pricing is configured"}
+      <button onClick={createCart} disabled={loading || !selectedRecord || selectedRecord.status !== "verified"}>
+        {loading ? "Preparing test cart…" : selectedRecord?.status === "verified" ? "Add selection to test cart" : "Cart unavailable until fees are verified"}
       </button>
       {result && <section className="result" aria-live="polite">
         <h2>{result.cartId ? "Test cart prepared" : "Cart not prepared"}</h2>
