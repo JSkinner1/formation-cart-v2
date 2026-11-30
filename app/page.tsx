@@ -23,7 +23,7 @@ export default function Home() {
   const [pricingConfigured, setPricingConfigured] = useState(false);
   const [pricingMessage, setPricingMessage] = useState("Checking verified state-fee configuration…");
   const [feeCoverage, setFeeCoverage] = useState<{ records: number; verifiedRecords: number; needsReviewRecords: number; incompleteRecords: number } | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false);\n  const [quoteData, setQuoteData] = useState<Record<string, any> | null>(null);\n  const [quoteInputs, setQuoteInputs] = useState({ members: "", authorizedShares: "", authorizedCapital: "", county: "" });
   const [result, setResult] = useState<Record<string, unknown> | null>(null);
 
   useEffect(() => {
@@ -51,7 +51,7 @@ export default function Home() {
     () => feeRecords.find(record => record.stateCode === stateCode && record.entityType === entityType),
     [feeRecords, stateCode, entityType],
   );
-  const packageInfo = PACKAGE_DETAILS[packageName];
+  const packageInfo = PACKAGE_DETAILS[packageName];\n\n  useEffect(() => {\n    let active = true;\n    const inputs = Object.fromEntries(Object.entries(quoteInputs).filter(([, value]) => value !== "").map(([key, value]) => [key, key === "county" ? value : Number(value)]));\n    fetch("/api/quote", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ stateCode, entityType, packageName, inputs }) })\n      .then(response => response.json()).then(data => { if (active) setQuoteData(data); })\n      .catch(() => { if (active) setQuoteData(null); });\n    return () => { active = false; };\n  }, [stateCode, entityType, packageName, quoteInputs]);
 
   async function createCart() {
     setLoading(true);
@@ -60,7 +60,7 @@ export default function Home() {
       const response = await fetch("/api/cart", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ stateCode, entityType, packageName }),
+        body: JSON.stringify({ stateCode, entityType, packageName, inputs: Object.fromEntries(Object.entries(quoteInputs).filter(([, value]) => value !== "").map(([key, value]) => [key, key === "county" ? value : Number(value)])) }),
       });
       const data = await response.json();
       setResult(data);
@@ -113,6 +113,20 @@ export default function Home() {
         </div>
       </fieldset>
 
+      {selectedRecord?.status === "verified" && Array.isArray(selectedRecord.components) && selectedRecord.components.some((component: any) => component.units || component.amountByCounty) && <section className="form-grid" aria-label="Required filing inputs">
+        {selectedRecord.components.some((component: any) => component.units === "members") && <div><label htmlFor="members">Number of members</label><input id="members" type="number" min="1" value={quoteInputs.members} onChange={e => setQuoteInputs(v => ({ ...v, members: e.target.value }))} /></div>}
+        {selectedRecord.components.some((component: any) => component.units === "authorized_shares") && <div><label htmlFor="shares">Authorized shares</label><input id="shares" type="number" min="1" value={quoteInputs.authorizedShares} onChange={e => setQuoteInputs(v => ({ ...v, authorizedShares: e.target.value }))} /></div>}
+        {selectedRecord.components.some((component: any) => component.units === "authorized_capital") && <div><label htmlFor="capital">Authorized capital</label><input id="capital" type="number" min="1" value={quoteInputs.authorizedCapital} onChange={e => setQuoteInputs(v => ({ ...v, authorizedCapital: e.target.value }))} /></div>}
+        {selectedRecord.components.some((component: any) => component.amountByCounty) && <div><label htmlFor="county">County</label><input id="county" value={quoteInputs.county} onChange={e => setQuoteInputs(v => ({ ...v, county: e.target.value }))} /></div>}
+      </section>}
+      {quoteData?.quote?.ready && <section className="summary" aria-live="polite"><h2>Itemized formation quote</h2><dl>
+        {(quoteData.quote.lineItems || []).map((item: any) => <div key={item.id}><dt>{item.label}</dt><dd>${Number(item.amount).toFixed(2)}</dd></div>)}
+        <div><dt>Total mandatory government fees</dt><dd>${Number(quoteData.quote.governmentFee).toFixed(2)}</dd></div>
+        <div><dt>Package fee benefit</dt><dd>−${Number(quoteData.quote.includedCoverage).toFixed(2)}</dd></div>
+        <div><dt>Government fees remaining</dt><dd>${Number(quoteData.quote.remainingGovernmentFee).toFixed(2)}</dd></div>
+        <div><dt>Package service price</dt><dd>${Number(quoteData.quote.packagePrice).toFixed(2)}</dd></div>
+        <div className="total"><dt>Estimated total</dt><dd>${Number(quoteData.quote.total).toFixed(2)}</dd></div>
+      </dl><p>Official fee sources are linked for each line item.</p>{quoteData.quote.lineItems.map((item: any) => <p key={item.id}><a href={item.sourceUrl} target="_blank" rel="noreferrer">Source: {item.label}</a></p>)}</section>}
       <section className="summary" aria-live="polite">
         <h2>Your selection</h2>
         <dl>
