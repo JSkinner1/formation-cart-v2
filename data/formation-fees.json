@@ -15,7 +15,7 @@
     "states": 50,
     "entityTypes": 3,
     "records": 150,
-    "verifiedRecords": 31
+    "verifiedRecords": 37
   },
   "records": [
     {
@@ -1323,34 +1323,91 @@
       "stateCode": "NH",
       "state": "New Hampshire",
       "entityType": "LLC",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Online formation filing fee",
+          "amount": 100,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.nh.gov/corporations-0/forms-and-fees",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "online-handling",
+          "label": "Mandatory electronic filing handling charge",
+          "amount": 2,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.nh.gov/corporations-0/forms-and-fees",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "NH",
       "state": "New Hampshire",
       "entityType": "Corporation",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Online formation filing fee",
+          "amount": 100,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.nh.gov/corporations-0/forms-and-fees",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "online-handling",
+          "label": "Mandatory electronic filing handling charge",
+          "amount": 2,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.nh.gov/corporations-0/forms-and-fees",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "NH",
       "state": "New Hampshire",
       "entityType": "Nonprofit",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Online formation filing fee",
+          "amount": 25,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.nh.gov/corporations-0/forms-and-fees",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "online-handling",
+          "label": "Mandatory electronic filing handling charge",
+          "amount": 2,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.nh.gov/corporations-0/forms-and-fees",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "NJ",
@@ -1455,34 +1512,91 @@
       "stateCode": "NC",
       "state": "North Carolina",
       "entityType": "LLC",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of Organization/Incorporation filing fee",
+          "amount": 125,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sosnc.gov/fees/",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "registered-agent-designation",
+          "label": "Designation of registered agent",
+          "amount": 5,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sosnc.gov/fees/",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "NC",
       "state": "North Carolina",
       "entityType": "Corporation",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of Organization/Incorporation filing fee",
+          "amount": 125,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sosnc.gov/fees/",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "registered-agent-designation",
+          "label": "Designation of registered agent",
+          "amount": 5,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sosnc.gov/fees/",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "NC",
       "state": "North Carolina",
       "entityType": "Nonprofit",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of Organization/Incorporation filing fee",
+          "amount": 60,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sosnc.gov/fees/",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "registered-agent-designation",
+          "label": "Designation of registered agent",
+          "amount": 5,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sosnc.gov/fees/",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "ND",
