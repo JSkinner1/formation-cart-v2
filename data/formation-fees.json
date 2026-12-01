@@ -505,10 +505,20 @@
           "sourceUrl": "https://sos.ga.gov/index.php/node/1925",
           "verifiedOn": "2026-11-30",
           "officialSourceConfirmed": true
+        },
+        {
+          "id": "initial-annual-registration",
+          "label": "Mandatory initial annual registration (due within initial registration window)",
+          "amount": 60,
+          "required": true,
+          "timing": "initial-formation-period",
+          "sourceUrl": "https://sos.ga.gov/sites/default/files/2025-07/corp-filing_procedure-corporation.pdf",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
         }
       ],
       "blockers": [
-        "The $110 formation charge is confirmed, but Georgia requires a separately paid initial annual registration ($60 for LLC/profit corporation; $40 for nonprofit corporation) on a different deadline. Quote model must represent this later mandatory charge and timing before this record can be marked complete."
+        "The mandatory initial annual registration charge is now captured as a separate formation-period component. Quote logic still needs to confirm correct timing/collection presentation for this charge before record can be marked complete."
       ]
     },
     {
@@ -527,10 +537,20 @@
           "sourceUrl": "https://sos.ga.gov/index.php/node/1925",
           "verifiedOn": "2026-11-30",
           "officialSourceConfirmed": true
+        },
+        {
+          "id": "initial-annual-registration",
+          "label": "Mandatory initial annual registration (due within initial registration window)",
+          "amount": 60,
+          "required": true,
+          "timing": "initial-formation-period",
+          "sourceUrl": "https://sos.ga.gov/sites/default/files/2025-07/corp-filing_procedure-corporation.pdf",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
         }
       ],
       "blockers": [
-        "The $110 formation charge is confirmed, but Georgia requires a separately paid initial annual registration ($60 for LLC/profit corporation; $40 for nonprofit corporation) on a different deadline. Quote model must represent this later mandatory charge and timing before this record can be marked complete."
+        "The mandatory initial annual registration charge is now captured as a separate formation-period component. Quote logic still needs to confirm correct timing/collection presentation for this charge before record can be marked complete."
       ]
     },
     {
@@ -549,10 +569,20 @@
           "sourceUrl": "https://sos.ga.gov/index.php/node/1925",
           "verifiedOn": "2026-11-30",
           "officialSourceConfirmed": true
+        },
+        {
+          "id": "initial-annual-registration",
+          "label": "Mandatory initial annual registration (due within initial registration window)",
+          "amount": 40,
+          "required": true,
+          "timing": "initial-formation-period",
+          "sourceUrl": "https://sos.ga.gov/sites/default/files/2025-07/corp-filing_procedure-corporation.pdf",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
         }
       ],
       "blockers": [
-        "The $110 formation charge is confirmed, but Georgia requires a separately paid initial annual registration ($60 for LLC/profit corporation; $40 for nonprofit corporation) on a different deadline. Quote model must represent this later mandatory charge and timing before this record can be marked complete."
+        "The mandatory initial annual registration charge is now captured as a separate formation-period component. Quote logic still needs to confirm correct timing/collection presentation for this charge before record can be marked complete."
       ]
     },
     {
