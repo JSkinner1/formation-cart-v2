@@ -15,7 +15,7 @@
     "states": 50,
     "entityTypes": 3,
     "records": 150,
-    "verifiedRecords": 48
+    "verifiedRecords": 51
   },
   "records": [
     {
@@ -1813,34 +1813,61 @@
       "stateCode": "OR",
       "state": "Oregon",
       "entityType": "LLC",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic formation Articles filing",
+          "amount": 100,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.oregon.gov/business/Documents/business-registry-forms/br-fee-schedule.pdf",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "OR",
       "state": "Oregon",
       "entityType": "Corporation",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic formation Articles filing",
+          "amount": 100,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.oregon.gov/business/Documents/business-registry-forms/br-fee-schedule.pdf",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "OR",
       "state": "Oregon",
       "entityType": "Nonprofit",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic nonprofit Articles of Incorporation",
+          "amount": 50,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.oregon.gov/business/Documents/business-registry-forms/br-fee-schedule.pdf",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "PA",
