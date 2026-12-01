@@ -15,7 +15,7 @@
     "states": 50,
     "entityTypes": 3,
     "records": 150,
-    "verifiedRecords": 37
+    "verifiedRecords": 42
   },
   "records": [
     {
@@ -1038,12 +1038,21 @@
       "stateCode": "MI",
       "state": "Michigan",
       "entityType": "LLC",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of Organization filing fee",
+          "amount": 50,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.michigan.gov/lara/bureau-list/cscl/corps/filing-fees",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "MI",
@@ -1060,12 +1069,21 @@
       "stateCode": "MI",
       "state": "Michigan",
       "entityType": "Nonprofit",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Nonprofit Articles of Incorporation filing and franchise fee",
+          "amount": 20,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.michigan.gov/lara/bureau-list/cscl/corps/filing-fees",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "MN",
@@ -1197,34 +1215,61 @@
       "stateCode": "MT",
       "state": "Montana",
       "entityType": "LLC",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of Organization filing fee",
+          "amount": 35,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sosmt.gov/business/fees/",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "MT",
       "state": "Montana",
       "entityType": "Corporation",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Profit corporation Articles of Incorporation filing fee",
+          "amount": 35,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sosmt.gov/business/fees/",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "MT",
       "state": "Montana",
       "entityType": "Nonprofit",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Nonprofit Articles of Incorporation filing fee",
+          "amount": 20,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sosmt.gov/business/fees/",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "NE",
