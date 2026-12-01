@@ -782,10 +782,21 @@
       "state": "Illinois",
       "entityType": "LLC",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "base-filing",
+          "label": "Articles of Organization standard filing",
+          "amount": 150,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.ilsos.gov/departments/business-services/organization/llc-instructions.html",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Mandatory charges beyond filing fee and payment processor fee policy require assessment; processor surcharge excluded if optional/variable."
       ]
     },
     {
@@ -793,10 +804,21 @@
       "state": "Illinois",
       "entityType": "Corporation",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "base-filing",
+          "label": "Articles of Incorporation standard filing",
+          "amount": 150,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.ilsos.gov/departments/business-services/incorporation/corp-instructions.html",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Mandatory charges beyond standard filing fee and nonprofit-specific initial requirements need confirmation."
       ]
     },
     {
@@ -1063,10 +1085,21 @@
       "state": "Louisiana",
       "entityType": "LLC",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "base-filing",
+          "label": "Articles of Organization $125 plus mandatory Supplemental Initial Report $30",
+          "amount": 155,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.la.gov/business-services/forms-fee-schedule",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Confirm whether supplemental initial report is mandatory and other required fees; fee schedule and statutory fee references need reconcile."
       ]
     },
     {
@@ -1074,10 +1107,21 @@
       "state": "Louisiana",
       "entityType": "Corporation",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "base-filing",
+          "label": "Articles of Incorporation business corporation",
+          "amount": 95,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.la.gov/business-services/forms-fee-schedule",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Potential mandatory disclosure-of-ownership filing $20 and additional initial reports must be resolved."
       ]
     },
     {
@@ -1085,10 +1129,21 @@
       "state": "Louisiana",
       "entityType": "Nonprofit",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "base-filing",
+          "label": "Articles of Incorporation nonprofit",
+          "amount": 95,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.la.gov/business-services/forms-fee-schedule",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Mandatory nonprofit supplemental report or other initial fees need confirmation."
       ]
     },
     {
@@ -1350,10 +1405,21 @@
       "state": "Missouri",
       "entityType": "LLC",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "base-filing",
+          "label": "Online domestic LLC filing candidate",
+          "amount": 50,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.revisor.mo.gov/main/OneSection.aspx?section=347.179",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Online fee statute $45; fee schedule/Form discrepancy lists $50 or paper $105. Reconcile official filing channels and current source."
       ]
     },
     {
@@ -1361,10 +1427,21 @@
       "state": "Missouri",
       "entityType": "Corporation",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "base-filing",
+          "label": "Minimum incorporation filing fee for up to $30,000 authorized capital",
+          "amount": 58,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.mo.gov/CMSImages/Business/fees.pdf",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Share-based fee formula and additional certificate/technology charges must be modeled."
       ]
     },
     {
@@ -1372,10 +1449,21 @@
       "state": "Missouri",
       "entityType": "Nonprofit",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "base-filing",
+          "label": "Nonprofit incorporation fee",
+          "amount": 25,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.mo.gov/CMSImages/Business/fees.pdf",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Confirm all mandatory initial charges and optional/required delivery channel fees."
       ]
     },
     {
