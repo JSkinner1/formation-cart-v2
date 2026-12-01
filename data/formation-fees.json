@@ -1217,10 +1217,21 @@
       "state": "Maryland",
       "entityType": "LLC",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-12-01",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Standard articles filing (online portal filings are expedited; fee amount depends on filing channel).",
+          "amount": 100,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://dat.maryland.gov/Documents/Accessible%20Documents/Charter%20-%20Create%20or%20Start%20a%20Business/Articles%20of%20Organization%20for%20a%20Limited%20Liability%20Company_0526-A.pdf",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Maryland fee candidate captured from official sources. Confirm online filing fee channel, organization/capitalization charges, share/capital-dependent charges, and other mandatory one-time fees before verification."
       ]
     },
     {
@@ -1228,10 +1239,21 @@
       "state": "Maryland",
       "entityType": "Corporation",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-12-01",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles filing $100 plus $20 organization/capitalization fee; capitalization-dependent additional fees may apply.",
+          "amount": 120,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gca&section=1-203",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Maryland fee candidate captured from official sources. Confirm online filing fee channel, organization/capitalization charges, share/capital-dependent charges, and other mandatory one-time fees before verification."
       ]
     },
     {
@@ -1239,10 +1261,21 @@
       "state": "Maryland",
       "entityType": "Nonprofit",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-12-01",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Nonstock nonprofit articles fee $150 for 501(c)(3), (4), or (6) plus $20 organization/capitalization fee.",
+          "amount": 170,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gca&section=1-203",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Maryland fee candidate captured from official sources. Confirm online filing fee channel, organization/capitalization charges, share/capital-dependent charges, and other mandatory one-time fees before verification."
       ]
     },
     {
