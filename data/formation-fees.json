@@ -126,17 +126,17 @@
       "components": [
         {
           "id": "formation-filing",
-          "label": "Articles of Organization — regular paper filing",
+          "label": "Articles of Organization base regular filing fee (publication costs excluded pending county-specific review)",
           "amount": 50,
           "required": true,
           "timing": "formation",
-          "sourceUrl": "https://www.azcc.gov/corporations/fee-and-payment-info",
+          "sourceUrl": "https://www.azcc.gov/docs/default-source/corps-files/fee-schedules/fee-schedule-llcs646a1cd0d6b24246ab2253aecbc3ab40.pdf",
           "verifiedOn": "2026-11-30",
           "officialSourceConfirmed": true
         }
       ],
       "blockers": [
-        "Arizona requires publication after formation in many cases; county-specific newspaper costs and applicability must be determined. LLC online and paper filing fees differ ($85 online, $50 paper). Exact mandatory total cannot be finalized until filing method and publication requirement are known."
+        "Arizona LLC name publication is mandatory in many counties; required cost and exemptions need county mapping. Online fee may differ from schedule."
       ]
     },
     {
@@ -148,17 +148,17 @@
       "components": [
         {
           "id": "formation-filing",
-          "label": "For-profit Articles of Incorporation — regular processing",
+          "label": "Articles of Incorporation for-profit regular fee",
           "amount": 60,
           "required": true,
           "timing": "formation",
-          "sourceUrl": "https://www.azcc.gov/corporations/fee-and-payment-info",
+          "sourceUrl": "https://www.azcc.gov/docs/default-source/corps-files/fee-schedules/fee-schedule-corporations6def4cc74b1a47129d16c2b1c3851bda.pdf",
           "verifiedOn": "2026-11-30",
           "officialSourceConfirmed": true
         }
       ],
       "blockers": [
-        "Arizona requires publication after formation in many cases; county-specific newspaper costs and applicability must be determined. LLC online and paper filing fees differ ($85 online, $50 paper). Exact mandatory total cannot be finalized until filing method and publication requirement are known."
+        "Mandatory initial disclosure and publication requirements need confirmation; no optional expedited fees included."
       ]
     },
     {
@@ -170,17 +170,17 @@
       "components": [
         {
           "id": "formation-filing",
-          "label": "Nonprofit Articles of Incorporation — regular processing",
+          "label": "Articles of Incorporation nonprofit regular fee",
           "amount": 40,
           "required": true,
           "timing": "formation",
-          "sourceUrl": "https://www.azcc.gov/corporations/fee-and-payment-info",
+          "sourceUrl": "https://www.azcc.gov/docs/default-source/corps-files/fee-schedules/fee-schedule-corporations6def4cc74b1a47129d16c2b1c3851bda.pdf",
           "verifiedOn": "2026-11-30",
           "officialSourceConfirmed": true
         }
       ],
       "blockers": [
-        "Arizona requires publication after formation in many cases; county-specific newspaper costs and applicability must be determined. LLC online and paper filing fees differ ($85 online, $50 paper). Exact mandatory total cannot be finalized until filing method and publication requirement are known."
+        "Mandatory initial disclosure and publication requirements need confirmation."
       ]
     },
     {
@@ -437,10 +437,21 @@
       "state": "Delaware",
       "entityType": "LLC",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic LLC formation filing fee",
+          "amount": 110,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://corpfiles.delaware.gov/Fee_Schedule/AugustFee2026.pdf",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Formation fee candidate; verify mandatory name reservation/registered agent and other filing requirements are excluded or included, and separate recurring franchise tax."
       ]
     },
     {
@@ -448,10 +459,21 @@
       "state": "Delaware",
       "entityType": "Corporation",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic corporation incorporation filing fee (August 2026 schedule)",
+          "amount": 109,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://corpfiles.delaware.gov/Fee_Schedule/AugustFee2026.pdf",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Share-based minimum filing fee and mandatory additional charges need full formula review."
       ]
     },
     {
@@ -459,10 +481,21 @@
       "state": "Delaware",
       "entityType": "Nonprofit",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic exempt corporation incorporation filing fee",
+          "amount": 109,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://corpfiles.delaware.gov/Fee_Schedule/AugustFee2026.pdf",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Confirm nonprofit eligibility and all mandatory one-time charges; recurring obligations excluded."
       ]
     },
     {
