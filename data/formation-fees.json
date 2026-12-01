@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedOn": "2026-11-30",
+  "generatedOn": "2026-12-01",
   "scope": "50 US states; domestic LLC, for-profit corporation, and nonprofit corporation; mandatory one-time charges required to form and commence filing only.",
   "policy": "Recurring taxes/reports, optional services, optional expedited processing, registered-agent fees not charged by the state, and payment processing are excluded. Mandatory filing-time taxes, reservations, initial lists/licenses, publication, and required reports are included. Any variable amount remains quote-gated until exact inputs or manual quote are available.",
   "sourceIndex": {
@@ -2275,10 +2275,21 @@
       "state": "South Carolina",
       "entityType": "LLC",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-12-01",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of Organization filing fee",
+          "amount": 110,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://businessfilings.sc.gov/BusinessFiling/Home/DownloadForms?pdfCategoryId=1",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Confirm full mandatory one-time formation charges and any initial-period requirements before verification."
       ]
     },
     {
@@ -2286,10 +2297,21 @@
       "state": "South Carolina",
       "entityType": "Corporation",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-12-01",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of Incorporation plus mandatory CL-1 initial license fee",
+          "amount": 135,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://businessfilings.sc.gov/BusinessFiling/Home/DownloadForms?pdfCategoryId=1",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Confirm full mandatory one-time formation charges and initial license fee treatment; record remains unverified."
       ]
     },
     {
@@ -2297,10 +2319,21 @@
       "state": "South Carolina",
       "entityType": "Nonprofit",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-12-01",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Nonprofit Articles of Incorporation filing fee",
+          "amount": 25,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://businessfilings.sc.gov/BusinessFiling/Home/DownloadForms?pdfCategoryId=1",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Confirm full mandatory one-time charges; political association nonprofits may have additional CL-1 fee."
       ]
     },
     {
