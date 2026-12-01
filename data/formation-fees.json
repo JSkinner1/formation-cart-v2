@@ -23,10 +23,21 @@
       "state": "Alabama",
       "entityType": "LLC",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Certificate of Formation fee; required name reservation and county charges remain to be reconciled",
+          "amount": 200,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.alabama.gov/business-entities/llcs",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Alabama requires name reservation before filing and county fee components must be confirmed; this record remains incomplete."
       ]
     },
     {
@@ -56,10 +67,21 @@
       "state": "Alaska",
       "entityType": "LLC",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic LLC Articles of Organization fee",
+          "amount": 250,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.commerce.alaska.gov/web/cbpl/Corporations/CorporationFormsFees/LLCs",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Formation fee is confirmed. Verify nonprofit entity fees and initial report treatment across entity types before completing Alaska coverage."
       ]
     },
     {
@@ -67,10 +89,21 @@
       "state": "Alaska",
       "entityType": "Corporation",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic business corporation Articles of Incorporation fee",
+          "amount": 250,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.commerce.alaska.gov/web/cbpl/Corporations/CorporationFormsFees",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Formation fee is confirmed. Entity initial report is no charge; complete nonprofit and initial filing timing review."
       ]
     },
     {
@@ -166,10 +199,21 @@
       "state": "Arkansas",
       "entityType": "Corporation",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic corporation Articles of Incorporation (online)",
+          "amount": 45,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.arkansas.gov/business-commercial-services-bcs/forms-fees/corporations",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Paper filing differs ($50); formation-mode selection and mandatory initial tax/license requirements must be checked before quote completion."
       ]
     },
     {
@@ -177,10 +221,21 @@
       "state": "Arkansas",
       "entityType": "Nonprofit",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic nonprofit Articles of Incorporation (online)",
+          "amount": 45,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.arkansas.gov/business-commercial-services-bcs/nonprofit-charitable-entities",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Paper filing differs ($50); verify any mandatory tax/report charges and filing method before completing quote."
       ]
     },
     {
@@ -338,10 +393,21 @@
       "state": "Connecticut",
       "entityType": "LLC",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Certificate of Organization filing fee",
+          "amount": 120,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://business.ct.gov/knowledge-base/articles/domestic-limited-liability-companies-forms-and-fees",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Formation fee is confirmed; verify other entity types and any mandatory initial charges."
       ]
     },
     {
