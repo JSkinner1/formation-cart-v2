@@ -15,7 +15,7 @@
     "states": 50,
     "entityTypes": 3,
     "records": 150,
-    "verifiedRecords": 54
+    "verifiedRecords": 58
   },
   "records": [
     {
@@ -1469,67 +1469,125 @@
       "stateCode": "NJ",
       "state": "New Jersey",
       "entityType": "LLC",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Certificate of formation",
+          "amount": 100,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://nj.gov/treasury/revenue/fees.shtml",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "NJ",
       "state": "New Jersey",
       "entityType": "Corporation",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Certificate of incorporation",
+          "amount": 100,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://nj.gov/treasury/revenue/fees.shtml",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "NJ",
       "state": "New Jersey",
       "entityType": "Nonprofit",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic nonprofit incorporation fee (source discrepancy)",
+          "amount": 50,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://nj.gov/treasury/revenue/fees.shtml",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Fee schedule lists $50, but another NJ tax FAQ states $75; discrepancy must be resolved against current primary filing instructions before quote."
       ]
     },
     {
       "stateCode": "NM",
       "state": "New Mexico",
       "entityType": "LLC",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of Organization",
+          "amount": 50,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://enterprise.sos.nm.gov/forms/business/",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "NM",
       "state": "New Mexico",
       "entityType": "Corporation",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Share-based formation fee minimum",
+          "amount": 100,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.nm.gov/business-services/",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Formation fee varies by authorized shares; minimum amount is a floor, not final quote."
       ]
     },
     {
       "stateCode": "NM",
       "state": "New Mexico",
       "entityType": "Nonprofit",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic Nonprofit Articles of Incorporation",
+          "amount": 25,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://enterprise.sos.nm.gov/forms/business/",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "NY",
