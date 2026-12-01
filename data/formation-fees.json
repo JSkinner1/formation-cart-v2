@@ -15,7 +15,7 @@
     "states": 50,
     "entityTypes": 3,
     "records": 150,
-    "verifiedRecords": 51
+    "verifiedRecords": 54
   },
   "records": [
     {
@@ -2038,34 +2038,61 @@
       "stateCode": "TX",
       "state": "Texas",
       "entityType": "LLC",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Certificate of Formation LLC",
+          "amount": 300,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.state.tx.us/corp/instructions/205.shtml",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "TX",
       "state": "Texas",
       "entityType": "Corporation",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Certificate of Formation for-profit corporation",
+          "amount": 300,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.state.tx.us/corp/instructions/201.shtml",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "TX",
       "state": "Texas",
       "entityType": "Nonprofit",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Certificate of Formation nonprofit corporation",
+          "amount": 25,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.state.tx.us/corp/instructions/202.shtml",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "UT",
