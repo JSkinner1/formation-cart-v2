@@ -2729,10 +2729,21 @@
       "state": "Wisconsin",
       "entityType": "LLC",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-12-01",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Online Articles of Organization fee",
+          "amount": 130,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://dfi.wi.gov/Pages/BusinessServices/BusinessEntities/Fees.aspx",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Official Wisconsin filing fee confirmed; verify the full mandatory one-time formation charge set before marking this record verified."
       ]
     },
     {
@@ -2740,10 +2751,21 @@
       "state": "Wisconsin",
       "entityType": "Corporation",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-12-01",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Business Corporation Articles of Incorporation filing fee",
+          "amount": 100,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://dfi.wi.gov/Pages/BusinessServices/BusinessEntities/Fees.aspx",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Official Wisconsin filing fee confirmed; verify the full mandatory one-time formation charge set before marking this record verified."
       ]
     },
     {
@@ -2751,10 +2773,21 @@
       "state": "Wisconsin",
       "entityType": "Nonprofit",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-12-01",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Nonstock Corporation Articles of Incorporation filing fee",
+          "amount": 35,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://dfi.wi.gov/Pages/BusinessServices/BusinessEntities/Fees.aspx",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Official Wisconsin filing fee confirmed; verify the full mandatory one-time formation charge set before marking this record verified."
       ]
     },
     {
