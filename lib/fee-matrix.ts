@@ -12,7 +12,7 @@ export type FixedFeeComponent = {
   label: string;
   amount: number;
   required: true;
-  timing: "formation";
+  timing: "formation" | "initial-formation-period";
   sourceUrl: string;
   verifiedOn: string;
   officialSourceConfirmed: true;
@@ -87,7 +87,7 @@ export type QuoteResult =
       remainingGovernmentFee: number;
       packagePrice: number;
       total: number;
-      lineItems: Array<{ id: string; label: string; amount: number; sourceUrl: string }>;
+      lineItems: Array<{ id: string; label: string; amount: number; sourceUrl: string; timing: "formation" | "initial-formation-period" }>;
       sources: string[];
       verifiedOn: string;
     }
@@ -186,12 +186,12 @@ export function quoteFormation(
     return { ready: false, reason: validationErrors.join("; "), missingInputs: [], sources: [] };
   }
 
-  const lineItems: Array<{ id: string; label: string; amount: number; sourceUrl: string }> = [];
+  const lineItems: Array<{ id: string; label: string; amount: number; sourceUrl: string; timing: "formation" | "initial-formation-period" }> = [];
   const missingInputs: string[] = [];
 
   for (const component of record.components) {
     if ("amount" in component) {
-      lineItems.push({ id: component.id, label: component.label, amount: component.amount, sourceUrl: component.sourceUrl });
+      lineItems.push({ id: component.id, label: component.label, amount: component.amount, sourceUrl: component.sourceUrl, timing: component.timing });
     } else if ("amountPerUnit" in component) {
       const unitValue = component.units === "members"
         ? inputs.members
@@ -204,7 +204,7 @@ export function quoteFormation(
       }
       const rawAmount = component.amountPerUnit * (unitValue as number);
       const amount = Math.min(component.maximum ?? Number.POSITIVE_INFINITY, Math.max(component.minimum ?? 0, rawAmount));
-      lineItems.push({ id: component.id, label: component.label, amount, sourceUrl: component.sourceUrl });
+      lineItems.push({ id: component.id, label: component.label, amount, sourceUrl: component.sourceUrl, timing: component.timing });
     } else if ("amountByCounty" in component) {
       const county = inputs.county?.trim().toLowerCase();
       const match = county
@@ -214,7 +214,7 @@ export function quoteFormation(
         missingInputs.push("county");
         continue;
       }
-      lineItems.push({ id: component.id, label: component.label, amount: match[1], sourceUrl: component.sourceUrl });
+      lineItems.push({ id: component.id, label: component.label, amount: match[1], sourceUrl: component.sourceUrl, timing: component.timing });
     } else {
       missingInputs.push(component.id);
     }
