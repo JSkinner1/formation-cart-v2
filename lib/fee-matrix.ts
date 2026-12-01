@@ -137,7 +137,7 @@ export function validateFeeRecord(record: StateEntityFeeRecord): string[] {
     if (!component.id || !component.label) errors.push("Fee components need an ID and customer-facing label");
     if (ids.has(component.id)) errors.push(`Duplicate component ID: ${component.id}`);
     ids.add(component.id);
-    if (component.required !== true || component.timing !== "formation") errors.push(`Component ${component.id} is not a mandatory formation charge`);
+    if (component.required !== true || !["formation", "initial-formation-period"].includes(component.timing)) errors.push(`Component ${component.id} is not a mandatory formation charge`);
     if (!validSource(component.sourceUrl) || !validDate(component.verifiedOn) || component.officialSourceConfirmed !== true) errors.push(`Component ${component.id} needs a confirmed official HTTPS source and verification date`);
     if ("amount" in component && (!Number.isFinite(component.amount) || component.amount < 0 || component.amount > MAX_FEE)) errors.push(`Invalid fixed amount for ${component.id}`);
     if ("amountPerUnit" in component) {
