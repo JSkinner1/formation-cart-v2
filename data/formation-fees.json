@@ -15,7 +15,7 @@
     "states": 50,
     "entityTypes": 3,
     "records": 150,
-    "verifiedRecords": 28
+    "verifiedRecords": 25
   },
   "records": [
     {
@@ -493,7 +493,7 @@
       "stateCode": "GA",
       "state": "Georgia",
       "entityType": "LLC",
-      "status": "verified",
+      "status": "incomplete",
       "lastReviewedOn": "2026-11-30",
       "components": [
         {
@@ -507,13 +507,15 @@
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": []
+      "blockers": [
+        "The $110 formation charge is confirmed, but Georgia requires a separately paid initial annual registration ($60 for LLC/profit corporation; $40 for nonprofit corporation) on a different deadline. Quote model must represent this later mandatory charge and timing before this record can be marked complete."
+      ]
     },
     {
       "stateCode": "GA",
       "state": "Georgia",
       "entityType": "Corporation",
-      "status": "verified",
+      "status": "incomplete",
       "lastReviewedOn": "2026-11-30",
       "components": [
         {
@@ -527,13 +529,15 @@
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": []
+      "blockers": [
+        "The $110 formation charge is confirmed, but Georgia requires a separately paid initial annual registration ($60 for LLC/profit corporation; $40 for nonprofit corporation) on a different deadline. Quote model must represent this later mandatory charge and timing before this record can be marked complete."
+      ]
     },
     {
       "stateCode": "GA",
       "state": "Georgia",
       "entityType": "Nonprofit",
-      "status": "verified",
+      "status": "incomplete",
       "lastReviewedOn": "2026-11-30",
       "components": [
         {
@@ -547,7 +551,9 @@
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": []
+      "blockers": [
+        "The $110 formation charge is confirmed, but Georgia requires a separately paid initial annual registration ($60 for LLC/profit corporation; $40 for nonprofit corporation) on a different deadline. Quote model must represent this later mandatory charge and timing before this record can be marked complete."
+      ]
     },
     {
       "stateCode": "HI",
