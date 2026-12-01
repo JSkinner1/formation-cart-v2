@@ -1059,10 +1059,21 @@
       "state": "Michigan",
       "entityType": "Corporation",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of Incorporation filing fee plus minimum authorized-share organization fee (1–60,000 shares)",
+          "amount": 60,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.michigan.gov/lara/bureau-list/cscl/corps/filing-fees/domestic-profit-professional",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Actual mandatory formation fee varies by authorized shares. Minimum $60 applies only for 1–60,000 authorized shares ($10 filing fee plus $50 share fee); collect share count and compute exact fee before quote. Higher share tiers increase the required fee."
       ]
     },
     {
