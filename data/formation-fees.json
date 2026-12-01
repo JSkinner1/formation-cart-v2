@@ -1195,10 +1195,21 @@
       "state": "Maine",
       "entityType": "Nonprofit",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-12-01",
+      "components": [
+        {
+          "id": "filing",
+          "label": "Domestic nonprofit articles filing",
+          "amount": 40,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.maine.gov/sos/corporations-commissions/i-need-a-business-form/nonprofit-corporation-forms",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Confirm any mandatory initial formation-period charges beyond articles; annual report is recurring and excluded."
       ]
     },
     {
