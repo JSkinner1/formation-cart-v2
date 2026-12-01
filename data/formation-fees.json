@@ -15,7 +15,7 @@
     "states": 50,
     "entityTypes": 3,
     "records": 150,
-    "verifiedRecords": 42
+    "verifiedRecords": 45
   },
   "records": [
     {
@@ -1658,34 +1658,61 @@
       "stateCode": "ND",
       "state": "North Dakota",
       "entityType": "LLC",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "North Dakota initial registration/formation filing fee",
+          "amount": 135,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.nd.gov/business/business-services/business-structures/limited-liability-company-llc",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "ND",
       "state": "North Dakota",
       "entityType": "Corporation",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "North Dakota initial registration/formation filing fee",
+          "amount": 100,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.nd.gov/business/business-services/business-structures/corporation",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "ND",
       "state": "North Dakota",
       "entityType": "Nonprofit",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "North Dakota initial registration/formation filing fee",
+          "amount": 40,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.nd.gov/business/nonprofit-services/register-nonprofit/north-dakota-nonprofit",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "OH",
