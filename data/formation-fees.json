@@ -2278,7 +2278,7 @@
       "lastReviewedOn": "2026-12-01",
       "components": [
         {
-          "id": "formation-filing",
+          "id": "articles",
           "label": "Articles of Organization filing fee",
           "amount": 110,
           "required": true,
@@ -2289,7 +2289,7 @@
         }
       ],
       "blockers": [
-        "Confirm full mandatory one-time formation charges and any initial-period requirements before verification."
+        "Fee is confirmed from the official fee table; final verification requires checking the complete one-time mandatory fee list for the entity and ensuring no initial-period extras are required."
       ]
     },
     {
@@ -2300,18 +2300,28 @@
       "lastReviewedOn": "2026-12-01",
       "components": [
         {
-          "id": "formation-filing",
-          "label": "Articles of Incorporation plus mandatory CL-1 initial license fee",
-          "amount": 135,
+          "id": "articles",
+          "label": "Articles of Incorporation filing fee",
+          "amount": 110,
           "required": true,
           "timing": "formation",
           "sourceUrl": "https://businessfilings.sc.gov/BusinessFiling/Home/DownloadForms?pdfCategoryId=1",
           "verifiedOn": "2026-12-01",
           "officialSourceConfirmed": true
+        },
+        {
+          "id": "cl1-initial-license",
+          "label": "Mandatory CL-1 initial license fee",
+          "amount": 25,
+          "required": true,
+          "timing": "initial-formation-period",
+          "sourceUrl": "https://dor.sc.gov/business-income-taxes/corporate/corporate-faqs",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
         }
       ],
       "blockers": [
-        "Confirm full mandatory one-time formation charges and initial license fee treatment; record remains unverified."
+        "Fee components captured; record remains incomplete pending full one-time mandatory charge audit and quote timing validation."
       ]
     },
     {
@@ -2322,7 +2332,7 @@
       "lastReviewedOn": "2026-12-01",
       "components": [
         {
-          "id": "formation-filing",
+          "id": "articles",
           "label": "Nonprofit Articles of Incorporation filing fee",
           "amount": 25,
           "required": true,
@@ -2333,7 +2343,7 @@
         }
       ],
       "blockers": [
-        "Confirm full mandatory one-time charges; political association nonprofits may have additional CL-1 fee."
+        "Political-association nonprofits require an additional $25 CL-1; confirm the customer category is not political association and review full one-time mandatory fees before verification."
       ]
     },
     {
