@@ -1151,10 +1151,21 @@
       "state": "Maine",
       "entityType": "LLC",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "filing",
+          "label": "Domestic LLC formation fee candidate",
+          "amount": 175,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.maine.gov/sos/corporations-commissions/corporations/forming-a-business",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Official source confirmation and full mandatory fee review pending."
       ]
     },
     {
@@ -1162,10 +1173,21 @@
       "state": "Maine",
       "entityType": "Corporation",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "filing",
+          "label": "Domestic corporation articles filing",
+          "amount": 145,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://legislature.maine.gov/statutes/13-c/title13-Csec123.html",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Confirm other mandatory initial reports or filings, if any; recurring annual report excluded."
       ]
     },
     {
@@ -2275,10 +2297,21 @@
       "state": "South Dakota",
       "entityType": "LLC",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "filing",
+          "label": "Domestic LLC articles online fee",
+          "amount": 150,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sdsos.gov/general-information/filing-fees.aspx",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Verify whether optional name reservation or other mandatory one-time requirements apply; fee is online filing amount. Paper channel excluded."
       ]
     },
     {
@@ -2286,10 +2319,21 @@
       "state": "South Dakota",
       "entityType": "Corporation",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "filing",
+          "label": "Domestic business corporation articles online fee",
+          "amount": 150,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sdsos.gov/general-information/filing-fees.aspx",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Verify whether optional name reservation or other mandatory one-time requirements apply; fee is online filing amount. Paper channel excluded."
       ]
     },
     {
@@ -2297,10 +2341,21 @@
       "state": "South Dakota",
       "entityType": "Nonprofit",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "filing",
+          "label": "Domestic nonprofit articles fee",
+          "amount": 30,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sdsos.gov/general-information/filing-fees.aspx",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Verify all mandatory initial requirements and confirm online vs paper fee distinction (paper processing fee exemption)."
       ]
     },
     {
