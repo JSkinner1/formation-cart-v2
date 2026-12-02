@@ -15,7 +15,8 @@
     "states": 50,
     "entityTypes": 3,
     "records": 150,
-    "verifiedRecords": 61
+    "verifiedRecords": 69,
+    "verifiedStates": 25
   },
   "records": [
     {
@@ -823,56 +824,64 @@
       "stateCode": "IL",
       "state": "Illinois",
       "entityType": "LLC",
-      "status": "incomplete",
-      "lastReviewedOn": "2026-11-30",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-01",
       "components": [
         {
-          "id": "base-filing",
-          "label": "Articles of Organization standard filing",
+          "id": "formation-filing",
+          "label": "Domestic LLC Articles of Organization filing fee",
           "amount": 150,
           "required": true,
           "timing": "formation",
           "sourceUrl": "https://www.ilsos.gov/departments/business-services/organization/llc-instructions.html",
-          "verifiedOn": "2026-11-30",
+          "verifiedOn": "2026-12-01",
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "Mandatory charges beyond filing fee and payment processor fee policy require assessment; processor surcharge excluded if optional/variable."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "IL",
       "state": "Illinois",
       "entityType": "Corporation",
       "status": "incomplete",
-      "lastReviewedOn": "2026-11-30",
+      "lastReviewedOn": "2026-12-01",
       "components": [
         {
           "id": "base-filing",
-          "label": "Articles of Incorporation standard filing",
+          "label": "Domestic business corporation Articles of Incorporation filing fee",
           "amount": 150,
           "required": true,
           "timing": "formation",
           "sourceUrl": "https://www.ilsos.gov/departments/business-services/incorporation/corp-instructions.html",
-          "verifiedOn": "2026-11-30",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "initial-franchise-tax",
+          "label": "Initial franchise tax: $1.50 per $1,000 of Illinois paid-in capital, subject to statutory exemption; $25 minimum when tax is due",
+          "amount": 25,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.ilsos.gov/content/dam/publications/pdf_publications/bca210.pdf",
+          "verifiedOn": "2026-12-01",
           "officialSourceConfirmed": true
         }
       ],
       "blockers": [
-        "Mandatory charges beyond standard filing fee and nonprofit-specific initial requirements need confirmation."
+        "Final franchise tax depends on paid-in capital represented in Illinois and the applicable exemption; collect capitalization inputs and calculate before quote. Current form states a $25 minimum tax when due and a $150 minimum combined total."
       ]
     },
     {
       "stateCode": "IL",
       "state": "Illinois",
       "entityType": "Nonprofit",
-      "status": "incomplete",
+      "status": "verified",
       "lastReviewedOn": "2026-12-01",
       "components": [
         {
-          "id": "base-filing",
-          "label": "Domestic not-for-profit Articles of Incorporation filing fee",
+          "id": "formation-filing",
+          "label": "Domestic not-for-profit Articles of Incorporation filing fee (routine 10-business-day service)",
           "amount": 50,
           "required": true,
           "timing": "formation",
@@ -881,9 +890,7 @@
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "Base filing fee confirmed at $50; complete review of any mandatory formation-period requirements before quote verification."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "IN",
@@ -1142,7 +1149,7 @@
       "components": [
         {
           "id": "base-filing",
-          "label": "Domestic LLC Articles of Organization fee listed on current Secretary of State fee schedule",
+          "label": "Domestic LLC Articles of Organization filing fee per current Secretary of State schedule",
           "amount": 125,
           "required": true,
           "timing": "formation",
@@ -1152,7 +1159,7 @@
         },
         {
           "id": "conditional-supplemental-report",
-          "label": "Supplemental Initial Report, only if first managers or members are not listed on the required Initial Report",
+          "label": "Supplemental Initial Report only when first managers or members are not included in the mandatory Initial Report",
           "amount": 30,
           "required": false,
           "timing": "formation",
@@ -1162,7 +1169,7 @@
         }
       ],
       "blockers": [
-        "Current fee schedule lists Articles of Organization at $125 and Supplemental Initial Report at $30; Form 365 (rev. 01/25) says an Initial Report is mandatory and describes a $100 filing fee, with a supplemental report only if first managers/members are omitted. Reconcile current payable fee treatment before quote completion; do not automatically add the conditional $30."
+        "Mandatory Initial Report (Form 973) and registered-agent affidavit must accompany Articles. Supplemental Initial Report is conditional, not universal: required if no first managers or members have been selected and listed. Current schedule and R.S. 49:222 list $125 Articles fee, while SS365/SS973 PDF instructions still refer to $100; confirm the current geauxBIZ payable amount and whether the older form fee text is stale before verification."
       ]
     },
     {
@@ -1184,7 +1191,7 @@
         }
       ],
       "blockers": [
-        "Current fee schedule lists Articles of Incorporation at $95 and separately lists Disclosure of Ownership at $20; Form 399 (rev. 01/24) states a $75 filing fee. Determine whether the $20 disclosure is mandatory for every domestic corporation and reconcile current base fee before quote completion."
+        "Current Secretary of State schedule and R.S. 49:222 confirm $95 Articles fee. The separate $20 Disclosure of Ownership (Form 320) applies when an existing corporation intends to contract with the state, with stated exceptions; it is not a universal formation requirement. Verify any other entity-specific mandatory initial filing before completion."
       ]
     },
     {
@@ -1206,74 +1213,68 @@
         }
       ],
       "blockers": [
-        "Current fee schedule lists nonprofit Articles of Incorporation at $95; Form 395 (rev. 01/24) states a $75 filing fee and requires a certified copy and certificate to be filed with the parish recorder within 30 days. Reconcile current base fee and mandatory parish recording fee before quote completion."
+        "Current Form 395 (rev. 10/26) confirms $95 state filing fee, but its instructions also require a certified copy of the Articles and Certificate of Incorporation to be filed with the parish recorder of mortgages within 30 days. Parish recording cost is variable and must be obtained for the registered-office parish before a complete quote; the same form's back-page instructions still refer to $75, so confirm current payable treatment."
       ]
     },
     {
       "stateCode": "ME",
       "state": "Maine",
       "entityType": "LLC",
-      "status": "incomplete",
-      "lastReviewedOn": "2026-11-30",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-01",
       "components": [
         {
-          "id": "filing",
-          "label": "Domestic LLC formation fee candidate",
+          "id": "formation-filing",
+          "label": "Domestic LLC Certificate of Formation filing fee",
           "amount": 175,
           "required": true,
           "timing": "formation",
-          "sourceUrl": "https://www.maine.gov/sos/corporations-commissions/corporations/forming-a-business",
-          "verifiedOn": "2026-11-30",
+          "sourceUrl": "https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/mllc6.pdf",
+          "verifiedOn": "2026-12-01",
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "Official source confirmation and full mandatory fee review pending."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "ME",
       "state": "Maine",
       "entityType": "Corporation",
-      "status": "incomplete",
-      "lastReviewedOn": "2026-11-30",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-01",
       "components": [
         {
-          "id": "filing",
-          "label": "Domestic corporation articles filing",
+          "id": "formation-filing",
+          "label": "Domestic business corporation Articles of Incorporation filing fee",
           "amount": 145,
           "required": true,
           "timing": "formation",
           "sourceUrl": "https://legislature.maine.gov/statutes/13-c/title13-Csec123.html",
-          "verifiedOn": "2026-11-30",
+          "verifiedOn": "2026-12-01",
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "Confirm other mandatory initial reports or filings, if any; recurring annual report excluded."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "ME",
       "state": "Maine",
       "entityType": "Nonprofit",
-      "status": "incomplete",
+      "status": "verified",
       "lastReviewedOn": "2026-12-01",
       "components": [
         {
-          "id": "filing",
-          "label": "Domestic nonprofit articles filing",
+          "id": "formation-filing",
+          "label": "Domestic nonprofit corporation Articles of Incorporation filing fee",
           "amount": 40,
           "required": true,
           "timing": "formation",
-          "sourceUrl": "https://www.maine.gov/sos/corporations-commissions/i-need-a-business-form/nonprofit-corporation-forms",
+          "sourceUrl": "https://www.legislature.maine.gov/statutes/13-B/title13-Bsec1401.html",
           "verifiedOn": "2026-12-01",
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "Articles filing fee of $40 is confirmed by 13-B M.R.S. §1401; complete review of any mandatory formation-period charges before quote verification."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "MD",
@@ -2446,67 +2447,61 @@
       "stateCode": "SD",
       "state": "South Dakota",
       "entityType": "LLC",
-      "status": "incomplete",
-      "lastReviewedOn": "2026-11-30",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-01",
       "components": [
         {
-          "id": "filing",
-          "label": "Domestic LLC articles online fee",
+          "id": "formation-filing",
+          "label": "Domestic LLC Articles of Organization online filing fee (paper $165 includes $15 paper fee)",
           "amount": 150,
           "required": true,
           "timing": "formation",
-          "sourceUrl": "https://sdsos.gov/general-information/filing-fees.aspx",
-          "verifiedOn": "2026-11-30",
+          "sourceUrl": "https://www.sdsos.gov/general-information/filing-fees.aspx",
+          "verifiedOn": "2026-12-01",
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "Verify whether optional name reservation or other mandatory one-time requirements apply; fee is online filing amount. Paper channel excluded."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "SD",
       "state": "South Dakota",
       "entityType": "Corporation",
-      "status": "incomplete",
-      "lastReviewedOn": "2026-11-30",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-01",
       "components": [
         {
-          "id": "filing",
-          "label": "Domestic business corporation articles online fee",
+          "id": "formation-filing",
+          "label": "Domestic business corporation Articles of Incorporation online filing fee (paper $165 includes $15 paper fee)",
           "amount": 150,
           "required": true,
           "timing": "formation",
-          "sourceUrl": "https://sdsos.gov/general-information/filing-fees.aspx",
-          "verifiedOn": "2026-11-30",
+          "sourceUrl": "https://www.sdsos.gov/general-information/filing-fees.aspx",
+          "verifiedOn": "2026-12-01",
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "Verify whether optional name reservation or other mandatory one-time requirements apply; fee is online filing amount. Paper channel excluded."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "SD",
       "state": "South Dakota",
       "entityType": "Nonprofit",
-      "status": "incomplete",
-      "lastReviewedOn": "2026-11-30",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-01",
       "components": [
         {
-          "id": "filing",
-          "label": "Domestic nonprofit articles fee",
+          "id": "formation-filing",
+          "label": "Domestic nonprofit corporation Articles of Incorporation filing fee",
           "amount": 30,
           "required": true,
           "timing": "formation",
-          "sourceUrl": "https://sdsos.gov/general-information/filing-fees.aspx",
-          "verifiedOn": "2026-11-30",
+          "sourceUrl": "https://www.sdsos.gov/general-information/filing-fees.aspx",
+          "verifiedOn": "2026-12-01",
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "Verify all mandatory initial requirements and confirm online vs paper fee distinction (paper processing fee exemption)."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "TN",
