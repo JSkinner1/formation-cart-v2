@@ -570,21 +570,21 @@
       "state": "Delaware",
       "entityType": "Corporation",
       "status": "incomplete",
-      "lastReviewedOn": "2026-11-30",
+      "lastReviewedOn": "2026-12-02",
       "components": [
         {
           "id": "formation-filing",
-          "label": "Domestic corporation incorporation filing fee (August 2026 schedule)",
+          "label": "Domestic stock corporation incorporation filing fee (one-page base; varies with stock)",
           "amount": 109,
           "required": true,
           "timing": "formation",
           "sourceUrl": "https://corpfiles.delaware.gov/Fee_Schedule/AugustFee2026.pdf",
-          "verifiedOn": "2026-11-30",
+          "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         }
       ],
       "blockers": [
-        "Share-based minimum filing fee and mandatory additional charges need full formula review."
+        "The August 1, 2026 Delaware fee schedule lists $109 as the one-page base incorporation filing fee, but expressly states that the fee varies based on stock. The fee includes filing, receiving/indexing, data entry, municipality and county recording charges for a one-page document; add $9 for each additional page. Use the Division's stock-with-par-value or no-par-value calculator and authorized stock terms to calculate the exact total. Keep incomplete until the appropriate calculator result is validated."
       ]
     },
     {
@@ -592,21 +592,21 @@
       "state": "Delaware",
       "entityType": "Nonprofit",
       "status": "incomplete",
-      "lastReviewedOn": "2026-11-30",
+      "lastReviewedOn": "2026-12-02",
       "components": [
         {
           "id": "formation-filing",
-          "label": "Domestic exempt corporation incorporation filing fee",
+          "label": "Domestic exempt corporation incorporation fee (schedule states $109 base; exempt fee may vary)",
           "amount": 109,
           "required": true,
           "timing": "formation",
           "sourceUrl": "https://corpfiles.delaware.gov/Fee_Schedule/AugustFee2026.pdf",
-          "verifiedOn": "2026-11-30",
+          "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         }
       ],
       "blockers": [
-        "Confirm nonprofit eligibility and all mandatory one-time charges; recurring obligations excluded."
+        "The Delaware fee schedule states that, except for Certificates of Incorporation, filing fees for exempt corporations vary and the Division should be contacted for the applicable fee. Confirm that the intended nonprofit qualifies as an exempt corporation and obtain the current fee directly from the Division before quoting. Additional county recording charges may apply for documents longer than one page."
       ]
     },
     {
