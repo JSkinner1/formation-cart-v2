@@ -3149,10 +3149,21 @@
       "state": "West Virginia",
       "entityType": "LLC",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of organization",
+          "amount": 100,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.wv.gov/register-new-wv-business",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Before revenue-generating business activity, a West Virginia Business Registration Certificate is required; the $30 registration tax may apply, subject to statutory exceptions. Confirm whether the business activity qualifies for an exception. Online SOS filing adds $1, while paper filing avoids that optional channel fee."
       ]
     },
     {
@@ -3160,10 +3171,21 @@
       "state": "West Virginia",
       "entityType": "Corporation",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of incorporation (for-profit)",
+          "amount": 100,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.wv.gov/register-new-wv-business",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Before revenue-generating business activity, a West Virginia Business Registration Certificate is required; the $30 registration tax may apply, subject to statutory exceptions. Confirm whether the business activity qualifies for an exception. Online SOS filing adds $1, while paper filing avoids that optional channel fee."
       ]
     },
     {
@@ -3171,10 +3193,21 @@
       "state": "West Virginia",
       "entityType": "Nonprofit",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of incorporation (nonprofit)",
+          "amount": 25,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.wv.gov/register-new-wv-business",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Before revenue-generating business activity, a West Virginia Business Registration Certificate may be required. The $30 registration tax is waived only for qualifying 501 organizations (determination letter required); other exceptions apply. Confirm the organization's exemption status. Online SOS filing adds $1, while paper filing avoids that optional channel fee."
       ]
     },
     {
