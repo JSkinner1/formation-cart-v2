@@ -1218,14 +1218,17 @@
         },
         {
           "id": "initial-franchise-tax",
-          "label": "Initial franchise tax on paid-in capital represented in Illinois (manual calculation using company allocation data)",
+          "label": "Initial franchise tax on paid-in capital represented in Illinois (calculated from company allocation inputs)",
+          "calculation": "illinois-initial-franchise-tax",
+          "rate": 0.0015,
+          "exemption": 10000,
+          "minimum": 25,
           "required": true,
           "timing": "formation",
-          "resolution": "manual_quote",
-          "explanation": "The Articles of Incorporation serve as the corporation's first report of issuance of shares. The initial tax basis is paid-in capital represented in Illinois, computed using the statutory allocation factor: (Illinois property value + gross business transacted at or from Illinois places of business) divided by (value of all property + gross business everywhere). Apply the statutory rate of $1.50 per $1,000 (0.15%); for filings on or after January 1, 2025, the first $10,000 of tax liability is exempt. The minimum initial tax is $25 when tax remains due. The Secretary of State's BCA 2.10 form PDF currently available on its publications site is an older July 2021 revision and still displays the $1,000 exemption; the current statute controls the $10,000 exemption. A final amount still requires the corporation's paid-in capital, property values, and gross business figures.",
-          "sourceUrl": "https://ilga.gov/legislation/ILCS/details?ActID=2273&ActName=Business+Corporation+Act+of+1983.&ChapAct=805+ILCS+5%2F&Chapter=BUSINESS+ORGANIZATIONS&ChapterID=65&MajorTopic=BUSINESS+AND+EMPLOYMENT&Print=True&SeqEnd=21400000&SeqStart=19200000",
+          "sourceUrl": "https://www.ilga.gov/legislation/ilcs/fulltext?DocName=080500050K15.35",
           "verifiedOn": "2026-12-02",
-          "officialSourceConfirmed": true
+          "officialSourceConfirmed": true,
+          "explanation": "Calculated as paid-in capital multiplied by the Illinois allocation factor: (Illinois property + gross business transacted at/from Illinois locations) ÷ (all property + gross business everywhere). Apply 0.15%; the first $10,000 of franchise-tax liability is exempt for filings on/after January 1, 2025. If any tax remains after the exemption, the initial minimum is $25. See 805 ILCS 5/15.35 and 15.40."
         }
       ],
       "blockers": [
