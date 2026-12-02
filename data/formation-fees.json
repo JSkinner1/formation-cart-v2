@@ -15,7 +15,7 @@
     "states": 50,
     "entityTypes": 3,
     "records": 150,
-    "verifiedRecords": 121,
+    "verifiedRecords": 122,
     "verifiedStates": 42
   },
   "records": [
@@ -2231,23 +2231,34 @@
       "stateCode": "NM",
       "state": "New Mexico",
       "entityType": "Corporation",
-      "status": "incomplete",
+      "status": "verified",
       "lastReviewedOn": "2026-12-02",
       "components": [
         {
-          "id": "formation-filing",
-          "label": "Domestic profit corporation Articles of Incorporation filing fee (share-based; $100 minimum, $1,000 maximum)",
-          "amount": 100,
+          "id": "authorized-share-filing-fee",
+          "label": "Domestic profit corporation filing fee ($100 through 100,000 authorized shares; $1 per additional 1,000 shares or fraction; $1,000 maximum)",
+          "units": "authorized_shares",
+          "brackets": [
+            {
+              "upTo": 100000,
+              "amount": 100
+            },
+            {
+              "upTo": null,
+              "amount": 100,
+              "stepUnits": 1000,
+              "stepAmount": 1
+            }
+          ],
+          "maximumAmount": 1000,
           "required": true,
           "timing": "formation",
-          "sourceUrl": "https://law.justia.com/codes/new-mexico/chapter-53/article-2/section-53-2-1/",
+          "sourceUrl": "https://www.sos.nm.gov/business-services/statutes-governing-business-in-nm/",
           "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "New Mexico charges $1 for each 1,000 authorized shares, with a $100 minimum and $1,000 maximum. The total is $100 for up to 100,000 shares and increases by $1 per additional 1,000 shares (rounded up), capped at $1,000. Authorized share count is needed to calculate the exact filing fee; keep the quote incomplete until that input is known."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "NM",
