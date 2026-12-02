@@ -15,7 +15,7 @@
     "states": 50,
     "entityTypes": 3,
     "records": 150,
-    "verifiedRecords": 119,
+    "verifiedRecords": 121,
     "verifiedStates": 42
   },
   "records": [
@@ -1777,45 +1777,53 @@
       "stateCode": "MO",
       "state": "Missouri",
       "entityType": "Corporation",
-      "status": "incomplete",
-      "lastReviewedOn": "2026-12-01",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
       "components": [
         {
-          "id": "base-filing",
-          "label": "Minimum incorporation fee for up to $30,000 authorized capital including certificate and technology charges",
-          "amount": 58,
+          "id": "authorized-capital-incorporation-fee",
+          "label": "Missouri domestic corporation incorporation fee ($58 through $30,000 authorized capital, then $5 per additional $10,000 or fraction; includes certificate and technology charges)",
+          "units": "authorized_capital",
+          "brackets": [
+            {
+              "upTo": 30000,
+              "amount": 58
+            },
+            {
+              "upTo": null,
+              "amount": 58,
+              "stepUnits": 10000,
+              "stepAmount": 5
+            }
+          ],
           "required": true,
           "timing": "formation",
           "sourceUrl": "https://www.sos.mo.gov/business/startBusiness",
-          "verifiedOn": "2026-12-01",
+          "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "$58 minimum applies only through $30,000 authorized shares and includes the $3 certificate and $5 technology charges; above that threshold the fee increases by $5 per additional $10,000 (or fraction). Exact authorized-share amount is required for a final quote."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "MO",
       "state": "Missouri",
       "entityType": "Nonprofit",
-      "status": "incomplete",
-      "lastReviewedOn": "2026-12-01",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
       "components": [
         {
           "id": "formation-filing",
-          "label": "Nonprofit incorporation filing fee",
+          "label": "Nonprofit corporation incorporation filing fee",
           "amount": 25,
           "required": true,
           "timing": "formation",
           "sourceUrl": "https://www.sos.mo.gov/CMSImages/Business/fees.pdf",
-          "verifiedOn": "2026-12-01",
+          "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "Confirm full one-time mandatory charges and filing channel before verification."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "MT",
