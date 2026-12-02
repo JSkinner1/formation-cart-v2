@@ -306,7 +306,7 @@ export function quoteFormation(
       required = !["Maricopa", "Pima"].includes((inputs.county ?? "").trim());
     }
     if (!required) continue;
-    const value = field.type === "county" || field.type === "parish" ? inputs.county : details[field.id];
+    const value = field.type === "county" || field.type === "parish" ? (details[field.id] ?? inputs.county) : details[field.id];
     if (value === undefined || value === null || value === "") { missingInputs.push(field.id); continue; }
     if (field.type === "enum" && !field.options?.includes(String(value))) missingInputs.push(field.id);
     else if (field.type === "currency" && (typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > MAX_FEE)) missingInputs.push(field.id);
