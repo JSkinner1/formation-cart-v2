@@ -289,8 +289,8 @@ export function quoteFormation(
         continue;
       }
       const count = shares as number;
-      let lower = 0;
-      let previousThreshold = 0;\n      const bracket = component.brackets.find(item => { const matches = item.upTo === null || count <= item.upTo; if (!matches && item.upTo !== null) previousThreshold = item.upTo; return matches; });
+      let previousThreshold = 0;
+      const bracket = component.brackets.find(item => { const matches = item.upTo === null || count <= item.upTo; if (!matches && item.upTo !== null) previousThreshold = item.upTo; return matches; });
       if (!bracket) {
         missingInputs.push(component.id);
         continue;
