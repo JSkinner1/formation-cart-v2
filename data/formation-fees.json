@@ -15,7 +15,7 @@
     "states": 50,
     "entityTypes": 3,
     "records": 150,
-    "verifiedRecords": 137,
+    "verifiedRecords": 138,
     "verifiedStates": 48
   },
   "records": [
@@ -1267,33 +1267,33 @@
       "stateCode": "LA",
       "state": "Louisiana",
       "entityType": "LLC",
-      "status": "incomplete",
-      "lastReviewedOn": "2026-12-01",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
       "components": [
         {
-          "id": "base-filing",
-          "label": "Domestic LLC Articles of Organization filing fee per current Secretary of State schedule",
+          "id": "articles-and-initial-report",
+          "label": "Louisiana domestic LLC Articles of Organization and mandatory Initial Report filing fee",
           "amount": 125,
           "required": true,
           "timing": "formation",
           "sourceUrl": "https://www.sos.la.gov/business-services/forms-fee-schedule",
-          "verifiedOn": "2026-12-01",
+          "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         },
         {
-          "id": "conditional-supplemental-report",
-          "label": "Supplemental Initial Report only when first managers or members are not included in the mandatory Initial Report",
+          "id": "supplemental-initial-report",
+          "label": "Louisiana LLC Supplemental Initial Report fee when first managers or members are not identified on the Initial Report",
           "amount": 30,
-          "required": false,
-          "timing": "formation",
-          "sourceUrl": "https://www.sos.la.gov/business-services/forms-fee-schedule",
-          "verifiedOn": "2026-12-01",
+          "conditionInput": "laSupplementalInitialReportRequired",
+          "conditionValue": true,
+          "required": true,
+          "timing": "initial-formation-period",
+          "sourceUrl": "https://legis.la.gov/Legis/Law.aspx?d=103670",
+          "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "Mandatory Initial Report (Form 973) and registered-agent affidavit must accompany Articles. Supplemental Initial Report is conditional, not universal: required if no first managers or members have been selected and listed. Current schedule and R.S. 49:222 list $125 Articles fee, while SS365/SS973 PDF instructions still refer to $100; confirm the current geauxBIZ payable amount and whether the older form fee text is stale before verification."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "LA",
