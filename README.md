@@ -70,7 +70,7 @@ Provisional estimates do not change the record's verification status and cannot 
 - Arizona LLC: statutory-agent county and, outside Maricopa/Pima, actual newspaper quote.
 - Arizona corporation and nonprofit: ACC approval-letter notice route and any resulting newspaper quote.
 - Delaware corporation: stock-specific official new-company calculator output and certificate page count.
-- Illinois corporation: company-specific initial franchise tax based on paid-in capital and Illinois allocation data.
+- Illinois corporation: calculated initial franchise tax using paid-in capital, Illinois property, total property, Illinois gross business, and total gross business; the first $10,000 of tax liability is exempt for filings on/after Jan. 1, 2025.
 - Louisiana corporation and nonprofit: registered-office parish recording charge; nonprofit fee schedule/form discrepancy also needs confirmation before filing.
 - New York LLC: county-designated weekly and daily newspaper charges for six weeks.
 - Pennsylvania corporation and nonprofit: county publication charges and whether a designated legal journal / single-newspaper exception applies.
@@ -98,9 +98,14 @@ The following ranges were supplied as budgeting context for the ten incomplete r
 Official cross-checks:
 - [Arizona LLC publication statute, A.R.S. §29-3201](https://www.azleg.gov/ars/29/03201.htm); [Arizona corporation publication/database statute, A.R.S. §10-3203](https://www.azleg.gov/ars/10/03203.htm); [Arizona nonprofit incorporation statute](https://www.azleg.gov/ars/10/03203.htm).
 - [Delaware annual franchise tax method](https://corp.delaware.gov/frtaxcalc/) (annual tax, not formation filing fee).
-- [Illinois Business Corporation Act, 805 ILCS 5/15.35](https://www.ilga.gov/legislation/ilcs/fulltext?DocName=080500050K15.35).
+- [Illinois Business Corporation Act, 805 ILCS 5/15.35](https://www.ilga.gov/legislation/ilcs/fulltext?DocName=080500050K15.35) (rate/exemption) and [§15.40](https://www.ilga.gov/legislation/ilcs/fulltext?DocName=080500050K15.40) (Illinois allocation basis).
 - [Louisiana R.S. 12:205](https://legis.la.gov/Legis/Law.aspx?d=76391); [Louisiana current SOS fee schedule](https://www.sos.la.gov/business-services/forms-fee-schedule); [Louisiana nonprofit Articles Form 395 instructions](https://www.sos.la.gov/BusinessServices/PublishedDocuments/395ArticlesofIncorporationLouisianaNonProfit.pdf).
 - [New York LLC Law §206](https://www.nysenate.gov/legislation/laws/LLC/206); [New York DOS publication instructions](https://dos.ny.gov/forming-limited-liability-company-new-york).
 - [Pennsylvania nonprofit publication guidance](https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations); [Pennsylvania Title 15](https://www.palegis.us/statutes/consolidated/view-statute?chpt=1&div=0&iFrame=true&ttl=15&txtType=HTM).
 
 These notes are deliberately informational only. The data register remains 140 verified / 10 incomplete until each remaining mandatory charge has been resolved from authoritative inputs.
+
+
+### Provisional quote input handling
+
+The formation page now renders each record's structured required inputs (including conditional county/parish and publication fields) and passes them to server-side validation. County newspaper quotes for New York and Pennsylvania, Arizona publication quotes, Louisiana parish recording quotes, and Delaware's official calculator result are mapped into their corresponding provisional line items. Illinois initial franchise tax is calculated from the five company allocation inputs using the statutory rate and exemption. These provisional totals remain non-cartable until every record is fully verified; no live order or payment is initiated by this workflow.
