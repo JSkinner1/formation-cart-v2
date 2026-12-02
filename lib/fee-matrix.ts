@@ -22,7 +22,7 @@ export type ConditionalFixedFeeComponent = {
   id: string;
   label: string;
   amount: number;
-  conditionInput: "politicalAssociation" | "wvBusinessRegistrationFeeApplies" | "md501TaxExempt", "laSupplementalInitialReportRequired";
+  conditionInput: "politicalAssociation" | "wvBusinessRegistrationFeeApplies" | "md501TaxExempt" | "laSupplementalInitialReportRequired" | "tnCountyDataProcessingFeeApplies";
   conditionValue: boolean;
   required: true;
   timing: "formation" | "initial-formation-period";
@@ -74,7 +74,7 @@ export type TieredFeeComponent = {
 export type BracketedFeeComponent = {
   id: string;
   label: string;
-  units: "authorized_shares" | "authorized_capital";
+  units: "authorized_shares" | "authorized_capital" | "document_pages";
   brackets: Array<{ upTo: number | null; amount: number; stepUnits?: number; stepAmount?: number; stepFrom?: number }>;
   maximumAmount?: number;
   required: true;
@@ -124,6 +124,8 @@ export type QuoteInputs = {
   wvBusinessRegistrationFeeApplies?: boolean;
   md501TaxExempt?: boolean;
   laSupplementalInitialReportRequired?: boolean;
+  tnCountyDataProcessingFeeApplies?: boolean;
+  documentPages?: number;
 };
 
 export type QuoteResult =
@@ -186,7 +188,7 @@ export function validateFeeRecord(record: StateEntityFeeRecord): string[] {
     ids.add(component.id);
     if (component.required !== true || !["formation", "initial-formation-period"].includes(component.timing)) errors.push(`Component ${component.id} is not a mandatory formation charge`);
     if (!validSource(component.sourceUrl) || !validDate(component.verifiedOn) || component.officialSourceConfirmed !== true) errors.push(`Component ${component.id} needs a confirmed official HTTPS source and verification date`);
-    if ("conditionInput" in component && (!["politicalAssociation", "wvBusinessRegistrationFeeApplies", "md501TaxExempt", "laSupplementalInitialReportRequired"].includes(component.conditionInput) || typeof component.conditionValue !== "boolean")) errors.push(`Invalid condition for ${component.id}`);
+    if ("conditionInput" in component && (!["politicalAssociation", "wvBusinessRegistrationFeeApplies", "md501TaxExempt", "laSupplementalInitialReportRequired", "tnCountyDataProcessingFeeApplies"].includes(component.conditionInput) || typeof component.conditionValue !== "boolean")) errors.push(`Invalid condition for ${component.id}`);
     if ("amount" in component && (!Number.isFinite(component.amount) || component.amount < 0 || component.amount > MAX_FEE)) errors.push(`Invalid fixed amount for ${component.id}`);
     if ("amountPerUnit" in component) {
       if (!Number.isFinite(component.amountPerUnit) || component.amountPerUnit < 0 || component.amountPerUnit > MAX_FEE) errors.push(`Invalid unit amount for ${component.id}`);
@@ -217,7 +219,7 @@ export function validateFeeRecord(record: StateEntityFeeRecord): string[] {
       if (component.minimumAmount !== undefined && component.maximumAmount !== undefined && component.minimumAmount > component.maximumAmount) errors.push(`Minimum amount exceeds maximum amount for ${component.id}`);
     }
     if ("brackets" in component) {
-      if (!["authorized_shares", "authorized_capital"].includes(component.units) || !Array.isArray(component.brackets) || component.brackets.length === 0) errors.push(`Invalid share brackets for ${component.id}`);
+      if (!["authorized_shares", "authorized_capital", "document_pages"].includes(component.units) || !Array.isArray(component.brackets) || component.brackets.length === 0) errors.push(`Invalid share brackets for ${component.id}`);
       let previous = 0;
       for (let i = 0; i < (component.brackets ?? []).length; i++) {
         const bracket = component.brackets[i];
@@ -242,17 +244,19 @@ export function validateFeeRecord(record: StateEntityFeeRecord): string[] {
 export function validateQuoteInputs(value: unknown): string[] {
   if (value === null || typeof value !== "object" || Array.isArray(value)) return ["Quote inputs must be an object"];
   const inputs = value as Record<string, unknown>;
-  const allowed = new Set(["members", "authorizedShares", "authorizedCapital", "county", "politicalAssociation", "wvBusinessRegistrationFeeApplies", "md501TaxExempt", "laSupplementalInitialReportRequired"]);
+  const allowed = new Set(["members", "authorizedShares", "authorizedCapital", "county", "politicalAssociation", "wvBusinessRegistrationFeeApplies", "md501TaxExempt", "laSupplementalInitialReportRequired", "tnCountyDataProcessingFeeApplies", "documentPages"]);
   const errors: string[] = [];
   for (const key of Object.keys(inputs)) if (!allowed.has(key)) errors.push(`Unexpected input: ${key}`);
   for (const key of ["members", "authorizedShares"]) {
     const v = inputs[key];
     if (v !== undefined && (!Number.isInteger(v) || (v as number) < 1 || (v as number) > MAX_UNITS)) errors.push(`Invalid ${key} value`);
   }
+  const pages = inputs.documentPages;
+  if (pages !== undefined && (!Number.isInteger(pages) || (pages as number) < 1 || (pages as number) > MAX_UNITS)) errors.push("Invalid documentPages value");
   const capital = inputs.authorizedCapital;
   if (capital !== undefined && (!Number.isFinite(capital) || (capital as number) < 1 || (capital as number) > MAX_UNITS)) errors.push("Invalid authorizedCapital value");
   if (inputs.county !== undefined && (typeof inputs.county !== "string" || inputs.county.trim().length > 100)) errors.push("Invalid county value");
-  for (const key of ["politicalAssociation", "wvBusinessRegistrationFeeApplies", "md501TaxExempt", "laSupplementalInitialReportRequired"]) {
+  for (const key of ["politicalAssociation", "wvBusinessRegistrationFeeApplies", "md501TaxExempt", "laSupplementalInitialReportRequired", "tnCountyDataProcessingFeeApplies"]) {
     if (inputs[key] !== undefined && typeof inputs[key] !== "boolean") errors.push(`Invalid ${key} value`);
   }
   return errors;
@@ -325,8 +329,8 @@ export function quoteFormation(
       amount = Math.min(component.maximumAmount ?? Number.POSITIVE_INFINITY, amount);
       lineItems.push({ id: component.id, label: component.label, amount: Number(amount.toFixed(2)), sourceUrl: component.sourceUrl, timing: component.timing });
     } else if ("brackets" in component) {
-      const unitValue = component.units === "authorized_shares" ? inputs.authorizedShares : inputs.authorizedCapital;
-      const validUnitValue = component.units === "authorized_shares" ? Number.isInteger(unitValue) : Number.isFinite(unitValue);
+      const unitValue = component.units === "authorized_shares" ? inputs.authorizedShares : component.units === "document_pages" ? inputs.documentPages : inputs.authorizedCapital;
+      const validUnitValue = component.units === "authorized_shares" || component.units === "document_pages" ? Number.isInteger(unitValue) : Number.isFinite(unitValue);
       if (!validUnitValue || (unitValue as number) < 1) {
         missingInputs.push(component.units);
         continue;
