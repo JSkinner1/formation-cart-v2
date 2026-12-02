@@ -20,7 +20,7 @@ Included scope: mandatory one-time formation charges, including filing-time taxe
 
 ## Remaining quote blockers (10 records)
 
-These ten records have their mandatory state filing components and governing rules identified, but cannot produce a defensible all-in amount without the case-specific inputs below. They remain excluded from quote/cart eligibility; do not substitute zero or a statewide average for a publisher/recorder quote.
+These ten records have their mandatory state filing components and governing rules identified, but cannot produce a defensible all-in amount without the case-specific inputs below. They remain excluded from quote/cart eligibility; do not substitute zero or a statewide average for a publisher/recorder quote. The JSON records now carry structured `requiredInputs` definitions (input IDs, types, conditional requirements, and reasons) for all ten blockers so a form or quote workflow can collect the exact missing data rather than relying on free-text notes.
 
 | Record | Required input to finish the amount |
 |---|---|
