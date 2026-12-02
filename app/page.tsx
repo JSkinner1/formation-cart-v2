@@ -33,7 +33,7 @@ export default function Home() {
   const [result, setResult] = useState<Record<string, unknown> | null>(null);
 
   useEffect(() => {
-    setQuoteInputs(value => ({ ...value, politicalAssociation: "", wvBusinessRegistrationFeeApplies: "", md501TaxExempt: "", laSupplementalInitialReportRequired: "", tnCountyDataProcessingFeeApplies: "" }));
+    setQuoteInputs(value => ({ ...value, politicalAssociation: "", wvBusinessRegistrationFeeApplies: "", md501TaxExempt: "", laSupplementalInitialReportRequired: "", tnCountyDataProcessingFeeApplies: "", documentPages: "" }));
   }, [stateCode, entityType]);
 
   useEffect(() => {
