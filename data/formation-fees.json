@@ -15,7 +15,7 @@
     "states": 50,
     "entityTypes": 3,
     "records": 150,
-    "verifiedRecords": 110,
+    "verifiedRecords": 111,
     "verifiedStates": 42
   },
   "records": [
@@ -1221,7 +1221,7 @@
       "stateCode": "KY",
       "state": "Kentucky",
       "entityType": "Corporation",
-      "status": "incomplete",
+      "status": "verified",
       "lastReviewedOn": "2026-12-02",
       "components": [
         {
@@ -1233,10 +1233,32 @@
           "sourceUrl": "https://www.sos.ky.gov/bus/Business-Filings/Pages/Fees.aspx",
           "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
+        },
+        {
+          "id": "corporate-organization-tax",
+          "label": "Corporate organization tax based on authorized shares",
+          "units": "authorized_shares",
+          "tiers": [
+            {
+              "upTo": 20000,
+              "amountPerUnit": 0.01
+            },
+            {
+              "upTo": 200000,
+              "amountPerUnit": 0.005
+            },
+            {
+              "upTo": null,
+              "amountPerUnit": 0.002
+            }
+          ],
+          "minimumAmount": 10,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.ky.gov/bus/Business-Filings/Pages/Fees.aspx",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
         }
-      ],
-      "blockers": [
-        "Kentucky requires a separate corporate organization tax based on authorized shares: $0.01 per share for the first 20,000 shares, $0.005 per share for the next 180,000 shares, and $0.002 per share for shares above 200,000; minimum organization tax is $10 for 1,000 shares or fewer. Total mandatory state fee is the $40 Articles filing fee plus the share-based organization tax. The authorized share count is required to calculate the total, so the record remains incomplete."
       ]
     },
     {
