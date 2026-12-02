@@ -15,7 +15,7 @@
     "states": 50,
     "entityTypes": 3,
     "records": 150,
-    "verifiedRecords": 128,
+    "verifiedRecords": 129,
     "verifiedStates": 43
   },
   "records": [
@@ -2671,13 +2671,25 @@
       "stateCode": "OK",
       "state": "Oklahoma",
       "entityType": "Corporation",
-      "status": "incomplete",
+      "status": "verified",
       "lastReviewedOn": "2026-12-02",
       "components": [
         {
           "id": "formation-filing",
-          "label": "Certificate of incorporation (minimum; authorized-capital dependent)",
-          "amount": 50,
+          "label": "For-profit certificate of incorporation fee (0.1% of total authorized capital; $50 minimum; no-par shares valued at $50 each)",
+          "units": "authorized_capital",
+          "brackets": [
+            {
+              "upTo": 50000,
+              "amount": 50
+            },
+            {
+              "upTo": null,
+              "amount": 50,
+              "stepUnits": 1000,
+              "stepAmount": 1
+            }
+          ],
           "required": true,
           "timing": "formation",
           "sourceUrl": "https://oklahoma.gov/content/dam/ok/en/sos/documents/businesses/forms/Fm0001.pdf",
@@ -2685,9 +2697,7 @@
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "The filing fee is 0.1% of total authorized capital, with a $50 minimum when authorized capital is $50,000 or less. The final amount requires the authorized share count and par value."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "OK",
