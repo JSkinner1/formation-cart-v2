@@ -308,8 +308,9 @@ export function quoteFormation(
     if (!required) continue;
     const value = field.type === "county" || field.type === "parish" ? (details[field.id] ?? inputs.county) : details[field.id];
     if (value === undefined || value === null || value === "") { missingInputs.push(field.id); continue; }
-    if (field.type === "enum" && !field.options?.includes(String(value))) missingInputs.push(field.id);
+    if ((field.type === "enum" || field.type === "county" || field.type === "parish") && field.options && !field.options.includes(String(value))) missingInputs.push(field.id);
     else if (field.type === "currency" && (typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > MAX_FEE)) missingInputs.push(field.id);
+    else if (field.id === "nonprofit-sos-fee-confirmation" && value !== 95) missingInputs.push(field.id);
     else if (field.type === "integer" && (!Number.isInteger(value) || (value as number) < (field.minimum ?? 1))) missingInputs.push(field.id);
     else if (field.type === "boolean" && typeof value !== "boolean") missingInputs.push(field.id);
     else if (field.type === "object") {
