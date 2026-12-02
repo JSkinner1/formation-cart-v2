@@ -2444,21 +2444,21 @@
       "state": "Ohio",
       "entityType": "Corporation",
       "status": "incomplete",
-      "lastReviewedOn": "2026-11-30",
+      "lastReviewedOn": "2026-12-02",
       "components": [
         {
           "id": "formation-filing",
-          "label": "Minimum state formation filing fee (share-dependent)",
+          "label": "Minimum Articles of Incorporation filing fee (graduated authorized-share fee applies above 990 shares)",
           "amount": 99,
           "required": true,
           "timing": "formation",
           "sourceUrl": "https://www.ohiosos.gov/business/business-filing-forms",
-          "verifiedOn": "2026-11-30",
+          "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         }
       ],
       "blockers": [
-        "Exact corporation filing fee depends on authorized share count; minimum amount only verified and quote must collect shares or require manual verification."
+        "Ohio charges $99 for up to 990 authorized shares. Above 990 shares, an additional graduated fee applies using share bands: 1,001–10,000 at $0.05/share; 10,001–50,000 at $0.02/share; 50,001–100,000 at $0.01/share; 100,001–500,001 at $0.005/share; and more than 500,000 at $0.0025/share. The total requires the authorized share count and must be calculated using the Secretary of State's shares calculator; the record remains gated until the calculator/formula is implemented and tested."
       ]
     },
     {
