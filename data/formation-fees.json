@@ -15,7 +15,7 @@
     "states": 50,
     "entityTypes": 3,
     "records": 150,
-    "verifiedRecords": 130,
+    "verifiedRecords": 131,
     "verifiedStates": 47
   },
   "records": [
@@ -591,23 +591,21 @@
       "stateCode": "DE",
       "state": "Delaware",
       "entityType": "Nonprofit",
-      "status": "incomplete",
+      "status": "verified",
       "lastReviewedOn": "2026-12-02",
       "components": [
         {
           "id": "formation-filing",
-          "label": "Domestic exempt corporation incorporation fee (schedule states $109 base; exempt fee may vary)",
+          "label": "Domestic exempt nonprofit corporation certificate of incorporation filing fee (one-page certificate)",
           "amount": 109,
           "required": true,
           "timing": "formation",
-          "sourceUrl": "https://corpfiles.delaware.gov/Fee_Schedule/AugustFee2026.pdf",
+          "sourceUrl": "https://corpfiles.delaware.gov/Corp_Forms/Incorporation%20-%20Exempt.pdf",
           "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "The Delaware fee schedule states that, except for Certificates of Incorporation, filing fees for exempt corporations vary and the Division should be contacted for the applicable fee. Confirm that the intended nonprofit qualifies as an exempt corporation and obtain the current fee directly from the Division before quoting. Additional county recording charges may apply for documents longer than one page."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "FL",
