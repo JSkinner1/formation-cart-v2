@@ -114,7 +114,7 @@
       "state": "Alaska",
       "entityType": "LLC",
       "status": "verified",
-      "lastReviewedOn": "2026-12-01",
+      "lastReviewedOn": "2026-12-02",
       "components": [
         {
           "id": "formation-filing",
@@ -125,6 +125,16 @@
           "sourceUrl": "https://www.commerce.alaska.gov/web/cbpl/Corporations/CorporationFormsFees",
           "verifiedOn": "2026-12-01",
           "officialSourceConfirmed": true
+        },
+        {
+          "id": "initial-report",
+          "label": "Mandatory Initial Report due within six months after creation; no filing fee",
+          "amount": 0,
+          "required": true,
+          "timing": "initial-formation-period",
+          "sourceUrl": "https://www.commerce.alaska.gov/web/cbpl/Corporations/BiennialReportsFAQs",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
         }
       ],
       "blockers": []
@@ -134,7 +144,7 @@
       "state": "Alaska",
       "entityType": "Corporation",
       "status": "verified",
-      "lastReviewedOn": "2026-12-01",
+      "lastReviewedOn": "2026-12-02",
       "components": [
         {
           "id": "formation-filing",
@@ -145,6 +155,16 @@
           "sourceUrl": "https://www.commerce.alaska.gov/web/cbpl/Corporations/CorporationFormsFees",
           "verifiedOn": "2026-12-01",
           "officialSourceConfirmed": true
+        },
+        {
+          "id": "initial-report",
+          "label": "Mandatory Initial Report due within six months after creation; no filing fee",
+          "amount": 0,
+          "required": true,
+          "timing": "initial-formation-period",
+          "sourceUrl": "https://www.commerce.alaska.gov/web/cbpl/Corporations/BiennialReportsFAQs",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
         }
       ],
       "blockers": []
@@ -154,7 +174,7 @@
       "state": "Alaska",
       "entityType": "Nonprofit",
       "status": "verified",
-      "lastReviewedOn": "2026-12-01",
+      "lastReviewedOn": "2026-12-02",
       "components": [
         {
           "id": "formation-filing",
@@ -164,6 +184,16 @@
           "timing": "formation",
           "sourceUrl": "https://www.commerce.alaska.gov/web/cbpl/Corporations/CorporationFormsFees",
           "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "initial-report",
+          "label": "Mandatory Initial Report due within six months after creation; no filing fee",
+          "amount": 0,
+          "required": true,
+          "timing": "initial-formation-period",
+          "sourceUrl": "https://www.commerce.alaska.gov/web/cbpl/Corporations/BiennialReportsFAQs",
+          "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         }
       ],
