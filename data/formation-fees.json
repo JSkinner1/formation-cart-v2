@@ -549,23 +549,21 @@
       "stateCode": "DE",
       "state": "Delaware",
       "entityType": "LLC",
-      "status": "incomplete",
-      "lastReviewedOn": "2026-11-30",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
       "components": [
         {
           "id": "formation-filing",
-          "label": "Domestic LLC formation filing fee",
+          "label": "Domestic LLC formation filing fee (includes municipality fee)",
           "amount": 110,
           "required": true,
           "timing": "formation",
           "sourceUrl": "https://corpfiles.delaware.gov/Fee_Schedule/AugustFee2026.pdf",
-          "verifiedOn": "2026-11-30",
+          "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "Formation fee candidate; verify mandatory name reservation/registered agent and other filing requirements are excluded or included, and separate recurring franchise tax."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "DE",
@@ -3205,10 +3203,20 @@
           "sourceUrl": "https://www.sos.wa.gov/corporations-charities/business-entities/online-filing-instructions/start-domestic-wa-limited-liability-company-llc-online",
           "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
+        },
+        {
+          "id": "online-processing",
+          "label": "Mandatory online processing fee",
+          "amount": 20,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.wa.gov/corporations-charities/frequently-asked-questions-faqs/online-filing-system-tools-resources",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
         }
       ],
       "blockers": [
-        "Washington lists a $180 domestic LLC formation fee. The online filing instructions also say an online processing fee applies, but the amount is not specified in the retrieved fee schedule. The initial report can be filed with the formation document at no charge; if filed later within 120 days, it costs $10 plus any online processing fee. Keep the quote incomplete until the transaction processing fee is established."
+        "Washington's online processing fee is $20, making the online formation total $200 ($180 filing + $20 processing). The initial report can be filed with the formation document for no additional fee. The $20 online processing amount is confirmed, but keep incomplete pending validation that no other mandatory formation-period cost applies to this entity."
       ]
     },
     {
@@ -3227,10 +3235,20 @@
           "sourceUrl": "https://www.sos.wa.gov/corporations-charities/business-entities/online-filing-instructions/start-domestic-wa-profit-corporation-online",
           "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
+        },
+        {
+          "id": "online-processing",
+          "label": "Mandatory online processing fee",
+          "amount": 20,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.wa.gov/corporations-charities/frequently-asked-questions-faqs/online-filing-system-tools-resources",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
         }
       ],
       "blockers": [
-        "Washington lists a $180 domestic profit corporation filing fee. The initial report can be filed with the formation document for free; if submitted later within 120 days, it costs $10. The retrieved general fee page does not specify the online processing fee applicable at checkout. Keep the quote incomplete until that amount is established."
+        "Washington's online processing fee is $20, making the online formation total $200 ($180 filing + $20 processing). The initial report can be filed with the formation document for no additional fee. The $20 online processing amount is confirmed, but keep incomplete pending validation that no other mandatory formation-period cost applies to this entity."
       ]
     },
     {
@@ -3249,10 +3267,20 @@
           "sourceUrl": "https://www.sos.wa.gov/corporations-charities/business-entities/online-filing-instructions/start-domestic-wa-nonprofit-corporation-online",
           "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
+        },
+        {
+          "id": "online-processing",
+          "label": "Mandatory online processing fee",
+          "amount": 20,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.wa.gov/corporations-charities/frequently-asked-questions-faqs/online-filing-system-tools-resources",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
         }
       ],
       "blockers": [
-        "Washington lists an $80 default filing fee or a $40 reduced fee with voluntary certification that gross revenue was under $500,000 in the most recent fiscal year. Online processing fee is additional and not quantified in the retrieved schedule. Initial report can be filed with the articles for free. Keep the quote incomplete until reduced-fee eligibility and online processing fee are resolved."
+        "Washington's online processing fee is $20. Default nonprofit filing total is $100 ($80 filing + $20 processing), or $60 for entities eligible to certify gross revenue below $500,000. Initial report is included at no charge when filed with the articles. Confirm which nonprofit fee tier applies before quoting."
       ]
     },
     {
