@@ -777,6 +777,16 @@
           "sourceUrl": "https://sos.ga.gov/how-to-guide/how-guide-register-domestic-entity",
           "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
+        },
+        {
+          "id": "publication-notice",
+          "label": "Mandatory notice of intent to incorporate published in the county legal organ or qualifying newspaper (two consecutive weekly insertions; $40 publisher fee due by next business day after filing)",
+          "amount": 40,
+          "required": true,
+          "timing": "initial-formation-period",
+          "sourceUrl": "https://sos.ga.gov/sites/default/files/forms/Filing%20Procedure%20-%20Corporation_1.pdf",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
         }
       ],
       "blockers": []
@@ -805,6 +815,16 @@
           "required": true,
           "timing": "initial-formation-period",
           "sourceUrl": "https://sos.ga.gov/how-to-guide/how-guide-register-domestic-entity",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "publication-notice",
+          "label": "Mandatory notice of intent to incorporate published in the county legal organ or qualifying newspaper (two consecutive weekly insertions; $40 publisher fee due by next business day after filing)",
+          "amount": 40,
+          "required": true,
+          "timing": "initial-formation-period",
+          "sourceUrl": "https://sos.ga.gov/sites/default/files/forms/Filing%20Procedure%20-%20Corporation_1.pdf",
           "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         }
