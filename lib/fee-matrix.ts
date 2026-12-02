@@ -275,8 +275,8 @@ export function quoteFormation(
   packageName: PackageName,
   inputs: QuoteInputs = {},
 ): QuoteResult {
-  if (!record || record.status !== "verified") {
-    return { ready: false, reason: "This state/entity fee record is not verified for quoting.", missingInputs: [], sources: [] };
+  if (!record || record.status === "needs_review") {
+    return { ready: false, reason: "This state/entity fee record needs source review before quoting.", missingInputs: [], sources: [] };
   }
   const validationErrors = validateFeeRecord(record);
   if (validationErrors.length) {
@@ -367,6 +367,13 @@ export function quoteFormation(
         continue;
       }
       lineItems.push({ id: component.id, label: component.label, amount: match[1], sourceUrl: component.sourceUrl, timing: component.timing });
+    } else if ("resolution" in component && component.resolution === "manual_quote") {
+      const amount = inputs.manualQuotes?.[component.id];
+      if (typeof amount !== "number" || !Number.isFinite(amount) || amount < 0 || amount > MAX_FEE) {
+        missingInputs.push(`manualQuotes.${component.id}`);
+        continue;
+      }
+      lineItems.push({ id: component.id, label: `${component.label} (user-supplied quote)`, amount, sourceUrl: component.sourceUrl, timing: component.timing });
     } else {
       missingInputs.push(component.id);
     }
@@ -396,5 +403,6 @@ export function quoteFormation(
     lineItems,
     sources,
     verifiedOn: record.lastReviewedOn,
+    provisional: record.status !== "verified",
   };
 }
