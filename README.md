@@ -76,3 +76,31 @@ Provisional estimates do not change the record's verification status and cannot 
 - Pennsylvania corporation and nonprofit: county publication charges and whether a designated legal journal / single-newspaper exception applies.
 
 The Vercel status on the latest commit currently reports a build-rate-limit failure; no successful build or test run is claimed. This is a CI infrastructure result, not evidence that the application build passed.
+
+
+## Remaining-record research notes (planning only)
+
+The following ranges were supplied as budgeting context for the ten incomplete records. They are **not verified statutory amounts**, must not be used as automatic quote inputs, and do not change any record's eligibility. Obtain the exact publisher/recorder quote or company-specific calculation before marking a record verified.
+
+| Record | Planning context only | Required treatment |
+|---|---:|---|
+| Arizona LLC | $0 where the statutory-agent county qualifies for ACC database posting; otherwise roughly $60–$120+ for three newspaper runs | County and statutory route control. For LLCs, A.R.S. §29-3201(G) uses the county population threshold; do not apply the LLC rule to corporations or nonprofits. |
+| Arizona corporation | Roughly $60–$120+ if the ACC approval route requires newspaper publication | Follow the ACC approval notice; A.R.S. §10-3203(D) permits publication or ACC database entry. Do not assume a Maricopa/Pima exemption solely from the LLC rule. |
+| Arizona nonprofit | Roughly $30–$80+ or more if newspaper publication is required | Follow the ACC approval notice and verify the actual publication route/quote. |
+| Delaware corporation | User-supplied $175–$400+ figures concern **annual franchise tax**, not the one-time incorporation filing fee | Keep annual franchise tax outside the formation quote. Resolve the initial filing charge using the official new-company stock-type calculator and document page count. |
+| Illinois corporation | 0.15% rate and first $10,000 of franchise-tax liability exempt for filings on/after Jan. 1, 2025 | Calculate using actual paid-in capital and Illinois allocation inputs; do not assume every small company owes zero. The $10,000 exemption is an exemption from tax liability, not a $10,000 paid-in-capital allowance. |
+| Louisiana corporation | Approximately $105+ was supplied as a parish recording budget estimate | Parish recording is not optional for an ordinary domestic business corporation: R.S. 12:205(D) requires filing the articles/certificate copy with the parish recorder within 30 days. Obtain the parish's exact fee. |
+| Louisiana nonprofit | Approximately $105+ was supplied as a parish recording budget estimate | The nonprofit instructions likewise require parish recordation within 30 days. The current SOS fee schedule lists $95 for nonprofit articles; the older Form 395 PDF still displays $75, so use the current fee schedule and confirm at filing. |
+| New York LLC | Roughly $300–$600+ in many upstate counties; $400–$1,000+ suburban; $1,100–$2,650+ New York County/NYC as reported planning ranges | Obtain quotes from the two county-clerk-designated newspapers for six weekly insertions. Add the mandatory $50 Certificate of Publication fee (already represented separately in the record). |
+| Pennsylvania corporation | Roughly $100–$400+ for one-time notices | Obtain county-specific quotes. Publish in two newspapers of general circulation, one being the designated legal journal if any; if only one general-circulation newspaper exists in the county, one is sufficient. |
+| Pennsylvania nonprofit | Roughly $100–$500 as reported planning ranges | Same county-specific publication treatment; retain proofs in corporate records. |
+
+Official cross-checks:
+- [Arizona LLC publication statute, A.R.S. §29-3201](https://www.azleg.gov/ars/29/03201.htm); [Arizona corporation publication/database statute, A.R.S. §10-3203](https://www.azleg.gov/ars/10/03203.htm); [Arizona nonprofit incorporation statute](https://www.azleg.gov/ars/10/03203.htm).
+- [Delaware annual franchise tax method](https://corp.delaware.gov/frtaxcalc/) (annual tax, not formation filing fee).
+- [Illinois Business Corporation Act, 805 ILCS 5/15.35](https://www.ilga.gov/legislation/ilcs/fulltext?DocName=080500050K15.35).
+- [Louisiana R.S. 12:205](https://legis.la.gov/Legis/Law.aspx?d=76391); [Louisiana current SOS fee schedule](https://www.sos.la.gov/business-services/forms-fee-schedule); [Louisiana nonprofit Articles Form 395 instructions](https://www.sos.la.gov/BusinessServices/PublishedDocuments/395ArticlesofIncorporationLouisianaNonProfit.pdf).
+- [New York LLC Law §206](https://www.nysenate.gov/legislation/laws/LLC/206); [New York DOS publication instructions](https://dos.ny.gov/forming-limited-liability-company-new-york).
+- [Pennsylvania nonprofit publication guidance](https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations); [Pennsylvania Title 15](https://www.palegis.us/statutes/consolidated/view-statute?chpt=1&div=0&iFrame=true&ttl=15&txtType=HTM).
+
+These notes are deliberately informational only. The data register remains 140 verified / 10 incomplete until each remaining mandatory charge has been resolved from authoritative inputs.
