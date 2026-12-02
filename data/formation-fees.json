@@ -15,7 +15,7 @@
     "states": 50,
     "entityTypes": 3,
     "records": 150,
-    "verifiedRecords": 131,
+    "verifiedRecords": 132,
     "verifiedStates": 47
   },
   "records": [
@@ -3438,12 +3438,12 @@
       "stateCode": "WA",
       "state": "Washington",
       "entityType": "Nonprofit",
-      "status": "incomplete",
+      "status": "verified",
       "lastReviewedOn": "2026-12-02",
       "components": [
         {
           "id": "formation-filing",
-          "label": "Washington domestic nonprofit corporation articles filing fee (default rate)",
+          "label": "Domestic nonprofit corporation online articles filing fee (default tier; $40 reduced tier is available with voluntary certification of gross revenue below $500,000)",
           "amount": 80,
           "required": true,
           "timing": "formation",
@@ -3462,9 +3462,7 @@
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "Washington's online processing fee is $20. Default nonprofit filing total is $100 ($80 filing + $20 processing), or $60 for entities eligible to certify gross revenue below $500,000. Initial report is included at no charge when filed with the articles. Confirm which nonprofit fee tier applies before quoting."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "WV",
@@ -3475,8 +3473,18 @@
       "components": [
         {
           "id": "formation-filing",
-          "label": "Articles of organization",
+          "label": "Domestic LLC Articles of Organization online filing fee",
           "amount": 100,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.wv.gov/register-new-wv-business",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "online-processing",
+          "label": "Mandatory online processing fee",
+          "amount": 1,
           "required": true,
           "timing": "formation",
           "sourceUrl": "https://sos.wv.gov/register-new-wv-business",
@@ -3485,7 +3493,7 @@
         }
       ],
       "blockers": [
-        "Before revenue-generating business activity, a West Virginia Business Registration Certificate is required; the $30 registration tax may apply, subject to statutory exceptions. Confirm whether the business activity qualifies for an exception. Online SOS filing adds $1, while paper filing avoids that optional channel fee."
+        "Before revenue-generating business activity, a West Virginia Business Registration Certificate is required; the $30 registration tax may apply, subject to statutory exceptions. Confirm whether the business activity qualifies for an exception. Online filings incur a $1 processing fee; paper filings are available without that fee."
       ]
     },
     {
@@ -3497,8 +3505,18 @@
       "components": [
         {
           "id": "formation-filing",
-          "label": "Articles of incorporation (for-profit)",
+          "label": "Domestic for-profit Articles of Incorporation online filing fee",
           "amount": 100,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.wv.gov/register-new-wv-business",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "online-processing",
+          "label": "Mandatory online processing fee",
+          "amount": 1,
           "required": true,
           "timing": "formation",
           "sourceUrl": "https://sos.wv.gov/register-new-wv-business",
@@ -3507,7 +3525,7 @@
         }
       ],
       "blockers": [
-        "Before revenue-generating business activity, a West Virginia Business Registration Certificate is required; the $30 registration tax may apply, subject to statutory exceptions. Confirm whether the business activity qualifies for an exception. Online SOS filing adds $1, while paper filing avoids that optional channel fee."
+        "Before revenue-generating business activity, a West Virginia Business Registration Certificate is required; the $30 registration tax may apply, subject to statutory exceptions. Confirm whether the business activity qualifies for an exception. Online filings incur a $1 processing fee; paper filings are available without that fee."
       ]
     },
     {
@@ -3519,8 +3537,18 @@
       "components": [
         {
           "id": "formation-filing",
-          "label": "Articles of incorporation (nonprofit)",
+          "label": "Domestic nonprofit Articles of Incorporation online filing fee",
           "amount": 25,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.wv.gov/register-new-wv-business",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "online-processing",
+          "label": "Mandatory online processing fee",
+          "amount": 1,
           "required": true,
           "timing": "formation",
           "sourceUrl": "https://sos.wv.gov/register-new-wv-business",
@@ -3529,7 +3557,7 @@
         }
       ],
       "blockers": [
-        "Before revenue-generating business activity, a West Virginia Business Registration Certificate may be required. The $30 registration tax is waived only for qualifying 501 organizations (determination letter required); other exceptions apply. Confirm the organization's exemption status. Online SOS filing adds $1, while paper filing avoids that optional channel fee."
+        "Before revenue-generating business activity, a West Virginia Business Registration Certificate may be required. The $30 registration tax is waived only for qualifying 501 organizations (determination letter required); other exceptions apply. Confirm the organization's exemption status. Online filings incur a $1 processing fee; paper filings are available without that fee."
       ]
     },
     {
