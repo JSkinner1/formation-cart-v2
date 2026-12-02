@@ -15,7 +15,7 @@
     "states": 50,
     "entityTypes": 3,
     "records": 150,
-    "verifiedRecords": 115,
+    "verifiedRecords": 118,
     "verifiedStates": 42
   },
   "records": [
@@ -1491,13 +1491,25 @@
       "stateCode": "MA",
       "state": "Massachusetts",
       "entityType": "Corporation",
-      "status": "incomplete",
+      "status": "verified",
       "lastReviewedOn": "2026-12-02",
       "components": [
         {
-          "id": "formation-filing-minimum",
-          "label": "Domestic profit corporation Articles of Organization minimum fee (up to 275,000 shares; additional share tiers increase fee)",
-          "amount": 275,
+          "id": "authorized-share-filing-fee",
+          "label": "Domestic profit corporation Articles of Organization fee (base $275 includes up to 275,000 shares; each additional 100,000 shares or portion adds $100)",
+          "units": "authorized_shares",
+          "brackets": [
+            {
+              "upTo": 275000,
+              "amount": 275
+            },
+            {
+              "upTo": null,
+              "amount": 275,
+              "stepUnits": 100000,
+              "stepAmount": 100
+            }
+          ],
           "required": true,
           "timing": "formation",
           "sourceUrl": "https://www.sec.state.ma.us/divisions/corporations/general-information/corporations-filing-fees.htm",
@@ -1505,9 +1517,7 @@
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "Exact mandatory filing fee is share-dependent: $275 covers up to 275,000 shares, then $100 for each additional 100,000 shares or fraction. Collect authorized share count and calculate before verification."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "MA",
@@ -1553,23 +1563,55 @@
       "stateCode": "MI",
       "state": "Michigan",
       "entityType": "Corporation",
-      "status": "incomplete",
-      "lastReviewedOn": "2026-11-30",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
       "components": [
         {
-          "id": "formation-filing",
-          "label": "Articles of Incorporation filing fee plus minimum authorized-share organization fee (1–60,000 shares)",
-          "amount": 60,
+          "id": "articles-filing-fee",
+          "label": "Articles of Incorporation filing fee",
+          "amount": 10,
           "required": true,
           "timing": "formation",
           "sourceUrl": "https://www.michigan.gov/lara/bureau-list/cscl/corps/filing-fees/domestic-profit-professional",
-          "verifiedOn": "2026-11-30",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "authorized-share-organization-fee",
+          "label": "Profit corporation organization fee based on authorized shares",
+          "units": "authorized_shares",
+          "brackets": [
+            {
+              "upTo": 60000,
+              "amount": 50
+            },
+            {
+              "upTo": 1000000,
+              "amount": 100
+            },
+            {
+              "upTo": 5000000,
+              "amount": 300
+            },
+            {
+              "upTo": 10000000,
+              "amount": 500
+            },
+            {
+              "upTo": null,
+              "amount": 500,
+              "stepUnits": 10000000,
+              "stepAmount": 1000
+            }
+          ],
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.michigan.gov/lara/bureau-list/cscl/corps/filing-fees/domestic-profit-professional",
+          "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "Actual mandatory formation fee varies by authorized shares. Minimum $60 applies only for 1–60,000 authorized shares ($10 filing fee plus $50 share fee); collect share count and compute exact fee before quote. Higher share tiers increase the required fee."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "MI",
@@ -3153,23 +3195,43 @@
       "stateCode": "VA",
       "state": "Virginia",
       "entityType": "Corporation",
-      "status": "incomplete",
+      "status": "verified",
       "lastReviewedOn": "2026-12-02",
       "components": [
         {
-          "id": "formation-filing",
-          "label": "Stock corporation Articles of Incorporation minimum (includes $50 charter fee + $25 filing fee)",
-          "amount": 75,
+          "id": "articles-filing-fee",
+          "label": "Stock corporation Articles of Incorporation filing fee",
+          "amount": 25,
           "required": true,
           "timing": "formation",
-          "sourceUrl": "https://www.scc.virginia.gov/media/sccvirginiagov-home/business-home/start-a-new-business/business-types/cht_fee.pdf",
+          "sourceUrl": "https://www.scc.virginia.gov/businesses/forms-and-fees/virginia-stock-corporations/",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "charter-entrance-fee",
+          "label": "Stock corporation charter/entrance fee ($50 per 25,000 authorized shares or fraction, capped at $2,500 above 1,000,000 shares)",
+          "units": "authorized_shares",
+          "brackets": [
+            {
+              "upTo": 1000000,
+              "amount": 0,
+              "stepUnits": 25000,
+              "stepAmount": 50
+            },
+            {
+              "upTo": null,
+              "amount": 2500
+            }
+          ],
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.scc.virginia.gov/businesses/forms-and-fees/virginia-stock-corporations/",
           "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "Virginia stock corporation charter/entrance fee is $50 for each 25,000 authorized shares or fraction thereof up to 1,000,000 shares, plus the $25 filing fee; more than 1,000,000 shares incurs a $2,500 charter fee plus $25 filing fee. The total requires the authorized share count."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "VA",
