@@ -15,8 +15,8 @@
     "states": 50,
     "entityTypes": 3,
     "records": 150,
-    "verifiedRecords": 98,
-    "verifiedStates": 36
+    "verifiedRecords": 100,
+    "verifiedStates": 37
   },
   "records": [
     {
@@ -2485,34 +2485,63 @@
       "stateCode": "OK",
       "state": "Oklahoma",
       "entityType": "LLC",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of organization",
+          "amount": 100,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://oklahoma.gov/content/dam/ok/en/sos/documents/businesses/forms/Fm0074.pdf",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "OK",
       "state": "Oklahoma",
       "entityType": "Corporation",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Certificate of incorporation (minimum; authorized-capital dependent)",
+          "amount": 50,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://oklahoma.gov/content/dam/ok/en/sos/documents/businesses/forms/Fm0001.pdf",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "The filing fee is 0.1% of total authorized capital, with a $50 minimum when authorized capital is $50,000 or less. The final amount requires the authorized share count and par value."
       ]
     },
     {
       "stateCode": "OK",
       "state": "Oklahoma",
       "entityType": "Nonprofit",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Certificate of incorporation (not-for-profit)",
+          "amount": 25,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://oklahoma.gov/content/dam/ok/en/sos/documents/businesses/forms/Fm0008.pdf",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "OR",
