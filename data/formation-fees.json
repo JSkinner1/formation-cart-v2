@@ -2866,10 +2866,21 @@
       "state": "Tennessee",
       "entityType": "LLC",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Minimum initial Secretary of State filing fee (50 dollars per member; 300 dollar minimum)",
+          "amount": 300,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos-prod.tnsosgovfiles.com/s3fs-public/document/SS-4270%20LLC_0.pdf?VersionId=SHQcvmBKLxqwiWe3Ficu3Iv3gOHscm6X",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Tennessee charges $50 per LLC member stated in the articles, with a $300 minimum and $3,000 maximum; the actual fee depends on the number of members. A copy of the articles must also be filed with the county Register of Deeds for the principal executive office; that office may charge $5 plus $0.50 per page beyond five pages. Keep the quote incomplete until member count and any county recording charge are resolved."
       ]
     },
     {
@@ -2877,10 +2888,21 @@
       "state": "Tennessee",
       "entityType": "Corporation",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Secretary of State for-profit charter filing fee",
+          "amount": 100,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos-prod.tnsosgovfiles.com/s3fs-public/document/SS-4417%20Charter%20For-Profit.pdf?VersionId=RqXnvqQmtsCgeCTAv_nF3uyw6DmD2Xui",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "The Secretary of State charter fee is $100. A copy of the charter must also be filed with the county Register of Deeds where the corporation has its principal office in Tennessee; the register may charge $5 plus $0.50 per page beyond five pages. Keep the quote incomplete until the county recording charge is known."
       ]
     },
     {
@@ -2888,10 +2910,21 @@
       "state": "Tennessee",
       "entityType": "Nonprofit",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Secretary of State nonprofit charter filing fee",
+          "amount": 100,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos-prod.tnsosgovfiles.com/s3fs-public/document/SS-4418%20Charter%20Non-Profit_0.pdf?VersionId=bHpKyWSRxvjGQXeUBTUL7Bx_hIPFJLCP",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "The Secretary of State nonprofit charter fee is $100. A copy of the charter must also be filed with the county Register of Deeds where the nonprofit has its principal office in Tennessee; the register may charge $5 plus $0.50 per page beyond five pages. Keep the quote incomplete until the county recording charge is known."
       ]
     },
     {
