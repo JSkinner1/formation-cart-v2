@@ -3102,7 +3102,7 @@
           "amount": 5,
           "required": true,
           "timing": "formation",
-          "sourceUrl": "https://rutherfordcountytn.gov/state-fees",
+          "sourceUrl": "https://www.hardemancounty.org/government/register-of-deeds/",
           "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         },
@@ -3125,7 +3125,7 @@
           ],
           "required": true,
           "timing": "formation",
-          "sourceUrl": "https://rutherfordcountytn.gov/state-fees",
+          "sourceUrl": "https://www.hardemancounty.org/government/register-of-deeds/",
           "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         },
@@ -3137,7 +3137,7 @@
           "conditionValue": true,
           "required": true,
           "timing": "formation",
-          "sourceUrl": "https://rutherfordcountytn.gov/state-fees",
+          "sourceUrl": "https://www.hardemancounty.org/government/register-of-deeds/",
           "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         }
