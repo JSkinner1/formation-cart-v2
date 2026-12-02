@@ -15,8 +15,8 @@
     "states": 50,
     "entityTypes": 3,
     "records": 150,
-    "verifiedRecords": 72,
-    "verifiedStates": 26
+    "verifiedRecords": 75,
+    "verifiedStates": 27
   },
   "records": [
     {
@@ -193,56 +193,61 @@
       "stateCode": "AR",
       "state": "Arkansas",
       "entityType": "LLC",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-12-01",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic LLC Certificate of Organization online filing fee (paper $50)",
+          "amount": 45,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.arkansas.gov/business-commercial-services-bcs/forms-fees/llc",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "AR",
       "state": "Arkansas",
       "entityType": "Corporation",
-      "status": "incomplete",
-      "lastReviewedOn": "2026-11-30",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-01",
       "components": [
         {
           "id": "formation-filing",
-          "label": "Domestic corporation Articles of Incorporation (online)",
+          "label": "Domestic corporation Articles of Incorporation online filing fee (paper $50)",
           "amount": 45,
           "required": true,
           "timing": "formation",
           "sourceUrl": "https://www.sos.arkansas.gov/business-commercial-services-bcs/forms-fees/corporations",
-          "verifiedOn": "2026-11-30",
+          "verifiedOn": "2026-12-01",
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "Paper filing differs ($50); formation-mode selection and mandatory initial tax/license requirements must be checked before quote completion."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "AR",
       "state": "Arkansas",
       "entityType": "Nonprofit",
-      "status": "incomplete",
-      "lastReviewedOn": "2026-11-30",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-01",
       "components": [
         {
           "id": "formation-filing",
-          "label": "Domestic nonprofit Articles of Incorporation (online)",
+          "label": "Domestic nonprofit corporation Articles of Incorporation online filing fee (paper $50)",
           "amount": 45,
           "required": true,
           "timing": "formation",
           "sourceUrl": "https://www.sos.arkansas.gov/business-commercial-services-bcs/nonprofit-charitable-entities",
-          "verifiedOn": "2026-11-30",
+          "verifiedOn": "2026-12-01",
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "Paper filing differs ($50); verify any mandatory tax/report charges and filing method before completing quote."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "CA",
