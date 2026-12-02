@@ -868,10 +868,21 @@
       "state": "Illinois",
       "entityType": "Nonprofit",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-12-01",
+      "components": [
+        {
+          "id": "base-filing",
+          "label": "Domestic not-for-profit Articles of Incorporation filing fee",
+          "amount": 50,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.ilsos.gov/departments/business-services/incorporation/nfp-instructions.html",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Base filing fee confirmed at $50; complete review of any mandatory formation-period requirements before quote verification."
       ]
     },
     {
@@ -1127,21 +1138,31 @@
       "state": "Louisiana",
       "entityType": "LLC",
       "status": "incomplete",
-      "lastReviewedOn": "2026-11-30",
+      "lastReviewedOn": "2026-12-01",
       "components": [
         {
           "id": "base-filing",
-          "label": "Articles of Organization $125 plus mandatory Supplemental Initial Report $30",
-          "amount": 155,
+          "label": "Domestic LLC Articles of Organization fee listed on current Secretary of State fee schedule",
+          "amount": 125,
           "required": true,
           "timing": "formation",
           "sourceUrl": "https://www.sos.la.gov/business-services/forms-fee-schedule",
-          "verifiedOn": "2026-11-30",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "conditional-supplemental-report",
+          "label": "Supplemental Initial Report, only if first managers or members are not listed on the required Initial Report",
+          "amount": 30,
+          "required": false,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.la.gov/business-services/forms-fee-schedule",
+          "verifiedOn": "2026-12-01",
           "officialSourceConfirmed": true
         }
       ],
       "blockers": [
-        "Confirm whether supplemental initial report is mandatory and other required fees; fee schedule and statutory fee references need reconcile."
+        "Current fee schedule lists Articles of Organization at $125 and Supplemental Initial Report at $30; Form 365 (rev. 01/25) says an Initial Report is mandatory and describes a $100 filing fee, with a supplemental report only if first managers/members are omitted. Reconcile current payable fee treatment before quote completion; do not automatically add the conditional $30."
       ]
     },
     {
@@ -1149,7 +1170,7 @@
       "state": "Louisiana",
       "entityType": "Corporation",
       "status": "incomplete",
-      "lastReviewedOn": "2026-11-30",
+      "lastReviewedOn": "2026-12-01",
       "components": [
         {
           "id": "base-filing",
@@ -1163,7 +1184,7 @@
         }
       ],
       "blockers": [
-        "Potential mandatory disclosure-of-ownership filing $20 and additional initial reports must be resolved."
+        "Current fee schedule lists Articles of Incorporation at $95 and separately lists Disclosure of Ownership at $20; Form 399 (rev. 01/24) states a $75 filing fee. Determine whether the $20 disclosure is mandatory for every domestic corporation and reconcile current base fee before quote completion."
       ]
     },
     {
@@ -1171,7 +1192,7 @@
       "state": "Louisiana",
       "entityType": "Nonprofit",
       "status": "incomplete",
-      "lastReviewedOn": "2026-11-30",
+      "lastReviewedOn": "2026-12-01",
       "components": [
         {
           "id": "base-filing",
@@ -1185,7 +1206,7 @@
         }
       ],
       "blockers": [
-        "Mandatory nonprofit supplemental report or other initial fees need confirmation."
+        "Current fee schedule lists nonprofit Articles of Incorporation at $95; Form 395 (rev. 01/24) states a $75 filing fee and requires a certified copy and certificate to be filed with the parish recorder within 30 days. Reconcile current base fee and mandatory parish recording fee before quote completion."
       ]
     },
     {
@@ -1251,7 +1272,7 @@
         }
       ],
       "blockers": [
-        "Confirm any mandatory initial formation-period charges beyond articles; annual report is recurring and excluded."
+        "Articles filing fee of $40 is confirmed by 13-B M.R.S. §1401; complete review of any mandatory formation-period charges before quote verification."
       ]
     },
     {
@@ -1517,7 +1538,7 @@
       "components": [
         {
           "id": "formation-filing",
-          "label": "Domestic LLC online Articles of Organization filing fee (paper filing is $105)",
+          "label": "Domestic LLC Articles of Organization online filing fee ($105 paper)",
           "amount": 50,
           "required": true,
           "timing": "formation",
@@ -1527,7 +1548,7 @@
         }
       ],
       "blockers": [
-        "Official fee schedule lists online $50 and paper $105; reconcile statutory reference discrepancy and confirm complete mandatory one-time charges."
+        "Current official fee schedule and Secretary of State FAQ both state $50 online and $105 paper; the $45 statutory candidate is not supported by these current fee sources. Complete review of all mandatory one-time charges before quote verification."
       ]
     },
     {
@@ -1549,7 +1570,7 @@
         }
       ],
       "blockers": [
-        "Share-based fee formula requires capitalization input and verify the formation fee schedule for all mandatory charges."
+        "$58 minimum applies only through $30,000 authorized shares and includes the $3 certificate and $5 technology charges; above that threshold the fee increases by $5 per additional $10,000 (or fraction). Exact authorized-share amount is required for a final quote."
       ]
     },
     {
