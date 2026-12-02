@@ -185,10 +185,21 @@
           "sourceUrl": "https://azcc.gov/docs/default-source/corps-files/fee-schedules/fee-schedule-llcs.pdf",
           "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
+        },
+        {
+          "id": "public-notice-publication",
+          "label": "Conditional public-notice newspaper publication (only if required by ACC approval letter)",
+          "required": true,
+          "timing": "initial-formation-period",
+          "resolution": "manual_quote",
+          "explanation": "After ACC approval, follow the approval letter. If it directs online posting, no newspaper charge is included. If it directs newspaper publication, obtain the applicable newspaper quote for the relevant county before completing the estimate.",
+          "sourceUrl": "https://azcc.gov/faqs/BusinessServicesFAQs",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
         }
       ],
       "blockers": [
-        "Arizona public-notice routing is county/address dependent. The ACC says its approval letter determines whether the notice is posted to the ACC database or must be published in a newspaper. For LLCs, the statutory-agent street address is the key location; do not assume a newspaper charge in Maricopa or Pima, and obtain a newspaper quote only when the approval letter requires publication. Keep incomplete until the notice route and any actual newspaper charge are known."
+        "The Arizona Corporation Commission determines after approval whether this filing's public notice is posted to the ACC database or must be published in a newspaper; the county of the business or statutory agent generally determines the route. Do not price newspaper publication as universal. If the approval letter requires newspaper publication, obtain the newspaper's actual quote before providing a complete formation total. The record remains incomplete until the notice route and any applicable publication charge are known."
       ]
     },
     {
@@ -217,10 +228,21 @@
           "sourceUrl": "https://www.azcc.gov/docs/default-source/corps-files/instructions/c003i-instructions-certificate-of-disclosure.pdf",
           "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
+        },
+        {
+          "id": "public-notice-publication",
+          "label": "Conditional public-notice newspaper publication (only if required by ACC approval letter)",
+          "required": true,
+          "timing": "initial-formation-period",
+          "resolution": "manual_quote",
+          "explanation": "After ACC approval, follow the approval letter. If it directs online posting, no newspaper charge is included. If it directs newspaper publication, obtain the applicable newspaper quote for the relevant county before completing the estimate.",
+          "sourceUrl": "https://azcc.gov/faqs/BusinessServicesFAQs",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
         }
       ],
       "blockers": [
-        "Arizona public-notice routing is county/address dependent. The ACC says its approval letter determines whether the notice is posted to the ACC database or must be published in a newspaper; the relevant location may be the business or statutory-agent address. Do not assume every corporation incurs a newspaper charge. Keep incomplete until the approval letter's route and any actual newspaper charge are known."
+        "The Arizona Corporation Commission determines after approval whether this filing's public notice is posted to the ACC database or must be published in a newspaper; the county of the business or statutory agent generally determines the route. Do not price newspaper publication as universal. If the approval letter requires newspaper publication, obtain the newspaper's actual quote before providing a complete formation total. The record remains incomplete until the notice route and any applicable publication charge are known."
       ]
     },
     {
@@ -249,10 +271,21 @@
           "sourceUrl": "https://www.azcc.gov/docs/default-source/corps-files/instructions/c003i-instructions-certificate-of-disclosure.pdf",
           "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
+        },
+        {
+          "id": "public-notice-publication",
+          "label": "Conditional public-notice newspaper publication (only if required by ACC approval letter)",
+          "required": true,
+          "timing": "initial-formation-period",
+          "resolution": "manual_quote",
+          "explanation": "After ACC approval, follow the approval letter. If it directs online posting, no newspaper charge is included. If it directs newspaper publication, obtain the applicable newspaper quote for the relevant county before completing the estimate.",
+          "sourceUrl": "https://azcc.gov/faqs/BusinessServicesFAQs",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
         }
       ],
       "blockers": [
-        "Arizona public-notice routing is county/address dependent. The ACC says its approval letter determines whether the notice is posted to the ACC database or must be published in a newspaper; the relevant location may be the business or statutory-agent address. Do not assume every nonprofit incurs a newspaper charge. Keep incomplete until the approval letter's route and any actual newspaper charge are known."
+        "The Arizona Corporation Commission determines after approval whether this filing's public notice is posted to the ACC database or must be published in a newspaper; the county of the business or statutory agent generally determines the route. Do not price newspaper publication as universal. If the approval letter requires newspaper publication, obtain the newspaper's actual quote before providing a complete formation total. The record remains incomplete until the notice route and any applicable publication charge are known."
       ]
     },
     {
@@ -2381,10 +2414,21 @@
           "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york",
           "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
+        },
+        {
+          "id": "county-newspaper-publication",
+          "label": "Mandatory two-newspaper publication for six consecutive weeks (county price varies)",
+          "required": true,
+          "timing": "initial-formation-period",
+          "resolution": "manual_quote",
+          "explanation": "The county clerk designates two newspapers. Publish once weekly for six successive weeks, obtain affidavits, and file the Certificate of Publication with the Department of State within 120 days. Newspaper charges are set by publishers and must be obtained for the LLC's county.",
+          "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
         }
       ],
       "blockers": [
-        "New York LLCs generally must publish in two designated newspapers for six consecutive weeks and file a Certificate of Publication within 120 days. Newspaper charges vary by county; county-specific mandatory publication cost is not yet calculated, so the total quote remains gated."
+        "Most New York LLCs must publish the Articles or a formation notice in two county-designated newspapers once a week for six successive weeks and file the $50 Certificate of Publication with affidavits within 120 days. Newspaper charges vary by county; county-specific publication quotes are not included, so the complete quote remains gated."
       ]
     },
     {
@@ -2823,10 +2867,21 @@
           "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/fees-and-payments",
           "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
+        },
+        {
+          "id": "statutory-publication",
+          "label": "Mandatory one-time notice publication in county newspapers (price varies by county)",
+          "required": true,
+          "timing": "formation",
+          "resolution": "manual_quote",
+          "explanation": "Publish the notice once in the newspapers required for the county of the initial registered office. One publication may be sufficient if only one newspaper of general circulation is published in that county. Obtain publisher quotes before finalizing the total.",
+          "sourceUrl": "https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/15/00.077.004.000..HTM",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
         }
       ],
       "blockers": [
-        "Pennsylvania requires one-time publication of a notice of intent to file or filing of articles in two newspapers (one legal journal if available). Publication prices vary by county and are not yet included, so the complete formation quote remains gated."
+        "Pennsylvania business corporation incorporators must publish the intent to file or the actual filing once in two newspapers in the county of the initial registered office; one should be the designated legal journal if available. If only one newspaper of general circulation is published in the county, one is sufficient. Publication prices vary and are not included, so the complete quote remains gated."
       ]
     },
     {
@@ -2845,10 +2900,21 @@
           "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/fees-and-payments",
           "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
+        },
+        {
+          "id": "statutory-publication",
+          "label": "Mandatory one-time notice publication in county newspapers (price varies by county)",
+          "required": true,
+          "timing": "formation",
+          "resolution": "manual_quote",
+          "explanation": "Publish the notice once in the newspapers required for the county of the initial registered office. One publication may be sufficient if only one newspaper of general circulation is published in that county. Obtain publisher quotes before finalizing the total.",
+          "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
         }
       ],
       "blockers": [
-        "Pennsylvania requires one-time publication of the intent to file or filing of nonprofit articles in two newspapers of general circulation (one legal journal if possible). Publication prices vary by county and are not yet included, so the complete formation quote remains gated."
+        "Pennsylvania nonprofit incorporators must publish the intent to file or the actual filing once in two newspapers in the county of the initial registered office; one should be the designated legal journal if available. If only one newspaper of general circulation is published in the county, one is sufficient. Publication prices vary and are not included, so the complete quote remains gated."
       ]
     },
     {
