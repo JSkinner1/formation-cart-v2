@@ -50,6 +50,7 @@ export type TieredFeeComponent = {
   units: "members" | "authorized_shares" | "authorized_capital";
   tiers: Array<{ upTo: number | null; amountPerUnit: number }>;
   minimumAmount?: number;
+  maximumAmount?: number;
   required: true;
   timing: "formation";
   sourceUrl: string;
@@ -192,6 +193,8 @@ export function validateFeeRecord(record: StateEntityFeeRecord): string[] {
       }
       if (component.tiers[component.tiers.length - 1]?.upTo !== null) errors.push(`Final tier must be unlimited for ${component.id}`);
       if (component.minimumAmount !== undefined && (!Number.isFinite(component.minimumAmount) || component.minimumAmount < 0 || component.minimumAmount > MAX_FEE)) errors.push(`Invalid minimum amount for ${component.id}`);
+      if (component.maximumAmount !== undefined && (!Number.isFinite(component.maximumAmount) || component.maximumAmount < 0 || component.maximumAmount > MAX_FEE)) errors.push(`Invalid maximum amount for ${component.id}`);
+      if (component.minimumAmount !== undefined && component.maximumAmount !== undefined && component.minimumAmount > component.maximumAmount) errors.push(`Minimum amount exceeds maximum amount for ${component.id}`);
     }
     if ("brackets" in component) {
       if (component.units !== "authorized_shares" || !Array.isArray(component.brackets) || component.brackets.length === 0) errors.push(`Invalid share brackets for ${component.id}`);
@@ -281,7 +284,7 @@ export function quoteFormation(
         missingInputs.push(component.id);
         continue;
       }
-      amount = Math.max(component.minimumAmount ?? 0, amount);
+      amount = Math.min(component.maximumAmount ?? Number.POSITIVE_INFINITY, Math.max(component.minimumAmount ?? 0, amount));
       lineItems.push({ id: component.id, label: component.label, amount: Number(amount.toFixed(2)), sourceUrl: component.sourceUrl, timing: component.timing });
     } else if ("brackets" in component) {
       const shares = inputs.authorizedShares;
