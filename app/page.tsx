@@ -93,7 +93,7 @@ export default function Home() {
       .then(response => response.json()).then(data => { if (active) setQuoteData(data); })
       .catch(() => { if (active) setQuoteData(null); });
     return () => { active = false; };
-  }, [stateCode, entityType, packageName, quoteInputs, manualQuotes]);
+  }, [stateCode, entityType, packageName, quoteInputs, manualQuotes, detailInputs, selectedRecord]);
 
   async function createCart() {
     setLoading(true);
