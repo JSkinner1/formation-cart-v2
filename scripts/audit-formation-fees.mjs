@@ -11,7 +11,7 @@ const counts = { verified: 0, incomplete: 0, needs_review: 0 };
 let componentsChecked = 0;
 
 function validDate(value) {
-  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const date = new Date(value + "T00:00:00.000Z");
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
@@ -22,7 +22,7 @@ function isOfficialSource(value) {
   // Tennessee SOS publishes official forms on its government-managed document host;
   // Hardeman County publishes recorder fees on its official county website.
   const approvedNonGov = new Set(["sos-prod.tnsosgovfiles.com", "www.hardemancounty.org"]);
-  return /\\.(gov|us)$/.test(host) || approvedNonGov.has(host);
+  return /\.(gov|us)$/.test(host) || approvedNonGov.has(host);
 }
 
 if (!Array.isArray(matrix.records)) errors.push("records must be an array");
