@@ -9,8 +9,10 @@ const resourceCopy: Record<PackageName, string[]> = {
   "Creator & Influencer": ["Everything in Pro", "Brand partnership and influencer agreements", "Content, streaming and creator-business resources"],
 };
 
-function buildQuoteInputs(values: Record<string, string>) {
-  return Object.fromEntries(Object.entries(values).filter(([, value]) => value !== "").map(([key, value]) => [key, key === "county" ? value : key === "politicalAssociation" || key === "wvBusinessRegistrationFeeApplies" || key === "md501TaxExempt" || key === "laSupplementalInitialReportRequired" || key === "tnCountyDataProcessingFeeApplies" ? value === "yes" : Number(value)]));
+function buildQuoteInputs(values: Record<string, string>, manualQuotes: Record<string, string>) {
+  const parsed = Object.fromEntries(Object.entries(values).filter(([, value]) => value !== "").map(([key, value]) => [key, key === "county" ? value : key === "politicalAssociation" || key === "wvBusinessRegistrationFeeApplies" || key === "md501TaxExempt" || key === "laSupplementalInitialReportRequired" || key === "tnCountyDataProcessingFeeApplies" ? value === "yes" : Number(value)]));
+  const quotes = Object.fromEntries(Object.entries(manualQuotes).filter(([, value]) => value.trim() !== "").map(([key, value]) => [key, Number(value)]));
+  return { ...parsed, ...(Object.keys(quotes).length ? { manualQuotes: quotes } : {}) };
 }
 
 function normalizedState(value: string | null): string | null {
