@@ -58,10 +58,10 @@ export type TieredFeeComponent = {
   officialSourceConfirmed: true;
 };
 
-export type ShareBracketFeeComponent = {
+export type BracketedFeeComponent = {
   id: string;
   label: string;
-  units: "authorized_shares";
+  units: "authorized_shares" | "authorized_capital";
   brackets: Array<{ upTo: number | null; amount: number; stepUnits?: number; stepAmount?: number }>;
   required: true;
   timing: "formation";
@@ -87,7 +87,7 @@ export type FeeComponent =
   | PerUnitFeeComponent
   | CountyFeeComponent
   | TieredFeeComponent
-  | ShareBracketFeeComponent
+  | BracketedFeeComponent
   | UnresolvedVariableFeeComponent;
 
 export type StateEntityFeeRecord = {
@@ -197,7 +197,7 @@ export function validateFeeRecord(record: StateEntityFeeRecord): string[] {
       if (component.minimumAmount !== undefined && component.maximumAmount !== undefined && component.minimumAmount > component.maximumAmount) errors.push(`Minimum amount exceeds maximum amount for ${component.id}`);
     }
     if ("brackets" in component) {
-      if (component.units !== "authorized_shares" || !Array.isArray(component.brackets) || component.brackets.length === 0) errors.push(`Invalid share brackets for ${component.id}`);
+      if (!["authorized_shares", "authorized_capital"].includes(component.units) || !Array.isArray(component.brackets) || component.brackets.length === 0) errors.push(`Invalid share brackets for ${component.id}`);
       let previous = 0;
       for (let i = 0; i < (component.brackets ?? []).length; i++) {
         const bracket = component.brackets[i];
@@ -223,10 +223,12 @@ export function validateQuoteInputs(value: unknown): string[] {
   const allowed = new Set(["members", "authorizedShares", "authorizedCapital", "county"]);
   const errors: string[] = [];
   for (const key of Object.keys(inputs)) if (!allowed.has(key)) errors.push(`Unexpected input: ${key}`);
-  for (const key of ["members", "authorizedShares", "authorizedCapital"]) {
+  for (const key of ["members", "authorizedShares"]) {
     const v = inputs[key];
     if (v !== undefined && (!Number.isInteger(v) || (v as number) < 1 || (v as number) > MAX_UNITS)) errors.push(`Invalid ${key} value`);
   }
+  const capital = inputs.authorizedCapital;
+  if (capital !== undefined && (!Number.isFinite(capital) || (capital as number) < 1 || (capital as number) > MAX_UNITS)) errors.push("Invalid authorizedCapital value");
   if (inputs.county !== undefined && (typeof inputs.county !== "string" || inputs.county.trim().length > 100)) errors.push("Invalid county value");
   return errors;
 }
@@ -287,12 +289,13 @@ export function quoteFormation(
       amount = Math.min(component.maximumAmount ?? Number.POSITIVE_INFINITY, Math.max(component.minimumAmount ?? 0, amount));
       lineItems.push({ id: component.id, label: component.label, amount: Number(amount.toFixed(2)), sourceUrl: component.sourceUrl, timing: component.timing });
     } else if ("brackets" in component) {
-      const shares = inputs.authorizedShares;
-      if (!Number.isInteger(shares) || (shares as number) < 1) {
-        missingInputs.push("authorized_shares");
+      const unitValue = component.units === "authorized_shares" ? inputs.authorizedShares : inputs.authorizedCapital;
+      const validUnitValue = component.units === "authorized_shares" ? Number.isInteger(unitValue) : Number.isFinite(unitValue);
+      if (!validUnitValue || (unitValue as number) < 1) {
+        missingInputs.push(component.units);
         continue;
       }
-      const count = shares as number;
+      const count = unitValue as number;
       let previousThreshold = 0;
       const bracket = component.brackets.find(item => { const matches = item.upTo === null || count <= item.upTo; if (!matches && item.upTo !== null) previousThreshold = item.upTo; return matches; });
       if (!bracket) {
