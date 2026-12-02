@@ -84,6 +84,19 @@ export type BracketedFeeComponent = {
   officialSourceConfirmed: true;
 };
 
+export type IllinoisInitialFranchiseTaxComponent = {
+  id: string;
+  label: string;
+  calculation: "illinois-initial-franchise-tax";
+  rate: number;
+  exemption: number;
+  minimum: number;
+  required: true;
+  timing: "formation";
+  sourceUrl: string;
+  verifiedOn: string;
+  officialSourceConfirmed: true;
+};
 export type UnresolvedVariableFeeComponent = {
   id: string;
   label: string;
@@ -103,6 +116,7 @@ export type FeeComponent =
   | CountyFeeComponent
   | TieredFeeComponent
   | BracketedFeeComponent
+  | IllinoisInitialFranchiseTaxComponent
   | UnresolvedVariableFeeComponent;
 
 export type StateEntityFeeRecord = {
@@ -176,7 +190,7 @@ function validSource(url: string): boolean {
   }
 }
 
-const MAX_FEE = 1_000_000;
+const MAX_FEE = 5_000_000;
 const MAX_UNITS = 100_000_000;
 
 export function validateFeeRecord(record: StateEntityFeeRecord): string[] {
@@ -270,7 +284,7 @@ export function validateQuoteInputs(value: unknown): string[] {
     if (inputs.details === null || typeof inputs.details !== "object" || Array.isArray(inputs.details)) errors.push("Invalid details value");
     else for (const [id, value] of Object.entries(inputs.details as Record<string, unknown>)) {
       if (!/^[a-z0-9-]{1,100}$/.test(id) || !["string", "number", "boolean"].includes(typeof value)) errors.push(`Invalid detail value for ${id}`);
-      if (typeof value === "number" && (!Number.isFinite(value) || value < 0 || value > MAX_FEE)) errors.push(`Invalid numeric detail for ${id}`);
+      if (typeof value === "number" && (!Number.isFinite(value) || value < 0 || value > 1_000_000_000_000)) errors.push(`Invalid numeric detail for ${id}`);
     }
   }
   for (const key of ["politicalAssociation", "wvBusinessRegistrationFeeApplies", "md501TaxExempt", "laSupplementalInitialReportRequired", "tnCountyDataProcessingFeeApplies"]) {
@@ -309,7 +323,7 @@ export function quoteFormation(
     const value = field.type === "county" || field.type === "parish" ? (details[field.id] ?? inputs.county) : details[field.id];
     if (value === undefined || value === null || value === "") { missingInputs.push(field.id); continue; }
     if ((field.type === "enum" || field.type === "county" || field.type === "parish") && field.options && !field.options.includes(String(value))) missingInputs.push(field.id);
-    else if (field.type === "currency" && (typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > MAX_FEE)) missingInputs.push(field.id);
+    else if (field.type === "currency" && (typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > 1_000_000_000_000)) missingInputs.push(field.id);
     else if (field.id === "nonprofit-sos-fee-confirmation" && value !== 95) missingInputs.push(field.id);
     else if (field.type === "integer" && (!Number.isInteger(value) || (value as number) < (field.minimum ?? 1))) missingInputs.push(field.id);
     else if (field.type === "boolean" && typeof value !== "boolean") missingInputs.push(field.id);
@@ -400,6 +414,21 @@ export function quoteFormation(
         continue;
       }
       lineItems.push({ id: component.id, label: component.label, amount: match[1], sourceUrl: component.sourceUrl, timing: component.timing });
+    } else if ("calculation" in component && component.calculation === "illinois-initial-franchise-tax") {
+      const values = inputs.details ?? {};
+      const paidInCapital = values["paid-in-capital"];
+      const illinoisProperty = values["illinois-property-value"];
+      const totalProperty = values["total-property-value"];
+      const illinoisBusiness = values["illinois-gross-business"];
+      const totalBusiness = values["total-gross-business"];
+      const allNumbers = [paidInCapital, illinoisProperty, totalProperty, illinoisBusiness, totalBusiness].every(value => typeof value === "number" && Number.isFinite(value) && value >= 0);
+      const denominator = Number(totalProperty) + Number(totalBusiness);
+      const numerator = Number(illinoisProperty) + Number(illinoisBusiness);
+      if (!allNumbers || denominator <= 0 || numerator > denominator) { missingInputs.push(component.id); continue; }
+      const representedCapital = Number(paidInCapital) * numerator / denominator;
+      const rawTax = representedCapital * component.rate;
+      const amount = rawTax <= component.exemption ? 0 : Math.max(component.minimum, rawTax - component.exemption);
+      lineItems.push({ id: component.id, label: component.label, amount: Number(amount.toFixed(2)), sourceUrl: component.sourceUrl, timing: component.timing });
     } else if ("resolution" in component && component.resolution === "manual_quote") {
       const amount = inputs.manualQuotes?.[component.id];
       if (typeof amount !== "number" || !Number.isFinite(amount) || amount < 0 || amount > MAX_FEE) {
