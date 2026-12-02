@@ -1225,10 +1225,12 @@
           "minimum": 25,
           "required": true,
           "timing": "formation",
-          "sourceUrl": "https://www.ilga.gov/legislation/ilcs/fulltext?DocName=080500050K15.35",
+          "sourceUrl": "https://www.ilga.gov/legislation/ilcs/fulltext?DocName=080500050K15.45",
           "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true,
-          "explanation": "Calculated as paid-in capital multiplied by the Illinois allocation factor: (Illinois property + gross business transacted at/from Illinois locations) ÷ (all property + gross business everywhere). Apply 0.15%; the first $10,000 of franchise-tax liability is exempt for filings on/after January 1, 2025. If any tax remains after the exemption, the initial minimum is $25. See 805 ILCS 5/15.35 and 15.40."
+          "explanation": "Calculated as paid-in capital multiplied by the Illinois allocation factor: (Illinois property + gross business transacted at/from Illinois locations) ÷ (all property + gross business everywhere). Apply 0.15%; the first $10,000 of franchise-tax liability is exempt for filings on/after January 1, 2025. If tax remains after the exemption, the initial minimum is $25; the statutory ceiling is $2,000,000 plus 0.10% of the basis. See 805 ILCS 5/15.35, 15.40 and 15.45.",
+          "maximumBase": 2000000,
+          "surchargeRate": 0.001
         }
       ],
       "blockers": [
