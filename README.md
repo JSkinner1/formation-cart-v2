@@ -37,6 +37,8 @@ These ten records have their mandatory state filing components and governing rul
 
 **Completion rule:** mark a record verified only after its remaining input is resolved and its full mandatory one-time amount can be calculated. A legal rule being verified is not the same as the final variable amount being known. The current verified count therefore remains 140/150 until these inputs are actually supplied and reconciled.
 
+The county/parish fields for the remaining records are now structured enumerations: Arizona (15 counties), Louisiana (64 parishes), New York (62 counties), and Pennsylvania (67 counties). Arizona LLC publication routing is determined directly from the statutory agent's street-address county under A.R.S. § 29-3201(G): Maricopa and Pima use ACC database posting; the other counties require three consecutive newspaper publications within 60 days. This LLC-specific rule is not applied to Arizona corporations or nonprofits, whose route remains governed by the ACC approval letter. Louisiana corporation records collect the physical registered-office parish. New York LLC records collect the county designated in the Articles, which determines the county clerk's two newspaper designations. Pennsylvania corporation records collect either the physical registered-office county or, when using a contracted CROP, the statutory county of venue for official-publication purposes under 15 Pa.C.S. § 109.
+
 ## Cart endpoint
 
 The cart API is test-only. It requires server-side environment configuration:
