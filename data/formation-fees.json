@@ -3174,10 +3174,21 @@
       "state": "Washington",
       "entityType": "LLC",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Washington domestic LLC certificate of formation filing fee",
+          "amount": 180,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.wa.gov/corporations-charities/business-entities/online-filing-instructions/start-domestic-wa-limited-liability-company-llc-online",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Washington lists a $180 domestic LLC formation fee. The online filing instructions also say an online processing fee applies, but the amount is not specified in the retrieved fee schedule. The initial report can be filed with the formation document at no charge; if filed later within 120 days, it costs $10 plus any online processing fee. Keep the quote incomplete until the transaction processing fee is established."
       ]
     },
     {
@@ -3185,10 +3196,21 @@
       "state": "Washington",
       "entityType": "Corporation",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Washington domestic profit corporation articles of incorporation filing fee",
+          "amount": 180,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.wa.gov/corporations-charities/business-entities/business-entities-filings-forms-information",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Washington lists a $180 domestic profit corporation filing fee. The initial report can be filed with the formation document for free; if submitted later within 120 days, it costs $10. The retrieved general fee page does not specify the online processing fee applicable at checkout. Keep the quote incomplete until that amount is established."
       ]
     },
     {
@@ -3196,10 +3218,21 @@
       "state": "Washington",
       "entityType": "Nonprofit",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Washington domestic nonprofit corporation articles filing fee (default rate)",
+          "amount": 80,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.wa.gov/corporations-charities/business-entities/online-filing-instructions/start-domestic-wa-nonprofit-corporation-online",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Washington lists an $80 default filing fee or a $40 reduced fee with voluntary certification that gross revenue was under $500,000 in the most recent fiscal year. Online processing fee is additional and not quantified in the retrieved schedule. Initial report can be filed with the articles for free. Keep the quote incomplete until reduced-fee eligibility and online processing fee are resolved."
       ]
     },
     {
