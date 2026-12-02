@@ -86,6 +86,7 @@ export type FeeComponent =
   | PerUnitFeeComponent
   | CountyFeeComponent
   | TieredFeeComponent
+  | ShareBracketFeeComponent
   | UnresolvedVariableFeeComponent;
 
 export type StateEntityFeeRecord = {
