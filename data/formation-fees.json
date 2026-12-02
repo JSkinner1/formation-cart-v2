@@ -607,28 +607,18 @@
       "components": [
         {
           "id": "formation-filing",
-          "label": "Domestic stock corporation incorporation filing fee (one-page base; varies with stock)",
-          "amount": 109,
-          "required": true,
-          "timing": "formation",
-          "sourceUrl": "https://corpfiles.delaware.gov/Fee_Schedule/AugustFee2026.pdf",
-          "verifiedOn": "2026-12-02",
-          "officialSourceConfirmed": true
-        },
-        {
-          "id": "stock-based-fee-adjustment",
-          "label": "Stock-based incorporation fee adjustment and any additional-page charges (manual quote)",
+          "label": "Domestic stock corporation incorporation filing fee (stock-dependent; manual quote)",
           "required": true,
           "timing": "formation",
           "resolution": "manual_quote",
-          "explanation": "The Delaware Division of Corporations directs filers to use separate calculators for stock with par value and stock with no par value. The $109 one-page base fee is listed in the August 1, 2026 schedule, with an additional $9 for each page after the first; the final fee varies with the corporation's authorized stock terms. Obtain and retain the official calculator result for the applicable stock type and document page count before quoting.",
+          "explanation": "The August 1, 2026 schedule lists $109 for a one-page incorporation, marked as varying based on stock. The listed amount includes filing, receiving/indexing, data entry, municipality and county recording charges for one page; add $9 per additional page. Do not treat $109 as a guaranteed base plus an additive stock surcharge: use the official calculator appropriate to the corporation's par-value type and verify the full amount, including document pages.",
           "sourceUrl": "https://corp.delaware.gov/fee/",
           "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         }
       ],
       "blockers": [
-        "The August 1, 2026 fee schedule lists a $109 one-page base and $9 for each additional page, but the incorporation fee varies with authorized stock. The Division supplies separate calculators for par-value and no-par-value stock. The stock-based adjustment and any additional-page charges must be resolved from the applicable official calculator before a complete total can be quoted."
+        "The August 1, 2026 fee schedule marks the $109 one-page incorporation amount as varying based on stock; it is not safe to model as a guaranteed base plus an assumed surcharge. The schedule adds $9 per additional page. Obtain the full amount from the Division's applicable par-value or no-par-value calculator and verify the document page count before quoting."
       ]
     },
     {
