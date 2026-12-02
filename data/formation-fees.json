@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedOn": "2026-12-01",
+  "generatedOn": "2026-12-02",
   "scope": "50 US states; domestic LLC, for-profit corporation, and nonprofit corporation; mandatory one-time charges required to form and commence filing only.",
   "policy": "Recurring taxes/reports, optional services, optional expedited processing, registered-agent fees not charged by the state, and payment processing are excluded. Mandatory filing-time taxes, reservations, initial lists/licenses, publication, and required reports are included. Any variable amount remains quote-gated until exact inputs or manual quote are available.",
   "sourceIndex": {
@@ -15,8 +15,8 @@
     "states": 50,
     "entityTypes": 3,
     "records": 150,
-    "verifiedRecords": 109,
-    "verifiedStates": 41
+    "verifiedRecords": 110,
+    "verifiedStates": 42
   },
   "records": [
     {
