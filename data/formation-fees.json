@@ -15,8 +15,8 @@
     "states": 50,
     "entityTypes": 3,
     "records": 150,
-    "verifiedRecords": 126,
-    "verifiedStates": 42
+    "verifiedRecords": 128,
+    "verifiedStates": 43
   },
   "records": [
     {
@@ -3359,7 +3359,7 @@
       "stateCode": "WA",
       "state": "Washington",
       "entityType": "LLC",
-      "status": "incomplete",
+      "status": "verified",
       "lastReviewedOn": "2026-12-02",
       "components": [
         {
@@ -3383,15 +3383,13 @@
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "Washington's online processing fee is $20, making the online formation total $200 ($180 filing + $20 processing). The initial report can be filed with the formation document for no additional fee. The $20 online processing amount is confirmed, but keep incomplete pending validation that no other mandatory formation-period cost applies to this entity."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "WA",
       "state": "Washington",
       "entityType": "Corporation",
-      "status": "incomplete",
+      "status": "verified",
       "lastReviewedOn": "2026-12-02",
       "components": [
         {
@@ -3415,9 +3413,7 @@
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "Washington's online processing fee is $20, making the online formation total $200 ($180 filing + $20 processing). The initial report can be filed with the formation document for no additional fee. The $20 online processing amount is confirmed, but keep incomplete pending validation that no other mandatory formation-period cost applies to this entity."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "WA",
