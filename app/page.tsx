@@ -33,6 +33,10 @@ export default function Home() {
   const [result, setResult] = useState<Record<string, unknown> | null>(null);
 
   useEffect(() => {
+    setQuoteInputs(value => ({ ...value, politicalAssociation: "", wvBusinessRegistrationFeeApplies: "" }));
+  }, [stateCode, entityType]);
+
+  useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const incomingPackage = params.get("package");
     if (incomingPackage === "Elite") setPackageName("Creator & Influencer");
