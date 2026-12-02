@@ -230,6 +230,30 @@
       ],
       "blockers": [
         "The Arizona Corporation Commission determines after approval whether this filing's public notice is posted to the ACC database or must be published in a newspaper; the county of the business or statutory agent generally determines the route. Do not price newspaper publication as universal. If the approval letter requires newspaper publication, obtain the newspaper's actual quote before providing a complete formation total. The record remains incomplete until the notice route and any applicable publication charge are known."
+      ],
+      "requiredInputs": [
+        {
+          "id": "registered-office-county",
+          "type": "county",
+          "required": true,
+          "reason": "Determines ACC notice route."
+        },
+        {
+          "id": "acc-approval-notice-route",
+          "type": "enum",
+          "options": [
+            "online-database",
+            "newspaper"
+          ],
+          "required": true,
+          "reason": "Use the ACC approval letter; online posting adds no newspaper charge."
+        },
+        {
+          "id": "newspaper-publication-quote",
+          "type": "currency",
+          "requiredWhen": "acc-approval-notice-route=newspaper",
+          "reason": "Actual newspaper quote for the required county."
+        }
       ]
     },
     {
@@ -273,6 +297,30 @@
       ],
       "blockers": [
         "The Arizona Corporation Commission determines after approval whether this filing's public notice is posted to the ACC database or must be published in a newspaper; the county of the business or statutory agent generally determines the route. Do not price newspaper publication as universal. If the approval letter requires newspaper publication, obtain the newspaper's actual quote before providing a complete formation total. The record remains incomplete until the notice route and any applicable publication charge are known."
+      ],
+      "requiredInputs": [
+        {
+          "id": "registered-office-county",
+          "type": "county",
+          "required": true,
+          "reason": "Determines ACC notice route."
+        },
+        {
+          "id": "acc-approval-notice-route",
+          "type": "enum",
+          "options": [
+            "online-database",
+            "newspaper"
+          ],
+          "required": true,
+          "reason": "Use the ACC approval letter; online posting adds no newspaper charge."
+        },
+        {
+          "id": "newspaper-publication-quote",
+          "type": "currency",
+          "requiredWhen": "acc-approval-notice-route=newspaper",
+          "reason": "Actual newspaper quote for the required county."
+        }
       ]
     },
     {
@@ -316,6 +364,30 @@
       ],
       "blockers": [
         "The Arizona Corporation Commission determines after approval whether this filing's public notice is posted to the ACC database or must be published in a newspaper; the county of the business or statutory agent generally determines the route. Do not price newspaper publication as universal. If the approval letter requires newspaper publication, obtain the newspaper's actual quote before providing a complete formation total. The record remains incomplete until the notice route and any applicable publication charge are known."
+      ],
+      "requiredInputs": [
+        {
+          "id": "registered-office-county",
+          "type": "county",
+          "required": true,
+          "reason": "Determines ACC notice route."
+        },
+        {
+          "id": "acc-approval-notice-route",
+          "type": "enum",
+          "options": [
+            "online-database",
+            "newspaper"
+          ],
+          "required": true,
+          "reason": "Use the ACC approval letter; online posting adds no newspaper charge."
+        },
+        {
+          "id": "newspaper-publication-quote",
+          "type": "currency",
+          "requiredWhen": "acc-approval-notice-route=newspaper",
+          "reason": "Actual newspaper quote for the required county."
+        }
       ]
     },
     {
@@ -649,6 +721,37 @@
       ],
       "blockers": [
         "The August 1, 2026 schedule marks the $109 one-page incorporation amount as varying based on stock; it is not safe to model as a guaranteed flat fee. The Division's official page links separate Excel calculators for par-value and no-par-value stock, and the fee schedule adds $9 per additional page. Obtain the result from the correct new-company filing calculator and verify page count before quoting. Do not confuse these calculators with the separate annual franchise-tax calculator; recurring annual franchise tax is excluded."
+      ],
+      "requiredInputs": [
+        {
+          "id": "stock-par-value-type",
+          "type": "enum",
+          "options": [
+            "par-value",
+            "no-par-value"
+          ],
+          "required": true,
+          "reason": "Selects the official Delaware new-company filing-fee calculator."
+        },
+        {
+          "id": "authorized-stock-details",
+          "type": "object",
+          "required": true,
+          "reason": "Enter the authorized share count and par value (if applicable) exactly as stated in the certificate."
+        },
+        {
+          "id": "certificate-page-count",
+          "type": "integer",
+          "minimum": 1,
+          "required": true,
+          "reason": "Additional pages are charged at $9 per page above the first."
+        },
+        {
+          "id": "official-calculator-result",
+          "type": "currency",
+          "required": true,
+          "reason": "Record the output of the matching official calculator; do not substitute the annual franchise-tax calculator."
+        }
       ]
     },
     {
@@ -1062,6 +1165,33 @@
       ],
       "blockers": [
         "The $150 Articles filing fee is confirmed. The current statute sets the first $10,000 of initial franchise tax liability as exempt for filings on or after January 1, 2025; the older July 2021 BCA 2.10 form still displays $1,000. The statute controls, so this is not treated as an unresolved legal conflict. A final tax amount still requires the corporation's paid-in capital, Illinois property value, total property value, gross business transacted in Illinois, and gross business everywhere; the record remains quote-gated until those inputs are supplied and the tax is calculated."
+      ],
+      "requiredInputs": [
+        {
+          "id": "paid-in-capital",
+          "type": "currency",
+          "required": true
+        },
+        {
+          "id": "illinois-property-value",
+          "type": "currency",
+          "required": true
+        },
+        {
+          "id": "total-property-value",
+          "type": "currency",
+          "required": true
+        },
+        {
+          "id": "illinois-gross-business",
+          "type": "currency",
+          "required": true
+        },
+        {
+          "id": "total-gross-business",
+          "type": "currency",
+          "required": true
+        }
       ]
     },
     {
@@ -1411,6 +1541,25 @@
       ],
       "blockers": [
         "The $95 Secretary of State Articles of Incorporation fee is listed on the current official fee schedule. A multiple original or Secretary-of-State-certified copy of the Articles, together with a copy of the Certificate of Incorporation, must also be recorded with the recorder of mortgages in the parish where the corporation's registered office is located within 30 days after filing. The parish recording amount is not a statewide fixed fee; obtain a quote from the relevant parish recorder before presenting a complete total."
+      ],
+      "requiredInputs": [
+        {
+          "id": "registered-office-parish",
+          "type": "parish",
+          "required": true
+        },
+        {
+          "id": "recorded-document-page-count",
+          "type": "integer",
+          "minimum": 1,
+          "required": true
+        },
+        {
+          "id": "parish-recorder-fee-quote",
+          "type": "currency",
+          "required": true,
+          "reason": "Obtain the current recording amount from the recorder of mortgages for the registered-office parish."
+        }
       ]
     },
     {
@@ -1445,6 +1594,31 @@
       "blockers": [
         "The current Louisiana Secretary of State fee schedule lists $95 for domestic nonprofit Form 395. The currently linked Form 395 PDF and its instructions still show $75 (revision 01/24); the current fee schedule is the latest official published fee, but the stale form should be confirmed with the Commercial Division before filing.",
         "Within 30 days after filing with the Secretary of State, a multiple original or certified copy of the Articles, together with a copy of the Certificate of Incorporation, must be recorded with the recorder of mortgages in the parish where the corporation's registered office is located. The parish recording amount is not a statewide fixed fee; obtain a quote from the relevant parish recorder before presenting a complete total."
+      ],
+      "requiredInputs": [
+        {
+          "id": "registered-office-parish",
+          "type": "parish",
+          "required": true
+        },
+        {
+          "id": "recorded-document-page-count",
+          "type": "integer",
+          "minimum": 1,
+          "required": true
+        },
+        {
+          "id": "parish-recorder-fee-quote",
+          "type": "currency",
+          "required": true,
+          "reason": "Obtain the current recording amount from the recorder of mortgages for the registered-office parish."
+        },
+        {
+          "id": "nonprofit-sos-fee-confirmation",
+          "type": "currency",
+          "required": true,
+          "reason": "Confirm $95 current fee schedule against stale $75 Form 395 instructions before filing."
+        }
       ]
     },
     {
@@ -2506,6 +2680,25 @@
       ],
       "blockers": [
         "Most New York LLCs must publish the Articles or a formation notice in two county-designated newspapers once a week for six successive weeks and file the $50 Certificate of Publication with affidavits within 120 days. Newspaper charges vary by county; county-specific publication quotes are not included, so the complete quote remains gated."
+      ],
+      "requiredInputs": [
+        {
+          "id": "county-of-office",
+          "type": "county",
+          "required": true
+        },
+        {
+          "id": "weekly-newspaper-quote",
+          "type": "currency",
+          "required": true,
+          "reason": "County-designated weekly newspaper; publication once per week for six successive weeks."
+        },
+        {
+          "id": "daily-newspaper-quote",
+          "type": "currency",
+          "required": true,
+          "reason": "County-designated daily newspaper; publication once per week for six successive weeks."
+        }
       ]
     },
     {
@@ -2959,6 +3152,30 @@
       ],
       "blockers": [
         "Pennsylvania business corporation incorporators must publish the intent to file or the actual filing once in two newspapers in the county of the initial registered office; one should be the designated legal journal if available. If only one newspaper of general circulation is published in the county, one is sufficient. Publication prices vary and are not included, so the complete quote remains gated."
+      ],
+      "requiredInputs": [
+        {
+          "id": "initial-registered-office-county",
+          "type": "county",
+          "required": true
+        },
+        {
+          "id": "general-circulation-newspaper-quote",
+          "type": "currency",
+          "required": true
+        },
+        {
+          "id": "legal-journal-quote",
+          "type": "currency",
+          "required": false,
+          "reason": "Required where a designated legal journal is available; record why omitted if unavailable."
+        },
+        {
+          "id": "single-newspaper-county-confirmation",
+          "type": "boolean",
+          "required": true,
+          "reason": "If only one newspaper of general circulation is published in the county, one publication is sufficient."
+        }
       ]
     },
     {
@@ -2992,6 +3209,30 @@
       ],
       "blockers": [
         "Pennsylvania nonprofit incorporators must publish the intent to file or the actual filing once in two newspapers in the county of the initial registered office; one should be the designated legal journal if available. If only one newspaper of general circulation is published in the county, one is sufficient. Publication prices vary and are not included, so the complete quote remains gated."
+      ],
+      "requiredInputs": [
+        {
+          "id": "initial-registered-office-county",
+          "type": "county",
+          "required": true
+        },
+        {
+          "id": "general-circulation-newspaper-quote",
+          "type": "currency",
+          "required": true
+        },
+        {
+          "id": "legal-journal-quote",
+          "type": "currency",
+          "required": false,
+          "reason": "One of the two newspapers should be a legal journal if possible."
+        },
+        {
+          "id": "single-newspaper-county-confirmation",
+          "type": "boolean",
+          "required": true,
+          "reason": "If only one newspaper of general circulation is published in the county, one publication is sufficient."
+        }
       ]
     },
     {
