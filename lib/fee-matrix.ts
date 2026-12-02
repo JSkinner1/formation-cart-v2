@@ -111,6 +111,7 @@ export type StateEntityFeeRecord = {
   components: FeeComponent[];
   status: "verified" | "needs_review" | "incomplete";
   lastReviewedOn: string;
+  requiredInputs?: Array<{ id: string; type: string; required?: boolean; requiredWhen?: string; options?: string[]; minimum?: number }>;
 };
 
 export type FeeMatrix = Record<string, Partial<Record<EntityType, StateEntityFeeRecord>>>;
@@ -127,6 +128,7 @@ export type QuoteInputs = {
   tnCountyDataProcessingFeeApplies?: boolean;
   documentPages?: number;
   manualQuotes?: Record<string, number>;
+  details?: Record<string, string | number | boolean>;
 };
 
 export type QuoteResult =
@@ -246,7 +248,7 @@ export function validateFeeRecord(record: StateEntityFeeRecord): string[] {
 export function validateQuoteInputs(value: unknown): string[] {
   if (value === null || typeof value !== "object" || Array.isArray(value)) return ["Quote inputs must be an object"];
   const inputs = value as Record<string, unknown>;
-  const allowed = new Set(["members", "authorizedShares", "authorizedCapital", "county", "politicalAssociation", "wvBusinessRegistrationFeeApplies", "md501TaxExempt", "laSupplementalInitialReportRequired", "tnCountyDataProcessingFeeApplies", "documentPages", "manualQuotes"]);
+  const allowed = new Set(["members", "authorizedShares", "authorizedCapital", "county", "politicalAssociation", "wvBusinessRegistrationFeeApplies", "md501TaxExempt", "laSupplementalInitialReportRequired", "tnCountyDataProcessingFeeApplies", "documentPages", "manualQuotes", "details"]);
   const errors: string[] = [];
   for (const key of Object.keys(inputs)) if (!allowed.has(key)) errors.push(`Unexpected input: ${key}`);
   for (const key of ["members", "authorizedShares"]) {
@@ -262,6 +264,13 @@ export function validateQuoteInputs(value: unknown): string[] {
     if (inputs.manualQuotes === null || typeof inputs.manualQuotes !== "object" || Array.isArray(inputs.manualQuotes)) errors.push("Invalid manualQuotes value");
     else for (const [id, amount] of Object.entries(inputs.manualQuotes as Record<string, unknown>)) {
       if (!/^[a-z0-9-]{1,100}$/.test(id) || typeof amount !== "number" || !Number.isFinite(amount) || amount < 0 || amount > MAX_FEE) errors.push(`Invalid manual quote for ${id}`);
+    }
+  }
+  if (inputs.details !== undefined) {
+    if (inputs.details === null || typeof inputs.details !== "object" || Array.isArray(inputs.details)) errors.push("Invalid details value");
+    else for (const [id, value] of Object.entries(inputs.details as Record<string, unknown>)) {
+      if (!/^[a-z0-9-]{1,100}$/.test(id) || !["string", "number", "boolean"].includes(typeof value)) errors.push(`Invalid detail value for ${id}`);
+      if (typeof value === "number" && (!Number.isFinite(value) || value < 0 || value > MAX_FEE)) errors.push(`Invalid numeric detail for ${id}`);
     }
   }
   for (const key of ["politicalAssociation", "wvBusinessRegistrationFeeApplies", "md501TaxExempt", "laSupplementalInitialReportRequired", "tnCountyDataProcessingFeeApplies"]) {
@@ -285,6 +294,29 @@ export function quoteFormation(
 
   const lineItems: Array<{ id: string; label: string; amount: number; sourceUrl: string; timing: "formation" | "initial-formation-period" }> = [];
   const missingInputs: string[] = [];
+  const details = inputs.details ?? {};
+  for (const field of record.requiredInputs ?? []) {
+    let required = field.required === true;
+    if (field.requiredWhen) {
+      const [conditionId, conditionValue] = field.requiredWhen.split("=");
+      if (String(details[conditionId] ?? "") === conditionValue) required = true;
+      else if (field.required !== true) required = false;
+    }
+    if (record.stateCode === "AZ" && record.entityType === "LLC" && field.id === "newspaper-publication-quote") {
+      required = !["Maricopa", "Pima"].includes((inputs.county ?? "").trim());
+    }
+    if (!required) continue;
+    const value = field.type === "county" || field.type === "parish" ? inputs.county : details[field.id];
+    if (value === undefined || value === null || value === "") { missingInputs.push(field.id); continue; }
+    if (field.type === "enum" && !field.options?.includes(String(value))) missingInputs.push(field.id);
+    else if (field.type === "currency" && (typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > MAX_FEE)) missingInputs.push(field.id);
+    else if (field.type === "integer" && (!Number.isInteger(value) || (value as number) < (field.minimum ?? 1))) missingInputs.push(field.id);
+    else if (field.type === "boolean" && typeof value !== "boolean") missingInputs.push(field.id);
+    else if (field.type === "object") {
+      if (typeof value !== "string") missingInputs.push(field.id);
+      else { try { const parsed = JSON.parse(value); if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) missingInputs.push(field.id); } catch { missingInputs.push(field.id); } }
+    }
+  }
 
   for (const component of record.components) {
     if ("conditionInput" in component) {
