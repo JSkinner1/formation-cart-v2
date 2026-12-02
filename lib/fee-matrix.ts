@@ -260,7 +260,10 @@ export function quoteFormation(
         : component.units === "authorized_shares"
           ? inputs.authorizedShares
           : inputs.authorizedCapital;
-      if (!Number.isInteger(unitValue) || (unitValue as number) < 1) {
+      const validUnitValue = component.units === "authorized_capital"
+        ? Number.isFinite(unitValue)
+        : Number.isInteger(unitValue);
+      if (!validUnitValue || (unitValue as number) < 1) {
         missingInputs.push(component.units);
         continue;
       }
