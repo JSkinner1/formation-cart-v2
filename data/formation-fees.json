@@ -15,8 +15,8 @@
     "states": 50,
     "entityTypes": 3,
     "records": 150,
-    "verifiedRecords": 132,
-    "verifiedStates": 47
+    "verifiedRecords": 136,
+    "verifiedStates": 48
   },
   "records": [
     {
@@ -2968,7 +2968,7 @@
       "stateCode": "SC",
       "state": "South Carolina",
       "entityType": "Nonprofit",
-      "status": "incomplete",
+      "status": "verified",
       "lastReviewedOn": "2026-12-02",
       "components": [
         {
@@ -2980,11 +2980,21 @@
           "sourceUrl": "https://businessfilings.sc.gov/BusinessFiling/Entity/DownloadForm?entityType=6&filingType=Articles+of+Incorporation&formName=F0014",
           "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
+        },
+        {
+          "id": "political-association-cl1",
+          "label": "Additional CL-1 filing fee for nonprofit political associations only",
+          "amount": 25,
+          "conditionInput": "politicalAssociation",
+          "conditionValue": true,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://businessfilings.sc.gov/BusinessFiling/Home/DownloadForms?pdfCategoryId=1",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "Political-association nonprofits must also file a CL-1 with an additional $25 fee. The record needs a nonprofit subtype/category input or a rule to handle political associations before a universal total can be verified."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "SD",
@@ -3468,7 +3478,7 @@
       "stateCode": "WV",
       "state": "West Virginia",
       "entityType": "LLC",
-      "status": "incomplete",
+      "status": "verified",
       "lastReviewedOn": "2026-12-02",
       "components": [
         {
@@ -3490,17 +3500,27 @@
           "sourceUrl": "https://sos.wv.gov/register-new-wv-business",
           "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
+        },
+        {
+          "id": "business-registration-certificate",
+          "label": "West Virginia Business Registration Certificate fee when required for business activity and not exempt",
+          "amount": 30,
+          "conditionInput": "wvBusinessRegistrationFeeApplies",
+          "conditionValue": true,
+          "required": true,
+          "timing": "initial-formation-period",
+          "sourceUrl": "https://tax.wv.gov/Business/BusinessRegistration/Pages/BusinessRegistrationQuestionsAndAnswers.aspx",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "Before revenue-generating business activity, a West Virginia Business Registration Certificate is required; the $30 registration tax may apply, subject to statutory exceptions. Confirm whether the business activity qualifies for an exception. Online filings incur a $1 processing fee; paper filings are available without that fee."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "WV",
       "state": "West Virginia",
       "entityType": "Corporation",
-      "status": "incomplete",
+      "status": "verified",
       "lastReviewedOn": "2026-12-02",
       "components": [
         {
@@ -3522,17 +3542,27 @@
           "sourceUrl": "https://sos.wv.gov/register-new-wv-business",
           "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
+        },
+        {
+          "id": "business-registration-certificate",
+          "label": "West Virginia Business Registration Certificate fee when required for business activity and not exempt",
+          "amount": 30,
+          "conditionInput": "wvBusinessRegistrationFeeApplies",
+          "conditionValue": true,
+          "required": true,
+          "timing": "initial-formation-period",
+          "sourceUrl": "https://tax.wv.gov/Business/BusinessRegistration/Pages/BusinessRegistrationQuestionsAndAnswers.aspx",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "Before revenue-generating business activity, a West Virginia Business Registration Certificate is required; the $30 registration tax may apply, subject to statutory exceptions. Confirm whether the business activity qualifies for an exception. Online filings incur a $1 processing fee; paper filings are available without that fee."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "WV",
       "state": "West Virginia",
       "entityType": "Nonprofit",
-      "status": "incomplete",
+      "status": "verified",
       "lastReviewedOn": "2026-12-02",
       "components": [
         {
@@ -3554,11 +3584,21 @@
           "sourceUrl": "https://sos.wv.gov/register-new-wv-business",
           "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
+        },
+        {
+          "id": "business-registration-certificate",
+          "label": "West Virginia Business Registration Certificate fee when required for business activity and not exempt",
+          "amount": 30,
+          "conditionInput": "wvBusinessRegistrationFeeApplies",
+          "conditionValue": true,
+          "required": true,
+          "timing": "initial-formation-period",
+          "sourceUrl": "https://tax.wv.gov/Business/BusinessRegistration/Pages/BusinessRegistrationQuestionsAndAnswers.aspx",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "Before revenue-generating business activity, a West Virginia Business Registration Certificate may be required. The $30 registration tax is waived only for qualifying 501 organizations (determination letter required); other exceptions apply. Confirm the organization's exemption status. Online filings incur a $1 processing fee; paper filings are available without that fee."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "WI",
