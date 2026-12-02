@@ -15,7 +15,7 @@
     "states": 50,
     "entityTypes": 3,
     "records": 150,
-    "verifiedRecords": 124,
+    "verifiedRecords": 125,
     "verifiedStates": 42
   },
   "records": [
@@ -1425,23 +1425,61 @@
       "stateCode": "MD",
       "state": "Maryland",
       "entityType": "Corporation",
-      "status": "incomplete",
-      "lastReviewedOn": "2026-12-01",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
       "components": [
         {
-          "id": "formation-filing",
-          "label": "Articles filing $100 plus $20 organization/capitalization fee; capitalization-dependent additional fees may apply.",
-          "amount": 120,
+          "id": "articles-filing",
+          "label": "Maryland Articles of Incorporation processing fee",
+          "amount": 100,
           "required": true,
           "timing": "formation",
           "sourceUrl": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gca&section=1-203",
-          "verifiedOn": "2026-12-01",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "organization-capitalization-fee",
+          "label": "Maryland organization and capitalization fee based on aggregate par value (no-par shares count as $20 per authorized share)",
+          "units": "authorized_capital",
+          "brackets": [
+            {
+              "upTo": 100000,
+              "amount": 20
+            },
+            {
+              "upTo": 1000000,
+              "amount": 20,
+              "stepUnits": 5000,
+              "stepAmount": 1
+            },
+            {
+              "upTo": 2000000,
+              "amount": 200,
+              "stepUnits": 100000,
+              "stepAmount": 10
+            },
+            {
+              "upTo": 5000000,
+              "amount": 300,
+              "stepUnits": 500000,
+              "stepAmount": 15
+            },
+            {
+              "upTo": null,
+              "amount": 390,
+              "stepUnits": 1000000,
+              "stepAmount": 20
+            }
+          ],
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://mgaleg.maryland.gov/2026RS/Statute_Web/gca/1-204.pdf",
+          "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "Maryland fee candidate captured from official sources. Confirm online filing fee channel, organization/capitalization charges, share/capital-dependent charges, and other mandatory one-time fees before verification."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "MD",
