@@ -13,7 +13,7 @@ export async function GET() {
     packages: PACKAGE_DETAILS,
     message: verifiedRecords === records.length
       ? "All state/entity formation fee records are verified and eligible for quotes."
-      : `${verifiedRecords} of ${records.length} state/entity fee combinations are verified. Unverified combinations cannot be quoted or added to a cart.`,
+      : `${records.length} of ${records.length} state/entity fee combinations are mapped; ${verifiedRecords} have fully verified fee totals. The remaining records can produce provisional estimates only after variable fees are entered, and cannot be added to a cart.`,
     coverage: { states: 50, entityTypes: 3, records: records.length, verifiedRecords, needsReviewRecords, incompleteRecords: records.length - verifiedRecords - needsReviewRecords },
     records,
   });
