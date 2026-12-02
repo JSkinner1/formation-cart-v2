@@ -10,7 +10,7 @@ const resourceCopy: Record<PackageName, string[]> = {
 };
 
 function buildQuoteInputs(values: Record<string, string>) {
-  return Object.fromEntries(Object.entries(values).filter(([, value]) => value !== "").map(([key, value]) => [key, key === "county" ? value : key === "politicalAssociation" || key === "wvBusinessRegistrationFeeApplies" || key === "md501TaxExempt" ? value === "yes" : Number(value)]));
+  return Object.fromEntries(Object.entries(values).filter(([, value]) => value !== "").map(([key, value]) => [key, key === "county" ? value : key === "politicalAssociation" || key === "wvBusinessRegistrationFeeApplies" || key === "md501TaxExempt" || key === "laSupplementalInitialReportRequired" ? value === "yes" : Number(value)]));
 }
 
 function normalizedState(value: string | null): string | null {
@@ -29,11 +29,11 @@ export default function Home() {
   const [feeCoverage, setFeeCoverage] = useState<{ records: number; verifiedRecords: number; needsReviewRecords: number; incompleteRecords: number } | null>(null);
   const [loading, setLoading] = useState(false);
   const [quoteData, setQuoteData] = useState<Record<string, any> | null>(null);
-  const [quoteInputs, setQuoteInputs] = useState({ members: "", authorizedShares: "", authorizedCapital: "", county: "", politicalAssociation: "", wvBusinessRegistrationFeeApplies: "", md501TaxExempt: "" });
+  const [quoteInputs, setQuoteInputs] = useState({ members: "", authorizedShares: "", authorizedCapital: "", county: "", politicalAssociation: "", wvBusinessRegistrationFeeApplies: "", md501TaxExempt: "", laSupplementalInitialReportRequired: "" });
   const [result, setResult] = useState<Record<string, unknown> | null>(null);
 
   useEffect(() => {
-    setQuoteInputs(value => ({ ...value, politicalAssociation: "", wvBusinessRegistrationFeeApplies: "", md501TaxExempt: "" }));
+    setQuoteInputs(value => ({ ...value, politicalAssociation: "", wvBusinessRegistrationFeeApplies: "", md501TaxExempt: "", laSupplementalInitialReportRequired: "" }));
   }, [stateCode, entityType]);
 
   useEffect(() => {
@@ -140,6 +140,7 @@ export default function Home() {
         {selectedRecord.components.some((component: any) => component.conditionInput === "politicalAssociation") && <div><label htmlFor="political-association">Is this nonprofit a political association?</label><select id="political-association" value={quoteInputs.politicalAssociation} onChange={e => setQuoteInputs(v => ({ ...v, politicalAssociation: e.target.value }))}><option value="">Select yes or no</option><option value="yes">Yes</option><option value="no">No</option></select></div>}
         {selectedRecord.components.some((component: any) => component.conditionInput === "wvBusinessRegistrationFeeApplies") && <div><label htmlFor="wv-registration-fee">Does the $30 West Virginia business registration fee apply after reviewing the business activity and tax exemptions?</label><select id="wv-registration-fee" value={quoteInputs.wvBusinessRegistrationFeeApplies} onChange={e => setQuoteInputs(v => ({ ...v, wvBusinessRegistrationFeeApplies: e.target.value }))}><option value="">Select yes or no</option><option value="yes">Yes — include $30</option><option value="no">No — exempt or not required</option></select></div>}
         {selectedRecord.components.some((component: any) => component.conditionInput === "md501TaxExempt") && <div><label htmlFor="md-501-tax-exempt">Will this Maryland nonprofit be organized to operate under IRS section 501(c)(3), (4), or (6)?</label><select id="md-501-tax-exempt" value={quoteInputs.md501TaxExempt} onChange={e => setQuoteInputs(v => ({ ...v, md501TaxExempt: e.target.value }))}><option value="">Select yes or no</option><option value="yes">Yes — include the additional $50</option><option value="no">No — standard nonstock filing</option></select></div>}
+        {selectedRecord.components.some((component: any) => component.conditionInput === "laSupplementalInitialReportRequired") && <div><label htmlFor="la-supplemental-report">Will the Louisiana LLC’s initial report identify its first managers or members?</label><select id="la-supplemental-report" value={quoteInputs.laSupplementalInitialReportRequired} onChange={e => setQuoteInputs(v => ({ ...v, laSupplementalInitialReportRequired: e.target.value }))}><option value="">Select yes or no</option><option value="yes">Yes — list them on the initial report</option><option value="no">No — supplemental report will be needed later</option></select></div>}
       </section>}
       {quoteData?.quote?.ready && <section className="summary" aria-live="polite"><h2>Itemized formation quote</h2><dl>
         {(quoteData.quote.lineItems || []).map((item: any) => <div key={item.id}><dt>{item.label}{item.timing === "initial-formation-period" && <small className="fee-timing">Due after formation during the initial registration period</small>}</dt><dd>${Number(item.amount).toFixed(2)}</dd></div>)}
