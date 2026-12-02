@@ -62,7 +62,7 @@ export type BracketedFeeComponent = {
   id: string;
   label: string;
   units: "authorized_shares" | "authorized_capital";
-  brackets: Array<{ upTo: number | null; amount: number; stepUnits?: number; stepAmount?: number }>;
+  brackets: Array<{ upTo: number | null; amount: number; stepUnits?: number; stepAmount?: number; stepFrom?: number }>;
   maximumAmount?: number;
   required: true;
   timing: "formation";
@@ -208,6 +208,7 @@ export function validateFeeRecord(record: StateEntityFeeRecord): string[] {
         if (bracket.stepUnits !== undefined && (!Number.isInteger(bracket.stepUnits) || bracket.stepUnits < 1 || bracket.stepUnits > MAX_UNITS)) errors.push(`Invalid bracket step size for ${component.id}`);
         if (bracket.stepAmount !== undefined && (!Number.isFinite(bracket.stepAmount) || bracket.stepAmount < 0 || bracket.stepAmount > MAX_FEE)) errors.push(`Invalid bracket step amount for ${component.id}`);
         if ((bracket.stepUnits === undefined) !== (bracket.stepAmount === undefined)) errors.push(`Bracket step size and amount must be supplied together for ${component.id}`);
+        if (bracket.stepFrom !== undefined && (!Number.isInteger(bracket.stepFrom) || bracket.stepFrom < 0 || bracket.stepFrom > MAX_UNITS)) errors.push(`Invalid bracket step origin for ${component.id}`);
         if (bracket.upTo === null && i !== component.brackets.length - 1) errors.push(`Unlimited bracket must be last for ${component.id}`);
       }
       if (Array.isArray(component.brackets) && component.brackets.length > 0 && component.brackets[component.brackets.length - 1]?.upTo !== null) errors.push(`Final share bracket must be unlimited for ${component.id}`);
@@ -310,7 +311,7 @@ export function quoteFormation(
       }
       let amount = bracket.amount;
       if (bracket.stepUnits && bracket.stepAmount !== undefined) {
-        const unitsInBracket = count - previousThreshold;
+        const unitsInBracket = count - (bracket.stepFrom ?? previousThreshold);
         amount += Math.ceil(unitsInBracket / bracket.stepUnits) * bracket.stepAmount;
       }
       amount = Math.min(component.maximumAmount ?? Number.POSITIVE_INFINITY, amount);
