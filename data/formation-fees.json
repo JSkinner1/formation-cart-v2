@@ -15,53 +15,99 @@
     "states": 50,
     "entityTypes": 3,
     "records": 150,
-    "verifiedRecords": 75,
-    "verifiedStates": 27
+    "verifiedRecords": 78,
+    "verifiedStates": 28
   },
   "records": [
     {
       "stateCode": "AL",
       "state": "Alabama",
       "entityType": "LLC",
-      "status": "incomplete",
-      "lastReviewedOn": "2026-11-30",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-01",
       "components": [
         {
+          "id": "name-reservation",
+          "label": "Mandatory domestic entity name reservation",
+          "amount": 25,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.alabama.gov/sites/default/files/2022-01/domesticEntityNameReservation.pdf",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        },
+        {
           "id": "formation-filing",
-          "label": "Certificate of Formation fee; required name reservation and county charges remain to be reconciled",
+          "label": "Domestic certificate of formation filing fee (includes $100 remitted by Secretary of State to county treasurer; no additional county formation fee)",
           "amount": 200,
           "required": true,
           "timing": "formation",
-          "sourceUrl": "https://www.sos.alabama.gov/business-entities/llcs",
-          "verifiedOn": "2026-11-30",
+          "sourceUrl": "https://alison.legislature.state.al.us/code-of-alabama?section=10A-1-4.31",
+          "verifiedOn": "2026-12-01",
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "Alabama requires name reservation before filing and county fee components must be confirmed; this record remains incomplete."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "AL",
       "state": "Alabama",
       "entityType": "Corporation",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-12-01",
+      "components": [
+        {
+          "id": "name-reservation",
+          "label": "Mandatory domestic entity name reservation",
+          "amount": 25,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.alabama.gov/sites/default/files/2022-01/domesticEntityNameReservation.pdf",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "formation-filing",
+          "label": "Domestic certificate of formation filing fee (includes $100 remitted by Secretary of State to county treasurer; no additional county formation fee)",
+          "amount": 200,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://alison.legislature.state.al.us/code-of-alabama?section=10A-1-4.31",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "AL",
       "state": "Alabama",
       "entityType": "Nonprofit",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-12-01",
+      "components": [
+        {
+          "id": "name-reservation",
+          "label": "Mandatory domestic entity name reservation",
+          "amount": 25,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.alabama.gov/sites/default/files/2022-01/domesticEntityNameReservation.pdf",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "formation-filing",
+          "label": "Domestic certificate of formation filing fee (includes $100 remitted by Secretary of State to county treasurer; no additional county formation fee)",
+          "amount": 200,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://alison.legislature.state.al.us/code-of-alabama?section=10A-1-4.31",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "AK",
