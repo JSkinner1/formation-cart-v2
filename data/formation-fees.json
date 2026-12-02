@@ -15,8 +15,8 @@
     "states": 50,
     "entityTypes": 3,
     "records": 150,
-    "verifiedRecords": 138,
-    "verifiedStates": 48
+    "verifiedRecords": 141,
+    "verifiedStates": 49
   },
   "records": [
     {
@@ -3080,67 +3080,199 @@
       "stateCode": "TN",
       "state": "Tennessee",
       "entityType": "LLC",
-      "status": "incomplete",
+      "status": "verified",
       "lastReviewedOn": "2026-12-02",
       "components": [
         {
           "id": "formation-filing",
-          "label": "Minimum initial Secretary of State filing fee (50 dollars per member; 300 dollar minimum)",
-          "amount": 300,
+          "label": "Tennessee domestic LLC Articles of Organization fee ($50 per member, $300 minimum, $3,000 maximum)",
+          "amountPerUnit": 50,
+          "units": "members",
+          "minimum": 300,
+          "maximum": 3000,
           "required": true,
           "timing": "formation",
           "sourceUrl": "https://sos-prod.tnsosgovfiles.com/s3fs-public/document/SS-4270%20LLC_0.pdf?VersionId=SHQcvmBKLxqwiWe3Ficu3Iv3gOHscm6X",
           "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
+        },
+        {
+          "id": "county-recording-base",
+          "label": "County Register of Deeds charter recording fee for the first five pages",
+          "amount": 5,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://rutherfordcountytn.gov/state-fees",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "county-recording-extra-pages",
+          "label": "County Register of Deeds additional-page charge after the first five pages ($0.50 per additional page)",
+          "units": "document_pages",
+          "brackets": [
+            {
+              "upTo": 5,
+              "amount": 0
+            },
+            {
+              "upTo": null,
+              "amount": 0,
+              "stepUnits": 1,
+              "stepAmount": 0.5,
+              "stepFrom": 5
+            }
+          ],
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://rutherfordcountytn.gov/state-fees",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "county-data-processing",
+          "label": "County Register of Deeds data-processing fee (not charged in Morgan, Scott, or Sevier counties)",
+          "amount": 2,
+          "conditionInput": "tnCountyDataProcessingFeeApplies",
+          "conditionValue": true,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://rutherfordcountytn.gov/state-fees",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "Tennessee charges $50 per LLC member stated in the articles, with a $300 minimum and $3,000 maximum; the actual fee depends on the number of members. A copy of the articles must also be filed with the county Register of Deeds for the principal executive office; that office may charge $5 plus $0.50 per page beyond five pages. Keep the quote incomplete until member count and any county recording charge are resolved."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "TN",
       "state": "Tennessee",
       "entityType": "Corporation",
-      "status": "incomplete",
+      "status": "verified",
       "lastReviewedOn": "2026-12-02",
       "components": [
         {
           "id": "formation-filing",
-          "label": "Secretary of State for-profit charter filing fee",
+          "label": "Tennessee for-profit corporation charter filing fee",
           "amount": 100,
           "required": true,
           "timing": "formation",
           "sourceUrl": "https://sos-prod.tnsosgovfiles.com/s3fs-public/document/SS-4417%20Charter%20For-Profit.pdf?VersionId=RqXnvqQmtsCgeCTAv_nF3uyw6DmD2Xui",
           "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
+        },
+        {
+          "id": "county-recording-base",
+          "label": "County Register of Deeds charter recording fee for the first five pages",
+          "amount": 5,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://rutherfordcountytn.gov/state-fees",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "county-recording-extra-pages",
+          "label": "County Register of Deeds additional-page charge after the first five pages ($0.50 per additional page)",
+          "units": "document_pages",
+          "brackets": [
+            {
+              "upTo": 5,
+              "amount": 0
+            },
+            {
+              "upTo": null,
+              "amount": 0,
+              "stepUnits": 1,
+              "stepAmount": 0.5,
+              "stepFrom": 5
+            }
+          ],
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://rutherfordcountytn.gov/state-fees",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "county-data-processing",
+          "label": "County Register of Deeds data-processing fee (not charged in Morgan, Scott, or Sevier counties)",
+          "amount": 2,
+          "conditionInput": "tnCountyDataProcessingFeeApplies",
+          "conditionValue": true,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://rutherfordcountytn.gov/state-fees",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "The Secretary of State charter fee is $100. A copy of the charter must also be filed with the county Register of Deeds where the corporation has its principal office in Tennessee; the register may charge $5 plus $0.50 per page beyond five pages. Keep the quote incomplete until the county recording charge is known."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "TN",
       "state": "Tennessee",
       "entityType": "Nonprofit",
-      "status": "incomplete",
+      "status": "verified",
       "lastReviewedOn": "2026-12-02",
       "components": [
         {
           "id": "formation-filing",
-          "label": "Secretary of State nonprofit charter filing fee",
+          "label": "Tennessee nonprofit corporation charter filing fee",
           "amount": 100,
           "required": true,
           "timing": "formation",
           "sourceUrl": "https://sos-prod.tnsosgovfiles.com/s3fs-public/document/SS-4418%20Charter%20Non-Profit_0.pdf?VersionId=bHpKyWSRxvjGQXeUBTUL7Bx_hIPFJLCP",
           "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
+        },
+        {
+          "id": "county-recording-base",
+          "label": "County Register of Deeds charter recording fee for the first five pages",
+          "amount": 5,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://rutherfordcountytn.gov/state-fees",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "county-recording-extra-pages",
+          "label": "County Register of Deeds additional-page charge after the first five pages ($0.50 per additional page)",
+          "units": "document_pages",
+          "brackets": [
+            {
+              "upTo": 5,
+              "amount": 0
+            },
+            {
+              "upTo": null,
+              "amount": 0,
+              "stepUnits": 1,
+              "stepAmount": 0.5,
+              "stepFrom": 5
+            }
+          ],
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://rutherfordcountytn.gov/state-fees",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "county-data-processing",
+          "label": "County Register of Deeds data-processing fee (not charged in Morgan, Scott, or Sevier counties)",
+          "amount": 2,
+          "conditionInput": "tnCountyDataProcessingFeeApplies",
+          "conditionValue": true,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://rutherfordcountytn.gov/state-fees",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "The Secretary of State nonprofit charter fee is $100. A copy of the charter must also be filed with the county Register of Deeds where the nonprofit has its principal office in Tennessee; the register may charge $5 plus $0.50 per page beyond five pages. Keep the quote incomplete until the county recording charge is known."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "TX",
