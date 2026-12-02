@@ -1050,18 +1050,18 @@
         },
         {
           "id": "initial-franchise-tax",
-          "label": "Initial franchise tax on paid-in capital represented in Illinois (manual calculation and statutory/form reconciliation)",
+          "label": "Initial franchise tax on paid-in capital represented in Illinois (manual calculation using company allocation data)",
           "required": true,
           "timing": "formation",
           "resolution": "manual_quote",
-          "explanation": "The Articles of Incorporation are deemed the corporation's first report of issuance of shares. The initial tax basis is the paid-in capital represented in Illinois. The statutory allocation factor is (Illinois property value + gross business transacted at or from Illinois places of business) divided by (value of all property + gross business everywhere); apply it to paid-in capital. The tax rate is $1.50 per $1,000 (0.15%), the first $10,000 of tax liability is exempt for filings on or after January 1, 2025, and the minimum initial tax is $25 when tax remains due. Important source conflict: the currently posted BCA 2.10 form (March 2026 printing) still displays a $1,000 exemption, while the current statute states $10,000. Do not calculate or quote a final amount until the Secretary of State's current assessment treatment and the corporation's figures are reconciled.",
-          "sourceUrl": "https://www.ilga.gov/legislation/ILCS/details?ActID=2273&ActName=Business+Corporation+Act+of+1983.&ChapAct=805&Chapter=BUSINESS+ORGANIZATIONS&ChapterID=65&MajorTopic=BUSINESS+AND+EMPLOYMENT&SeqStart=",
+          "explanation": "The Articles of Incorporation serve as the corporation's first report of issuance of shares. The initial tax basis is paid-in capital represented in Illinois, computed using the statutory allocation factor: (Illinois property value + gross business transacted at or from Illinois places of business) divided by (value of all property + gross business everywhere). Apply the statutory rate of $1.50 per $1,000 (0.15%); for filings on or after January 1, 2025, the first $10,000 of tax liability is exempt. The minimum initial tax is $25 when tax remains due. The Secretary of State's BCA 2.10 form PDF currently available on its publications site is an older July 2021 revision and still displays the $1,000 exemption; the current statute controls the $10,000 exemption. A final amount still requires the corporation's paid-in capital, property values, and gross business figures.",
+          "sourceUrl": "https://ilga.gov/legislation/ILCS/details?ActID=2273&ActName=Business+Corporation+Act+of+1983.&ChapAct=805+ILCS+5%2F&Chapter=BUSINESS+ORGANIZATIONS&ChapterID=65&MajorTopic=BUSINESS+AND+EMPLOYMENT&Print=True&SeqEnd=21400000&SeqStart=19200000",
           "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         }
       ],
       "blockers": [
-        "The $150 Articles filing fee is confirmed. The initial franchise tax is based on paid-in capital represented in Illinois, using the statutory allocation factor derived from Illinois versus everywhere property value and gross business transacted. The rate is $1.50 per $1,000; current statute exempts the first $10,000 of tax liability for filings on or after January 1, 2025, and the form states a $25 minimum when tax is due. However, the Secretary of State's currently posted BCA 2.10 form (printed March 2026) still displays a $1,000 exemption. Resolve this official form/statute discrepancy and confirm the agency's current assessment before calculating or quoting the tax."
+        "The $150 Articles filing fee is confirmed. The current statute sets the first $10,000 of initial franchise tax liability as exempt for filings on or after January 1, 2025; the older July 2021 BCA 2.10 form still displays $1,000. The statute controls, so this is not treated as an unresolved legal conflict. A final tax amount still requires the corporation's paid-in capital, Illinois property value, total property value, gross business transacted in Illinois, and gross business everywhere; the record remains quote-gated until those inputs are supplied and the tax is calculated."
       ]
     },
     {
