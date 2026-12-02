@@ -15,8 +15,8 @@
     "states": 50,
     "entityTypes": 3,
     "records": 150,
-    "verifiedRecords": 84,
-    "verifiedStates": 30
+    "verifiedRecords": 87,
+    "verifiedStates": 31
   },
   "records": [
     {
@@ -449,87 +449,81 @@
       "stateCode": "CT",
       "state": "Connecticut",
       "entityType": "LLC",
-      "status": "incomplete",
-      "lastReviewedOn": "2026-12-01",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
       "components": [
         {
           "id": "formation-filing",
-          "label": "Certificate of Organization filing fee",
+          "label": "Certificate of Organization including appointment of statutory agent",
           "amount": 120,
           "required": true,
           "timing": "formation",
           "sourceUrl": "https://business.ct.gov/knowledge-base/articles/domestic-limited-liability-companies-forms-and-fees",
-          "verifiedOn": "2026-12-01",
+          "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "Confirm all other mandatory one-time formation charges; keep recurring annual report excluded."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "CT",
       "state": "Connecticut",
       "entityType": "Corporation",
-      "status": "incomplete",
-      "lastReviewedOn": "2026-12-01",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
       "components": [
         {
           "id": "formation-filing",
-          "label": "Certificate of Incorporation filing fee",
-          "amount": 100,
+          "label": "Domestic stock corporation Certificate of Incorporation",
+          "amount": 250,
           "required": true,
           "timing": "formation",
-          "sourceUrl": "https://www.cga.ct.gov/2025/pub/chap_601.htm",
-          "verifiedOn": "2026-12-01",
+          "sourceUrl": "https://business.ct.gov/knowledge-base/articles/submit-paper-filings",
+          "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         },
         {
           "id": "organization-first-report",
-          "label": "Organization and First Report fee",
-          "amount": 50,
+          "label": "Mandatory Organization and First Report due within 90 days",
+          "amount": 150,
           "required": true,
           "timing": "initial-formation-period",
-          "sourceUrl": "https://business.ct.gov/knowledge-base/articles/entity-transactions-forms-and-fees?language=en_US",
-          "verifiedOn": "2026-12-01",
+          "sourceUrl": "https://business.ct.gov/knowledge-base/articles/submit-paper-filings",
+          "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "Confirm the first report timing and complete mandatory one-time fees before marking verified."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "CT",
       "state": "Connecticut",
       "entityType": "Nonprofit",
-      "status": "incomplete",
-      "lastReviewedOn": "2026-12-01",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
       "components": [
         {
           "id": "formation-filing",
-          "label": "Nonstock Certificate of Incorporation filing fee",
-          "amount": 20,
+          "label": "Domestic nonstock Certificate of Incorporation",
+          "amount": 50,
           "required": true,
           "timing": "formation",
-          "sourceUrl": "https://cga.ct.gov/2025/pub/chap_602.htm",
-          "verifiedOn": "2026-12-01",
+          "sourceUrl": "https://business.ct.gov/knowledge-base/articles/submit-paper-filings",
+          "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         },
         {
           "id": "organization-first-report",
-          "label": "Organization and First Report fee",
+          "label": "Mandatory Organization and First Report due within 90 days",
           "amount": 50,
           "required": true,
           "timing": "initial-formation-period",
-          "sourceUrl": "https://business.ct.gov/knowledge-base/articles/domestic-nonstock-corporations-forms-and-fees?language=en_US",
-          "verifiedOn": "2026-12-01",
+          "sourceUrl": "https://business.ct.gov/knowledge-base/articles/submit-paper-filings",
+          "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "Confirm applicable initial organization report timing and all mandatory one-time charges before verification."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "DE",
