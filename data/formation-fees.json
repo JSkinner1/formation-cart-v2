@@ -15,7 +15,7 @@
     "states": 50,
     "entityTypes": 3,
     "records": 150,
-    "verifiedRecords": 123,
+    "verifiedRecords": 124,
     "verifiedStates": 42
   },
   "records": [
@@ -1987,16 +1987,41 @@
       "stateCode": "NV",
       "state": "Nevada",
       "entityType": "Corporation",
-      "status": "incomplete",
+      "status": "verified",
       "lastReviewedOn": "2026-12-02",
       "components": [
         {
           "id": "formation-filing",
-          "label": "Articles of incorporation (minimum; share-value dependent)",
-          "amount": 75,
+          "label": "Articles of incorporation fee based on aggregate authorized share value (par-value shares at aggregate par; no-par shares at $1 each; $35,000 maximum)",
+          "units": "authorized_capital",
+          "brackets": [
+            {
+              "upTo": 75000,
+              "amount": 75
+            },
+            {
+              "upTo": 200000,
+              "amount": 175
+            },
+            {
+              "upTo": 500000,
+              "amount": 275
+            },
+            {
+              "upTo": 1000000,
+              "amount": 375
+            },
+            {
+              "upTo": null,
+              "amount": 375,
+              "stepUnits": 500000,
+              "stepAmount": 275
+            }
+          ],
+          "maximumAmount": 35000,
           "required": true,
           "timing": "formation",
-          "sourceUrl": "https://www.leg.state.nv.us/NRS/NRS-078.html",
+          "sourceUrl": "https://www.leg.state.nv.us/nrs/nrs-078.html",
           "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         },
@@ -2006,24 +2031,22 @@
           "amount": 150,
           "required": true,
           "timing": "formation",
-          "sourceUrl": "https://www.leg.state.nv.us/NRS/NRS-078.html",
+          "sourceUrl": "https://www.leg.state.nv.us/nrs/nrs-078.html",
           "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         },
         {
           "id": "state-business-license",
-          "label": "Initial state business license",
+          "label": "Initial state business license for a Nevada corporation",
           "amount": 500,
           "required": true,
           "timing": "formation",
-          "sourceUrl": "https://www.leg.state.nv.us/NRS/NRS-076.html",
+          "sourceUrl": "https://www.leg.state.nv.us/nrs/nrs-076.html",
           "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "Nevada's original articles filing fee depends on the aggregate value of authorized shares; $75 is only the minimum (authorized share value up to $75,000). The final formation total cannot be verified without the authorized-share amount."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "NV",
