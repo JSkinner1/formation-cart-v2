@@ -44,6 +44,19 @@ export type CountyFeeComponent = {
   officialSourceConfirmed: true;
 };
 
+export type TieredFeeComponent = {
+  id: string;
+  label: string;
+  units: "members" | "authorized_shares" | "authorized_capital";
+  tiers: Array<{ upTo: number | null; amountPerUnit: number }>;
+  minimumAmount?: number;
+  required: true;
+  timing: "formation";
+  sourceUrl: string;
+  verifiedOn: string;
+  officialSourceConfirmed: true;
+};
+
 export type UnresolvedVariableFeeComponent = {
   id: string;
   label: string;
@@ -60,6 +73,7 @@ export type FeeComponent =
   | FixedFeeComponent
   | PerUnitFeeComponent
   | CountyFeeComponent
+  | TieredFeeComponent
   | UnresolvedVariableFeeComponent;
 
 export type StateEntityFeeRecord = {
@@ -153,6 +167,19 @@ export function validateFeeRecord(record: StateEntityFeeRecord): string[] {
         if (!county.trim() || !Number.isFinite(amount) || amount < 0 || amount > MAX_FEE) errors.push(`Invalid county fee for ${component.id}`);
       }
     }
+    if ("tiers" in component) {
+      if (!["members", "authorized_shares", "authorized_capital"].includes(component.units) || !Array.isArray(component.tiers) || component.tiers.length === 0) errors.push(`Invalid tiers for ${component.id}`);
+      let previous = 0;
+      for (let i = 0; i < (component.tiers ?? []).length; i++) {
+        const tier = component.tiers[i];
+        if (!Number.isFinite(tier.amountPerUnit) || tier.amountPerUnit < 0 || tier.amountPerUnit > MAX_FEE) errors.push(`Invalid tier rate for ${component.id}`);
+        if (tier.upTo !== null && (!Number.isInteger(tier.upTo) || tier.upTo <= previous || tier.upTo > MAX_UNITS)) errors.push(`Invalid tier threshold for ${component.id}`);
+        if (tier.upTo !== null) previous = tier.upTo;
+        if (tier.upTo === null && i !== component.tiers.length - 1) errors.push(`Unlimited tier must be last for ${component.id}`);
+      }
+      if (component.tiers[component.tiers.length - 1]?.upTo !== null) errors.push(`Final tier must be unlimited for ${component.id}`);
+      if (component.minimumAmount !== undefined && (!Number.isFinite(component.minimumAmount) || component.minimumAmount < 0 || component.minimumAmount > MAX_FEE)) errors.push(`Invalid minimum amount for ${component.id}`);
+    }
     if ("resolution" in component && (!component.explanation.trim() || component.resolution !== "manual_quote")) errors.push(`Invalid manual quote resolution for ${component.id}`);
   }
   if (record.status === "verified" && errors.length) return errors;
@@ -205,6 +232,29 @@ export function quoteFormation(
       const rawAmount = component.amountPerUnit * (unitValue as number);
       const amount = Math.min(component.maximum ?? Number.POSITIVE_INFINITY, Math.max(component.minimum ?? 0, rawAmount));
       lineItems.push({ id: component.id, label: component.label, amount, sourceUrl: component.sourceUrl, timing: component.timing });
+    } else if ("tiers" in component) {
+      const unitValue = component.units === "members" ? inputs.members
+        : component.units === "authorized_shares" ? inputs.authorizedShares : inputs.authorizedCapital;
+      if (!Number.isInteger(unitValue) || (unitValue as number) < 1) {
+        missingInputs.push(component.units);
+        continue;
+      }
+      let remaining = unitValue as number;
+      let lower = 0;
+      let amount = 0;
+      for (const tier of component.tiers) {
+        const capacity = tier.upTo === null ? remaining : Math.min(remaining, tier.upTo - lower);
+        if (capacity > 0) amount += capacity * tier.amountPerUnit;
+        remaining -= capacity;
+        if (tier.upTo !== null) lower = tier.upTo;
+        if (remaining <= 0) break;
+      }
+      if (remaining > 0) {
+        missingInputs.push(component.id);
+        continue;
+      }
+      amount = Math.max(component.minimumAmount ?? 0, amount);
+      lineItems.push({ id: component.id, label: component.label, amount: Number(amount.toFixed(2)), sourceUrl: component.sourceUrl, timing: component.timing });
     } else if ("amountByCounty" in component) {
       const county = inputs.county?.trim().toLowerCase();
       const match = county
