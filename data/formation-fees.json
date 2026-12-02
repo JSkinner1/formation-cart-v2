@@ -15,7 +15,7 @@
     "states": 50,
     "entityTypes": 3,
     "records": 150,
-    "verifiedRecords": 136,
+    "verifiedRecords": 137,
     "verifiedStates": 48
   },
   "records": [
@@ -1481,23 +1481,43 @@
       "stateCode": "MD",
       "state": "Maryland",
       "entityType": "Nonprofit",
-      "status": "incomplete",
-      "lastReviewedOn": "2026-12-01",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
       "components": [
         {
-          "id": "formation-filing",
-          "label": "Nonstock nonprofit articles fee $150 for 501(c)(3), (4), or (6) plus $20 organization/capitalization fee.",
-          "amount": 170,
+          "id": "articles-filing",
+          "label": "Maryland nonstock nonprofit Articles of Incorporation processing fee (standard; 501(c)(3), (4), or (6) organizations pay $150 instead)",
+          "amount": 100,
           "required": true,
           "timing": "formation",
           "sourceUrl": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gca&section=1-203",
-          "verifiedOn": "2026-12-01",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "organization-capitalization-fee",
+          "label": "Maryland nonstock organization and capitalization fee",
+          "amount": 20,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://mgaleg.maryland.gov/2026RS/Statute_Web/gca/1-204.pdf",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "501-nonprofit-program-fund",
+          "label": "Additional Maryland Not-For-Profit Development Center Program Fund fee for organizations operating under IRS section 501(c)(3), (4), or (6)",
+          "amount": 50,
+          "conditionInput": "md501TaxExempt",
+          "conditionValue": true,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://mgale.maryland.gov/mgawebsite/Laws/StatuteText?article=gca&section=1-203",
+          "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "Maryland fee candidate captured from official sources. Confirm online filing fee channel, organization/capitalization charges, share/capital-dependent charges, and other mandatory one-time fees before verification."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "MA",
