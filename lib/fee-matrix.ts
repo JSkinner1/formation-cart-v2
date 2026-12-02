@@ -206,7 +206,7 @@ export function validateFeeRecord(record: StateEntityFeeRecord): string[] {
         if ((bracket.stepUnits === undefined) !== (bracket.stepAmount === undefined)) errors.push(`Bracket step size and amount must be supplied together for ${component.id}`);
         if (bracket.upTo === null && i !== component.brackets.length - 1) errors.push(`Unlimited bracket must be last for ${component.id}`);
       }
-      if (component.brackets[component.brackets.length - 1]?.upTo !== null) errors.push(`Final share bracket must be unlimited for ${component.id}`);
+      if (Array.isArray(component.brackets) && component.brackets.length > 0 && component.brackets[component.brackets.length - 1]?.upTo !== null) errors.push(`Final share bracket must be unlimited for ${component.id}`);
     }
     if ("resolution" in component && (!component.explanation.trim() || component.resolution !== "manual_quote")) errors.push(`Invalid manual quote resolution for ${component.id}`);
   }
