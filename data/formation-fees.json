@@ -614,10 +614,21 @@
           "sourceUrl": "https://corpfiles.delaware.gov/Fee_Schedule/AugustFee2026.pdf",
           "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
+        },
+        {
+          "id": "stock-based-fee-adjustment",
+          "label": "Stock-based incorporation fee adjustment and any additional-page charges (manual quote)",
+          "required": true,
+          "timing": "formation",
+          "resolution": "manual_quote",
+          "explanation": "The Delaware Division of Corporations directs filers to use separate calculators for stock with par value and stock with no par value. The $109 one-page base fee is listed in the August 1, 2026 schedule, with an additional $9 for each page after the first; the final fee varies with the corporation's authorized stock terms. Obtain and retain the official calculator result for the applicable stock type and document page count before quoting.",
+          "sourceUrl": "https://corp.delaware.gov/fee/",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
         }
       ],
       "blockers": [
-        "The August 1, 2026 Delaware fee schedule lists $109 as the one-page base incorporation filing fee, but expressly states that the fee varies based on stock. The fee includes filing, receiving/indexing, data entry, municipality and county recording charges for a one-page document; add $9 for each additional page. Use the Division's stock-with-par-value or no-par-value calculator and authorized stock terms to calculate the exact total. Keep incomplete until the appropriate calculator result is validated."
+        "The August 1, 2026 fee schedule lists a $109 one-page base and $9 for each additional page, but the incorporation fee varies with authorized stock. The Division supplies separate calculators for par-value and no-par-value stock. The stock-based adjustment and any additional-page charges must be resolved from the applicable official calculator before a complete total can be quoted."
       ]
     },
     {
@@ -999,17 +1010,18 @@
         },
         {
           "id": "initial-franchise-tax",
-          "label": "Initial franchise tax: $1.50 per $1,000 of Illinois-represented paid-in capital; first $10,000 of tax liability exempt for filings on or after Jan. 1, 2025; $25 minimum when tax is due",
-          "amount": 25,
+          "label": "Initial franchise tax on paid-in capital represented in Illinois (manual calculation)",
           "required": true,
           "timing": "formation",
-          "sourceUrl": "https://ilga.gov/legislation/ilcs/fulltext?DocName=080500050K15.35",
+          "resolution": "manual_quote",
+          "explanation": "The initial franchise-tax basis is paid-in capital represented in Illinois. The allocation uses the statutory ratio of Illinois property value plus gross business transacted in Illinois to the corresponding totals everywhere. The rate is $1.50 per $1,000; for filings on or after January 1, 2025, the first $10,000 of tax liability is exempt. The $25 minimum applies when tax is due. Calculate from the filed capital and allocation figures and confirm the current Secretary of State worksheet; do not assume a flat $25 tax.",
+          "sourceUrl": "https://www.ilga.gov/legislation/ILCS/details?ActID=2273&ActName=Business+Corporation+Act+of+1983.&ChapAct=BUSINESS+ORGANIZATIONS&ChapterID=65",
           "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         }
       ],
       "blockers": [
-        "The $150 Articles filing fee is confirmed. Initial franchise tax is $1.50 per $1,000 of paid-in capital represented in Illinois, subject to the current exemption of the first $10,000 of tax liability for filings on or after January 1, 2025; the minimum tax is $25 when tax is due. The exact amount depends on the Illinois allocation and paid-in-capital calculation in the filed Articles, so the current flat $25 component is only a minimum and must not be presented as the final tax. Keep incomplete until the engine collects the necessary capital/allocation inputs and models the exemption and minimum correctly."
+        "The $150 Articles filing fee is confirmed. The initial franchise tax is based on paid-in capital represented in Illinois, allocated using Illinois property and business activity. The rate is $1.50 per $1,000; the first $10,000 of tax liability is exempt for filings on or after January 1, 2025, and the $25 minimum applies when tax is due. The amount cannot be calculated from a flat minimum alone; resolve it from the corporation's capital and allocation data using the current official worksheet before quoting."
       ]
     },
     {
