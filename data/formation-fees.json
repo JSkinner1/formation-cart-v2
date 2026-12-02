@@ -15,8 +15,8 @@
     "states": 50,
     "entityTypes": 3,
     "records": 150,
-    "verifiedRecords": 100,
-    "verifiedStates": 37
+    "verifiedRecords": 102,
+    "verifiedStates": 38
   },
   "records": [
     {
@@ -2671,34 +2671,63 @@
       "stateCode": "RI",
       "state": "Rhode Island",
       "entityType": "LLC",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of organization",
+          "amount": 150,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.ri.gov/divisions/business-services/ri-business/start-your-rhode-island-business",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "RI",
       "state": "Rhode Island",
       "entityType": "Corporation",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of incorporation (minimum; authorized-share dependent)",
+          "amount": 230,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://docs.sos.ri.gov/documents/BusinessServices/100-articles-of-incorporation.pdf",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "The $230 filing fee is the minimum and applies below 75,000,000 authorized shares. Higher authorized-share counts may increase the filing fee; the final total requires the authorized share count."
       ]
     },
     {
       "stateCode": "RI",
       "state": "Rhode Island",
       "entityType": "Nonprofit",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of incorporation (domestic nonprofit)",
+          "amount": 35,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.ri.gov/divisions/business-services/non-profit/start-a-non-profit-corporation",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "SC",
