@@ -131,7 +131,7 @@ export default function Home() {
         {selectedRecord.components.some((component: any) => component.amountByCounty) && <div><label htmlFor="county">County</label><input id="county" value={quoteInputs.county} onChange={e => setQuoteInputs(v => ({ ...v, county: e.target.value }))} /></div>}
       </section>}
       {quoteData?.quote?.ready && <section className="summary" aria-live="polite"><h2>Itemized formation quote</h2><dl>
-        {(quoteData.quote.lineItems || []).map((item: any) => <div key={item.id}><dt>{item.label}</dt><dd>${Number(item.amount).toFixed(2)}</dd></div>)}
+        {(quoteData.quote.lineItems || []).map((item: any) => <div key={item.id}><dt>{item.label}{item.timing === "initial-formation-period" && <small className="fee-timing">Due after formation during the initial registration period</small>}</dt><dd>${Number(item.amount).toFixed(2)}</dd></div>)}
         <div><dt>Total mandatory government fees</dt><dd>${Number(quoteData.quote.governmentFee).toFixed(2)}</dd></div>
         <div><dt>Package fee benefit</dt><dd>−${Number(quoteData.quote.includedCoverage).toFixed(2)}</dd></div>
         <div><dt>Government fees remaining</dt><dd>${Number(quoteData.quote.remainingGovernmentFee).toFixed(2)}</dd></div>
