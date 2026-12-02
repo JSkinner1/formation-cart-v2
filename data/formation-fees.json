@@ -15,8 +15,8 @@
     "states": 50,
     "entityTypes": 3,
     "records": 150,
-    "verifiedRecords": 105,
-    "verifiedStates": 39
+    "verifiedRecords": 107,
+    "verifiedStates": 40
   },
   "records": [
     {
@@ -2733,76 +2733,72 @@
       "stateCode": "SC",
       "state": "South Carolina",
       "entityType": "LLC",
-      "status": "incomplete",
-      "lastReviewedOn": "2026-12-01",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
       "components": [
         {
-          "id": "articles",
-          "label": "Articles of Organization filing fee",
+          "id": "formation-filing",
+          "label": "Articles of Organization",
           "amount": 110,
           "required": true,
           "timing": "formation",
           "sourceUrl": "https://businessfilings.sc.gov/BusinessFiling/Home/DownloadForms?pdfCategoryId=1",
-          "verifiedOn": "2026-12-01",
+          "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "Fee is confirmed from the official fee table; final verification requires checking the complete one-time mandatory fee list for the entity and ensuring no initial-period extras are required."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "SC",
       "state": "South Carolina",
       "entityType": "Corporation",
-      "status": "incomplete",
-      "lastReviewedOn": "2026-12-01",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
       "components": [
         {
-          "id": "articles",
-          "label": "Articles of Incorporation filing fee",
+          "id": "formation-filing",
+          "label": "Articles of Incorporation",
           "amount": 110,
           "required": true,
           "timing": "formation",
           "sourceUrl": "https://businessfilings.sc.gov/BusinessFiling/Home/DownloadForms?pdfCategoryId=1",
-          "verifiedOn": "2026-12-01",
+          "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         },
         {
-          "id": "cl1-initial-license",
-          "label": "Mandatory CL-1 initial license fee",
+          "id": "cl1-initial-report",
+          "label": "Mandatory CL-1 initial report fee",
           "amount": 25,
           "required": true,
           "timing": "initial-formation-period",
-          "sourceUrl": "https://dor.sc.gov/business-income-taxes/corporate/corporate-faqs",
-          "verifiedOn": "2026-12-01",
+          "sourceUrl": "https://businessfilings.sc.gov/BusinessFiling/Home/DownloadForms?pdfCategoryId=1",
+          "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "Fee components captured; record remains incomplete pending full one-time mandatory charge audit and quote timing validation."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "SC",
       "state": "South Carolina",
       "entityType": "Nonprofit",
       "status": "incomplete",
-      "lastReviewedOn": "2026-12-01",
+      "lastReviewedOn": "2026-12-02",
       "components": [
         {
-          "id": "articles",
-          "label": "Nonprofit Articles of Incorporation filing fee",
+          "id": "formation-filing",
+          "label": "Nonprofit Articles of Incorporation",
           "amount": 25,
           "required": true,
           "timing": "formation",
-          "sourceUrl": "https://businessfilings.sc.gov/BusinessFiling/Home/DownloadForms?pdfCategoryId=1",
-          "verifiedOn": "2026-12-01",
+          "sourceUrl": "https://businessfilings.sc.gov/BusinessFiling/Entity/DownloadForm?entityType=6&filingType=Articles+of+Incorporation&formName=F0014",
+          "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         }
       ],
       "blockers": [
-        "Political-association nonprofits require an additional $25 CL-1; confirm the customer category is not political association and review full one-time mandatory fees before verification."
+        "Political-association nonprofits must also file a CL-1 with an additional $25 fee. The record needs a nonprofit subtype/category input or a rule to handle political associations before a universal total can be verified."
       ]
     },
     {
