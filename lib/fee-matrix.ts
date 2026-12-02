@@ -310,6 +310,7 @@ export function quoteFormation(
         const unitsInBracket = count - previousThreshold;
         amount += Math.ceil(unitsInBracket / bracket.stepUnits) * bracket.stepAmount;
       }
+      amount = Math.min(component.maximumAmount ?? Number.POSITIVE_INFINITY, amount);
       lineItems.push({ id: component.id, label: component.label, amount: Number(amount.toFixed(2)), sourceUrl: component.sourceUrl, timing: component.timing });
     } else if ("amountByCounty" in component) {
       const county = inputs.county?.trim().toLowerCase();
