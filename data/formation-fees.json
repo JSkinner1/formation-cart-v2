@@ -15,7 +15,7 @@
     "states": 50,
     "entityTypes": 3,
     "records": 150,
-    "verifiedRecords": 118,
+    "verifiedRecords": 119,
     "verifiedStates": 42
   },
   "records": [
@@ -2507,23 +2507,49 @@
       "stateCode": "OH",
       "state": "Ohio",
       "entityType": "Corporation",
-      "status": "incomplete",
+      "status": "verified",
       "lastReviewedOn": "2026-12-02",
       "components": [
         {
-          "id": "formation-filing",
-          "label": "Minimum Articles of Incorporation filing fee (graduated authorized-share fee applies above 990 shares)",
-          "amount": 99,
+          "id": "authorized-share-filing-fee",
+          "label": "Domestic corporation Articles of Incorporation filing fee (graduated authorized-share rates; $99 minimum and $100,000 maximum)",
+          "units": "authorized_shares",
+          "tiers": [
+            {
+              "upTo": 1000,
+              "amountPerUnit": 0.1
+            },
+            {
+              "upTo": 10000,
+              "amountPerUnit": 0.05
+            },
+            {
+              "upTo": 50000,
+              "amountPerUnit": 0.02
+            },
+            {
+              "upTo": 100000,
+              "amountPerUnit": 0.01
+            },
+            {
+              "upTo": 500000,
+              "amountPerUnit": 0.005
+            },
+            {
+              "upTo": null,
+              "amountPerUnit": 0.0025
+            }
+          ],
+          "minimumAmount": 99,
+          "maximumAmount": 100000,
           "required": true,
           "timing": "formation",
-          "sourceUrl": "https://www.ohiosos.gov/business/business-filing-forms",
+          "sourceUrl": "https://codes.ohio.gov/ohio-revised-code/section-111.16",
           "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "Ohio charges $99 for up to 990 authorized shares. Above 990 shares, an additional graduated fee applies using share bands: 1,001–10,000 at $0.05/share; 10,001–50,000 at $0.02/share; 50,001–100,000 at $0.01/share; 100,001–500,001 at $0.005/share; and more than 500,000 at $0.0025/share. The total requires the authorized share count and must be calculated using the Secretary of State's shares calculator; the record remains gated until the calculator/formula is implemented and tested."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "OH",
