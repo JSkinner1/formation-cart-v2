@@ -9,6 +9,10 @@ const resourceCopy: Record<PackageName, string[]> = {
   "Creator & Influencer": ["Everything in Pro", "Brand partnership and influencer agreements", "Content, streaming and creator-business resources"],
 };
 
+function buildQuoteInputs(values: Record<string, string>) {
+  return Object.fromEntries(Object.entries(values).filter(([, value]) => value !== "").map(([key, value]) => [key, key === "county" ? value : key === "politicalAssociation" || key === "wvBusinessRegistrationFeeApplies" ? value === "yes" : Number(value)]));
+}
+
 function normalizedState(value: string | null): string | null {
   if (!value) return null;
   const normalized = value.trim().toLowerCase();
@@ -25,7 +29,7 @@ export default function Home() {
   const [feeCoverage, setFeeCoverage] = useState<{ records: number; verifiedRecords: number; needsReviewRecords: number; incompleteRecords: number } | null>(null);
   const [loading, setLoading] = useState(false);
   const [quoteData, setQuoteData] = useState<Record<string, any> | null>(null);
-  const [quoteInputs, setQuoteInputs] = useState({ members: "", authorizedShares: "", authorizedCapital: "", county: "" });
+  const [quoteInputs, setQuoteInputs] = useState({ members: "", authorizedShares: "", authorizedCapital: "", county: "", politicalAssociation: "", wvBusinessRegistrationFeeApplies: "" });
   const [result, setResult] = useState<Record<string, unknown> | null>(null);
 
   useEffect(() => {
@@ -57,7 +61,7 @@ export default function Home() {
 
   useEffect(() => {
     let active = true;
-    const inputs = Object.fromEntries(Object.entries(quoteInputs).filter(([, value]) => value !== "").map(([key, value]) => [key, key === "county" ? value : Number(value)]));
+    const inputs = buildQuoteInputs(quoteInputs);
     fetch("/api/quote", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ stateCode, entityType, packageName, inputs }) })
       .then(response => response.json()).then(data => { if (active) setQuoteData(data); })
       .catch(() => { if (active) setQuoteData(null); });
@@ -71,7 +75,7 @@ export default function Home() {
       const response = await fetch("/api/cart", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ stateCode, entityType, packageName, inputs: Object.fromEntries(Object.entries(quoteInputs).filter(([, value]) => value !== "").map(([key, value]) => [key, key === "county" ? value : Number(value)])) }),
+        body: JSON.stringify({ stateCode, entityType, packageName, inputs: buildQuoteInputs(quoteInputs) }),
       });
       const data = await response.json();
       setResult(data);
@@ -124,11 +128,13 @@ export default function Home() {
         </div>
       </fieldset>
 
-      {selectedRecord?.status === "verified" && Array.isArray(selectedRecord.components) && selectedRecord.components.some((component: any) => component.units || component.amountByCounty) && <section className="form-grid" aria-label="Required filing inputs">
+      {selectedRecord?.status === "verified" && Array.isArray(selectedRecord.components) && selectedRecord.components.some((component: any) => component.units || component.amountByCounty || component.conditionInput) && <section className="form-grid" aria-label="Required filing inputs">
         {selectedRecord.components.some((component: any) => component.units === "members") && <div><label htmlFor="members">Number of members</label><input id="members" type="number" min="1" value={quoteInputs.members} onChange={e => setQuoteInputs(v => ({ ...v, members: e.target.value }))} /></div>}
         {selectedRecord.components.some((component: any) => component.units === "authorized_shares") && <div><label htmlFor="shares">Authorized shares</label><input id="shares" type="number" min="1" value={quoteInputs.authorizedShares} onChange={e => setQuoteInputs(v => ({ ...v, authorizedShares: e.target.value }))} /></div>}
         {selectedRecord.components.some((component: any) => component.units === "authorized_capital") && <div><label htmlFor="capital">{stateCode === "NV" ? "Aggregate authorized stock value ($)" : stateCode === "MD" && entityType === "Corporation" ? "Aggregate par value of capital stock ($)" : "Authorized capital ($)"}</label><input id="capital" type="number" min="1" step="any" value={quoteInputs.authorizedCapital} onChange={e => setQuoteInputs(v => ({ ...v, authorizedCapital: e.target.value }))} />{stateCode === "NV" && <small>Use total par value for par-value shares; count each no-par share as $1.</small>}{stateCode === "MD" && entityType === "Corporation" && <small>For no-par stock, value each authorized share at $20; otherwise enter the total par value across all classes.</small>}{stateCode === "OK" && entityType === "Corporation" && <small>Enter total authorized par value across all share classes. For no-par shares, count each authorized share as $50.</small>}{stateCode === "RI" && entityType === "Corporation" && <small>Enter total authorized shares across all classes. The license fee is $160 below 75 million shares; at 75 million or more it is $0.002 per authorized share.</small>}</div>}
         {selectedRecord.components.some((component: any) => component.amountByCounty) && <div><label htmlFor="county">County</label><input id="county" value={quoteInputs.county} onChange={e => setQuoteInputs(v => ({ ...v, county: e.target.value }))} /></div>}
+        {selectedRecord.components.some((component: any) => component.conditionInput === "politicalAssociation") && <div><label htmlFor="political-association">Is this nonprofit a political association?</label><select id="political-association" value={quoteInputs.politicalAssociation} onChange={e => setQuoteInputs(v => ({ ...v, politicalAssociation: e.target.value }))}><option value="">Select yes or no</option><option value="yes">Yes</option><option value="no">No</option></select></div>}
+        {selectedRecord.components.some((component: any) => component.conditionInput === "wvBusinessRegistrationFeeApplies") && <div><label htmlFor="wv-registration-fee">Does the $30 West Virginia business registration fee apply after reviewing the business activity and tax exemptions?</label><select id="wv-registration-fee" value={quoteInputs.wvBusinessRegistrationFeeApplies} onChange={e => setQuoteInputs(v => ({ ...v, wvBusinessRegistrationFeeApplies: e.target.value }))}><option value="">Select yes or no</option><option value="yes">Yes — include $30</option><option value="no">No — exempt or not required</option></select></div>}
       </section>}
       {quoteData?.quote?.ready && <section className="summary" aria-live="polite"><h2>Itemized formation quote</h2><dl>
         {(quoteData.quote.lineItems || []).map((item: any) => <div key={item.id}><dt>{item.label}{item.timing === "initial-formation-period" && <small className="fee-timing">Due after formation during the initial registration period</small>}</dt><dd>${Number(item.amount).toFixed(2)}</dd></div>)}
