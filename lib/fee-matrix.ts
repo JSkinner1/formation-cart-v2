@@ -22,7 +22,7 @@ export type ConditionalFixedFeeComponent = {
   id: string;
   label: string;
   amount: number;
-  conditionInput: "politicalAssociation" | "wvBusinessRegistrationFeeApplies";
+  conditionInput: "politicalAssociation" | "wvBusinessRegistrationFeeApplies" | "md501TaxExempt";
   conditionValue: boolean;
   required: true;
   timing: "formation" | "initial-formation-period";
@@ -122,6 +122,7 @@ export type QuoteInputs = {
   county?: string;
   politicalAssociation?: boolean;
   wvBusinessRegistrationFeeApplies?: boolean;
+  md501TaxExempt?: boolean;
 };
 
 export type QuoteResult =
@@ -184,7 +185,7 @@ export function validateFeeRecord(record: StateEntityFeeRecord): string[] {
     ids.add(component.id);
     if (component.required !== true || !["formation", "initial-formation-period"].includes(component.timing)) errors.push(`Component ${component.id} is not a mandatory formation charge`);
     if (!validSource(component.sourceUrl) || !validDate(component.verifiedOn) || component.officialSourceConfirmed !== true) errors.push(`Component ${component.id} needs a confirmed official HTTPS source and verification date`);
-    if ("conditionInput" in component && (!["politicalAssociation", "wvBusinessRegistrationFeeApplies"].includes(component.conditionInput) || typeof component.conditionValue !== "boolean")) errors.push(`Invalid condition for ${component.id}`);
+    if ("conditionInput" in component && (!["politicalAssociation", "wvBusinessRegistrationFeeApplies", "md501TaxExempt"].includes(component.conditionInput) || typeof component.conditionValue !== "boolean")) errors.push(`Invalid condition for ${component.id}`);
     if ("amount" in component && (!Number.isFinite(component.amount) || component.amount < 0 || component.amount > MAX_FEE)) errors.push(`Invalid fixed amount for ${component.id}`);
     if ("amountPerUnit" in component) {
       if (!Number.isFinite(component.amountPerUnit) || component.amountPerUnit < 0 || component.amountPerUnit > MAX_FEE) errors.push(`Invalid unit amount for ${component.id}`);
@@ -240,7 +241,7 @@ export function validateFeeRecord(record: StateEntityFeeRecord): string[] {
 export function validateQuoteInputs(value: unknown): string[] {
   if (value === null || typeof value !== "object" || Array.isArray(value)) return ["Quote inputs must be an object"];
   const inputs = value as Record<string, unknown>;
-  const allowed = new Set(["members", "authorizedShares", "authorizedCapital", "county", "politicalAssociation", "wvBusinessRegistrationFeeApplies"]);
+  const allowed = new Set(["members", "authorizedShares", "authorizedCapital", "county", "politicalAssociation", "wvBusinessRegistrationFeeApplies", "md501TaxExempt"]);
   const errors: string[] = [];
   for (const key of Object.keys(inputs)) if (!allowed.has(key)) errors.push(`Unexpected input: ${key}`);
   for (const key of ["members", "authorizedShares"]) {
@@ -250,7 +251,7 @@ export function validateQuoteInputs(value: unknown): string[] {
   const capital = inputs.authorizedCapital;
   if (capital !== undefined && (!Number.isFinite(capital) || (capital as number) < 1 || (capital as number) > MAX_UNITS)) errors.push("Invalid authorizedCapital value");
   if (inputs.county !== undefined && (typeof inputs.county !== "string" || inputs.county.trim().length > 100)) errors.push("Invalid county value");
-  for (const key of ["politicalAssociation", "wvBusinessRegistrationFeeApplies"]) {
+  for (const key of ["politicalAssociation", "wvBusinessRegistrationFeeApplies", "md501TaxExempt"]) {
     if (inputs[key] !== undefined && typeof inputs[key] !== "boolean") errors.push(`Invalid ${key} value`);
   }
   return errors;
