@@ -15,7 +15,7 @@
     "states": 50,
     "entityTypes": 3,
     "records": 150,
-    "verifiedRecords": 114,
+    "verifiedRecords": 115,
     "verifiedStates": 42
   },
   "records": [
@@ -1715,23 +1715,21 @@
       "stateCode": "MO",
       "state": "Missouri",
       "entityType": "LLC",
-      "status": "incomplete",
-      "lastReviewedOn": "2026-12-01",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
       "components": [
         {
           "id": "formation-filing",
-          "label": "Domestic LLC Articles of Organization online filing fee ($105 paper)",
+          "label": "Domestic LLC articles of organization (online filing)",
           "amount": 50,
           "required": true,
           "timing": "formation",
           "sourceUrl": "https://www.sos.mo.gov/CMSImages/Business/fees.pdf",
-          "verifiedOn": "2026-12-01",
+          "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "Current official fee schedule and Secretary of State FAQ both state $50 online and $105 paper; the $45 statutory candidate is not supported by these current fee sources. Complete review of all mandatory one-time charges before quote verification."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "MO",
