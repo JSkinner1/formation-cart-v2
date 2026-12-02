@@ -1334,7 +1334,7 @@
       "stateCode": "LA",
       "state": "Louisiana",
       "entityType": "Corporation",
-      "status": "verified",
+      "status": "incomplete",
       "lastReviewedOn": "2026-12-02",
       "components": [
         {
@@ -1346,9 +1346,22 @@
           "sourceUrl": "https://www.sos.la.gov/business-services/forms-fee-schedule",
           "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
+        },
+        {
+          "id": "parish-mortgage-recording",
+          "label": "Parish recorder of mortgages recording charge for certified Articles and Certificate of Incorporation",
+          "required": true,
+          "timing": "initial-formation-period",
+          "resolution": "manual_quote",
+          "explanation": "Within 30 days after filing with the Secretary of State, a multiple original or Secretary-of-State-certified copy of the Articles, together with a copy of the Certificate of Incorporation, must be filed for record with the recorder of mortgages in the parish where the corporation's registered office is located. The statewide Secretary of State fee schedule does not state a parish recording amount; contact that parish recorder for the applicable recording charge before completing the total.",
+          "sourceUrl": "https://legis.la.gov/legis/Law.aspx?d=76391",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
         }
       ],
-      "blockers": []
+      "blockers": [
+        "The $95 Secretary of State Articles of Incorporation fee is listed on the current official fee schedule. A multiple original or Secretary-of-State-certified copy of the Articles, together with a copy of the Certificate of Incorporation, must also be recorded with the recorder of mortgages in the parish where the corporation's registered office is located within 30 days after filing. The parish recording amount is not a statewide fixed fee; obtain a quote from the relevant parish recorder before presenting a complete total."
+      ]
     },
     {
       "stateCode": "LA",
