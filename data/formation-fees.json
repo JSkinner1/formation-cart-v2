@@ -810,8 +810,8 @@
         },
         {
           "id": "initial-annual-registration",
-          "label": "Initial annual registration (due within 90 days; October 2–December 31 formations file January 1–April 1 of the following year)",
-          "amount": 40,
+          "label": "Initial annual registration (due within 90 days; October 2–December 31 formations file January 1–April 1 of the following year; current online guide total includes service charge)",
+          "amount": 50,
           "required": true,
           "timing": "initial-formation-period",
           "sourceUrl": "https://sos.ga.gov/how-to-guide/how-guide-register-domestic-entity",
