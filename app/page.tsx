@@ -165,10 +165,10 @@ export default function Home() {
 
         </dl>
         {!selectedRecord || selectedRecord.status !== "verified"
-          ? <p className="pricing-warning">This state/entity combination is not verified yet. Mandatory government fees will be itemized and automatically calculated once official sources are confirmed. No estimate or cart is available until then.</p>
+          ? <p className="pricing-warning">This state/entity combination is not fully verified. Enter the actual publisher, recorder, or official-calculator amounts below to prepare a provisional estimate. A cart remains disabled until all mandatory charges are independently verified.</p>
           : <p className="pricing-ready">This state/entity fee record is verified. Quote details will be shown after any required inputs are collected.</p>}
         <p className="pricing-status">{pricingMessage}</p>
-        {feeCoverage && <p className="pricing-status">Verification progress: {feeCoverage.verifiedRecords}/{feeCoverage.records} combinations verified; {feeCoverage.needsReviewRecords} need review; {feeCoverage.incompleteRecords} incomplete.</p>}
+        {feeCoverage && <p className="pricing-status">Coverage: {feeCoverage.records}/{feeCoverage.records} combinations mapped; {feeCoverage.verifiedRecords} fully verified; {feeCoverage.needsReviewRecords} need review; {feeCoverage.incompleteRecords} need variable-fee inputs or source confirmation.</p>}
       </section>
 
       <button onClick={createCart} disabled={loading || !selectedRecord || selectedRecord.status !== "verified"}>
