@@ -91,6 +91,8 @@ export type IllinoisInitialFranchiseTaxComponent = {
   rate: number;
   exemption: number;
   minimum: number;
+  maximumBase: number;
+  surchargeRate: number;
   required: true;
   timing: "formation";
   sourceUrl: string;
@@ -427,7 +429,8 @@ export function quoteFormation(
       if (!allNumbers || denominator <= 0 || numerator > denominator) { missingInputs.push(component.id); continue; }
       const representedCapital = Number(paidInCapital) * numerator / denominator;
       const rawTax = representedCapital * component.rate;
-      const amount = rawTax <= component.exemption ? 0 : Math.max(component.minimum, rawTax - component.exemption);
+      const cappedTax = Math.min(rawTax, component.maximumBase + representedCapital * component.surchargeRate);
+      const amount = cappedTax <= component.exemption ? 0 : Math.max(component.minimum, cappedTax - component.exemption);
       lineItems.push({ id: component.id, label: component.label, amount: Number(amount.toFixed(2)), sourceUrl: component.sourceUrl, timing: component.timing });
     } else if ("resolution" in component && component.resolution === "manual_quote") {
       const amount = inputs.manualQuotes?.[component.id];
