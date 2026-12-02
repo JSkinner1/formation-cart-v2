@@ -15,8 +15,8 @@
     "states": 50,
     "entityTypes": 3,
     "records": 150,
-    "verifiedRecords": 81,
-    "verifiedStates": 29
+    "verifiedRecords": 84,
+    "verifiedStates": 30
   },
   "records": [
     {
@@ -787,34 +787,91 @@
       "stateCode": "HI",
       "state": "Hawaii",
       "entityType": "LLC",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-12-01",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic llc Articles filing fee",
+          "amount": 50,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.cca.hawaii.gov/breg/registration/dllc/",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "state-archives",
+          "label": "Mandatory State Archives fee",
+          "amount": 1,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.cca.hawaii.gov/breg/registration/dllc/",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "HI",
       "state": "Hawaii",
       "entityType": "Corporation",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-12-01",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic corporation Articles filing fee",
+          "amount": 50,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.cca.hawaii.gov/breg/registration/dpc/",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "state-archives",
+          "label": "Mandatory State Archives fee",
+          "amount": 1,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.cca.hawaii.gov/breg/registration/dpc/",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "HI",
       "state": "Hawaii",
       "entityType": "Nonprofit",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-12-01",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic nonprofit Articles filing fee",
+          "amount": 25,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.cca.hawaii.gov/breg/registration/dnc/",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "state-archives",
+          "label": "Mandatory State Archives fee",
+          "amount": 1,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.cca.hawaii.gov/breg/registration/dnc/",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "ID",
