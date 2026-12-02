@@ -15,8 +15,8 @@
     "states": 50,
     "entityTypes": 3,
     "records": 150,
-    "verifiedRecords": 129,
-    "verifiedStates": 43
+    "verifiedRecords": 130,
+    "verifiedStates": 47
   },
   "records": [
     {
@@ -2857,23 +2857,44 @@
       "stateCode": "RI",
       "state": "Rhode Island",
       "entityType": "Corporation",
-      "status": "incomplete",
+      "status": "verified",
       "lastReviewedOn": "2026-12-02",
       "components": [
         {
-          "id": "formation-filing",
-          "label": "Articles of incorporation (minimum; authorized-share dependent)",
-          "amount": 230,
+          "id": "articles-filing",
+          "label": "Domestic business corporation Articles of Incorporation filing fee",
+          "amount": 70,
           "required": true,
           "timing": "formation",
-          "sourceUrl": "https://docs.sos.ri.gov/documents/BusinessServices/100-articles-of-incorporation.pdf",
+          "sourceUrl": "https://webserver.rilegislature.gov/Statutes/TITLE7/7-1.2/7-16/7-1.2-1602.htm",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "corporate-license-fee",
+          "label": "Domestic corporation license fee: $160 below 75 million authorized shares; at 75 million or more, 0.2 cents per authorized share",
+          "units": "authorized_shares",
+          "brackets": [
+            {
+              "upTo": 74999999,
+              "amount": 160
+            },
+            {
+              "upTo": null,
+              "amount": 0,
+              "stepUnits": 1,
+              "stepAmount": 0.002,
+              "stepFrom": 0
+            }
+          ],
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://webserver.rilegislature.gov/Statutes/TITLE7/7-1.2/7-16/7-1.2-1602.htm",
           "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "The $230 filing fee is the minimum and applies below 75,000,000 authorized shares. Higher authorized-share counts may increase the filing fee; the final total requires the authorized share count."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "RI",
