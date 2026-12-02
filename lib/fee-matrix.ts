@@ -126,6 +126,7 @@ export type QuoteInputs = {
   laSupplementalInitialReportRequired?: boolean;
   tnCountyDataProcessingFeeApplies?: boolean;
   documentPages?: number;
+  manualQuotes?: Record<string, number>;
 };
 
 export type QuoteResult =
@@ -139,6 +140,7 @@ export type QuoteResult =
       lineItems: Array<{ id: string; label: string; amount: number; sourceUrl: string; timing: "formation" | "initial-formation-period" }>;
       sources: string[];
       verifiedOn: string;
+      provisional: boolean;
     }
   | {
       ready: false;
@@ -244,7 +246,7 @@ export function validateFeeRecord(record: StateEntityFeeRecord): string[] {
 export function validateQuoteInputs(value: unknown): string[] {
   if (value === null || typeof value !== "object" || Array.isArray(value)) return ["Quote inputs must be an object"];
   const inputs = value as Record<string, unknown>;
-  const allowed = new Set(["members", "authorizedShares", "authorizedCapital", "county", "politicalAssociation", "wvBusinessRegistrationFeeApplies", "md501TaxExempt", "laSupplementalInitialReportRequired", "tnCountyDataProcessingFeeApplies", "documentPages"]);
+  const allowed = new Set(["members", "authorizedShares", "authorizedCapital", "county", "politicalAssociation", "wvBusinessRegistrationFeeApplies", "md501TaxExempt", "laSupplementalInitialReportRequired", "tnCountyDataProcessingFeeApplies", "documentPages", "manualQuotes"]);
   const errors: string[] = [];
   for (const key of Object.keys(inputs)) if (!allowed.has(key)) errors.push(`Unexpected input: ${key}`);
   for (const key of ["members", "authorizedShares"]) {
@@ -256,6 +258,12 @@ export function validateQuoteInputs(value: unknown): string[] {
   const capital = inputs.authorizedCapital;
   if (capital !== undefined && (!Number.isFinite(capital) || (capital as number) < 1 || (capital as number) > MAX_UNITS)) errors.push("Invalid authorizedCapital value");
   if (inputs.county !== undefined && (typeof inputs.county !== "string" || inputs.county.trim().length > 100)) errors.push("Invalid county value");
+  if (inputs.manualQuotes !== undefined) {
+    if (inputs.manualQuotes === null || typeof inputs.manualQuotes !== "object" || Array.isArray(inputs.manualQuotes)) errors.push("Invalid manualQuotes value");
+    else for (const [id, amount] of Object.entries(inputs.manualQuotes as Record<string, unknown>)) {
+      if (!/^[a-z0-9-]{1,100}$/.test(id) || typeof amount !== "number" || !Number.isFinite(amount) || amount < 0 || amount > MAX_FEE) errors.push(`Invalid manual quote for ${id}`);
+    }
+  }
   for (const key of ["politicalAssociation", "wvBusinessRegistrationFeeApplies", "md501TaxExempt", "laSupplementalInitialReportRequired", "tnCountyDataProcessingFeeApplies"]) {
     if (inputs[key] !== undefined && typeof inputs[key] !== "boolean") errors.push(`Invalid ${key} value`);
   }
