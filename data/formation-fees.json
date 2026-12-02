@@ -15,8 +15,8 @@
     "states": 50,
     "entityTypes": 3,
     "records": 150,
-    "verifiedRecords": 94,
-    "verifiedStates": 34
+    "verifiedRecords": 97,
+    "verifiedStates": 35
   },
   "records": [
     {
@@ -1877,34 +1877,113 @@
       "stateCode": "NV",
       "state": "Nevada",
       "entityType": "LLC",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of organization",
+          "amount": 75,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.leg.state.nv.us/NRS/NRS-086.html",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "initial-list",
+          "label": "Initial list of managers or managing members",
+          "amount": 150,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.leg.state.nv.us/NRS/NRS-086.html",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "state-business-license",
+          "label": "Initial state business license",
+          "amount": 200,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.leg.state.nv.us/NRS/NRS-076.html",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "NV",
       "state": "Nevada",
       "entityType": "Corporation",
       "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of incorporation (minimum; share-value dependent)",
+          "amount": 75,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.leg.state.nv.us/NRS/NRS-078.html",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "initial-list",
+          "label": "Initial list of officers and directors",
+          "amount": 150,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.leg.state.nv.us/NRS/NRS-078.html",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "state-business-license",
+          "label": "Initial state business license",
+          "amount": 500,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.leg.state.nv.us/NRS/NRS-076.html",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
       "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
+        "Nevada's original articles filing fee depends on the aggregate value of authorized shares; $75 is only the minimum (authorized share value up to $75,000). The final formation total cannot be verified without the authorized-share amount."
       ]
     },
     {
       "stateCode": "NV",
       "state": "Nevada",
       "entityType": "Nonprofit",
-      "status": "incomplete",
-      "lastReviewedOn": null,
-      "components": [],
-      "blockers": [
-        "Official-source verification and all mandatory one-time formation charges have not yet been entered."
-      ]
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of incorporation",
+          "amount": 50,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.leg.state.nv.us/NRS/NRS-082.html",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "initial-list",
+          "label": "Initial list of officers and directors",
+          "amount": 50,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.leg.state.nv.us/NRS/NRS-082.html",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
     },
     {
       "stateCode": "NH",
@@ -2040,23 +2119,21 @@
       "stateCode": "NJ",
       "state": "New Jersey",
       "entityType": "Nonprofit",
-      "status": "incomplete",
-      "lastReviewedOn": "2026-11-30",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
       "components": [
         {
           "id": "formation-filing",
-          "label": "Domestic nonprofit incorporation fee (source discrepancy)",
+          "label": "Domestic nonprofit certificate of incorporation",
           "amount": 50,
           "required": true,
           "timing": "formation",
-          "sourceUrl": "https://nj.gov/treasury/revenue/fees.shtml",
-          "verifiedOn": "2026-11-30",
+          "sourceUrl": "https://www.nj.gov/treasury/revenue/fees.shtml",
+          "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "Fee schedule lists $50, but another NJ tax FAQ states $75; discrepancy must be resolved against current primary filing instructions before quote."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "NM",
