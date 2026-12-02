@@ -57,6 +57,18 @@ export type TieredFeeComponent = {
   officialSourceConfirmed: true;
 };
 
+export type ShareBracketFeeComponent = {
+  id: string;
+  label: string;
+  units: "authorized_shares";
+  brackets: Array<{ upTo: number | null; amount: number; stepUnits?: number; stepAmount?: number }>;
+  required: true;
+  timing: "formation";
+  sourceUrl: string;
+  verifiedOn: string;
+  officialSourceConfirmed: true;
+};
+
 export type UnresolvedVariableFeeComponent = {
   id: string;
   label: string;
@@ -180,6 +192,21 @@ export function validateFeeRecord(record: StateEntityFeeRecord): string[] {
       if (component.tiers[component.tiers.length - 1]?.upTo !== null) errors.push(`Final tier must be unlimited for ${component.id}`);
       if (component.minimumAmount !== undefined && (!Number.isFinite(component.minimumAmount) || component.minimumAmount < 0 || component.minimumAmount > MAX_FEE)) errors.push(`Invalid minimum amount for ${component.id}`);
     }
+    if ("brackets" in component) {
+      if (component.units !== "authorized_shares" || !Array.isArray(component.brackets) || component.brackets.length === 0) errors.push(`Invalid share brackets for ${component.id}`);
+      let previous = 0;
+      for (let i = 0; i < (component.brackets ?? []).length; i++) {
+        const bracket = component.brackets[i];
+        if (!Number.isFinite(bracket.amount) || bracket.amount < 0 || bracket.amount > MAX_FEE) errors.push(`Invalid bracket amount for ${component.id}`);
+        if (bracket.upTo !== null && (!Number.isInteger(bracket.upTo) || bracket.upTo <= previous || bracket.upTo > MAX_UNITS)) errors.push(`Invalid bracket threshold for ${component.id}`);
+        if (bracket.upTo !== null) previous = bracket.upTo;
+        if (bracket.stepUnits !== undefined && (!Number.isInteger(bracket.stepUnits) || bracket.stepUnits < 1 || bracket.stepUnits > MAX_UNITS)) errors.push(`Invalid bracket step size for ${component.id}`);
+        if (bracket.stepAmount !== undefined && (!Number.isFinite(bracket.stepAmount) || bracket.stepAmount < 0 || bracket.stepAmount > MAX_FEE)) errors.push(`Invalid bracket step amount for ${component.id}`);
+        if ((bracket.stepUnits === undefined) !== (bracket.stepAmount === undefined)) errors.push(`Bracket step size and amount must be supplied together for ${component.id}`);
+        if (bracket.upTo === null && i !== component.brackets.length - 1) errors.push(`Unlimited bracket must be last for ${component.id}`);
+      }
+      if (component.brackets[component.brackets.length - 1]?.upTo !== null) errors.push(`Final share bracket must be unlimited for ${component.id}`);
+    }
     if ("resolution" in component && (!component.explanation.trim() || component.resolution !== "manual_quote")) errors.push(`Invalid manual quote resolution for ${component.id}`);
   }
   if (record.status === "verified" && errors.length) return errors;
@@ -254,6 +281,25 @@ export function quoteFormation(
         continue;
       }
       amount = Math.max(component.minimumAmount ?? 0, amount);
+      lineItems.push({ id: component.id, label: component.label, amount: Number(amount.toFixed(2)), sourceUrl: component.sourceUrl, timing: component.timing });
+    } else if ("brackets" in component) {
+      const shares = inputs.authorizedShares;
+      if (!Number.isInteger(shares) || (shares as number) < 1) {
+        missingInputs.push("authorized_shares");
+        continue;
+      }
+      const count = shares as number;
+      let lower = 0;
+      let previousThreshold = 0;\n      const bracket = component.brackets.find(item => { const matches = item.upTo === null || count <= item.upTo; if (!matches && item.upTo !== null) previousThreshold = item.upTo; return matches; });
+      if (!bracket) {
+        missingInputs.push(component.id);
+        continue;
+      }
+      let amount = bracket.amount;
+      if (bracket.stepUnits && bracket.stepAmount !== undefined) {
+        const unitsInBracket = count - previousThreshold;
+        amount += Math.ceil(unitsInBracket / bracket.stepUnits) * bracket.stepAmount;
+      }
       lineItems.push({ id: component.id, label: component.label, amount: Number(amount.toFixed(2)), sourceUrl: component.sourceUrl, timing: component.timing });
     } else if ("amountByCounty" in component) {
       const county = inputs.county?.trim().toLowerCase();
