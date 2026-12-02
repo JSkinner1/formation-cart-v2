@@ -2677,19 +2677,9 @@
         {
           "id": "formation-filing",
           "label": "For-profit certificate of incorporation fee (0.1% of total authorized capital; $50 minimum; no-par shares valued at $50 each)",
+          "amountPerUnit": 0.001,
           "units": "authorized_capital",
-          "brackets": [
-            {
-              "upTo": 50000,
-              "amount": 50
-            },
-            {
-              "upTo": null,
-              "amount": 50,
-              "stepUnits": 1000,
-              "stepAmount": 1
-            }
-          ],
+          "minimum": 50,
           "required": true,
           "timing": "formation",
           "sourceUrl": "https://oklahoma.gov/content/dam/ok/en/sos/documents/businesses/forms/Fm0001.pdf",
