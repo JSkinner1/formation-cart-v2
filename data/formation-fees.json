@@ -15,8 +15,8 @@
     "states": 50,
     "entityTypes": 3,
     "records": 150,
-    "verifiedRecords": 102,
-    "verifiedStates": 38
+    "verifiedRecords": 105,
+    "verifiedStates": 39
   },
   "records": [
     {
@@ -3214,30 +3214,28 @@
       "stateCode": "WI",
       "state": "Wisconsin",
       "entityType": "LLC",
-      "status": "incomplete",
-      "lastReviewedOn": "2026-12-01",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
       "components": [
         {
           "id": "formation-filing",
-          "label": "Online Articles of Organization fee",
+          "label": "Online Articles of Organization filing fee",
           "amount": 130,
           "required": true,
           "timing": "formation",
-          "sourceUrl": "https://dfi.wi.gov/Pages/BusinessServices/BusinessEntities/Fees.aspx",
-          "verifiedOn": "2026-12-01",
+          "sourceUrl": "https://apps.dfi.wi.gov/apps/corpformation/directions.aspx?type=12",
+          "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "Official Wisconsin filing fee confirmed; verify the full mandatory one-time formation charge set before marking this record verified."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "WI",
       "state": "Wisconsin",
       "entityType": "Corporation",
-      "status": "incomplete",
-      "lastReviewedOn": "2026-12-01",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
       "components": [
         {
           "id": "formation-filing",
@@ -3245,21 +3243,19 @@
           "amount": 100,
           "required": true,
           "timing": "formation",
-          "sourceUrl": "https://dfi.wi.gov/Pages/BusinessServices/BusinessEntities/Fees.aspx",
-          "verifiedOn": "2026-12-01",
+          "sourceUrl": "https://dfi.wi.gov/Documents/BusinessServices/BusinessEntities/Forms/CORP2.pdf",
+          "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "Official Wisconsin filing fee confirmed; verify the full mandatory one-time formation charge set before marking this record verified."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "WI",
       "state": "Wisconsin",
       "entityType": "Nonprofit",
-      "status": "incomplete",
-      "lastReviewedOn": "2026-12-01",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
       "components": [
         {
           "id": "formation-filing",
@@ -3267,14 +3263,12 @@
           "amount": 35,
           "required": true,
           "timing": "formation",
-          "sourceUrl": "https://dfi.wi.gov/Pages/BusinessServices/BusinessEntities/Fees.aspx",
-          "verifiedOn": "2026-12-01",
+          "sourceUrl": "https://dfi.wi.gov/Documents/BusinessServices/BusinessEntities/Forms/CORP102.pdf",
+          "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "Official Wisconsin filing fee confirmed; verify the full mandatory one-time formation charge set before marking this record verified."
-      ]
+      "blockers": []
     },
     {
       "stateCode": "WY",
