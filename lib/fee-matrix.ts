@@ -63,6 +63,7 @@ export type BracketedFeeComponent = {
   label: string;
   units: "authorized_shares" | "authorized_capital";
   brackets: Array<{ upTo: number | null; amount: number; stepUnits?: number; stepAmount?: number }>;
+  maximumAmount?: number;
   required: true;
   timing: "formation";
   sourceUrl: string;
@@ -210,6 +211,7 @@ export function validateFeeRecord(record: StateEntityFeeRecord): string[] {
         if (bracket.upTo === null && i !== component.brackets.length - 1) errors.push(`Unlimited bracket must be last for ${component.id}`);
       }
       if (Array.isArray(component.brackets) && component.brackets.length > 0 && component.brackets[component.brackets.length - 1]?.upTo !== null) errors.push(`Final share bracket must be unlimited for ${component.id}`);
+      if (component.maximumAmount !== undefined && (!Number.isFinite(component.maximumAmount) || component.maximumAmount < 0 || component.maximumAmount > MAX_FEE)) errors.push(`Invalid maximum amount for ${component.id}`);
     }
     if ("resolution" in component && (!component.explanation.trim() || component.resolution !== "manual_quote")) errors.push(`Invalid manual quote resolution for ${component.id}`);
   }
@@ -287,6 +289,7 @@ export function quoteFormation(
         continue;
       }
       amount = Math.min(component.maximumAmount ?? Number.POSITIVE_INFINITY, Math.max(component.minimumAmount ?? 0, amount));
+      amount = Math.min(component.maximumAmount ?? Number.POSITIVE_INFINITY, amount);
       lineItems.push({ id: component.id, label: component.label, amount: Number(amount.toFixed(2)), sourceUrl: component.sourceUrl, timing: component.timing });
     } else if ("brackets" in component) {
       const unitValue = component.units === "authorized_shares" ? inputs.authorizedShares : inputs.authorizedCapital;
