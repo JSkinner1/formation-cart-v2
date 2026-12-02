@@ -56,3 +56,23 @@ The GitHub branch `fee-matrix-accurate-model` is the active development branch. 
 ## Development
 
 Use Node.js/npm with the project package scripts. Run the project's build and tests (if defined) before release. Validate package/state/entity selection, quote input validation, unverified fee gating, API error handling, and test-cart behavior in an isolated Wix test site.
+
+## Provisional estimates for the remaining variable-fee records
+
+All 150 state/entity combinations are represented in the fee register. A record is counted as **verified** only when every mandatory government charge can be calculated from official fee rules and supported inputs; as of this update, 140/150 meet that standard and 10 remain incomplete.
+
+The quote UI now exposes the county/parish selector and a separate amount field for each unresolved manual-quote component. Users can enter an actual publisher quote, parish recorder charge, Delaware new-company calculator result, or Illinois initial franchise-tax calculation and receive a clearly labelled **provisional estimate**. The entered amount is shown as user-supplied, not as a state-verified fee.
+
+Provisional estimates do not change the record's verification status and cannot be used to create a cart. The cart API independently rejects every record whose status is not `verified`; this safeguard remains in place. No estimated publisher or recorder amounts are fabricated.
+
+### Remaining ten records and why they are not yet verified
+
+- Arizona LLC: statutory-agent county and, outside Maricopa/Pima, actual newspaper quote.
+- Arizona corporation and nonprofit: ACC approval-letter notice route and any resulting newspaper quote.
+- Delaware corporation: stock-specific official new-company calculator output and certificate page count.
+- Illinois corporation: company-specific initial franchise tax based on paid-in capital and Illinois allocation data.
+- Louisiana corporation and nonprofit: registered-office parish recording charge; nonprofit fee schedule/form discrepancy also needs confirmation before filing.
+- New York LLC: county-designated weekly and daily newspaper charges for six weeks.
+- Pennsylvania corporation and nonprofit: county publication charges and whether a designated legal journal / single-newspaper exception applies.
+
+The Vercel status on the latest commit currently reports a build-rate-limit failure; no successful build or test run is claimed. This is a CI infrastructure result, not evidence that the application build passed.
