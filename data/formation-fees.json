@@ -3204,7 +3204,7 @@
           "amount": 25,
           "required": true,
           "timing": "formation",
-          "sourceUrl": "https://www.scc.virginia.gov/businesses/forms-and-fees/virginia-stock-corporations/",
+          "sourceUrl": "https://www.scc.virginia.gov/media/sccvirginiagov-home/business-home/forms-and-fees/virginia-stock-corporations/cht_fee.pdf",
           "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         },
@@ -3226,7 +3226,7 @@
           ],
           "required": true,
           "timing": "formation",
-          "sourceUrl": "https://www.scc.virginia.gov/businesses/forms-and-fees/virginia-stock-corporations/",
+          "sourceUrl": "https://www.scc.virginia.gov/media/sccvirginiagov-home/business-home/forms-and-fees/virginia-stock-corporations/cht_fee.pdf",
           "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         }
