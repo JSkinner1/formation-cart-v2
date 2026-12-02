@@ -3513,7 +3513,8 @@
           "id": "legal-journal-quote",
           "type": "currency",
           "required": false,
-          "reason": "Required where a designated legal journal is available; record why omitted if unavailable."
+          "reason": "When more than one general-circulation newspaper exists in the county, enter the designated legal journal quote; enter 0 if the county has no designated legal journal.",
+          "requiredWhen": "single-newspaper-county-confirmation=false"
         },
         {
           "id": "single-newspaper-county-confirmation",
@@ -3725,7 +3726,8 @@
           "id": "legal-journal-quote",
           "type": "currency",
           "required": false,
-          "reason": "One of the two newspapers should be a legal journal if possible."
+          "reason": "When more than one general-circulation newspaper exists in the county, enter the designated legal journal quote; enter 0 if the county has no designated legal journal.",
+          "requiredWhen": "single-newspaper-county-confirmation=false"
         },
         {
           "id": "single-newspaper-county-confirmation",
