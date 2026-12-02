@@ -607,18 +607,18 @@
       "components": [
         {
           "id": "formation-filing",
-          "label": "Domestic stock corporation incorporation filing fee (stock-dependent; manual quote)",
+          "label": "Stock-dependent domestic corporation incorporation filing fee (official stock-type calculator required)",
           "required": true,
           "timing": "formation",
           "resolution": "manual_quote",
-          "explanation": "The August 1, 2026 schedule lists $109 for a one-page incorporation, marked as varying based on stock. The listed amount includes filing, receiving/indexing, data entry, municipality and county recording charges for one page; add $9 per additional page. Do not treat $109 as a guaranteed base plus an additive stock surcharge: use the official calculator appropriate to the corporation's par-value type and verify the full amount, including document pages.",
+          "explanation": "The August 1, 2026 fee schedule lists $109 for a one-page incorporation but marks the amount as varying based on stock; add $9 per additional page. Delaware provides separate new-company filing-fee calculators for stock with par value and stock with no par value on its Corporate Fee Schedule page. Use the calculator matching the articles' stock terms and verify the full filing amount and document page count. These filing-fee calculators are distinct from the annual franchise-tax calculator; recurring annual franchise tax is outside this one-time formation quote.",
           "sourceUrl": "https://corp.delaware.gov/fee/",
           "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         }
       ],
       "blockers": [
-        "The August 1, 2026 fee schedule marks the $109 one-page incorporation amount as varying based on stock; it is not safe to model as a guaranteed base plus an assumed surcharge. The schedule adds $9 per additional page. Obtain the full amount from the Division's applicable par-value or no-par-value calculator and verify the document page count before quoting."
+        "The August 1, 2026 schedule marks the $109 one-page incorporation amount as varying based on stock; it is not safe to model as a guaranteed flat fee. The Division's official page links separate Excel calculators for par-value and no-par-value stock, and the fee schedule adds $9 per additional page. Obtain the result from the correct new-company filing calculator and verify page count before quoting. Do not confuse these calculators with the separate annual franchise-tax calculator; recurring annual franchise tax is excluded."
       ]
     },
     {
@@ -1000,18 +1000,18 @@
         },
         {
           "id": "initial-franchise-tax",
-          "label": "Initial franchise tax on paid-in capital represented in Illinois (manual calculation)",
+          "label": "Initial franchise tax on paid-in capital represented in Illinois (manual calculation and statutory/form reconciliation)",
           "required": true,
           "timing": "formation",
           "resolution": "manual_quote",
-          "explanation": "The initial franchise-tax basis is paid-in capital represented in Illinois. The allocation uses the statutory ratio of Illinois property value plus gross business transacted in Illinois to the corresponding totals everywhere. The rate is $1.50 per $1,000; for filings on or after January 1, 2025, the first $10,000 of tax liability is exempt. The $25 minimum applies when tax is due. Calculate from the filed capital and allocation figures and confirm the current Secretary of State worksheet; do not assume a flat $25 tax.",
-          "sourceUrl": "https://www.ilga.gov/legislation/ILCS/details?ActID=2273&ActName=Business+Corporation+Act+of+1983.&ChapAct=BUSINESS+ORGANIZATIONS&ChapterID=65",
+          "explanation": "The Articles of Incorporation are deemed the corporation's first report of issuance of shares. The initial tax basis is the paid-in capital represented in Illinois. The statutory allocation factor is (Illinois property value + gross business transacted at or from Illinois places of business) divided by (value of all property + gross business everywhere); apply it to paid-in capital. The tax rate is $1.50 per $1,000 (0.15%), the first $10,000 of tax liability is exempt for filings on or after January 1, 2025, and the minimum initial tax is $25 when tax remains due. Important source conflict: the currently posted BCA 2.10 form (March 2026 printing) still displays a $1,000 exemption, while the current statute states $10,000. Do not calculate or quote a final amount until the Secretary of State's current assessment treatment and the corporation's figures are reconciled.",
+          "sourceUrl": "https://www.ilga.gov/legislation/ILCS/details?ActID=2273&ActName=Business+Corporation+Act+of+1983.&ChapAct=805&Chapter=BUSINESS+ORGANIZATIONS&ChapterID=65&MajorTopic=BUSINESS+AND+EMPLOYMENT&SeqStart=",
           "verifiedOn": "2026-12-02",
           "officialSourceConfirmed": true
         }
       ],
       "blockers": [
-        "The $150 Articles filing fee is confirmed. The initial franchise tax is based on paid-in capital represented in Illinois, allocated using Illinois property and business activity. The rate is $1.50 per $1,000; the first $10,000 of tax liability is exempt for filings on or after January 1, 2025, and the $25 minimum applies when tax is due. The amount cannot be calculated from a flat minimum alone; resolve it from the corporation's capital and allocation data using the current official worksheet before quoting."
+        "The $150 Articles filing fee is confirmed. The initial franchise tax is based on paid-in capital represented in Illinois, using the statutory allocation factor derived from Illinois versus everywhere property value and gross business transacted. The rate is $1.50 per $1,000; current statute exempts the first $10,000 of tax liability for filings on or after January 1, 2025, and the form states a $25 minimum when tax is due. However, the Secretary of State's currently posted BCA 2.10 form (printed March 2026) still displays a $1,000 exemption. Resolve this official form/statute discrepancy and confirm the agency's current assessment before calculating or quoting the tax."
       ]
     },
     {
