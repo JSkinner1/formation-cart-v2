@@ -4,6 +4,13 @@ import path from "node:path";
 const file = path.resolve(process.cwd(), "data/formation-fees.json");
 const matrix = JSON.parse(fs.readFileSync(file, "utf8"));
 const expectedEntities = ["LLC", "Corporation", "Nonprofit"];
+const expectedStateCodes = new Set([
+  "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "FL", "GA",
+  "HI", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD",
+  "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ",
+  "NM", "NY", "NC", "ND", "OH", "OK", "OR", "PA", "RI", "SC",
+  "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY",
+]);
 const errors = [];
 const seen = new Set();
 const states = new Map();
@@ -33,7 +40,7 @@ for (const record of matrix.records ?? []) {
   if (seen.has(key)) errors.push(`Duplicate record ${key}`);
   seen.add(key);
 
-  if (!/^[A-Z]{2}$/.test(record.stateCode ?? "")) errors.push(`Invalid state code on ${key}`);
+  if (!expectedStateCodes.has(record.stateCode)) errors.push(`Unknown or non-state code on ${key}`);
   if (!expectedEntities.includes(record.entityType)) errors.push(`Invalid entity type on ${key}`);
   if (!["verified", "incomplete", "needs_review"].includes(record.status)) errors.push(`Invalid status on ${key}`);
   counts[record.status] = (counts[record.status] ?? 0) + 1;
@@ -68,6 +75,10 @@ for (const record of matrix.records ?? []) {
     }
   }
 
+  if (record.status === "verified" && record.components.some(component => "resolution" in component && component.resolution === "manual_quote")) {
+    errors.push(`Verified record contains an unresolved manual-quote component: ${key}`);
+  }
+
   if (record.status === "incomplete") {
     if (!Array.isArray(record.blockers) || record.blockers.length === 0) errors.push(`Incomplete record lacks blockers: ${key}`);
     if (!Array.isArray(record.requiredInputs) || record.requiredInputs.length === 0) errors.push(`Incomplete record lacks required inputs: ${key}`);
@@ -75,6 +86,7 @@ for (const record of matrix.records ?? []) {
 }
 
 if (states.size !== 50) errors.push(`Expected 50 states; found ${states.size}`);
+for (const code of expectedStateCodes) if (!states.has(code)) errors.push(`Missing state ${code}`);
 for (const [stateCode, state] of states) {
   for (const entity of expectedEntities) {
     if (!state.entities.has(entity)) errors.push(`Missing ${entity} record for ${stateCode}`);
