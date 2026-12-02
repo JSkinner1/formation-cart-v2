@@ -109,3 +109,8 @@ These notes are deliberately informational only. The data register remains 140 v
 ### Provisional quote input handling
 
 The formation page now renders each record's structured required inputs (including conditional county/parish and publication fields) and passes them to server-side validation. County newspaper quotes for New York and Pennsylvania, Arizona publication quotes, Louisiana parish recording quotes, and Delaware's official calculator result are mapped into their corresponding provisional line items. Illinois initial franchise tax is calculated from the five company allocation inputs using the statutory rate and exemption. These provisional totals remain non-cartable until every record is fully verified; no live order or payment is initiated by this workflow.
+
+
+## Full matrix audit
+
+Run `npm run audit:fees` to validate all 150 state/entity combinations, unique records, three entity types per state, required fee components, source URLs and verification dates, incomplete-record blockers and required inputs, and the published coverage counters. This is a structural integrity check; it does not independently establish the legal accuracy of every fee amount or replace a review of the linked government authority. Records with location- or business-specific mandatory costs remain incomplete until the necessary county/parish or company inputs and actual quotes are supplied. Do not mark those records verified merely because the structural audit passes.
