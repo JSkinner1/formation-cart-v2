@@ -47,6 +47,9 @@ async function wixFetch(path: string, method: string, body?: unknown) {
 }
 
 export async function POST(request: Request) {
+  if (!isSameOriginRequest(request)) {
+    return NextResponse.json({ error: "Cross-origin cart requests are not allowed." }, { status: 403 });
+  }
   try {
     const parsed = await readJsonBody(request);
     if (!parsed.ok) return NextResponse.json({ error: parsed.status === 413 ? "Request body is too large." : "Invalid cart request." }, { status: parsed.status });
