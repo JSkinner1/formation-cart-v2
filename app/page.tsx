@@ -99,6 +99,7 @@ export default function Home() {
 
   useEffect(() => {
     let active = true;
+    setQuoteData(null);
     const inputs = buildQuoteInputs(quoteInputs, manualQuotes, detailInputs, selectedRecord, stateCode, entityType);
     fetch("/api/quote", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ stateCode, entityType, packageName, inputs }) })
       .then(response => response.json()).then(data => { if (active) setQuoteData(data); })
