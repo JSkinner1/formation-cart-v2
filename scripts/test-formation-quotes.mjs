@@ -73,4 +73,4 @@ for (const record of verified) {
   assert.ok(quote.lineItems.every(item => Number.isFinite(item.amount) && item.amount >= 0), `${record.stateCode} ${record.entityType}: invalid line item`);
   checked++;
 }
-console.log(`Quote engine checks passed for ${checked} verified state/entity records.`);
+console.log(`Verified quote arithmetic checks passed for ${checked} verified state/entity records.`);
