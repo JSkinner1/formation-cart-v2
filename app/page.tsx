@@ -194,6 +194,15 @@ export default function Home() {
         {selectedRecord.components.some((component: any) => component.conditionInput === "laSupplementalInitialReportRequired") && <div><label htmlFor="la-supplemental-report">Will the Louisiana LLC’s initial report identify its first managers or members?</label><select id="la-supplemental-report" value={quoteInputs.laSupplementalInitialReportRequired} onChange={e => setQuoteInputs(v => ({ ...v, laSupplementalInitialReportRequired: e.target.value }))}><option value="">Select yes or no</option><option value="yes">Yes — list them on the initial report</option><option value="no">No — supplemental report will be needed later</option></select></div>}
         {selectedRecord.components.some((component: any) => component.conditionInput === "tnCountyDataProcessingFeeApplies") && <div><label htmlFor="tn-county-processing">Does the Tennessee county charge the $2 Register of Deeds data-processing fee?</label><select id="tn-county-processing" value={quoteInputs.tnCountyDataProcessingFeeApplies} onChange={e => setQuoteInputs(v => ({ ...v, tnCountyDataProcessingFeeApplies: e.target.value }))}><option value="">Select yes or no</option><option value="yes">Yes — include $2</option><option value="no">No — county exemption applies</option></select><small>This fee generally applies statewide; Morgan, Scott, and Sevier counties are exceptions.</small></div>}
       </section>}
+      {quoteData?.quote?.ready === false && selectedRecord && <section className="summary" aria-live="polite">
+        <h2>{selectedRecord.status === "verified" ? "Complete the required filing details" : "More information needed for an estimate"}</h2>
+        <p>{quoteData.quote.reason ?? "Some required state-specific details are still missing."}</p>
+        {Array.isArray(quoteData.quote.missingInputs) && quoteData.quote.missingInputs.length > 0 && <ul>{quoteData.quote.missingInputs.map((id: string) => {
+          const field = selectedRecord.requiredInputs?.find((item: any) => item.id === id);
+          const component = selectedRecord.components?.find((item: any) => item.id === id || item.units === id);
+          return <li key={id}>{field?.label ?? field?.reason ?? component?.label ?? id.replace(/-/g, " ")}</li>;
+        })}</ul>}
+      </section>}
       {quoteData?.quote?.ready && <section className="summary" aria-live="polite"><h2>{quoteData.quote.provisional ? "Provisional itemized estimate" : "Itemized formation quote"}</h2>{quoteData.quote.provisional && <p className="pricing-warning">This estimate includes user-entered publisher, recorder, or calculator amounts. It is not an officially verified all-in fee total and cannot be used to create a cart.</p>}<dl>
         {(quoteData.quote.lineItems || []).map((item: any) => <div key={item.id}><dt>{item.label}{item.timing === "initial-formation-period" && <small className="fee-timing">Due after formation during the initial registration period</small>}</dt><dd>${Number(item.amount).toFixed(2)}</dd></div>)}
         <div><dt>Total mandatory government fees</dt><dd>${Number(quoteData.quote.governmentFee).toFixed(2)}</dd></div>
