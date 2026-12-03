@@ -15,16 +15,17 @@ export async function POST(request: Request) {
     if (!input || typeof input !== "object" || Array.isArray(input)) {
       return NextResponse.json({ error: "Invalid quote request." }, { status: 400 });
     }
-    const stateCode = String(input.stateCode || "").toUpperCase();
-    const entityType = String(input.entityType || "");
-    const packageName = String(input.packageName || "");
+    const body = input as Record<string, unknown>;
+    const stateCode = String(body.stateCode || "").toUpperCase();
+    const entityType = String(body.entityType || "");
+    const packageName = String(body.packageName || "");
     if (!isStateCode(stateCode) || stateCode === "PR" || !isEntityType(entityType) || !isPackageName(packageName)) {
       return NextResponse.json({ error: "Invalid state/entity/package selection." }, { status: 400 });
     }
-    const inputErrors = validateQuoteInputs(input.inputs ?? {});
+    const inputErrors = validateQuoteInputs(body.inputs ?? {});
     if (inputErrors.length) return NextResponse.json({ error: inputErrors.join("; ") }, { status: 400 });
     const record = register.records.find(r => r.stateCode === stateCode && r.entityType === entityType);
-    const quote = quoteFormation(record as never, packageName, input.inputs ?? {});
+    const quote = quoteFormation(record as never, packageName, body.inputs ?? {});
     return NextResponse.json({ selection: { stateCode, entityType, packageName }, recordStatus: record?.status ?? "missing", quote }, { status: quote.ready ? 200 : 409 });
   } catch {
     return NextResponse.json({ error: "Invalid quote request." }, { status: 400 });
