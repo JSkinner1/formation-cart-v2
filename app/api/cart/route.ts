@@ -54,16 +54,17 @@ export async function POST(request: Request) {
     if (!input || typeof input !== "object" || Array.isArray(input)) {
       return NextResponse.json({ error: "Invalid cart request." }, { status: 400 });
     }
-    const stateCode = String(input.stateCode || "").toUpperCase();
-    const entityType = String(input.entityType || "");
-    const rawPackage = String(input.packageName || "");
+    const body = input as Record<string, unknown>;
+    const stateCode = String(body.stateCode || "").toUpperCase();
+    const entityType = String(body.entityType || "");
+    const rawPackage = String(body.packageName || "");
     const packageName = rawPackage === "Elite" ? "Creator & Influencer" : rawPackage;
 
     if (!isStateCode(stateCode) || stateCode === "PR" || !isEntityType(entityType) || !isPackageName(packageName)) {
       return NextResponse.json({ error: "Invalid state/entity/package selection." }, { status: 400 });
     }
 
-    const inputErrors = validateQuoteInputs(input.inputs ?? {});
+    const inputErrors = validateQuoteInputs(body.inputs ?? {});
     if (inputErrors.length) return NextResponse.json({ error: inputErrors.join("; ") }, { status: 400 });
 
     // The register is the sole authority for cart eligibility. Legacy flat-fee
@@ -77,7 +78,7 @@ export async function POST(request: Request) {
       }, { status: 409 });
     }
 
-    const quote = quoteFormation(record as never, packageName, input.inputs ?? {});
+    const quote = quoteFormation(record as never, packageName, body.inputs ?? {});
     if (!quote.ready) {
       return NextResponse.json({ error: quote.reason, missingInputs: quote.missingInputs, sources: quote.sources }, { status: 409 });
     }
