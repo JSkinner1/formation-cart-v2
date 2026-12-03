@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { isEntityType, isPackageName, isStateCode } from "@/lib/pricing";
 import { quoteFormation, validateQuoteInputs } from "@/lib/fee-matrix";
 import feeRegister from "@/data/formation-fees.json";
+import { readJsonBody } from "@/lib/api-request";
 
 const WIX_API = "https://www.wixapis.com/ecom/v2";
 const register = feeRegister as unknown as { records: Array<{ stateCode: string; entityType: "LLC" | "Corporation" | "Nonprofit"; status: "verified" | "needs_review" | "incomplete"; lastReviewedOn: string | null; components: unknown[] }> };
@@ -34,7 +35,9 @@ async function wixFetch(path: string, method: string, body?: unknown) {
 
 export async function POST(request: Request) {
   try {
-    const input = await request.json();
+    const parsed = await readJsonBody(request);
+    if (!parsed.ok) return NextResponse.json({ error: parsed.status === 413 ? "Request body is too large." : "Invalid cart request." }, { status: parsed.status });
+    const input = parsed.value;
     if (!input || typeof input !== "object" || Array.isArray(input)) {
       return NextResponse.json({ error: "Invalid cart request." }, { status: 400 });
     }
