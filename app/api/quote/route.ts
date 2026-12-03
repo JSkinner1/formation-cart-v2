@@ -28,6 +28,6 @@ export async function POST(request: Request) {
     const quote = quoteFormation(record as never, packageName, body.inputs ?? {});
     return NextResponse.json({ selection: { stateCode, entityType, packageName }, recordStatus: record?.status ?? "missing", quote }, { status: quote.ready ? 200 : 409 });
   } catch {
-    return NextResponse.json({ error: "Invalid quote request." }, { status: 400 });
+    return NextResponse.json({ error: "Quote calculation is temporarily unavailable." }, { status: 500 });
   }
 }
