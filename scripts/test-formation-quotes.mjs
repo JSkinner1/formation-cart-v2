@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { validateFeeRecord, quoteFormation } from "../lib/fee-matrix.ts";
+import { validateFeeRecord, validateQuoteInputs, quoteFormation, PACKAGE_FEE_ALLOWANCES } from "../lib/fee-matrix.ts";
 
 const register = JSON.parse(await readFile(new URL("../data/formation-fees.json", import.meta.url), "utf8"));
 const verified = register.records.filter(record => record.status === "verified");
@@ -63,14 +63,24 @@ let checked = 0;
 for (const record of verified) {
   const structuralErrors = validateFeeRecord(record);
   assert.deepEqual(structuralErrors, [], `${record.stateCode} ${record.entityType}: invalid fee record`);
-  const quote = quoteFormation(record, "Starter", fixture(record));
-  assert.equal(quote.ready, true, `${record.stateCode} ${record.entityType}: quote not ready: ${quote.ready ? "" : quote.reason + " / " + quote.missingInputs.join(", ")}`);
-  assert.equal(quote.provisional, false, `${record.stateCode} ${record.entityType}: verified record marked provisional`);
-  const lineTotal = Number(quote.lineItems.reduce((sum, item) => sum + item.amount, 0).toFixed(2));
-  assert.equal(quote.governmentFee, lineTotal, `${record.stateCode} ${record.entityType}: line-item total mismatch`);
-  assert.equal(quote.includedCoverage, Math.min(lineTotal, 50), `${record.stateCode} ${record.entityType}: coverage mismatch`);
-  assert.equal(quote.total, Number((149 + quote.remainingGovernmentFee).toFixed(2)), `${record.stateCode} ${record.entityType}: package total mismatch`);
-  assert.ok(quote.lineItems.every(item => Number.isFinite(item.amount) && item.amount >= 0), `${record.stateCode} ${record.entityType}: invalid line item`);
-  checked++;
+  for (const [packageName, allowance] of Object.entries(PACKAGE_FEE_ALLOWANCES)) {
+    const quote = quoteFormation(record, packageName, fixture(record));
+    assert.equal(quote.ready, true, `${record.stateCode} ${record.entityType} ${packageName}: quote not ready: ${quote.ready ? "" : quote.reason + " / " + quote.missingInputs.join(", ")}`);
+    assert.equal(quote.provisional, false, `${record.stateCode} ${record.entityType}: verified record marked provisional`);
+    const lineTotal = Number(quote.lineItems.reduce((sum, item) => sum + item.amount, 0).toFixed(2));
+    assert.equal(quote.governmentFee, lineTotal, `${record.stateCode} ${record.entityType}: line-item total mismatch`);
+    assert.equal(quote.includedCoverage, Math.min(lineTotal, allowance), `${record.stateCode} ${record.entityType} ${packageName}: coverage mismatch`);
+    assert.equal(quote.total, Number((quote.packagePrice + quote.remainingGovernmentFee).toFixed(2)), `${record.stateCode} ${record.entityType}: package total mismatch`);
+    assert.ok(quote.lineItems.every(item => Number.isFinite(item.amount) && item.amount >= 0), `${record.stateCode} ${record.entityType}: invalid line item`);
+    checked++;
+  }
 }
-console.log(`Verified quote arithmetic checks passed for ${checked} verified state/entity records.`);
+assert.ok(validateQuoteInputs({ members: 0 }).length > 0, "Zero members must be rejected");
+assert.ok(validateQuoteInputs({ manualQuotes: { "bad id": 10 } }).length > 0, "Malformed manual quote IDs must be rejected");
+assert.ok(validateQuoteInputs({ details: { "bad id": "value" } }).length > 0, "Malformed detail IDs must be rejected");
+
+for (const record of register.records.filter(record => record.status === "incomplete")) {
+  const quote = quoteFormation(record, "Starter", {});
+  assert.equal(quote.ready, false, `${record.stateCode} ${record.entityType}: incomplete record must not quote without required inputs`);
+}
+console.log(`Verified quote arithmetic checks passed for ${checked} verified state/entity/package combinations, plus input validation and incomplete-record guards.`);
