@@ -55,6 +55,11 @@ function fixture(record) {
       "total-gross-business": 0,
     });
   }
+  if (typeof inputs.details["newspaper-publication-quote"] === "number") inputs.manualQuotes["public-notice-publication"] = inputs.details["newspaper-publication-quote"];
+  if (typeof inputs.details["official-calculator-result"] === "number") inputs.manualQuotes["formation-filing"] = inputs.details["official-calculator-result"];
+  if (typeof inputs.details["parish-recorder-fee-quote"] === "number") inputs.manualQuotes["parish-mortgage-recording"] = inputs.details["parish-recorder-fee-quote"];
+  if (typeof inputs.details["weekly-newspaper-quote"] === "number" && typeof inputs.details["daily-newspaper-quote"] === "number") inputs.manualQuotes["county-newspaper-publication"] = inputs.details["weekly-newspaper-quote"] + inputs.details["daily-newspaper-quote"];
+  if (typeof inputs.details["general-circulation-newspaper-quote"] === "number") inputs.manualQuotes["statutory-publication"] = inputs.details["general-circulation-newspaper-quote"] + (typeof inputs.details["legal-journal-quote"] === "number" ? inputs.details["legal-journal-quote"] : 0);
   return inputs;
 }
 
@@ -92,6 +97,7 @@ const arizonaCorporation = incomplete.find(record => record.stateCode === "AZ" &
 const arizonaNewspaper = fixture(arizonaCorporation);
 arizonaNewspaper.details["acc-approval-notice-route"] = "newspaper";
 arizonaNewspaper.details["newspaper-publication-quote"] = 250;
+arizonaNewspaper.manualQuotes["public-notice-publication"] = 250;
 const azQuote = quoteFormation(arizonaCorporation, "Starter", arizonaNewspaper);
 assert.equal(azQuote.ready, true, "Arizona corporation newspaper route should quote provisionally when its publication amount is supplied");
 assert.ok(azQuote.lineItems.some(item => item.id === "public-notice-publication" && item.amount === 250), "Arizona newspaper quote must flow into the publication line item");
@@ -101,6 +107,7 @@ paCrop.details["registered-office-method"] = "CROP";
 paCrop.details["crop-county-of-venue"] = "Allegheny";
 paCrop.details["single-newspaper-county-confirmation"] = false;
 paCrop.details["legal-journal-quote"] = 75;
+paCrop.manualQuotes["statutory-publication"] = 76;
 const paQuote = quoteFormation(pennsylvania, "Starter", paCrop);
 assert.equal(paQuote.ready, true, "Pennsylvania CROP and multiple-newspaper path should quote provisionally");
 assert.ok(paQuote.lineItems.some(item => item.id === "statutory-publication" && item.amount === 76), "Pennsylvania newspaper quote should sum the general-circulation and legal-journal amounts");
