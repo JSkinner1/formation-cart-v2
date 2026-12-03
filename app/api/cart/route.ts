@@ -104,15 +104,24 @@ export async function POST(request: Request) {
 
     const created = await wixFetch("/carts", "POST", {
       customItems,
-      cart: { note: `Test formation selection: ${stateCode} / ${entityType} / ${packageName}. Mandatory government fees: $${quote.governmentFee.toFixed(2)}; State Filing Fees Included: $${quote.includedCoverage.toFixed(2)}.`, source: { channelType: "WEB" } },
+      cart: {
+        note: `Test formation selection: ${stateCode} / ${entityType} / ${packageName}. Mandatory government fees: $${quote.governmentFee.toFixed(2)}; State Filing Fees Included: $${quote.includedCoverage.toFixed(2)}.`,
+        source: { channelType: "WEB" },
+        settings: { demoOverride: true },
+      },
     });
     const cartId = created?.cart?.id;
     if (!cartId) throw new Error("Wix Create Cart response did not contain a cart ID.");
+    if (created?.cart?.demo !== true) throw new Error("Wix did not confirm that the created cart is a demo cart.");
+
     const calculated = await wixFetch(`/carts/${encodeURIComponent(cartId)}/calculate`, "POST", { refreshCart: true });
+    if (calculated?.cart?.demo !== true || calculated?.cart?.orderPlaced === true) {
+      throw new Error("Wix returned a cart that did not satisfy the test-only safety checks.");
+    }
     return NextResponse.json({
       mode: "test-only", selection: { stateCode, entityType, packageName }, quote,
       cartId, cart: calculated?.cart, summary: calculated?.summary,
-      safety: { livePaymentsConfiguredByThisApp: false, orderPlaced: false, paymentInitiated: false },
+      safety: { demoCartConfirmedByWix: true, livePaymentsConfiguredByThisApp: false, orderPlaced: false, paymentInitiated: false },
     });
   } catch (error) {
     // Avoid returning upstream Wix details, configuration hints, or payloads to clients.
