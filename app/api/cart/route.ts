@@ -20,6 +20,18 @@ function requireTestConfig() {
   return { token, siteId };
 }
 
+function isSameOriginRequest(request: Request): boolean {
+  const origin = request.headers.get("origin");
+  if (!origin) return false;
+  try {
+    if (new URL(origin).origin !== new URL(request.url).origin) return false;
+  } catch {
+    return false;
+  }
+  const fetchSite = request.headers.get("sec-fetch-site");
+  return fetchSite === null || fetchSite === "same-origin" || fetchSite === "none";
+}
+
 async function wixFetch(path: string, method: string, body?: unknown) {
   const { token, siteId } = requireTestConfig();
   const response = await fetch(`${WIX_API}${path}`, {
@@ -27,6 +39,7 @@ async function wixFetch(path: string, method: string, body?: unknown) {
     headers: { Authorization: token, "Wix-Site-Id": siteId, "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
     cache: "no-store",
+    signal: AbortSignal.timeout(12_000),
   });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(`Wix API ${response.status}: ${JSON.stringify(payload)}`);
