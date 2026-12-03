@@ -185,7 +185,11 @@ function validSource(url: string): boolean {
     const host = parsed.hostname.toLowerCase();
     const officialHost = host.endsWith(".gov") || host === "gov" ||
       host.endsWith(".us") || host === "us";
-    return parsed.protocol === "https:" && officialHost &&
+    // Tennessee's Secretary of State hosts official filing forms on its
+    // government-managed document CDN; Hardeman County publishes its own
+    // recorder fee schedule on its official county website.
+    const approvedNonGov = new Set(["sos-prod.tnsosgovfiles.com", "www.hardemancounty.org"]);
+    return parsed.protocol === "https:" && (officialHost || approvedNonGov.has(host)) &&
       !parsed.username && !parsed.password && !parsed.port;
   } catch {
     return false;
