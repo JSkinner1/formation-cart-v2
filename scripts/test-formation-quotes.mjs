@@ -79,8 +79,29 @@ assert.ok(validateQuoteInputs({ members: 0 }).length > 0, "Zero members must be 
 assert.ok(validateQuoteInputs({ manualQuotes: { "bad id": 10 } }).length > 0, "Malformed manual quote IDs must be rejected");
 assert.ok(validateQuoteInputs({ details: { "bad id": "value" } }).length > 0, "Malformed detail IDs must be rejected");
 
-for (const record of register.records.filter(record => record.status === "incomplete")) {
-  const quote = quoteFormation(record, "Starter", {});
-  assert.equal(quote.ready, false, `${record.stateCode} ${record.entityType}: incomplete record must not quote without required inputs`);
+const incomplete = register.records.filter(record => record.status === "incomplete");
+assert.equal(incomplete.length, 10, "Expected 10 incomplete records");
+for (const record of incomplete) {
+  const blocked = quoteFormation(record, "Starter", {});
+  assert.equal(blocked.ready, false, `${record.stateCode} ${record.entityType}: incomplete record must not quote without required inputs`);
+  const provisional = quoteFormation(record, "Starter", fixture(record));
+  assert.equal(provisional.ready, true, `${record.stateCode} ${record.entityType}: complete manual-input fixture should produce a provisional estimate: ${provisional.ready ? "" : provisional.reason + " / " + provisional.missingInputs.join(", ")}`);
+  assert.equal(provisional.provisional, true, `${record.stateCode} ${record.entityType}: incomplete record must remain provisional`);
 }
+const arizonaCorporation = incomplete.find(record => record.stateCode === "AZ" && record.entityType === "Corporation");
+const arizonaNewspaper = fixture(arizonaCorporation);
+arizonaNewspaper.details["acc-approval-notice-route"] = "newspaper";
+arizonaNewspaper.details["newspaper-publication-quote"] = 250;
+const azQuote = quoteFormation(arizonaCorporation, "Starter", arizonaNewspaper);
+assert.equal(azQuote.ready, true, "Arizona corporation newspaper route should quote provisionally when its publication amount is supplied");
+assert.ok(azQuote.lineItems.some(item => item.id === "public-notice-publication" && item.amount === 250), "Arizona newspaper quote must flow into the publication line item");
+const pennsylvania = incomplete.find(record => record.stateCode === "PA" && record.entityType === "Corporation");
+const paCrop = fixture(pennsylvania);
+paCrop.details["registered-office-method"] = "CROP";
+paCrop.details["crop-county-of-venue"] = "Allegheny";
+paCrop.details["single-newspaper-county-confirmation"] = false;
+paCrop.details["legal-journal-quote"] = 75;
+const paQuote = quoteFormation(pennsylvania, "Starter", paCrop);
+assert.equal(paQuote.ready, true, "Pennsylvania CROP and multiple-newspaper path should quote provisionally");
+assert.ok(paQuote.lineItems.some(item => item.id === "statutory-publication" && item.amount === 76), "Pennsylvania newspaper quote should sum the general-circulation and legal-journal amounts");
 console.log(`Verified quote arithmetic checks passed for ${checked} verified state/entity/package combinations, plus input validation and incomplete-record guards.`);
