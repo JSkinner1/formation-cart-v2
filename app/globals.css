@@ -35,4 +35,5 @@ button:disabled { opacity: .58; cursor: not-allowed; }
 .result { white-space: normal; background: #f4f6f8; padding: 18px; border-radius: 10px; overflow-wrap: anywhere; margin-top: 18px; }
 .result pre { white-space: pre-wrap; font-size: 12px; }
 .result a { color: #165b87; }
-@media (max-width: 640px) { main { margin: 0; padding: 24px 18px; border-radius: 0; } .form-grid, .packages { grid-template-columns: 1fr; } .package-card { min-height: auto; } }
+@media (max-width: 640px) { main { margin: 0; padding: 24px 18px; border-radius: 0; } .form-grid, .packages { grid-template-columns: 1fr; } .package-card { min-height: auto; } dl div { align-items: flex-start; gap: 8px; } dd { max-width: 55%; overflow-wrap: anywhere; } }
+@media (max-width: 380px) { dl div { flex-direction: column; gap: 3px; } dd { max-width: 100%; text-align: left; } .summary { padding: 16px; } }
