@@ -54,7 +54,18 @@ export default function Home() {
   const [detailInputs, setDetailInputs] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    setQuoteInputs(value => ({ ...value, politicalAssociation: "", wvBusinessRegistrationFeeApplies: "", md501TaxExempt: "", laSupplementalInitialReportRequired: "", tnCountyDataProcessingFeeApplies: "", documentPages: "" }));
+    setQuoteInputs({
+      members: "",
+      authorizedShares: "",
+      authorizedCapital: "",
+      county: "",
+      politicalAssociation: "",
+      wvBusinessRegistrationFeeApplies: "",
+      md501TaxExempt: "",
+      laSupplementalInitialReportRequired: "",
+      tnCountyDataProcessingFeeApplies: "",
+      documentPages: "",
+    });
     setManualQuotes({});
     setDetailInputs({});
   }, [stateCode, entityType]);
