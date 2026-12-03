@@ -11,7 +11,7 @@ const resourceCopy: Record<PackageName, string[]> = {
 
 function buildQuoteInputs(values: Record<string, string>, manualQuotes: Record<string, string>, detailValues: Record<string, string>, record?: { requiredInputs?: Array<{ id: string; type: string }> }, stateCode?: string, entityType?: string) {
   const parsed = Object.fromEntries(Object.entries(values).filter(([, value]) => value !== "").map(([key, value]) => [key, key === "county" ? value : key === "politicalAssociation" || key === "wvBusinessRegistrationFeeApplies" || key === "md501TaxExempt" || key === "laSupplementalInitialReportRequired" || key === "tnCountyDataProcessingFeeApplies" ? value === "yes" : Number(value)]));
-  const details = Object.fromEntries((record?.requiredInputs ?? []).flatMap(field => {
+  const details = Object.fromEntries((record?.requiredInputs ?? []).flatMap<[string, string | number | boolean]>(field => {
     const value = detailValues[field.id] ?? "";
     if (value === "") return [];
     if (field.type === "currency" || field.type === "integer") return [[field.id, Number(value)]];
