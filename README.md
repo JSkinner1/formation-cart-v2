@@ -75,7 +75,7 @@ Provisional estimates do not change the record's verification status and cannot 
 - New York LLC: county-designated weekly and daily newspaper charges for six weeks.
 - Pennsylvania corporation and nonprofit: county publication charges and whether a designated legal journal / single-newspaper exception applies.
 
-The Vercel status on the latest commit currently reports a build-rate-limit failure; no successful build or test run is claimed. This is a CI infrastructure result, not evidence that the application build passed.
+GitHub Actions validates each push and pull request to the development and main branches by installing dependencies, running `npm run audit:fees`, running `npm run test:fees`, and building the Next.js application. Check the latest workflow run for the exact commit before treating a change as validated. A passing build and fee-engine test suite do not replace browser testing, Wix test-site integration testing, or independent legal review of the underlying fee sources.
 
 
 ## Remaining-record research notes (planning only)
