@@ -114,3 +114,7 @@ The formation page now renders each record's structured required inputs (includi
 ## Full matrix audit
 
 Run `npm run audit:fees` to validate all 150 state/entity combinations, unique records, three entity types per state, required fee components, source URLs and verification dates, incomplete-record blockers and required inputs, and the published coverage counters. This is a structural integrity check; it does not independently establish the legal accuracy of every fee amount or replace a review of the linked government authority. Records with location- or business-specific mandatory costs remain incomplete until the necessary county/parish or company inputs and actual quotes are supplied. Do not mark those records verified merely because the structural audit passes.
+
+## Deferred operational hardening
+
+The current Vercel Hobby project has one published Firewall rate-limit rule, protecting `POST /api/cart`. A separate durable rate limit for `POST /api/quote` is intentionally deferred; do not add a new external backend service as part of the current website/fee-matrix completion work. Before broad public launch, review quote-endpoint abuse controls and either use an available platform-level rule or approve a shared durable limiter. Do not treat same-origin checks, request-size limits, or the cart Firewall rule as a complete substitute for quote API rate limiting.
