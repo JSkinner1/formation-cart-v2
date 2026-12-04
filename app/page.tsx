@@ -48,6 +48,8 @@ export default function Home() {
   const [feeCoverage, setFeeCoverage] = useState<{ records: number; verifiedRecords: number; needsReviewRecords: number; incompleteRecords: number } | null>(null);
   const [loading, setLoading] = useState(false);
   const [quoteData, setQuoteData] = useState<Record<string, any> | null>(null);
+  const [quoteLoading, setQuoteLoading] = useState(false);
+  const [quoteError, setQuoteError] = useState("");
   const [quoteInputs, setQuoteInputs] = useState({ members: "", authorizedShares: "", authorizedCapital: "", county: "", politicalAssociation: "", wvBusinessRegistrationFeeApplies: "", md501TaxExempt: "", laSupplementalInitialReportRequired: "", tnCountyDataProcessingFeeApplies: "", documentPages: "" });
   const [result, setResult] = useState<Record<string, unknown> | null>(null);
   const [manualQuotes, setManualQuotes] = useState<Record<string, string>>({});
@@ -96,24 +98,34 @@ export default function Home() {
     [feeRecords, stateCode, entityType],
   );
   const packageInfo = PACKAGE_DETAILS[packageName];
+  const currentQuoteInputs = useMemo(
+    () => buildQuoteInputs(quoteInputs, manualQuotes, detailInputs, selectedRecord, stateCode, entityType),
+    [quoteInputs, manualQuotes, detailInputs, selectedRecord, stateCode, entityType],
+  );
+  const currentQuoteRequestKey = JSON.stringify({ stateCode, entityType, packageName, inputs: currentQuoteInputs });
   const quoteReadyForSelection = Boolean(
     selectedRecord?.status === "verified" &&
+    quoteData?.requestKey === currentQuoteRequestKey &&
     quoteData?.quote?.ready === true &&
-    quoteData?.quote?.provisional !== true &&
-    quoteData?.selection?.stateCode === stateCode &&
-    quoteData?.selection?.entityType === entityType &&
-    quoteData?.selection?.packageName === packageName
+    quoteData?.quote?.provisional !== true
   );
 
   useEffect(() => {
     let active = true;
     setQuoteData(null);
-    const inputs = buildQuoteInputs(quoteInputs, manualQuotes, detailInputs, selectedRecord, stateCode, entityType);
-    fetch("/api/quote", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ stateCode, entityType, packageName, inputs }) })
-      .then(response => response.json()).then(data => { if (active) setQuoteData(data); })
-      .catch(() => { if (active) setQuoteData(null); });
+    setQuoteError("");
+    setQuoteLoading(true);
+    fetch("/api/quote", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ stateCode, entityType, packageName, inputs: currentQuoteInputs }) })
+      .then(async response => {
+        const data = await response.json();
+        if (!response.ok && response.status !== 409) throw new Error(data.error || "Quote calculation failed.");
+        return data;
+      })
+      .then(data => { if (active) setQuoteData({ ...data, requestKey: currentQuoteRequestKey }); })
+      .catch(error => { if (active) setQuoteError(error instanceof Error ? error.message : "Unable to calculate this quote."); })
+      .finally(() => { if (active) setQuoteLoading(false); });
     return () => { active = false; };
-  }, [stateCode, entityType, packageName, quoteInputs, manualQuotes, detailInputs, selectedRecord]);
+  }, [stateCode, entityType, packageName, currentQuoteInputs, currentQuoteRequestKey]);
 
   async function createCart() {
     if (!quoteReadyForSelection) return;
@@ -123,7 +135,7 @@ export default function Home() {
       const response = await fetch("/api/cart", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ stateCode, entityType, packageName, inputs: buildQuoteInputs(quoteInputs, manualQuotes, detailInputs, selectedRecord, stateCode, entityType) }),
+        body: JSON.stringify({ stateCode, entityType, packageName, inputs: currentQuoteInputs }),
       });
       const data = await response.json();
       setResult(data);
@@ -204,6 +216,8 @@ export default function Home() {
         {selectedRecord.components.some((component: any) => component.conditionInput === "laSupplementalInitialReportRequired") && <div><label htmlFor="la-supplemental-report">Will the Louisiana LLC’s initial report identify its first managers or members?</label><select id="la-supplemental-report" value={quoteInputs.laSupplementalInitialReportRequired} onChange={e => setQuoteInputs(v => ({ ...v, laSupplementalInitialReportRequired: e.target.value }))}><option value="">Select yes or no</option><option value="yes">Yes — list them on the initial report</option><option value="no">No — supplemental report will be needed later</option></select></div>}
         {selectedRecord.components.some((component: any) => component.conditionInput === "tnCountyDataProcessingFeeApplies") && <div><label htmlFor="tn-county-processing">Does the Tennessee county charge the $2 Register of Deeds data-processing fee?</label><select id="tn-county-processing" value={quoteInputs.tnCountyDataProcessingFeeApplies} onChange={e => setQuoteInputs(v => ({ ...v, tnCountyDataProcessingFeeApplies: e.target.value }))}><option value="">Select yes or no</option><option value="yes">Yes — include $2</option><option value="no">No — county exemption applies</option></select><small>This fee generally applies statewide; Morgan, Scott, and Sevier counties are exceptions.</small></div>}
       </section>}
+      {quoteLoading && <p className="pricing-status" role="status">Calculating your formation quote…</p>}
+      {quoteError && <p className="pricing-warning" role="alert">{quoteError}</p>}
       {quoteData?.quote?.ready === false && selectedRecord && <section className="summary" aria-live="polite">
         <h2>{selectedRecord.status === "verified" ? "Complete the required filing details" : "More information needed for an estimate"}</h2>
         <p>{quoteData.quote.reason ?? "Some required state-specific details are still missing."}</p>
