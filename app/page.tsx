@@ -96,6 +96,14 @@ export default function Home() {
     [feeRecords, stateCode, entityType],
   );
   const packageInfo = PACKAGE_DETAILS[packageName];
+  const quoteReadyForSelection = Boolean(
+    selectedRecord?.status === "verified" &&
+    quoteData?.quote?.ready === true &&
+    quoteData?.quote?.provisional !== true &&
+    quoteData?.selection?.stateCode === stateCode &&
+    quoteData?.selection?.entityType === entityType &&
+    quoteData?.selection?.packageName === packageName
+  );
 
   useEffect(() => {
     let active = true;
@@ -108,6 +116,7 @@ export default function Home() {
   }, [stateCode, entityType, packageName, quoteInputs, manualQuotes, detailInputs, selectedRecord]);
 
   async function createCart() {
+    if (!quoteReadyForSelection) return;
     setLoading(true);
     setResult(null);
     try {
@@ -228,8 +237,14 @@ export default function Home() {
         {feeCoverage && <p className="pricing-status">Coverage: {feeCoverage.records}/{feeCoverage.records} combinations mapped; {feeCoverage.verifiedRecords} fully verified; {feeCoverage.needsReviewRecords} need review; {feeCoverage.incompleteRecords} need variable-fee inputs or source confirmation.</p>}
       </section>
 
-      <button onClick={createCart} disabled={loading || !selectedRecord || selectedRecord.status !== "verified"}>
-        {loading ? "Preparing test cart…" : selectedRecord?.status === "verified" ? "Add selection to test cart" : "Cart unavailable until fees are verified"}
+      <button onClick={createCart} disabled={loading || !quoteReadyForSelection}>
+        {loading
+          ? "Preparing test cart…"
+          : selectedRecord?.status !== "verified"
+            ? "Cart unavailable until fees are verified"
+            : !quoteReadyForSelection
+              ? "Complete required details to enable test cart"
+              : "Add selection to test cart"}
       </button>
       {result && <section className="result" aria-live="polite">
         <h2>{result.cartId ? "Test cart prepared" : "Cart not prepared"}</h2>
