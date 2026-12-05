@@ -27,7 +27,7 @@ export async function POST(request: Request) {
   }
 
   const state = STATES.find(([code]) => code === body.stateCode);
-  if (!state || state[0] === "PR") return NextResponse.json({ error: "Select a supported U.S. state." }, { status: 400 });
+  if (!state) return NextResponse.json({ error: "Select a supported formation jurisdiction." }, { status: 400 });
   if (!ENTITY_TYPES.includes(body.entityType as typeof ENTITY_TYPES[number])) {
     return NextResponse.json({ error: "Select a supported business type." }, { status: 400 });
   }
