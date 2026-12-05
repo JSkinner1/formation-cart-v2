@@ -37,3 +37,10 @@ button:disabled { opacity: .58; cursor: not-allowed; }
 .result a { color: #165b87; }
 @media (max-width: 640px) { main { margin: 0; padding: 24px 18px; border-radius: 0; } .form-grid, .packages { grid-template-columns: 1fr; } .package-card { min-height: auto; } dl div { align-items: flex-start; gap: 8px; } dd { max-width: 55%; overflow-wrap: anywhere; } }
 @media (max-width: 380px) { dl div { flex-direction: column; gap: 3px; } dd { max-width: 100%; text-align: left; } .summary { padding: 16px; } }
+
+.account-access { max-width: 860px; margin: 20px auto -26px; padding: 0 8px; display: flex; justify-content: flex-end; align-items: center; gap: 14px; color: #566473; font-size: 13px; }
+.account-access a { color: #265c83; font-weight: 700; text-decoration: none; }
+.account-access-link { padding: 9px 13px; border: 1px solid #b8c9d6; border-radius: 9px; background: #fff; }
+.auth-callback { max-width: 640px; margin: 12vh auto; padding: 32px; background: white; border-radius: 16px; }
+.auth-callback a { color: #265c83; }
+@media (max-width: 640px) { .account-access { margin: 12px 18px -12px; flex-wrap: wrap; justify-content: space-between; } }
