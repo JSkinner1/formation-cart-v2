@@ -1,0 +1,477 @@
+export const PACKAGE_FEE_ALLOWANCES = {
+  Starter: 50,
+  Pro: 100,
+  "Creator & Influencer": 150,
+} as const;
+
+export type PackageName = keyof typeof PACKAGE_FEE_ALLOWANCES;
+export type EntityType = "LLC" | "Corporation" | "Nonprofit";
+
+export type FixedFeeComponent = {
+  id: string;
+  label: string;
+  amount: number;
+  required: true;
+  timing: "formation" | "initial-formation-period";
+  sourceUrl: string;
+  verifiedOn: string;
+  officialSourceConfirmed: true;
+};
+
+export type ConditionalFixedFeeComponent = {
+  id: string;
+  label: string;
+  amount: number;
+  conditionInput: "politicalAssociation" | "wvBusinessRegistrationFeeApplies" | "md501TaxExempt" | "laSupplementalInitialReportRequired" | "tnCountyDataProcessingFeeApplies";
+  conditionValue: boolean;
+  required: true;
+  timing: "formation" | "initial-formation-period";
+  sourceUrl: string;
+  verifiedOn: string;
+  officialSourceConfirmed: true;
+};
+
+export type PerUnitFeeComponent = {
+  id: string;
+  label: string;
+  amountPerUnit: number;
+  units: "members" | "authorized_shares" | "authorized_capital";
+  minimum?: number;
+  maximum?: number;
+  required: true;
+  timing: "formation";
+  sourceUrl: string;
+  verifiedOn: string;
+  officialSourceConfirmed: true;
+};
+
+export type CountyFeeComponent = {
+  id: string;
+  label: string;
+  amountByCounty: Record<string, number>;
+  inputLabel: "county";
+  required: true;
+  timing: "formation";
+  sourceUrl: string;
+  verifiedOn: string;
+  officialSourceConfirmed: true;
+};
+
+export type TieredFeeComponent = {
+  id: string;
+  label: string;
+  units: "members" | "authorized_shares" | "authorized_capital";
+  tiers: Array<{ upTo: number | null; amountPerUnit: number }>;
+  minimumAmount?: number;
+  maximumAmount?: number;
+  required: true;
+  timing: "formation";
+  sourceUrl: string;
+  verifiedOn: string;
+  officialSourceConfirmed: true;
+};
+
+export type BracketedFeeComponent = {
+  id: string;
+  label: string;
+  units: "authorized_shares" | "authorized_capital" | "document_pages";
+  brackets: Array<{ upTo: number | null; amount: number; stepUnits?: number; stepAmount?: number; stepFrom?: number }>;
+  maximumAmount?: number;
+  required: true;
+  timing: "formation";
+  sourceUrl: string;
+  verifiedOn: string;
+  officialSourceConfirmed: true;
+};
+
+export type IllinoisInitialFranchiseTaxComponent = {
+  id: string;
+  label: string;
+  calculation: "illinois-initial-franchise-tax";
+  rate: number;
+  exemption: number;
+  minimum: number;
+  maximumBase: number;
+  surchargeRate: number;
+  required: true;
+  timing: "formation";
+  sourceUrl: string;
+  verifiedOn: string;
+  officialSourceConfirmed: true;
+};
+export type UnresolvedVariableFeeComponent = {
+  id: string;
+  label: string;
+  required: true;
+  timing: "formation";
+  resolution: "manual_quote";
+  explanation: string;
+  sourceUrl: string;
+  verifiedOn: string;
+  officialSourceConfirmed: true;
+};
+
+export type FeeComponent =
+  | FixedFeeComponent
+  | ConditionalFixedFeeComponent
+  | PerUnitFeeComponent
+  | CountyFeeComponent
+  | TieredFeeComponent
+  | BracketedFeeComponent
+  | IllinoisInitialFranchiseTaxComponent
+  | UnresolvedVariableFeeComponent;
+
+export type StateEntityFeeRecord = {
+  stateCode: string;
+  entityType: EntityType;
+  components: FeeComponent[];
+  status: "verified" | "needs_review" | "incomplete";
+  lastReviewedOn: string;
+  requiredInputs?: Array<{ id: string; type: string; required?: boolean; requiredWhen?: string; options?: string[]; minimum?: number }>;
+};
+
+export type FeeMatrix = Record<string, Partial<Record<EntityType, StateEntityFeeRecord>>>;
+
+export type QuoteInputs = {
+  members?: number;
+  authorizedShares?: number;
+  authorizedCapital?: number;
+  county?: string;
+  politicalAssociation?: boolean;
+  wvBusinessRegistrationFeeApplies?: boolean;
+  md501TaxExempt?: boolean;
+  laSupplementalInitialReportRequired?: boolean;
+  tnCountyDataProcessingFeeApplies?: boolean;
+  documentPages?: number;
+  manualQuotes?: Record<string, number>;
+  details?: Record<string, string | number | boolean>;
+};
+
+export type QuoteResult =
+  | {
+      ready: true;
+      governmentFee: number;
+      includedCoverage: number;
+      remainingGovernmentFee: number;
+      packagePrice: number;
+      total: number;
+      lineItems: Array<{ id: string; label: string; amount: number; sourceUrl: string; timing: "formation" | "initial-formation-period" }>;
+      sources: string[];
+      verifiedOn: string;
+      provisional: boolean;
+    }
+  | {
+      ready: false;
+      reason: string;
+      missingInputs: string[];
+      sources: string[];
+    };
+
+const PACKAGE_PRICES: Record<PackageName, number> = {
+  Starter: 149,
+  Pro: 299,
+  "Creator & Influencer": 399,
+};
+
+function validDate(value: string): boolean {
+  if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
+function validSource(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    const host = parsed.hostname.toLowerCase();
+    const officialHost = host.endsWith(".gov") || host === "gov" ||
+      host.endsWith(".us") || host === "us";
+    // Tennessee's Secretary of State hosts official filing forms on its
+    // government-managed document CDN; Hardeman County publishes its own
+    // recorder fee schedule on its official county website.
+    const approvedNonGov = new Set(["sos-prod.tnsosgovfiles.com", "www.hardemancounty.org"]);
+    return parsed.protocol === "https:" && (officialHost || approvedNonGov.has(host)) &&
+      !parsed.username && !parsed.password && !parsed.port;
+  } catch {
+    return false;
+  }
+}
+
+const MAX_FEE = 5_000_000;
+const MAX_UNITS = 100_000_000;
+
+export function validateFeeRecord(record: StateEntityFeeRecord): string[] {
+  const errors: string[] = [];
+  if (!record.stateCode || !/^[A-Z]{2}$/.test(record.stateCode)) errors.push("Invalid state code");
+  if (!["LLC", "Corporation", "Nonprofit"].includes(record.entityType)) errors.push("Invalid entity type");
+  if (!Array.isArray(record.components) || record.components.length === 0) errors.push("At least one mandatory formation fee component is required");
+  if (!validDate(record.lastReviewedOn)) errors.push("Invalid review date");
+  const ids = new Set<string>();
+  for (const component of record.components ?? []) {
+    if (!component.id || !component.label) errors.push("Fee components need an ID and customer-facing label");
+    if (ids.has(component.id)) errors.push(`Duplicate component ID: ${component.id}`);
+    ids.add(component.id);
+    if (component.required !== true || !["formation", "initial-formation-period"].includes(component.timing)) errors.push(`Component ${component.id} is not a mandatory formation charge`);
+    if (!validSource(component.sourceUrl) || !validDate(component.verifiedOn) || component.officialSourceConfirmed !== true) errors.push(`Component ${component.id} needs a confirmed official HTTPS source and verification date`);
+    if ("conditionInput" in component && (!["politicalAssociation", "wvBusinessRegistrationFeeApplies", "md501TaxExempt", "laSupplementalInitialReportRequired", "tnCountyDataProcessingFeeApplies"].includes(component.conditionInput) || typeof component.conditionValue !== "boolean")) errors.push(`Invalid condition for ${component.id}`);
+    if ("amount" in component && (!Number.isFinite(component.amount) || component.amount < 0 || component.amount > MAX_FEE)) errors.push(`Invalid fixed amount for ${component.id}`);
+    if ("amountPerUnit" in component) {
+      if (!Number.isFinite(component.amountPerUnit) || component.amountPerUnit < 0 || component.amountPerUnit > MAX_FEE) errors.push(`Invalid unit amount for ${component.id}`);
+      if (!["members", "authorized_shares", "authorized_capital"].includes(component.units)) errors.push(`Invalid units for ${component.id}`);
+      if (component.minimum !== undefined && (!Number.isFinite(component.minimum) || component.minimum < 0 || component.minimum > MAX_FEE)) errors.push(`Invalid minimum for ${component.id}`);
+      if (component.maximum !== undefined && (!Number.isFinite(component.maximum) || component.maximum < 0 || component.maximum > MAX_FEE)) errors.push(`Invalid maximum for ${component.id}`);
+      if (component.minimum !== undefined && component.maximum !== undefined && component.minimum > component.maximum) errors.push(`Minimum exceeds maximum for ${component.id}`);
+    }
+    if ("amountByCounty" in component) {
+      if (!component.amountByCounty || typeof component.amountByCounty !== "object" || Object.keys(component.amountByCounty).length === 0) errors.push(`County map missing for ${component.id}`);
+      for (const [county, amount] of Object.entries(component.amountByCounty ?? {})) {
+        if (!county.trim() || !Number.isFinite(amount) || amount < 0 || amount > MAX_FEE) errors.push(`Invalid county fee for ${component.id}`);
+      }
+    }
+    if ("tiers" in component) {
+      if (!["members", "authorized_shares", "authorized_capital"].includes(component.units) || !Array.isArray(component.tiers) || component.tiers.length === 0) errors.push(`Invalid tiers for ${component.id}`);
+      let previous = 0;
+      for (let i = 0; i < (component.tiers ?? []).length; i++) {
+        const tier = component.tiers[i];
+        if (!Number.isFinite(tier.amountPerUnit) || tier.amountPerUnit < 0 || tier.amountPerUnit > MAX_FEE) errors.push(`Invalid tier rate for ${component.id}`);
+        if (tier.upTo !== null && (!Number.isInteger(tier.upTo) || tier.upTo <= previous || tier.upTo > MAX_UNITS)) errors.push(`Invalid tier threshold for ${component.id}`);
+        if (tier.upTo !== null) previous = tier.upTo;
+        if (tier.upTo === null && i !== component.tiers.length - 1) errors.push(`Unlimited tier must be last for ${component.id}`);
+      }
+      if (component.tiers[component.tiers.length - 1]?.upTo !== null) errors.push(`Final tier must be unlimited for ${component.id}`);
+      if (component.minimumAmount !== undefined && (!Number.isFinite(component.minimumAmount) || component.minimumAmount < 0 || component.minimumAmount > MAX_FEE)) errors.push(`Invalid minimum amount for ${component.id}`);
+      if (component.maximumAmount !== undefined && (!Number.isFinite(component.maximumAmount) || component.maximumAmount < 0 || component.maximumAmount > MAX_FEE)) errors.push(`Invalid maximum amount for ${component.id}`);
+      if (component.minimumAmount !== undefined && component.maximumAmount !== undefined && component.minimumAmount > component.maximumAmount) errors.push(`Minimum amount exceeds maximum amount for ${component.id}`);
+    }
+    if ("brackets" in component) {
+      if (!["authorized_shares", "authorized_capital", "document_pages"].includes(component.units) || !Array.isArray(component.brackets) || component.brackets.length === 0) errors.push(`Invalid share brackets for ${component.id}`);
+      let previous = 0;
+      for (let i = 0; i < (component.brackets ?? []).length; i++) {
+        const bracket = component.brackets[i];
+        if (!Number.isFinite(bracket.amount) || bracket.amount < 0 || bracket.amount > MAX_FEE) errors.push(`Invalid bracket amount for ${component.id}`);
+        if (bracket.upTo !== null && (!Number.isInteger(bracket.upTo) || bracket.upTo <= previous || bracket.upTo > MAX_UNITS)) errors.push(`Invalid bracket threshold for ${component.id}`);
+        if (bracket.upTo !== null) previous = bracket.upTo;
+        if (bracket.stepUnits !== undefined && (!Number.isInteger(bracket.stepUnits) || bracket.stepUnits < 1 || bracket.stepUnits > MAX_UNITS)) errors.push(`Invalid bracket step size for ${component.id}`);
+        if (bracket.stepAmount !== undefined && (!Number.isFinite(bracket.stepAmount) || bracket.stepAmount < 0 || bracket.stepAmount > MAX_FEE)) errors.push(`Invalid bracket step amount for ${component.id}`);
+        if ((bracket.stepUnits === undefined) !== (bracket.stepAmount === undefined)) errors.push(`Bracket step size and amount must be supplied together for ${component.id}`);
+        if (bracket.stepFrom !== undefined && (!Number.isInteger(bracket.stepFrom) || bracket.stepFrom < 0 || bracket.stepFrom > MAX_UNITS)) errors.push(`Invalid bracket step origin for ${component.id}`);
+        if (bracket.upTo === null && i !== component.brackets.length - 1) errors.push(`Unlimited bracket must be last for ${component.id}`);
+      }
+      if (Array.isArray(component.brackets) && component.brackets.length > 0 && component.brackets[component.brackets.length - 1]?.upTo !== null) errors.push(`Final share bracket must be unlimited for ${component.id}`);
+      if (component.maximumAmount !== undefined && (!Number.isFinite(component.maximumAmount) || component.maximumAmount < 0 || component.maximumAmount > MAX_FEE)) errors.push(`Invalid maximum amount for ${component.id}`);
+    }
+    if ("resolution" in component && (!component.explanation.trim() || component.resolution !== "manual_quote")) errors.push(`Invalid manual quote resolution for ${component.id}`);
+  }
+  if (record.status === "verified" && errors.length) return errors;
+  return errors;
+}
+
+export function validateQuoteInputs(value: unknown): string[] {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return ["Quote inputs must be an object"];
+  const inputs = value as Record<string, unknown>;
+  const allowed = new Set(["members", "authorizedShares", "authorizedCapital", "county", "politicalAssociation", "wvBusinessRegistrationFeeApplies", "md501TaxExempt", "laSupplementalInitialReportRequired", "tnCountyDataProcessingFeeApplies", "documentPages", "manualQuotes", "details"]);
+  const errors: string[] = [];
+  for (const key of Object.keys(inputs)) if (!allowed.has(key)) errors.push(`Unexpected input: ${key}`);
+  for (const key of ["members", "authorizedShares"]) {
+    const v = inputs[key];
+    if (v !== undefined && (!Number.isInteger(v) || (v as number) < 1 || (v as number) > MAX_UNITS)) errors.push(`Invalid ${key} value`);
+  }
+  const pages = inputs.documentPages;
+  if (pages !== undefined && (!Number.isInteger(pages) || (pages as number) < 1 || (pages as number) > MAX_UNITS)) errors.push("Invalid documentPages value");
+  const capital = inputs.authorizedCapital;
+  if (capital !== undefined && (!Number.isFinite(capital) || (capital as number) < 1 || (capital as number) > MAX_UNITS)) errors.push("Invalid authorizedCapital value");
+  if (inputs.county !== undefined && (typeof inputs.county !== "string" || inputs.county.trim().length > 100)) errors.push("Invalid county value");
+  if (inputs.manualQuotes !== undefined) {
+    if (inputs.manualQuotes === null || typeof inputs.manualQuotes !== "object" || Array.isArray(inputs.manualQuotes)) errors.push("Invalid manualQuotes value");
+    else for (const [id, amount] of Object.entries(inputs.manualQuotes as Record<string, unknown>)) {
+      if (!/^[a-z0-9-]{1,100}$/.test(id) || typeof amount !== "number" || !Number.isFinite(amount) || amount < 0 || amount > MAX_FEE) errors.push(`Invalid manual quote for ${id}`);
+    }
+  }
+  if (inputs.details !== undefined) {
+    if (inputs.details === null || typeof inputs.details !== "object" || Array.isArray(inputs.details)) errors.push("Invalid details value");
+    else for (const [id, value] of Object.entries(inputs.details as Record<string, unknown>)) {
+      if (!/^[a-z0-9-]{1,100}$/.test(id) || !["string", "number", "boolean"].includes(typeof value)) errors.push(`Invalid detail value for ${id}`);
+      if (typeof value === "number" && (!Number.isFinite(value) || value < 0 || value > 1_000_000_000_000)) errors.push(`Invalid numeric detail for ${id}`);
+    }
+  }
+  for (const key of ["politicalAssociation", "wvBusinessRegistrationFeeApplies", "md501TaxExempt", "laSupplementalInitialReportRequired", "tnCountyDataProcessingFeeApplies"]) {
+    if (inputs[key] !== undefined && typeof inputs[key] !== "boolean") errors.push(`Invalid ${key} value`);
+  }
+  return errors;
+}
+
+export function quoteFormation(
+  record: StateEntityFeeRecord | undefined,
+  packageName: PackageName,
+  inputs: QuoteInputs = {},
+): QuoteResult {
+  if (!record || record.status === "needs_review") {
+    return { ready: false, reason: "This state/entity fee record needs source review before quoting.", missingInputs: [], sources: [] };
+  }
+  const validationErrors = validateFeeRecord(record);
+  if (validationErrors.length) {
+    return { ready: false, reason: validationErrors.join("; "), missingInputs: [], sources: [] };
+  }
+
+  const lineItems: Array<{ id: string; label: string; amount: number; sourceUrl: string; timing: "formation" | "initial-formation-period" }> = [];
+  const missingInputs: string[] = [];
+  const details = inputs.details ?? {};
+  for (const field of record.requiredInputs ?? []) {
+    let required = field.required === true;
+    if (field.requiredWhen) {
+      const [conditionId, conditionValue] = field.requiredWhen.split("=");
+      if (String(details[conditionId] ?? "") === conditionValue) required = true;
+      else if (field.required !== true) required = false;
+    }
+    if (record.stateCode === "AZ" && record.entityType === "LLC" && field.id === "newspaper-publication-quote") {
+      required = !["Maricopa", "Pima"].includes((inputs.county ?? "").trim());
+    }
+    if (!required) continue;
+    const value = field.type === "county" || field.type === "parish" ? (details[field.id] ?? inputs.county) : details[field.id];
+    if (value === undefined || value === null || value === "") { missingInputs.push(field.id); continue; }
+    if ((field.type === "enum" || field.type === "county" || field.type === "parish") && field.options && !field.options.includes(String(value))) missingInputs.push(field.id);
+    else if (field.type === "currency" && (typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > 1_000_000_000_000)) missingInputs.push(field.id);
+    else if (field.id === "nonprofit-sos-fee-confirmation" && value !== 95) missingInputs.push(field.id);
+    else if (field.type === "integer" && (!Number.isInteger(value) || (value as number) < (field.minimum ?? 1))) missingInputs.push(field.id);
+    else if (field.type === "boolean" && typeof value !== "boolean") missingInputs.push(field.id);
+    else if (field.type === "object") {
+      if (typeof value !== "string") missingInputs.push(field.id);
+      else { try { const parsed = JSON.parse(value); if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) missingInputs.push(field.id); } catch { missingInputs.push(field.id); } }
+    }
+  }
+
+  for (const component of record.components) {
+    if ("conditionInput" in component) {
+      const condition = inputs[component.conditionInput];
+      if (typeof condition !== "boolean") {
+        missingInputs.push(component.conditionInput);
+      } else if (condition === component.conditionValue) {
+        lineItems.push({ id: component.id, label: component.label, amount: component.amount, sourceUrl: component.sourceUrl, timing: component.timing });
+      }
+    } else if ("amount" in component) {
+      lineItems.push({ id: component.id, label: component.label, amount: component.amount, sourceUrl: component.sourceUrl, timing: component.timing });
+    } else if ("amountPerUnit" in component) {
+      const unitValue = component.units === "members"
+        ? inputs.members
+        : component.units === "authorized_shares"
+          ? inputs.authorizedShares
+          : inputs.authorizedCapital;
+      const validUnitValue = component.units === "authorized_capital"
+        ? Number.isFinite(unitValue)
+        : Number.isInteger(unitValue);
+      if (!validUnitValue || (unitValue as number) < 1) {
+        missingInputs.push(component.units);
+        continue;
+      }
+      const rawAmount = component.amountPerUnit * (unitValue as number);
+      const amount = Math.min(component.maximum ?? Number.POSITIVE_INFINITY, Math.max(component.minimum ?? 0, rawAmount));
+      lineItems.push({ id: component.id, label: component.label, amount, sourceUrl: component.sourceUrl, timing: component.timing });
+    } else if ("tiers" in component) {
+      const unitValue = component.units === "members" ? inputs.members
+        : component.units === "authorized_shares" ? inputs.authorizedShares : inputs.authorizedCapital;
+      if (!Number.isInteger(unitValue) || (unitValue as number) < 1) {
+        missingInputs.push(component.units);
+        continue;
+      }
+      let remaining = unitValue as number;
+      let lower = 0;
+      let amount = 0;
+      for (const tier of component.tiers) {
+        const capacity = tier.upTo === null ? remaining : Math.min(remaining, tier.upTo - lower);
+        if (capacity > 0) amount += capacity * tier.amountPerUnit;
+        remaining -= capacity;
+        if (tier.upTo !== null) lower = tier.upTo;
+        if (remaining <= 0) break;
+      }
+      if (remaining > 0) {
+        missingInputs.push(component.id);
+        continue;
+      }
+      amount = Math.min(component.maximumAmount ?? Number.POSITIVE_INFINITY, Math.max(component.minimumAmount ?? 0, amount));
+      amount = Math.min(component.maximumAmount ?? Number.POSITIVE_INFINITY, amount);
+      lineItems.push({ id: component.id, label: component.label, amount: Number(amount.toFixed(2)), sourceUrl: component.sourceUrl, timing: component.timing });
+    } else if ("brackets" in component) {
+      const unitValue = component.units === "authorized_shares" ? inputs.authorizedShares : component.units === "document_pages" ? inputs.documentPages : inputs.authorizedCapital;
+      const validUnitValue = component.units === "authorized_shares" || component.units === "document_pages" ? Number.isInteger(unitValue) : Number.isFinite(unitValue);
+      if (!validUnitValue || (unitValue as number) < 1) {
+        missingInputs.push(component.units);
+        continue;
+      }
+      const count = unitValue as number;
+      let previousThreshold = 0;
+      const bracket = component.brackets.find(item => { const matches = item.upTo === null || count <= item.upTo; if (!matches && item.upTo !== null) previousThreshold = item.upTo; return matches; });
+      if (!bracket) {
+        missingInputs.push(component.id);
+        continue;
+      }
+      let amount = bracket.amount;
+      if (bracket.stepUnits && bracket.stepAmount !== undefined) {
+        const unitsInBracket = count - (bracket.stepFrom ?? previousThreshold);
+        amount += Math.ceil(unitsInBracket / bracket.stepUnits) * bracket.stepAmount;
+      }
+      amount = Math.min(component.maximumAmount ?? Number.POSITIVE_INFINITY, amount);
+      lineItems.push({ id: component.id, label: component.label, amount: Number(amount.toFixed(2)), sourceUrl: component.sourceUrl, timing: component.timing });
+    } else if ("amountByCounty" in component) {
+      const county = inputs.county?.trim().toLowerCase();
+      const match = county
+        ? Object.entries(component.amountByCounty).find(([name]) => name.toLowerCase() === county)
+        : undefined;
+      if (!match) {
+        missingInputs.push("county");
+        continue;
+      }
+      lineItems.push({ id: component.id, label: component.label, amount: match[1], sourceUrl: component.sourceUrl, timing: component.timing });
+    } else if ("calculation" in component && component.calculation === "illinois-initial-franchise-tax") {
+      const values = inputs.details ?? {};
+      const paidInCapital = values["paid-in-capital"];
+      const illinoisProperty = values["illinois-property-value"];
+      const totalProperty = values["total-property-value"];
+      const illinoisBusiness = values["illinois-gross-business"];
+      const totalBusiness = values["total-gross-business"];
+      const allNumbers = [paidInCapital, illinoisProperty, totalProperty, illinoisBusiness, totalBusiness].every(value => typeof value === "number" && Number.isFinite(value) && value >= 0);
+      const denominator = Number(totalProperty) + Number(totalBusiness);
+      const numerator = Number(illinoisProperty) + Number(illinoisBusiness);
+      if (!allNumbers || denominator <= 0 || numerator > denominator) { missingInputs.push(component.id); continue; }
+      const representedCapital = Number(paidInCapital) * numerator / denominator;
+      const rawTax = representedCapital * component.rate;
+      const cappedTax = Math.min(rawTax, component.maximumBase + representedCapital * component.surchargeRate);
+      const amount = cappedTax <= component.exemption ? 0 : Math.max(component.minimum, cappedTax - component.exemption);
+      lineItems.push({ id: component.id, label: component.label, amount: Number(amount.toFixed(2)), sourceUrl: component.sourceUrl, timing: component.timing });
+    } else if ("resolution" in component && component.resolution === "manual_quote") {
+      const amount = inputs.manualQuotes?.[component.id];
+      if (typeof amount !== "number" || !Number.isFinite(amount) || amount < 0 || amount > MAX_FEE) {
+        missingInputs.push(`manualQuotes.${component.id}`);
+        continue;
+      }
+      lineItems.push({ id: component.id, label: `${component.label} (user-supplied quote)`, amount, sourceUrl: component.sourceUrl, timing: component.timing });
+    } else {
+      missingInputs.push(component.id);
+    }
+  }
+
+  const sources = [...new Set(record.components.map(component => component.sourceUrl))];
+  if (missingInputs.length) {
+    return {
+      ready: false,
+      reason: "A required state-specific fee or input is unresolved. Do not present a complete quote or create a cart yet.",
+      missingInputs,
+      sources,
+    };
+  }
+
+  const governmentFee = Number(lineItems.reduce((sum, item) => sum + item.amount, 0).toFixed(2));
+  const includedCoverage = Math.min(governmentFee, PACKAGE_FEE_ALLOWANCES[packageName]);
+  const remainingGovernmentFee = Number((governmentFee - includedCoverage).toFixed(2));
+  const packagePrice = PACKAGE_PRICES[packageName];
+  return {
+    ready: true,
+    governmentFee,
+    includedCoverage,
+    remainingGovernmentFee,
+    packagePrice,
+    total: Number((packagePrice + remainingGovernmentFee).toFixed(2)),
+    lineItems,
+    sources,
+    verifiedOn: record.lastReviewedOn,
+    provisional: record.status !== "verified",
+  };
+}
