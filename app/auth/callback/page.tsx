@@ -25,7 +25,7 @@ export default function AuthCallbackPage() {
         });
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || "Sign-in could not be completed.");
-        window.location.replace("/");
+        window.location.replace(typeof result.returnTo === "string" && result.returnTo.startsWith("/") && !result.returnTo.startsWith("//") ? result.returnTo : "/");
       } catch (error) {
         if (active) setMessage(error instanceof Error ? error.message : "Sign-in could not be completed.");
       }
