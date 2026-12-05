@@ -4,7 +4,7 @@ import { seal, sessionCookieName, stateCookieName, unseal } from "@/lib/wix-sess
 
 export const runtime = "nodejs";
 
-type OAuthState = { state: string; verifier: string; redirectUri: string };
+type OAuthState = { state: string; verifier: string; redirectUri: string; returnTo?: string };
 type WixTokens = { access_token: string; refresh_token: string; expires_in: number; token_type?: string };
 
 export async function POST(request: Request) {
@@ -57,5 +57,6 @@ export async function POST(request: Request) {
     maxAge: 60 * 60 * 24 * 14,
   });
   cookieStore.delete(stateCookieName());
-  return NextResponse.json({ ok: true });
+  const returnTo = saved.returnTo || "/";
+  return NextResponse.json({ ok: true, returnTo });
 }
