@@ -19,7 +19,7 @@ export async function POST(request: Request) {
     const stateCode = String(body.stateCode || "").toUpperCase();
     const entityType = String(body.entityType || "");
     const packageName = String(body.packageName || "");
-    if (!isStateCode(stateCode) || stateCode === "PR" || !isEntityType(entityType) || !isPackageName(packageName)) {
+    if (!isStateCode(stateCode) || !isEntityType(entityType) || !isPackageName(packageName)) {
       return NextResponse.json({ error: "Invalid state/entity/package selection." }, { status: 400 });
     }
     const inputErrors = validateQuoteInputs(body.inputs ?? {});
