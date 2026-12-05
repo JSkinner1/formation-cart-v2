@@ -16,6 +16,8 @@ export async function GET(request: Request) {
   const verifier = randomOAuthValue(48);
   const challenge = pkceChallenge(verifier);
   const state = randomOAuthValue(32);
+  const requestedReturnTo = new URL(request.url).searchParams.get("returnTo") || "/";
+  const returnTo = requestedReturnTo.startsWith("/") && !requestedReturnTo.startsWith("//") && !requestedReturnTo.startsWith("/api/") && requestedReturnTo !== "/auth/callback" ? requestedReturnTo : "/";
 
   const visitorResponse = await fetch("https://www.wixapis.com/oauth2/token", {
     method: "POST",
@@ -58,7 +60,7 @@ export async function GET(request: Request) {
   }
 
   const cookieStore = await cookies();
-  cookieStore.set(stateCookieName(), seal({ state, verifier, redirectUri }), {
+  cookieStore.set(stateCookieName(), seal({ state, verifier, redirectUri, returnTo }), {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
