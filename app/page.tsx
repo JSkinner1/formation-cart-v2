@@ -54,6 +54,10 @@ export default function Home() {
   const [result, setResult] = useState<Record<string, unknown> | null>(null);
   const [manualQuotes, setManualQuotes] = useState<Record<string, string>>({});
   const [detailInputs, setDetailInputs] = useState<Record<string, string>>({});
+  const [authenticated, setAuthenticated] = useState<boolean | null>(null);
+  const [savingIntake, setSavingIntake] = useState(false);
+  const [savedIntake, setSavedIntake] = useState<{ recordId: string; stateCode: string; entityType: string; packageName: string } | null>(null);
+  const [intakeSaveError, setIntakeSaveError] = useState("");
 
   useEffect(() => {
     setQuoteInputs({
@@ -81,6 +85,11 @@ export default function Home() {
     if (incomingState) setStateCode(incomingState);
     const incomingEntity = params.get("entityType") ?? params.get("entity");
     if (incomingEntity && ENTITY_TYPES.includes(incomingEntity as typeof ENTITY_TYPES[number])) setEntityType(incomingEntity);
+
+    fetch("/api/auth/session", { cache: "no-store" })
+      .then(response => response.json())
+      .then(data => setAuthenticated(Boolean(data.authenticated)))
+      .catch(() => setAuthenticated(false));
 
     fetch("/api/pricing", { cache: "no-store" })
       .then(async response => {
@@ -126,6 +135,26 @@ export default function Home() {
       .finally(() => { if (active) setQuoteLoading(false); });
     return () => { active = false; };
   }, [stateCode, entityType, packageName, currentQuoteInputs, currentQuoteRequestKey]);
+
+  async function saveSelection() {
+    if (!authenticated || savingIntake || savedIntake) return;
+    setSavingIntake(true);
+    setIntakeSaveError("");
+    try {
+      const response = await fetch("/api/intake", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ stateCode, entityType, packageName }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Unable to save your formation selection.");
+      setSavedIntake({ recordId: data.recordId, stateCode: data.stateCode, entityType: data.entityType, packageName: data.packageName });
+    } catch (error) {
+      setIntakeSaveError(error instanceof Error ? error.message : "Unable to save your formation selection.");
+    } finally {
+      setSavingIntake(false);
+    }
+  }
 
   async function createCart() {
     if (!quoteReadyForSelection) return;
@@ -249,6 +278,18 @@ export default function Home() {
           : <p className="pricing-ready">This state/entity fee record is verified. Quote details will be shown after any required inputs are collected.</p>}
         <p className="pricing-status">{pricingMessage}</p>
         {feeCoverage && <p className="pricing-status">Coverage: {feeCoverage.records}/{feeCoverage.records} combinations mapped; {feeCoverage.verifiedRecords} fully verified; {feeCoverage.needsReviewRecords} need review; {feeCoverage.incompleteRecords} need variable-fee inputs or source confirmation.</p>}
+      </section>
+
+      <section className="summary" aria-live="polite">
+        <h2>Save your formation selection</h2>
+        {authenticated === null
+          ? <p className="pricing-status">Checking your Form Flow account…</p>
+          : authenticated
+            ? savedIntake
+              ? <><p className="pricing-ready">Your draft selection has been saved to your account.</p><p className="pricing-status">Record reference: {savedIntake.recordId}</p><p className="pricing-status">Next: complete your business details and formation intake.</p></>
+              : <><p>Save your selected state, business type, and package to your signed-in account before continuing.</p><button onClick={saveSelection} disabled={savingIntake}>{savingIntake ? "Saving to your account…" : "Save selection to my account"}</button></>
+            : <><p>Sign in or create your Form Flow account to save this selection and continue your formation application.</p><a href={"/api/auth/login?returnTo=" + encodeURIComponent(typeof window !== "undefined" ? window.location.pathname + window.location.search : "/")}>Sign in / Create account</a></>}
+        {intakeSaveError && <p className="pricing-warning" role="alert">{intakeSaveError}</p>}
       </section>
 
       <button onClick={createCart} disabled={loading || !quoteReadyForSelection}>
