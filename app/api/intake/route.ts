@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { ENTITY_TYPES, PACKAGE_DETAILS, PACKAGE_NAMES, STATES, type PackageName } from "@/lib/pricing";
-import { sessionCookieName, unseal } from "@/lib/wix-session";
+import { seal, sessionCookieName, unseal } from "@/lib/wix-session";
 
 export const runtime = "nodejs";
 
@@ -33,6 +33,38 @@ export async function POST(request: Request) {
   }
   if (!PACKAGE_NAMES.includes(body.packageName as PackageName)) {
     return NextResponse.json({ error: "Select a valid formation package." }, { status: 400 });
+  }
+
+  // Wix member access tokens expire after 4 hours. Refresh before calling
+  // member/CMS APIs so a returning customer can save drafts without re-authenticating.
+  if (session.expiresAt <= Date.now() + 60_000) {
+    const refreshResponse = await fetch("https://www.wixapis.com/oauth2/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        clientId: process.env.NEXT_PUBLIC_WIX_CLIENT_ID,
+        grantType: "refresh_token",
+        refresh_token: session.refreshToken,
+      }),
+      cache: "no-store",
+    });
+    const refreshed = await refreshResponse.json() as { access_token?: string; refresh_token?: string; expires_in?: number };
+    if (!refreshResponse.ok || !refreshed.access_token || !refreshed.refresh_token) {
+      cookieStore.delete(sessionCookieName());
+      return NextResponse.json({ error: "Your Wix sign-in expired. Please sign in again to save this application." }, { status: 401 });
+    }
+    session = {
+      accessToken: refreshed.access_token,
+      refreshToken: refreshed.refresh_token,
+      expiresAt: Date.now() + Math.max(60, refreshed.expires_in || 14400) * 1000,
+    };
+    cookieStore.set(sessionCookieName(), seal(session), {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 14,
+    });
   }
 
   const memberResponse = await fetch("https://www.wixapis.com/members/v1/members/my?fieldSet=FULL", {
