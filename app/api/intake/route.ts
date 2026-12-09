@@ -44,7 +44,7 @@ export async function POST(request: Request) {
       body: JSON.stringify({
         clientId: process.env.NEXT_PUBLIC_WIX_CLIENT_ID,
         grantType: "refresh_token",
-        refresh_token: session.refreshToken,
+        refreshToken: session.refreshToken,
       }),
       cache: "no-store",
     });
@@ -77,8 +77,23 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Your Wix member session could not be confirmed. Please sign in again." }, { status: 401 });
   }
 
+  const lookup = await fetch("https://www.wixapis.com/wix-data/v2/items/query", {
+    method: "POST",
+    headers: { Authorization: session.accessToken, "wix-site-id": process.env.WIX_SITE_ID || "", "Content-Type": "application/json" },
+    body: JSON.stringify({ dataCollectionId: "customerIntakeRecords", query: { filter: { memberId, _owner: memberId }, paging: { limit: 2 } }, consistentRead: true }),
+    cache: "no-store",
+  });
+  const found = await lookup.json().catch(() => null);
+  if (!lookup.ok || !Array.isArray(found?.dataItems)) return NextResponse.json({ error: "Unable to check your existing application. No new draft was created." }, { status: 502 });
+  if (found.dataItems.length > 1) return NextResponse.json({ error: "Multiple applications found. Contact support before continuing." }, { status: 409 });
+  if (found.dataItems.length === 1) {
+    const existing = found.dataItems[0];
+    if (existing.data?.memberId !== memberId || existing.data?._owner !== memberId || !existing.id) return NextResponse.json({ error: "Application ownership could not be verified." }, { status: 403 });
+    if (existing.data.formationState !== body.stateCode || existing.data.legalBusinessType !== body.entityType || existing.data.packageIdSnapshot !== body.packageName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "")) return NextResponse.json({ error: "An application already exists for this account. Resume it instead of creating another." }, { status: 409 });
+    return NextResponse.json({ ok: true, recordId: existing.id, memberId, stateCode: existing.data.formationState, entityType: existing.data.legalBusinessType, packageName: body.packageName, status: existing.data.intakeStatus, resumed: true });
+  }
   const packageName = body.packageName as PackageName;
-  const packagePrice = PACKAGE_DETAILS[packageName].price;
+  const packagePrice = Number(PACKAGE_DETAILS[packageName].price);
   const packageId = packageName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
   const now = new Date().toISOString();
   const item = {
@@ -122,7 +137,6 @@ export async function POST(request: Request) {
   if (!insertResponse.ok || !insertData.dataItem?.id) {
     return NextResponse.json({
       error: "Your account is signed in, but Wix could not save the draft application. Please try again.",
-      detail: insertData.message || insertData.details?.[0]?.message || undefined,
     }, { status: 502 });
   }
 
