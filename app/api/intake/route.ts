@@ -77,10 +77,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Your Wix member session could not be confirmed. Please sign in again." }, { status: 401 });
   }
 
+  const cmsKey = process.env.WIX_CMS_API_KEY;
+  if (process.env.WIX_CMS_LOCKED !== "true") return NextResponse.json({ error: "Application storage is undergoing security configuration." }, { status: 503 });
+  if (!cmsKey) return NextResponse.json({ error: "Secure application storage is unavailable." }, { status: 503 });
   const lookup = await fetch("https://www.wixapis.com/wix-data/v2/items/query", {
     method: "POST",
-    headers: { Authorization: session.accessToken, "wix-site-id": process.env.WIX_SITE_ID || "", "Content-Type": "application/json" },
-    body: JSON.stringify({ dataCollectionId: "customerIntakeRecords", query: { filter: { memberId, _owner: memberId }, paging: { limit: 2 } }, consistentRead: true }),
+    headers: { Authorization: cmsKey, "wix-site-id": process.env.WIX_SITE_ID || "", "Content-Type": "application/json" },
+    body: JSON.stringify({ dataCollectionId: "customerIntakeRecords", query: { filter: { memberId }, paging: { limit: 2 } }, consistentRead: true }),
     cache: "no-store",
   });
   const found = await lookup.json().catch(() => null);
@@ -88,7 +91,7 @@ export async function POST(request: Request) {
   if (found.dataItems.length > 1) return NextResponse.json({ error: "Multiple applications found. Contact support before continuing." }, { status: 409 });
   if (found.dataItems.length === 1) {
     const existing = found.dataItems[0];
-    if (existing.data?.memberId !== memberId || existing.data?._owner !== memberId || !existing.id) return NextResponse.json({ error: "Application ownership could not be verified." }, { status: 403 });
+    if (existing.data?.memberId !== memberId || (existing.data?._owner !== memberId && existing.data?.createdBy !== "form-flow-server") || !existing.id) return NextResponse.json({ error: "Application ownership could not be verified." }, { status: 403 });
     if (existing.data.formationState !== body.stateCode || existing.data.legalBusinessType !== body.entityType || existing.data.packageIdSnapshot !== body.packageName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "")) return NextResponse.json({ error: "An application already exists for this account. Resume it instead of creating another." }, { status: 409 });
     return NextResponse.json({ ok: true, recordId: existing.id, memberId, stateCode: existing.data.formationState, entityType: existing.data.legalBusinessType, packageName: body.packageName, status: existing.data.intakeStatus, resumed: true });
   }
@@ -101,6 +104,7 @@ export async function POST(request: Request) {
     dataItem: {
       data: {
         memberId,
+        createdBy: "form-flow-server",
         formationState: state[0],
         selectedStateSnapshot: state[0],
         legalBusinessType: body.entityType,
@@ -126,7 +130,7 @@ export async function POST(request: Request) {
   const insertResponse = await fetch("https://www.wixapis.com/wix-data/v2/items", {
     method: "POST",
     headers: {
-      Authorization: session.accessToken,
+      Authorization: cmsKey,
       "wix-site-id": process.env.WIX_SITE_ID || "",
       "Content-Type": "application/json",
     },
