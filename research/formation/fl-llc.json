@@ -1,0 +1,76 @@
+{
+  "jurisdiction": "FL",
+  "entity": "LLC",
+  "status": "research-reviewed",
+  "source": "https://dos.fl.gov/sunbiz/start-business/efile/fl-llc/instructions/",
+  "fields": [
+    {
+      "id": "businessName",
+      "required": true,
+      "rule": "Distinguishable name with LLC designator"
+    },
+    {
+      "id": "principalAddress",
+      "required": true,
+      "rule": "Street address"
+    },
+    {
+      "id": "mailingAddress",
+      "required": false,
+      "rule": "If different; PO box permitted"
+    },
+    {
+      "id": "agentName",
+      "required": true
+    },
+    {
+      "id": "agentAddress",
+      "required": true,
+      "rule": "Physical Florida street address"
+    },
+    {
+      "id": "agentAcceptance",
+      "required": true,
+      "rule": "Actual agent or authorized principal signature"
+    },
+    {
+      "id": "purpose",
+      "required": false,
+      "rule": "Required specific purpose for professional LLC; route professional entities to review"
+    },
+    {
+      "id": "managers",
+      "required": false,
+      "rule": "Names, street addresses and MGR or AR roles; do not list members"
+    },
+    {
+      "id": "effectiveDate",
+      "required": false,
+      "rule": "At most five business days before or 90 days after receipt"
+    },
+    {
+      "id": "authorizedRepresentative",
+      "required": true,
+      "rule": "At least one actual authorized signer"
+    },
+    {
+      "id": "correspondenceName",
+      "required": true
+    },
+    {
+      "id": "correspondenceEmail",
+      "required": true
+    }
+  ],
+  "optionalServices": [
+    "certificate of status",
+    "certified copy"
+  ],
+  "manualReview": [
+    "Professional LLC",
+    "Agent eligibility and consent",
+    "Name availability",
+    "Actual filing signature"
+  ],
+  "submissionReady": false
+}
