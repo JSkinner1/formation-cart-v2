@@ -4,6 +4,9 @@ import { seal, sessionCookieName, unseal } from "@/lib/wix-session";
 export const runtime = "nodejs";
 type StoredSession = { accessToken: string; refreshToken: string; expiresAt: number };
 const fields = ["businessName","businessPurpose","customerName","customerEmail","customerPhone","ownershipStructure","registeredAgentPreference","einStatus"] as const;
+function readDetails(value: unknown): Record<string,string> {
+  try { const parsed=JSON.parse(typeof value==="string"?value:"{}"); const details=parsed.entityDetails; return Object.fromEntries(["management","owners","address","agent","governance"].map(k=>[k,typeof details?.[k]==="string"?details[k]:""])); } catch { return {}; }
+}
 async function handle(request: Request) {
   const cookieStore = await cookies();
   const value = cookieStore.get(sessionCookieName())?.value;
@@ -72,7 +75,7 @@ async function handle(request: Request) {
   if (!item) return NextResponse.json({ application: null });
   const d = item.data;
   if (!d || d.memberId !== memberId || (d._owner !== memberId && d.createdBy !== "form-flow-server")) return NextResponse.json({error:"Ownership could not be verified."},{status:403});
-  const view = (data: Record<string, unknown>) => ({id:item.id,state:data.formationState,entity:data.legalBusinessType,package:data.packageIdSnapshot,status:data.intakeStatus,progress:data.applicationProgress ?? 0,confirmation:data.submissionConfirmationId ?? null, ...Object.fromEntries(fields.map(f=>[f,typeof data[f]==="string"?data[f]:""]))});
+  const view = (data: Record<string, unknown>) => ({id:item.id,state:data.formationState,entity:data.legalBusinessType,package:data.packageIdSnapshot,status:data.intakeStatus,progress:data.applicationProgress ?? 0,confirmation:data.submissionConfirmationId ?? null, entityDetails: readDetails(data.intakeAnswers), ...Object.fromEntries(fields.map(f=>[f,typeof data[f]==="string"?data[f]:""]))});
   if (request.method === "GET") return NextResponse.json({application:view(d)});
   if (d.intakeStatus !== "DRAFT") return NextResponse.json({error:"This application is no longer editable."},{status:409});
   const body = await request.json().catch(()=>null);
@@ -82,13 +85,33 @@ async function handle(request: Request) {
     if (typeof body[f] !== "string" || body[f].length > (f==="businessPurpose"?2000:250)) return NextResponse.json({error:"Invalid "+f},{status:400});
     changes[f]=body[f].trim();
   }
-  const complete = fields.filter(f=>Boolean(changes[f])).length;
-  changes.applicationProgress=Math.round(complete/fields.length*100);
+  const keys = ["management","owners","address","agent","governance"];
+  const details: Record<string,string> = {};
+  for (const k of keys) {
+    const v=body.entityDetails?.[k];
+    if(typeof v!=="string" || v.length>1000) return NextResponse.json({error:"Invalid entity details."},{status:400});
+    details[k]=v.trim();
+  }
+  let prior: Record<string,unknown> = {};
+  try { prior=JSON.parse(typeof d.intakeAnswers==="string"?d.intakeAnswers:"{}"); } catch { return NextResponse.json({error:"Existing answers require review."},{status:409}); }
+  changes.intakeAnswers=JSON.stringify({...prior,entityDetails:details});
+  const complete = fields.filter(f=>Boolean(changes[f])).length + keys.filter(k=>Boolean(details[k])).length;
+  changes.applicationProgress=Math.round(complete/(fields.length+keys.length)*100);
   changes.applicationStep="BUSINESS_DETAILS";
+  if(body.submit===true){
+    if(body.reviewConfirmed!==true || complete!==fields.length+keys.length || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(changes.customerEmail))) return NextResponse.json({error:"Complete all required details and confirm your review before submitting."},{status:400});
+    changes.intakeStatus="SUBMITTED";
+    changes.applicationStep="SUBMITTED";
+    changes.reviewConfirmed=true;
+    changes.submittedAt=new Date().toISOString();
+    changes.submissionConfirmationId=crypto.randomUUID();
+  }
   changes.updatedAt=new Date().toISOString();
   const response=await fetch("https://www.wixapis.com/wix-data/v2/items/"+encodeURIComponent(item.id),{method:"PATCH",headers:{Authorization:cmsKey,"wix-site-id":process.env.WIX_SITE_ID||"","Content-Type":"application/json"},body:JSON.stringify({dataCollectionId:"customerIntakeRecords",patch:{dataItemId:item.id,fieldModifications:Object.entries(changes).map(([fieldPath,value])=>({fieldPath,action:"SET_FIELD",setFieldOptions:{value}}))},condition:{filter:{memberId,intakeStatus:"DRAFT"}}}),cache:"no-store"});
   if (!response.ok) return NextResponse.json({error:"Unable to save application. Please reload and try again."},{status:502});
-  return NextResponse.json({application:view({...d,...changes})});
+  const saved=await response.json().catch(()=>null);
+  if(!saved?.dataItem?.data || saved.dataItem.id!==item.id) return NextResponse.json({error:"Save could not be confirmed. Reload your application."},{status:409});
+  return NextResponse.json({application:view(saved.dataItem.data)});
 }
 export async function GET(request:Request){try{return await handle(request)}catch{return NextResponse.json({error:"Application service unavailable."},{status:503})}}
 export async function PATCH(request:Request){if(request.headers.get("origin")!==new URL(request.url).origin)return NextResponse.json({error:"Invalid origin."},{status:403});return GET(request)}
