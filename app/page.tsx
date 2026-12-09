@@ -183,7 +183,7 @@ export default function Home() {
         <p className="intro">Choose your formation state, entity type and the level of support and resources that fits your business.</p>
       </header>
       <div className="notice" role="note">
-        <strong>Test mode only.</strong> Cart preparation does not place an order, initiate payment or charge customers.
+        <strong>Cart testing only.</strong> Account access is separate from cart testing. Cart preparation does not place an order, initiate payment or charge customers.
       </div>
 
       <section className="form-grid" aria-label="Formation selections">
@@ -288,7 +288,7 @@ export default function Home() {
             ? savedIntake
               ? <><p className="pricing-ready">Your draft selection has been saved to your account.</p><p className="pricing-status">Record reference: {savedIntake.recordId}</p><p className="pricing-status">Next: complete your business details and formation intake.</p></>
               : <><p>Save your selected state, business type, and package to your signed-in account before continuing.</p><button onClick={saveSelection} disabled={savingIntake}>{savingIntake ? "Saving to your account…" : "Save selection to my account"}</button></>
-            : <><p>Sign in or create your Form Flow account to save this selection and continue your formation application.</p><a href={"/api/auth/login?returnTo=" + encodeURIComponent(typeof window !== "undefined" ? window.location.pathname + window.location.search : "/")}>Sign in / Create account</a></>}
+            : <><p>Sign in or create your Form Flow account to save this selection and continue your formation application.</p><a href={"/api/auth/login?returnTo=" + encodeURIComponent("/?" + new URLSearchParams({state: stateCode, entityType, package: packageName}).toString())}>Sign in / Create account</a></>}
         {intakeSaveError && <p className="pricing-warning" role="alert">{intakeSaveError}</p>}
       </section>
 
