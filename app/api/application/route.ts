@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isFilingQuestionnaireReady } from "@/lib/formation-requirements";
 import { cookies } from "next/headers";
 import { seal, sessionCookieName, unseal } from "@/lib/wix-session";
 export const runtime = "nodejs";
@@ -99,12 +100,13 @@ async function handle(request: Request) {
   changes.applicationProgress=Math.round(complete/(fields.length+keys.length)*100);
   changes.applicationStep="BUSINESS_DETAILS";
   if(body.submit===true){
+    if(!isFilingQuestionnaireReady(String(d.formationState),String(d.legalBusinessType))) return NextResponse.json({error:"The official filing questionnaire for this jurisdiction and entity is not yet verified. You may save your draft."},{status:409});
     if(body.reviewConfirmed!==true || complete!==fields.length+keys.length || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(changes.customerEmail))) return NextResponse.json({error:"Complete all required details and confirm your review before submitting."},{status:400});
     changes.intakeStatus="SUBMITTED";
     changes.applicationStep="SUBMITTED";
     changes.reviewConfirmed=true;
     changes.submittedAt=new Date().toISOString();
-    changes.submissionConfirmationId=crypto.randomUUID();
+    changes.submissionConfirmationId="FF-"+new Date().getUTCFullYear()+"-"+crypto.randomUUID().toUpperCase();
   }
   changes.updatedAt=new Date().toISOString();
   const response=await fetch("https://www.wixapis.com/wix-data/v2/items/"+encodeURIComponent(item.id),{method:"PATCH",headers:{Authorization:cmsKey,"wix-site-id":process.env.WIX_SITE_ID||"","Content-Type":"application/json"},body:JSON.stringify({dataCollectionId:"customerIntakeRecords",patch:{dataItemId:item.id,fieldModifications:Object.entries(changes).map(([fieldPath,value])=>({fieldPath,action:"SET_FIELD",setFieldOptions:{value}}))},condition:{filter:{memberId,intakeStatus:"DRAFT"}}}),cache:"no-store"});
