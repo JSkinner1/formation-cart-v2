@@ -17,7 +17,8 @@ export async function GET(request: Request) {
   const challenge = pkceChallenge(verifier);
   const state = randomOAuthValue(32);
   const requestedReturnTo = new URL(request.url).searchParams.get("returnTo") || "/";
-  const returnTo = requestedReturnTo.startsWith("/") && !requestedReturnTo.startsWith("//") && !requestedReturnTo.startsWith("/api/") && requestedReturnTo !== "/auth/callback" ? requestedReturnTo : "/";
+  const destination = new URL(requestedReturnTo, origin);
+  const returnTo = requestedReturnTo.startsWith("/") && !requestedReturnTo.includes("\\") && destination.origin === origin && ["/","/dashboard"].includes(destination.pathname) ? destination.pathname + destination.search : "/dashboard";
 
   const visitorResponse = await fetch("https://www.wixapis.com/oauth2/token", {
     method: "POST",
