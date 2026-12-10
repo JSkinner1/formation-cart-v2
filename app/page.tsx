@@ -45,7 +45,6 @@ export default function Home() {
   const [feeRecords, setFeeRecords] = useState<Array<{ stateCode: string; entityType: string; status: "verified" | "needs_review" | "incomplete"; lastReviewedOn: string | null; components: any[]; requiredInputs?: any[] }>>([]);
   const [pricingConfigured, setPricingConfigured] = useState(false);
   const [pricingMessage, setPricingMessage] = useState("Checking verified state-fee configuration…");
-  const [feeCoverage, setFeeCoverage] = useState<{ records: number; verifiedRecords: number; needsReviewRecords: number; incompleteRecords: number } | null>(null);
   const [loading, setLoading] = useState(false);
   const [quoteData, setQuoteData] = useState<Record<string, any> | null>(null);
   const [quoteLoading, setQuoteLoading] = useState(false);
@@ -96,7 +95,6 @@ export default function Home() {
         const data = await response.json();
         setPricingConfigured(Boolean(data.configured));
         setFeeRecords(data.records ?? []);
-        setFeeCoverage(data.coverage ?? null);
         setPricingMessage(data.message ?? "Verified state pricing configuration needed.");
       })
       .catch(() => setPricingMessage("Verified state pricing configuration could not be loaded."));
@@ -276,8 +274,6 @@ export default function Home() {
         {!selectedRecord || selectedRecord.status !== "verified"
           ? <p className="pricing-warning">This state/entity combination is not fully verified. Enter the actual publisher, recorder, or official-calculator amounts below to prepare a provisional estimate. A cart remains disabled until all mandatory charges are independently verified.</p>
           : <p className="pricing-ready">This state/entity fee record is verified. Quote details will be shown after any required inputs are collected.</p>}
-        <p className="pricing-status">{pricingMessage}</p>
-        {feeCoverage && <p className="pricing-status">Coverage: {feeCoverage.records}/{feeCoverage.records} combinations mapped; {feeCoverage.verifiedRecords} fully verified; {feeCoverage.needsReviewRecords} need review; {feeCoverage.incompleteRecords} need variable-fee inputs or source confirmation.</p>}
       </section>
 
       <section className="summary" aria-live="polite">
