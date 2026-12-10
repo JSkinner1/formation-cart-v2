@@ -95,3 +95,5 @@ body::before{display:none;}
 .ff-header .account-access{margin:12px 0 0;}
 progress{accent-color:var(--ff-dark);}
 @media(max-width:640px){.ff-header{padding:20px 12px 8px;}.ff-wordmark{font-size:30px;}.ff-nav{gap:8px;}.ff-nav a{font-size:14px;padding:8px 12px;}}
+
+.ff-return{display:block;width:fit-content;margin:8px auto;font:14px/1.5 Arial,sans-serif;}.ff-header{padding-top:24px;}.ff-header .account-access{margin-top:8px;}
