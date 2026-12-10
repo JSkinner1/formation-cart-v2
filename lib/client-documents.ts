@@ -16,16 +16,17 @@ function configuration() {
   }
   return { cmsKey, mediaKey, siteId };
 }
-async function wix(path: string, kind: "cms" | "media", body?: unknown) {
+async function wix(path: string, kind: "cms" | "media", body?: unknown, method?: "PATCH") {
   const config = configuration();
   const response = await fetch(origin + path, {
-    method: body === undefined ? "GET" : "POST",
+    method: method ?? (body === undefined ? "GET" : "POST"),
     headers: { Authorization: kind === "cms" ? config.cmsKey : config.mediaKey, "wix-site-id": config.siteId, "Content-Type": "application/json" },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     cache: "no-store",
     redirect: "error",
   });
   const data = await response.json().catch(() => null);
+  if (method === "PATCH" && [404, 409, 412, 428].includes(response.status)) throw new IntakeError("The document changed. Reload before trying again.", 409);
   if (!response.ok || !data) throw new IntakeError("Document storage is temporarily unavailable.", 502);
   return data;
 }
@@ -132,4 +133,64 @@ export async function uploadClientDocument(staffId: string, form: FormData) {
     throw new IntakeError("Document assignment could not be confirmed. Contact support before retrying.", 502);
   }
   return { document: documentView({ id, data }), processing: descriptor.operationStatus !== "READY" };
+}
+
+function documentRevision(item: DocumentItem) {
+  const date = item.data._updatedDate;
+  const value = typeof date === "string" ? date : asRecord(date)?.$date;
+  if (typeof value !== "string" || !Number.isFinite(Date.parse(value))) throw new IntakeError("Document revision is unavailable.", 409);
+  return value;
+}
+function staffView(item: DocumentItem) {
+  return { ...documentView(item), status: item.data.status, customerVisible: item.data.customerVisible === true, revision: documentRevision(item) };
+}
+async function staffApplication(applicationId: string) {
+  if (!applicationId || applicationId.length > 256) throw new IntakeError("Choose a submitted business.", 400);
+  const rows = await queryIntakeItems({ _id: applicationId, intakeStatus: "SUBMITTED" }, 2);
+  const app = rows[0];
+  if (rows.length !== 1 || !app || app.id !== applicationId || app.data.intakeStatus !== "SUBMITTED" ||
+      typeof app.data.memberId !== "string" || !app.data.memberId) throw new IntakeError("Submitted application not found.", 404);
+  const ownedApp = await findMemberIntake(app.data.memberId);
+  if (ownedApp?.id !== app.id) throw new IntakeError("Business ownership could not be verified.", 409);
+  return { applicationId, memberId: app.data.memberId, businessId: stableIntakeId("business", applicationId) };
+}
+function staffRecordMatches(item: DocumentItem, owner: { applicationId: string; memberId: string; businessId: string }) {
+  return item.data.applicationId === owner.applicationId && item.data.memberId === owner.memberId &&
+    item.data.businessId === owner.businessId && item.data.createdBy === "form-flow-document-service" &&
+    ["ACTIVE", "ARCHIVED"].includes(String(item.data.status));
+}
+export async function listStaffDocuments(applicationId: string, offset: number) {
+  const owner = await staffApplication(applicationId);
+  const rows = await queryDocuments({ applicationId, memberId: owner.memberId }, 26, offset);
+  if (rows.some(row => !staffRecordMatches(row, owner))) throw new IntakeError("Document assignment could not be verified.", 409);
+  return { documents: rows.slice(0,25).map(staffView), nextOffset: rows.length > 25 ? offset + 25 : null };
+}
+export async function updateStaffDocument(input: unknown) {
+  const body = asRecord(input);
+  if (!body || typeof body.applicationId !== "string" || typeof body.id !== "string" || !/^[0-9a-f-]{36}$/i.test(body.id) ||
+      typeof body.revision !== "string" || !["publish","hide","archive"].includes(String(body.action))) {
+    throw new IntakeError("Invalid document update.", 400);
+  }
+  const owner = await staffApplication(body.applicationId);
+  const rows = await queryDocuments({ _id: body.id, applicationId: owner.applicationId, memberId: owner.memberId }, 2);
+  const item = rows[0];
+  if (rows.length !== 1 || !item || item.id !== body.id || !staffRecordMatches(item, owner)) throw new IntakeError("Document not found.", 404);
+  if (documentRevision(item) !== body.revision) throw new IntakeError("The document changed. Reload before trying again.", 409);
+  if (item.data.status !== "ACTIVE") throw new IntakeError("Archived documents cannot be published.", 409);
+  if (body.action === "publish") {
+    if (typeof item.data.fileId !== "string") throw new IntakeError("Document file not found.", 409);
+    await verifyPrivateFile(item.data.fileId);
+  }
+  const changes = { customerVisible: body.action === "publish", status: body.action === "archive" ? "ARCHIVED" : "ACTIVE" };
+  const saved = await wix("/wix-data/v2/items/" + encodeURIComponent(item.id), "cms", {
+    dataCollectionId: collection,
+    patch: { dataItemId: item.id, fieldModifications: Object.entries(changes).map(([fieldPath,value])=>({fieldPath,action:"SET_FIELD",setFieldOptions:{value}})) },
+    condition: { filter: { ...owner, _updatedDate: wixDate(body.revision), status: "ACTIVE", customerVisible: item.data.customerVisible, fileId: item.data.fileId } },
+  }, "PATCH");
+  const updated = saved.dataItem as DocumentItem | undefined;
+  if (!updated || updated.id !== item.id || !staffRecordMatches(updated, owner) ||
+      updated.data.status !== changes.status || updated.data.customerVisible !== changes.customerVisible) {
+    throw new IntakeError("Document update could not be confirmed.", 409);
+  }
+  return { document: staffView(updated) };
 }

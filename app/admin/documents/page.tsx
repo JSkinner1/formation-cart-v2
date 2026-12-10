@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
+type Doc = {id:string; title:string; category:string; customerVisible:boolean; status:string; revision:string};
 type Filing = { applicationId: string; businessName?: string; submissionReference?: string };
 export default function AdminDocuments() {
   const [filings, setFilings] = useState<Filing[]>([]);
@@ -8,6 +9,10 @@ export default function AdminDocuments() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [authorized, setAuthorized] = useState(false);
+  const [documents, setDocuments] = useState<Doc[]>([]);
+  const [documentNext, setDocumentNext] = useState<number|null>(null);
+  const [documentError, setDocumentError] = useState("");
+  const [search, setSearch] = useState("");
   async function load(offset = 0) {
     try {
       const r = await fetch("/api/admin/filings?offset=" + offset, { cache: "no-store" }); const data = await r.json();
@@ -16,29 +21,60 @@ export default function AdminDocuments() {
     } catch (e) { setMessage(e instanceof Error ? e.message : "Unable to load filings."); }
   }
   useEffect(() => { void load(); }, []);
+  async function loadDocuments(applicationId: string, offset = 0) {
+    setDocumentError("");
+    try {
+      const response = await fetch("/api/admin/documents?applicationId="+encodeURIComponent(applicationId)+"&offset="+offset,{cache:"no-store"});
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Unable to load documents.");
+      setDocuments(previous => offset ? [...previous,...data.documents] : data.documents);
+      setDocumentNext(data.nextOffset);
+    } catch(e) { setDocumentError(e instanceof Error ? e.message : "Unable to load documents."); }
+  }
+  async function changeDocument(doc: Doc, action: "publish"|"hide"|"archive") {
+    if (!window.confirm(action+" "+doc.title+" for the selected business?")) return;
+    setBusy(true); setMessage("");
+    try {
+      const response=await fetch("/api/admin/documents",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({applicationId:selected,id:doc.id,revision:doc.revision,action})});
+      const data=await response.json();
+      if (!response.ok) throw new Error(data.error || "Update failed.");
+      setMessage("Document updated."); await loadDocuments(selected);
+    } catch(e) { setMessage(e instanceof Error ? e.message : "Update failed."); }
+    finally { setBusy(false); }
+  }
+  async function chooseBusiness(value:string) {
+    setSelected(value);setDocuments([]);setDocumentNext(null);setDocumentError("");
+    if (!value) return;
+    setBusy(true);try { await loadDocuments(value); } finally { setBusy(false); }
+  }
   async function upload(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
     const body = new FormData(form);
-    if (!window.confirm("Assign this document to the selected business? Confirm the recipient and document before continuing.")) return;
+    const recipient = filings.find(f => f.applicationId === selected);
+    if (!recipient || !window.confirm("Assign "+String(body.get("title"))+" to "+(recipient.businessName||"Unnamed business")+" ("+(recipient.submissionReference||recipient.applicationId)+")?")) return;
     setBusy(true); setMessage("");
     try {
       const r = await fetch("/api/admin/documents", { method: "POST", body }); const data = await r.json();
       if (!r.ok) throw new Error(data.error || "Upload failed.");
       setMessage(data.processing ? "Assigned privately. Wix is still processing the PDF." : "Private document assigned successfully.");
-      form.reset(); setSelected("");
+      form.reset(); await loadDocuments(selected);
     } catch (e) { setMessage(e instanceof Error ? e.message : "Upload failed."); }
     finally { setBusy(false); }
   }
   return <main><h1>Business document delivery</h1><p>Upload an official PDF to a submitted business application.</p>
     {message && <p role="status">{message}</p>}
-    {authorized && <form onSubmit={upload}><label>Business<select name="applicationId" required value={selected} onChange={e => setSelected(e.target.value)}><option value="">Select business</option>{filings.map(f => <option key={f.applicationId} value={f.applicationId}>{f.businessName || "Unnamed business"} — {f.submissionReference || f.applicationId}</option>)}</select></label>
+    {authorized && <><label>Search loaded businesses<input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Name or application reference" /></label><form onSubmit={upload}><label>Business<select name="applicationId" required value={selected} disabled={busy} onChange={e => void chooseBusiness(e.target.value)}><option value="">Select business</option>{filings.filter(f => f.applicationId===selected || ((f.businessName||"")+" "+(f.submissionReference||"")+" "+f.applicationId).toLowerCase().includes(search.toLowerCase())).map(f => <option key={f.applicationId} value={f.applicationId}>{f.businessName || "Unnamed business"} — {f.submissionReference || f.applicationId}</option>)}</select></label>
       {next !== null && <button type="button" onClick={() => void load(next)}>Load more businesses</button>}
       <label>Document title<input name="title" required maxLength={150} placeholder="EIN confirmation letter" /></label>
       <label>Category<select name="category" required>{["Federal tax","State formation","Governance","Compliance","Invoices and receipts","Other"].map(c => <option key={c}>{c}</option>)}</select></label>
       <label>PDF (up to 3 MB)<input type="file" name="file" accept="application/pdf" required /></label>
       <label><input type="checkbox" name="customerVisible" value="true" /> Make available in this customer's account</label>
       <button disabled={busy || !selected}>{busy ? "Uploading…" : "Upload private document"}</button>
-    </form>}
+    </form>{selected && <section className="summary"><h2>Assigned documents</h2>{documentError && <p role="alert">{documentError}</p>}{!documentError && !documents.length && <p>No assigned documents.</p>}
+      {documents.map(doc => <article key={doc.id} style={{marginBottom:20}}><h3>{doc.title}</h3><p>{doc.category} · {doc.status==="ARCHIVED"?"Archived":doc.customerVisible?"Customer visible":"Internal only"}</p>
+      {doc.status==="ACTIVE" && <div className="dashboard-actions"><button disabled={busy} onClick={()=>void changeDocument(doc,doc.customerVisible?"hide":"publish")}>{doc.customerVisible?"Hide from customer":"Publish to customer"}</button><button disabled={busy} onClick={()=>void changeDocument(doc,"archive")}>Archive</button></div>}</article>)}
+      {documentNext!==null && <button disabled={busy} onClick={async()=>{setBusy(true);try{await loadDocuments(selected,documentNext);}finally{setBusy(false);}}}>Load more documents</button>}
+      <p>Existing temporary links may remain usable for up to two minutes after hiding or archiving.</p></section>}</>}
   </main>;
 }
