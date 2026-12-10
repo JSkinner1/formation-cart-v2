@@ -309,6 +309,7 @@ export default function Dashboard() {
           {application.formationStatus && <div><dt>Formation status</dt><dd>{application.formationStatus.replaceAll("_"," ").toLowerCase()}</dd></div>}
           {application.reviewStatus && <div><dt>Review status</dt><dd>{application.reviewStatus.replaceAll("_"," ").toLowerCase()}</dd></div>}
           {application.filingConfirmation && <div><dt>Official filing reference</dt><dd>{application.filingConfirmation}</dd></div>}
+          {application.status === "SUBMITTED" && <div><dt>Checkout</dt><dd><a href="/checkout">Review formation order</a></dd></div>}
           {application.confirmation && <div><dt>Submission reference</dt><dd>{application.confirmation}</dd></div>}
         </dl>
         <label className="dashboard-progress">Application progress <progress max={100} value={application.progress} /> {application.progress}%</label>

@@ -33,6 +33,7 @@ function filingSummary(item: IntakeItem) {
     submittedAt: asRecord(data.submittedAt)?.$date ?? data.submittedAt,
     reviewStatus: data.reviewStatus ?? "PENDING_REVIEW",
     formationStatus: data.formationStatus ?? "NOT_FILED",
+    paymentStatus: "NOT_COLLECTED",
     filingConfirmation: data.filingConfirmation ?? null,
   };
 }

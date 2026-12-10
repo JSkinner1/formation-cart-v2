@@ -12,6 +12,6 @@ Wix remains primary site, authentication and CMS/private media storage. Vercel p
 ## Remaining development
 - Verify official fee and questionnaire coverage for 153 state/entity combinations. Keep unresolved items gated.
 - Preserve selection and quote through sign-in; persist server-recomputed verified snapshot. No client price accepted.
-- Add quote freshness, checkout binding, order/payment verification, idempotency and customer receipts; no live payments yet.
+- Checkout review implemented: owner-only submitted application, server-recomputed quote, current fee-register match, tamper/staleness rejection, fingerprint and disabled payment gate. Remaining: Wix hosted checkout creation, idempotent cart binding, verified order/payment reconciliation and customer receipts. No live payments yet.
 - Admin filing UI implemented in development; authenticated staff integration test pending. Document notification and audit history, document replacement, larger files remain.
 - Final production security, accessibility, mobile and end-to-end acceptance.

@@ -70,11 +70,13 @@ global.fetch = async (url, options) => {
 const { POST } = require(path.join(root, 'app/api/intake/route.ts'));
 const app = require(path.join(root, 'app/api/application/route.ts'));
 const admin = require(path.join(root, 'app/api/admin/filings/route.ts'));
+const checkout=require(path.join(root,'app/api/checkout/route.ts'));
 const origin = 'https://formflow.invalid';
 function make(method, resource, body, requestOrigin = origin) { return new Request(origin + resource, { method, headers: { origin: requestOrigin, 'content-type': 'application/json' }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) }); }
 async function result(response, expected) { const body = await response.json(); assert.equal(response.status, expected, JSON.stringify(body)); assert.equal(response.headers.get('cache-control'), 'private, no-store'); return body; }
 (async function () {
   await result(await app.GET(), 401);
+  await result(await checkout.GET(),401);
   newSession(member1);
   await result(await POST(make('POST', '/api/intake', {}, 'https://unrelated.invalid')), 403);
   const selection = { stateCode: 'CA', entityType: 'LLC', packageName: 'Starter', inputs: {}, totalAmountSnapshot: 1 };
@@ -82,6 +84,7 @@ async function result(response, expected) { const body = await response.json(); 
   const [one, two] = await Promise.all([start(), start()]).then(xs => Promise.all(xs.map(x => result(x, 200))));
   assert.equal(insertions, 1); assert.equal(one.recordId, two.recordId);
   const row = rows[0];
+  await result(await checkout.GET(),409);
   assert.equal(row.data.totalAmountSnapshot,189); assert.equal(row.data.stateFilingFeeSnapshot,90);
   assert.equal(JSON.parse(row.data.intakeAnswers).pricingSnapshot.quote.total,189);
   row.data.internalNotes = 'private';
@@ -112,11 +115,19 @@ async function result(response, expected) { const body = await response.json(); 
   const { application: receipt } = await result(await write(submit), 200);
   assert.match(receipt.confirmation, /^FF-\d{4}-[0-9A-F-]{36}$/);
   assert.equal(receipt.progress, 100);
+  const reviewed=await result(await checkout.GET(),200);assert.equal(reviewed.quote.total,189);assert.equal(reviewed.checkoutEnabled,false);assert.equal(reviewed.paymentStatus,'NOT_COLLECTED');
+  await result(await checkout.POST(make('POST','/api/checkout',{fingerprint:'bad'})),409);
+  await result(await checkout.POST(make('POST','/api/checkout',{fingerprint:reviewed.fingerprint,total:1})),503);
+  await result(await checkout.POST(make('POST','/api/checkout',{fingerprint:reviewed.fingerprint},'https://unrelated.invalid')),403);
+  const actualTotal=row.data.totalAmountSnapshot;row.data.totalAmountSnapshot=1;await result(await checkout.GET(),409);row.data.totalAmountSnapshot=actualTotal;
+  const actualAnswers=row.data.intakeAnswers;const corrupt=JSON.parse(actualAnswers);corrupt.pricingSnapshot.quote.total=1;row.data.intakeAnswers=JSON.stringify(corrupt);await result(await checkout.GET(),409);row.data.intakeAnswers=actualAnswers;
+  console.log('Checkout checks passed: sign-in, draft block, server pricing, stale fingerprint, tamper rejection, origin and disabled-payment gate.');
   assert.equal(receipt.confirmation, (await result(await write(submit), 200)).application.confirmation);
   assert.equal(patches, 2);
   await result(await write(changes), 409);
   await result(await admin.GET(make('GET', '/api/admin/filings')), 403);
   newSession(member2);
+  await result(await checkout.GET(),404);
   assert.equal((await result(await app.GET(), 200)).application, null);
   const { filings } = await result(await admin.GET(make('GET', '/api/admin/filings')), 200);
   assert.equal(filings[0].businessId, receipt.businessId);
