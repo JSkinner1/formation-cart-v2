@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -92,6 +92,36 @@ try {
   assert.ok(validateFields([{ ...syntheticField, type: "number", integer: true }], { sample: 1.2 }, true).errors.sample);
   assert.ok(validateFields([{ ...syntheticField, type: "people", min: 3 }], { sample: [{ name: "Example" }] }, true).errors.sample);
   assert.ok(validateFields([{ ...syntheticField, type: "authorization" }], { sample: false }, true).errors.sample);
+
+  const mapped = records.filter(record => record.fields.length).length;
+  const feeRegister = JSON.parse(readFileSync(join(root, "data/formation-fees.json"), "utf8"));
+  const pendingFees = feeRegister.records.filter(record => record.status !== "verified");
+  const missingFees = records.filter(record => !record.feeResearch);
+  const manifest = [
+    "# Form Flow progress",
+    "",
+    `Filing questionnaires: ${records.length} combinations, ${mapped} mapped, ${verified.length} verified, ${mapped - verified.length} mapped and gated, ${records.length - mapped} unmapped.`,
+    "",
+    "Verified paths can accept intake for staff review. Gated paths accept selection and contact drafts.",
+    "",
+    "| Jurisdiction | LLC | Corporation | Nonprofit |",
+    "| --- | --- | --- | --- |",
+    ...[...new Set(records.map(record => record.jurisdiction))].map(jurisdiction => {
+      const statuses = records.filter(record => record.jurisdiction === jurisdiction).map(record =>
+        record.status === "verified" ? "Verified" : record.fields.length ? "Gated" : "Unmapped",
+      );
+      return `| ${jurisdiction} | ${statuses.join(" | ")} |`;
+    }),
+    "",
+    `Fee register: ${feeRegister.records.length - pendingFees.length}/${feeRegister.records.length} verified. Outstanding records: ${pendingFees.map(record => `${record.stateCode}/${record.entityType}`).join(", ")}.`,
+    missingFees.length ? `Fee configurations outside the current register: ${missingFees.map(record => `${record.jurisdiction}/${record.entity}`).join(", ")}.` : "",
+    "",
+    "Backend: member-owned draft, revision checks, source-aware submission validation, linked identifiers, unique receipt and staff filing record implemented. Local tests used mocked Wix identity and storage. An isolated Wix test row confirmed conditional updates, stale-write rejection and cleanup. Authenticated end-to-end preview testing still needs an isolated Wix member and matching preview credentials.",
+    "",
+    "Regenerate with `npm run test:intake -- --write-manifest`. Run `npm run test:intake -- --require-all` to check the full verification gate.",
+    "",
+  ].join("\n");
+  if (process.argv.includes("--write-manifest")) writeFileSync(join(root, "FORMATION-PROGRESS.md"), manifest);
 
   console.log(`Intake checks passed. ${verified.length}/153 filing questionnaires verified, ${pending.length} gated.`);
   if (process.argv.includes("--require-all")) assert.deepEqual(pending, [], "The filing registry is incomplete");
