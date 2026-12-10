@@ -47,6 +47,10 @@ type Application = Record<BusinessKey, string> & {
   status: string;
   progress: number;
   confirmation: string | null;
+  formationStatus?: string | null;
+  reviewStatus?: string | null;
+  filingConfirmation?: string | null;
+  pricingSnapshot?: {packagePrice:number;governmentFee:number;includedCoverage:number;remainingGovernmentFee:number;total:number} | null;
   entityDetails?: Record<string, string>;
   filingAnswers?: FilingAnswers;
   applicationStep?: Step | "SUBMITTED";
@@ -302,10 +306,13 @@ export default function Dashboard() {
     {application && <>
       <section className="summary" aria-label="Application status">
         <h2>{application.businessName || "Your formation application"}</h2>
-        <p>{stateName} · {entity} · {packageName}</p>
+        <p>{stateName} · {entity} · {packageName}</p>{application.pricingSnapshot ? <p>Saved formation quote: <strong>${application.pricingSnapshot.total.toFixed(2)}</strong> · Payment not collected</p> : <p>Final pricing has not been saved. Payment not collected.</p>}
         <dl>
           <div><dt>Status</dt><dd>{readOnly ? application.status === "SUBMITTED" ? "Submitted" : application.status : "Draft"}</dd></div>
           <div><dt>Application reference</dt><dd>{application.id}</dd></div>
+          {application.formationStatus && <div><dt>Formation status</dt><dd>{application.formationStatus.replaceAll("_"," ").toLowerCase()}</dd></div>}
+          {application.reviewStatus && <div><dt>Review status</dt><dd>{application.reviewStatus.replaceAll("_"," ").toLowerCase()}</dd></div>}
+          {application.filingConfirmation && <div><dt>Official filing reference</dt><dd>{application.filingConfirmation}</dd></div>}
           {application.confirmation && <div><dt>Submission reference</dt><dd>{application.confirmation}</dd></div>}
         </dl>
         <label className="dashboard-progress">Application progress <progress max={100} value={application.progress} /> {application.progress}%</label>

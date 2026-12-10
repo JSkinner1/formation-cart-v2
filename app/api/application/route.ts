@@ -34,6 +34,10 @@ function applicationView(item: IntakeItem) {
     progress: data.applicationProgress ?? 0,
     applicationStep: data.applicationStep ?? "BUSINESS_DETAILS",
     confirmation: data.submissionConfirmationId ?? null,
+    formationStatus: data.formationStatus ?? null,
+    reviewStatus: data.reviewStatus ?? null,
+    filingConfirmation: data.filingConfirmation ?? null,
+    pricingSnapshot: asRecord(prior.pricingSnapshot)?.quote ?? null,
     filingAnswers: asRecord(prior.filingAnswers) ?? {},
     entityDetails: Object.fromEntries(["management", "owners", "address", "agent", "governance"].map(key => [
       key, typeof details?.[key] === "string" ? details[key] : "",

@@ -38,6 +38,9 @@ function normalizedState(value: string | null): string | null {
   return STATES.find(([code, name]) => code.toLowerCase() === normalized || name.toLowerCase() === normalized)?.[0] ?? null;
 }
 
+const emptyQuoteInputs = { members: "", authorizedShares: "", authorizedCapital: "", county: "", politicalAssociation: "", wvBusinessRegistrationFeeApplies: "", md501TaxExempt: "", laSupplementalInitialReportRequired: "", tnCountyDataProcessingFeeApplies: "", documentPages: "" };
+const quoteHandoffKey = "form-flow:quote-handoff:v1";
+
 export default function Home() {
   const [stateCode, setStateCode] = useState("CA");
   const [entityType, setEntityType] = useState<string>(ENTITY_TYPES[0]);
@@ -49,7 +52,7 @@ export default function Home() {
   const [quoteData, setQuoteData] = useState<Record<string, any> | null>(null);
   const [quoteLoading, setQuoteLoading] = useState(false);
   const [quoteError, setQuoteError] = useState("");
-  const [quoteInputs, setQuoteInputs] = useState({ members: "", authorizedShares: "", authorizedCapital: "", county: "", politicalAssociation: "", wvBusinessRegistrationFeeApplies: "", md501TaxExempt: "", laSupplementalInitialReportRequired: "", tnCountyDataProcessingFeeApplies: "", documentPages: "" });
+  const [quoteInputs, setQuoteInputs] = useState(emptyQuoteInputs);
   const [result, setResult] = useState<Record<string, unknown> | null>(null);
   const [manualQuotes, setManualQuotes] = useState<Record<string, string>>({});
   const [detailInputs, setDetailInputs] = useState<Record<string, string>>({});
@@ -58,23 +61,12 @@ export default function Home() {
   const [savedIntake, setSavedIntake] = useState<{ recordId: string; stateCode: string; entityType: string; packageName: string } | null>(null);
   const [intakeSaveError, setIntakeSaveError] = useState("");
 
-  useEffect(() => {
-    setQuoteInputs({
-      members: "",
-      authorizedShares: "",
-      authorizedCapital: "",
-      county: "",
-      politicalAssociation: "",
-      wvBusinessRegistrationFeeApplies: "",
-      md501TaxExempt: "",
-      laSupplementalInitialReportRequired: "",
-      tnCountyDataProcessingFeeApplies: "",
-      documentPages: "",
-    });
+  function resetQuoteFields() {
+    setQuoteInputs(emptyQuoteInputs);
     setManualQuotes({});
     setDetailInputs({});
-  }, [stateCode, entityType]);
-
+    setResult(null);
+  }
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const rawPackage = params.get("package")?.trim().toLowerCase();
@@ -85,6 +77,25 @@ export default function Home() {
     const rawEntity = (params.get("entityType") ?? params.get("entity"))?.trim().toLowerCase();
     const incomingEntity = ENTITY_TYPES.find(type => type.toLowerCase() === rawEntity);
     if (incomingEntity && ENTITY_TYPES.includes(incomingEntity as typeof ENTITY_TYPES[number])) setEntityType(incomingEntity);
+
+    // Restore only a short-lived, explicitly requested same-tab sign-in handoff.
+    if (params.get("resumeQuote") === "1") {
+      try {
+        const raw = sessionStorage.getItem(quoteHandoffKey);
+        if (raw) {
+          const saved = JSON.parse(raw);
+          if (saved.expiresAt > Date.now() && saved.stateCode === incomingState && saved.entityType === incomingEntity && saved.packageName === incomingPackage) {
+            const strings = (value: unknown): Record<string,string> => value && typeof value === "object" && !Array.isArray(value)
+              ? Object.fromEntries(Object.entries(value).filter(([k,v])=>/^[a-zA-Z0-9-]{1,100}$/.test(k)&&typeof v==="string"&&v.length<=4000)) : {};
+            setQuoteInputs({...emptyQuoteInputs,...Object.fromEntries(Object.entries(strings(saved.quoteInputs)).filter(([k])=>Object.hasOwn(emptyQuoteInputs,k)))});
+            setManualQuotes(strings(saved.manualQuotes));
+            setDetailInputs(strings(saved.detailInputs));
+          }
+        }
+      } catch { /* Re-enter quote details if browser storage is unavailable. */ }
+    } else {
+      try { sessionStorage.removeItem(quoteHandoffKey); } catch {}
+    }
 
     fetch("/api/auth/session", { cache: "no-store" })
       .then(response => response.json())
@@ -135,6 +146,12 @@ export default function Home() {
     return () => { active = false; };
   }, [stateCode, entityType, packageName, currentQuoteInputs, currentQuoteRequestKey]);
 
+  function rememberQuote() {
+    try {
+      sessionStorage.setItem(quoteHandoffKey,JSON.stringify({stateCode,entityType,packageName,quoteInputs,manualQuotes,detailInputs,expiresAt:Date.now()+30*60*1000}));
+    } catch { /* Selection still travels in the return URL. */ }
+  }
+
   async function saveSelection() {
     if (!authenticated || savingIntake || savedIntake) return;
     setSavingIntake(true);
@@ -143,11 +160,12 @@ export default function Home() {
       const response = await fetch("/api/intake", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ stateCode, entityType, packageName }),
+        body: JSON.stringify({ stateCode, entityType, packageName, ...(quoteReadyForSelection ? { inputs: currentQuoteInputs } : {}) }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Unable to save your formation selection.");
       setSavedIntake({ recordId: data.recordId, stateCode: data.stateCode, entityType: data.entityType, packageName: data.packageName });
+      try { sessionStorage.removeItem(quoteHandoffKey); } catch {}
     } catch (error) {
       setIntakeSaveError(error instanceof Error ? error.message : "Unable to save your formation selection.");
     } finally {
@@ -188,13 +206,13 @@ export default function Home() {
       <section className="form-grid" aria-label="Formation selections">
         <div>
           <label htmlFor="state">Formation jurisdiction</label>
-          <select id="state" value={stateCode} onChange={event => setStateCode(event.target.value)}>
+          <select id="state" value={stateCode} disabled={savingIntake || !!savedIntake} onChange={event => {resetQuoteFields();setStateCode(event.target.value);}}>
             {STATES.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
           </select>
         </div>
         <div>
           <label htmlFor="entity">Entity type</label>
-          <select id="entity" value={entityType} onChange={event => setEntityType(event.target.value)}>
+          <select id="entity" value={entityType} disabled={savingIntake || !!savedIntake} onChange={event => {resetQuoteFields();setEntityType(event.target.value);}}>
             {ENTITY_TYPES.map(type => <option key={type} value={type}>{type}</option>)}
           </select>
         </div>
@@ -205,7 +223,7 @@ export default function Home() {
         <div className="packages">
           {PACKAGE_NAMES.map(name => (
             <label className={`package-card ${packageName === name ? "selected" : ""}`} key={name}>
-              <input type="radio" name="package" value={name} checked={packageName === name} onChange={() => setPackageName(name)} />
+              <input type="radio" name="package" value={name} checked={packageName === name} disabled={savingIntake || !!savedIntake} onChange={() => {setResult(null);setPackageName(name);}} />
               <span className="package-title">{name}</span>
               <strong className="package-price">${PACKAGE_DETAILS[name].price}</strong>
               <span className="package-description">{PACKAGE_DETAILS[name].tagline}</span>
@@ -286,7 +304,7 @@ export default function Home() {
             ? savedIntake
               ? <><p className="pricing-ready">Your draft selection has been saved to your account.</p><p className="pricing-status">Record reference: {savedIntake.recordId}</p><p><a href="/dashboard">Continue to your formation application</a></p></>
               : <><p>Save your selected state, business type, and package to your signed-in account before continuing.</p><button onClick={saveSelection} disabled={savingIntake}>{savingIntake ? "Saving to your account…" : "Save selection to my account"}</button></>
-            : <><p>Sign in or create your Form Flow account to save this selection and continue your formation application.</p><a href={"/api/auth/login?returnTo=" + encodeURIComponent("/?" + new URLSearchParams({state: stateCode, entityType, package: packageName}).toString())}>Sign in / Create account</a></>}
+            : <><p>Sign in or create your Form Flow account to save this selection and continue your formation application.</p><a id="formation-sign-in" onClick={rememberQuote} href={"/api/auth/login?returnTo=" + encodeURIComponent("/?" + new URLSearchParams({state: stateCode, entityType, package: packageName,resumeQuote:"1"}).toString())}>Sign in / Create account</a></>}
         {intakeSaveError && <p className="pricing-warning" role="alert">{intakeSaveError}</p>}
       </section>
 

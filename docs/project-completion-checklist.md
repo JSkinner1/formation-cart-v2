@@ -1,0 +1,17 @@
+# Form Flow completion checklist
+## Customer journey
+Wix homepage → existing Wix formation packages page → Vercel package configuration and quote → Wix sign-in or registration → saved business intake in Wix CMS → review → verified checkout/payment → customer dashboard → official document delivery.
+Wix remains primary site, authentication and CMS/private media storage. Vercel provides application and admin functionality. No additional backend or duplicate marketing pages.
+## Desktop-only (deferred while owner is on mobile)
+- Edit existing Wix Harmony package buttons: Starter, Pro, Creator & Influencer. Keep the formation packages menu tab on Wix.
+- Link Client Login and My Account to final integrated routes; test same-window navigation. Leave Cart unchanged until checkout works. Use preview first, publish final production URLs only after testing.
+- Create restricted Wix Media Manager credential; enter in Vercel sensitive env WIX_DOCUMENTS_API_KEY, never chat or GitHub.
+- Identify and authorize owner's staff member ID through authenticated account; configure FORM_FLOW_FILING_ADMIN_MEMBER_IDS. Verify admin access.
+- Configure actual branded domain/subdomain and exact Wix OAuth callbacks. Do not purchase a domain without approval.
+- Perform real new-account, returning-member, two-customer document security and checkout tests; verify payment provider configuration before live activation.
+## Remaining development
+- Verify official fee and questionnaire coverage for 153 state/entity combinations. Keep unresolved items gated.
+- Preserve selection and quote through sign-in; persist server-recomputed verified snapshot. No client price accepted.
+- Add quote freshness, checkout binding, order/payment verification, idempotency and customer receipts; no live payments yet.
+- Admin filing UI, document notification and audit history, document replacement, larger files.
+- Final production security, accessibility, mobile and end-to-end acceptance.
