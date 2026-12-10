@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { readJsonBody } from "@/lib/api-request";
 import { getFormationRequirements } from "@/lib/formation-requirements";
 import {
@@ -51,6 +52,7 @@ function filingDetail(item: IntakeItem) {
     fieldLabels: Object.fromEntries((requirements?.fields ?? []).map(field => [field.id, field.label])),
     pricing: asRecord(asRecord(answers.pricingSnapshot)?.quote),
     einStatus: typeof data.einStatus === "string" ? data.einStatus : "",
+    staffHistory: Array.isArray(answers.staffHistory) ? answers.staffHistory : [],
   };
 }
 
@@ -125,6 +127,10 @@ export async function PATCH(request: Request) {
     if (changes.formationStatus === "FILED" && !item.data.formationStartedAt) changes.formationStartedAt = now;
     if (changes.formationStatus === "ACCEPTED" && !item.data.formationCompletedAt) changes.formationCompletedAt = now;
     changes.updatedBy = staffId;
+    const answers=readIntakeAnswers(item);
+    const history=answers.staffHistory===undefined?[]:answers.staffHistory;
+    if(!Array.isArray(history)||history.length>=200)throw new IntakeError("Staff activity history requires reconciliation.",409);
+    changes.intakeAnswers=JSON.stringify({...answers,staffHistory:[...history,{id:randomUUID(),staffId,at:new Date().toISOString(),fields:Object.keys(changes).filter(k=>k!=="updatedBy"),previousReviewStatus:item.data.reviewStatus??null,reviewStatus:changes.reviewStatus??item.data.reviewStatus??null,previousFormationStatus:item.data.formationStatus??null,formationStatus:changes.formationStatus??item.data.formationStatus??null}]});
 
     const saved = await patchIntake(item, { intakeStatus: "SUBMITTED" }, changes);
     return intakeJson({ filing: filingDetail(saved) });

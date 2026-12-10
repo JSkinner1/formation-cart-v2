@@ -19,3 +19,5 @@ Wix remains primary site, authentication and CMS/private media storage. Vercel p
 - Isolated staff-only demo cart and order reconciliation adapter implemented; real Wix test site, credentials and integration test pending. Live customer payment remains disabled.
 
 - Account notification center implemented for current submission/review/filing status and up to 25 visible ready documents, with persisted per-customer read state. Wix transactional email setup and delivery tests remain outstanding. No email automation activated.
+
+- Staged document replacement and staff activity history implemented in development. Two additive Wix document fields provisioned with existing CMS-editor restrictions intact. Prior private file versions retained. Document history capped at 100 events and filing history at 200 events, with further writes blocked rather than silently discarding history. Live integration and retention/export workflow remain required.

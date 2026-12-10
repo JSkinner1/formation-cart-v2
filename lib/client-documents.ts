@@ -98,6 +98,34 @@ export async function clientDocumentUrl(id: string, inline: boolean) {
   });
   return secureUrl(data.downloadUrls?.find((entry: { assetKey?: string }) => entry.assetKey === "src")?.url);
 }
+async function uploadPrivatePdf(file:File) {
+  if(!(file instanceof File)||file.type!=="application/pdf"||!file.size||file.size>maxBytes)throw new IntakeError("Choose a PDF up to 3 MB.",422);
+  const bytes = await file.arrayBuffer();
+  if (new TextDecoder().decode(bytes.slice(0, 5)) !== "%PDF-") throw new IntakeError("The file is not a recognized PDF.", 422);
+  const id = randomUUID();
+  const upload = await wix("/site-media/v1/files/generate-upload-url", "media", {
+    mimeType: "application/pdf", fileName: id + ".pdf", sizeInBytes: String(file.size), private: true,
+  });
+  const response = await fetch(secureUrl(upload.uploadUrl), { method: "PUT", headers: { "Content-Type": "application/pdf" }, body: bytes, redirect: "error", cache: "no-store" });
+  const uploaded = await response.json().catch(() => null);
+  const descriptor = asRecord(uploaded?.file);
+  if (!response.ok || !descriptor || descriptor.private !== true || typeof descriptor.id !== "string" || !descriptor.id) {
+    throw new IntakeError("Private upload could not be verified. No document was assigned.", 502);
+  }
+  return descriptor as Record<string,unknown> & {id:string};
+}
+type DocumentEvent={action:string;at:string;staffId:string;fileId?:string};
+function history(item:DocumentItem):DocumentEvent[]{
+ const raw=item.data.documentHistory;
+ if(raw===undefined||raw===null||raw==="")return [];
+ try{const parsed=JSON.parse(String(raw));if(Array.isArray(parsed)&&parsed.length<=100&&parsed.every(e=>e&&typeof e.action==="string"&&typeof e.at==="string"&&typeof e.staffId==="string"))return parsed;}catch{}
+ throw new IntakeError("Document history requires staff reconciliation.",409);
+}
+function appendHistory(item:DocumentItem,staffId:string,action:string,fileId?:string){
+ const prior=history(item);
+ if(prior.length>=100)throw new IntakeError("Document history capacity reached. Contact support before making further changes.",409);
+ return JSON.stringify([...prior,{action,at:new Date().toISOString(),staffId,...(fileId?{fileId}:{})}]);
+}
 export async function uploadClientDocument(staffId: string, form: FormData) {
   const applicationId = form.get("applicationId");
   const title = form.get("title");
@@ -115,21 +143,11 @@ export async function uploadClientDocument(staffId: string, form: FormData) {
       typeof app.data.memberId !== "string" || !app.data.memberId) throw new IntakeError("Submitted application not found.", 404);
   const ownedApp = await findMemberIntake(app.data.memberId);
   if (ownedApp?.id !== app.id) throw new IntakeError("Business ownership could not be verified.", 409);
-  const bytes = await file.arrayBuffer();
-  if (new TextDecoder().decode(bytes.slice(0, 5)) !== "%PDF-") throw new IntakeError("The file is not a recognized PDF.", 422);
   const id = randomUUID();
-  const upload = await wix("/site-media/v1/files/generate-upload-url", "media", {
-    mimeType: "application/pdf", fileName: id + ".pdf", sizeInBytes: String(file.size), private: true,
-  });
-  const response = await fetch(secureUrl(upload.uploadUrl), { method: "PUT", headers: { "Content-Type": "application/pdf" }, body: bytes, redirect: "error", cache: "no-store" });
-  const uploaded = await response.json().catch(() => null);
-  const descriptor = asRecord(uploaded?.file);
-  if (!response.ok || !descriptor || descriptor.private !== true || typeof descriptor.id !== "string" || !descriptor.id) {
-    throw new IntakeError("Private upload could not be verified. No document was assigned.", 502);
-  }
-  const data = { memberId: app.data.memberId, applicationId, businessId: stableIntakeId("business", applicationId), fileId: descriptor.id, title: title.trim(), category, customerVisible: form.get("customerVisible") === "true" && descriptor.operationStatus === "READY" && descriptor.mediaType === "DOCUMENT", status: "ACTIVE", createdBy: "form-flow-document-service", uploadedBy: staffId, uploadedAt: wixDate(new Date().toISOString()) };
+  const descriptor = await uploadPrivatePdf(file);
+  const data = { memberId: app.data.memberId, applicationId, businessId: stableIntakeId("business", applicationId), fileId: descriptor.id, title: title.trim(), category, customerVisible: form.get("customerVisible") === "true" && descriptor.operationStatus === "READY" && descriptor.mediaType === "DOCUMENT", status: "ACTIVE", createdBy: "form-flow-document-service", uploadedBy: staffId, uploadedAt: wixDate(new Date().toISOString()), pendingFileId:"", documentHistory:JSON.stringify([{action:"uploaded",at:new Date().toISOString(),staffId}]) };
   const saved = await wix("/wix-data/v2/items", "cms", { dataCollectionId: collection, dataItem: { id, data } });
-  if (saved.dataItem?.id !== id || saved.dataItem?.data?.memberId !== app.data.memberId || saved.dataItem?.data?.fileId !== descriptor.id || saved.dataItem?.data?.customerVisible !== data.customerVisible) {
+  if (saved.dataItem?.id !== id || saved.dataItem?.data?.memberId !== app.data.memberId || saved.dataItem?.data?.fileId !== descriptor.id || saved.dataItem?.data?.customerVisible !== data.customerVisible || saved.dataItem?.data?.documentHistory !== data.documentHistory) {
     throw new IntakeError("Document assignment could not be confirmed. Contact support before retrying.", 502);
   }
   return { document: documentView({ id, data }), processing: descriptor.operationStatus !== "READY", customerVisible: data.customerVisible };
@@ -142,7 +160,7 @@ function documentRevision(item: DocumentItem) {
   return value;
 }
 function staffView(item: DocumentItem) {
-  return { ...documentView(item), status: item.data.status, customerVisible: item.data.customerVisible === true, revision: documentRevision(item) };
+  return { ...documentView(item), status: item.data.status, customerVisible: item.data.customerVisible === true, revision: documentRevision(item), replacementPending:typeof item.data.pendingFileId==="string"&&!!item.data.pendingFileId, history:history(item).map(({action,at,staffId})=>({action,at,staffId})) };
 }
 async function staffApplication(applicationId: string) {
   if (!applicationId || applicationId.length > 256) throw new IntakeError("Choose a submitted business.", 400);
@@ -165,10 +183,10 @@ export async function listStaffDocuments(applicationId: string, offset: number) 
   if (rows.some(row => !staffRecordMatches(row, owner))) throw new IntakeError("Document assignment could not be verified.", 409);
   return { documents: rows.slice(0,25).map(staffView), nextOffset: rows.length > 25 ? offset + 25 : null };
 }
-export async function updateStaffDocument(input: unknown) {
+export async function updateStaffDocument(staffId:string,input: unknown) {
   const body = asRecord(input);
   if (!body || typeof body.applicationId !== "string" || typeof body.id !== "string" || !/^[0-9a-f-]{36}$/i.test(body.id) ||
-      typeof body.revision !== "string" || !["publish","hide","archive"].includes(String(body.action))) {
+      typeof body.revision !== "string" || !["publish","hide","archive","activate-replacement","discard-replacement"].includes(String(body.action))) {
     throw new IntakeError("Invalid document update.", 400);
   }
   const owner = await staffApplication(body.applicationId);
@@ -181,18 +199,43 @@ export async function updateStaffDocument(input: unknown) {
     if (typeof item.data.fileId !== "string") throw new IntakeError("Document file not found.", 409);
     await verifyPrivateFile(item.data.fileId);
   }
-  const changes = { customerVisible: body.action === "publish", status: body.action === "archive" ? "ARCHIVED" : "ACTIVE" };
-  const saved = await wix("/wix-data/v2/items/" + encodeURIComponent(item.id), "cms", {
-    dataCollectionId: collection,
-    patch: { dataItemId: item.id, fieldModifications: Object.entries(changes).map(([fieldPath,value])=>({fieldPath,action:"SET_FIELD",setFieldOptions:{value}})) },
-    condition: { filter: { ...owner, _updatedDate: wixDate(body.revision), status: "ACTIVE", customerVisible: item.data.customerVisible, fileId: item.data.fileId } },
-  }, "PATCH");
-  const updated = saved.dataItem as DocumentItem | undefined;
-  if (!updated || updated.id !== item.id || !staffRecordMatches(updated, owner) ||
-      updated.data.status !== changes.status || updated.data.customerVisible !== changes.customerVisible) {
-    throw new IntakeError("Document update could not be confirmed.", 409);
+  let changes:Record<string,unknown>;
+  if(body.action==="activate-replacement"||body.action==="discard-replacement"){
+    const pending=item.data.pendingFileId;
+    if(typeof pending!=="string"||!pending||pending===item.data.fileId)throw new IntakeError("No staged replacement.",409);
+    if(body.action==="activate-replacement"){
+      await verifyPrivateFile(pending);
+      changes={fileId:pending,pendingFileId:"",documentHistory:appendHistory(item,staffId,"replaced",String(item.data.fileId))};
+    }else changes={pendingFileId:"",documentHistory:appendHistory(item,staffId,"replacement discarded",pending)};
+  }else{
+    changes={customerVisible:body.action==="publish",status:body.action==="archive"?"ARCHIVED":"ACTIVE",documentHistory:appendHistory(item,staffId,String(body.action))};
+    if(body.action==="archive"&&item.data.pendingFileId)throw new IntakeError("Activate or discard the pending replacement before archiving.",409);
   }
-  return { document: staffView(updated) };
+  return {document:staffView(await patchDocument(item,owner,changes))};
+}
+async function patchDocument(item:DocumentItem,owner:{applicationId:string;memberId:string;businessId:string},changes:Record<string,unknown>){
+ const saved=await wix("/wix-data/v2/items/"+encodeURIComponent(item.id),"cms",{
+  dataCollectionId:collection,
+  patch:{dataItemId:item.id,fieldModifications:Object.entries(changes).map(([fieldPath,value])=>({fieldPath,action:"SET_FIELD",setFieldOptions:{value}}))},
+  condition:{filter:{...owner,_updatedDate:wixDate(documentRevision(item)),status:"ACTIVE",customerVisible:item.data.customerVisible,fileId:item.data.fileId}},
+ },"PATCH");
+ const updated=saved.dataItem as DocumentItem|undefined;
+ if(!updated||updated.id!==item.id||!staffRecordMatches(updated,owner)||!Object.entries(changes).every(([k,v])=>updated.data[k]===v))throw new IntakeError("Document update could not be confirmed.",409);
+ return updated;
+}
+export async function stageReplacement(staffId:string,form:FormData){
+ const applicationId=form.get("applicationId"),id=form.get("replaceId"),revision=form.get("revision"),file=form.get("file");
+ if(typeof applicationId!=="string"||typeof id!=="string"||! /^[0-9a-f-]{36}$/i.test(id)||typeof revision!=="string"||!(file instanceof File))throw new IntakeError("Invalid replacement request.",400);
+ const owner=await staffApplication(applicationId);
+ const rows=await queryDocuments({_id:id,applicationId,memberId:owner.memberId},2),item=rows[0];
+ if(rows.length!==1||!item||item.id!==id||!staffRecordMatches(item,owner))throw new IntakeError("Document not found.",404);
+ if(item.data.status!=="ACTIVE"||documentRevision(item)!==revision||item.data.pendingFileId)throw new IntakeError("Reload the document and resolve any pending replacement first.",409);
+ if(history(item).length>=100)throw new IntakeError("Document history capacity reached.",409);
+ const descriptor=await uploadPrivatePdf(file);
+ if(descriptor.id===item.data.fileId)throw new IntakeError("Replacement must be a distinct private file.",409);
+ // The existing file stays active; a separate explicit action activates the replacement.
+ const updated=await patchDocument(item,owner,{pendingFileId:descriptor.id,documentHistory:appendHistory(item,staffId,"replacement staged")});
+ return {document:staffView(updated),processing:descriptor.operationStatus!=="READY"};
 }
 
 /** Current visible, verified-ready documents for the signed-in owner's inbox.

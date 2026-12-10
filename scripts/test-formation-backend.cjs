@@ -171,6 +171,7 @@ async function result(response, expected) { const body = await response.json(); 
   const { filing } = await result(await adm({ ...update, filingConfirmation: 'fixture confirmation' }), 200);
   assert.equal(filing.formationStatus, 'FILED');
   assert.equal(filing.internalNotes, 'private');
+  assert.equal(filing.staffHistory.length,1);assert.equal(filing.staffHistory[0].staffId,member2);assert.equal(filing.staffHistory[0].formationStatus,'FILED');
   await result(await adm({ ...update, filingConfirmation: 'duplicate' }), 409);
   newSession(member1);
   const inbox=await result(await notifications.GET(),200);

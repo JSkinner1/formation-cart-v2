@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
-type Doc = {id:string; title:string; category:string; customerVisible:boolean; status:string; revision:string};
+type Doc = {id:string; title:string; category:string; customerVisible:boolean; status:string; revision:string; replacementPending?:boolean; history?:{action:string;at:string;staffId:string}[]};
 type Filing = { applicationId: string; businessName?: string; submissionReference?: string };
 export default function AdminDocuments() {
   const [filings, setFilings] = useState<Filing[]>([]);
@@ -45,7 +45,7 @@ export default function AdminDocuments() {
       setDocumentNext(data.nextOffset);
     } catch(e) { setDocumentError(e instanceof Error ? e.message : "Unable to load documents."); }
   }
-  async function changeDocument(doc: Doc, action: "publish"|"hide"|"archive") {
+  async function changeDocument(doc: Doc, action: "publish"|"hide"|"archive"|"activate-replacement"|"discard-replacement") {
     if (!window.confirm(action+" "+doc.title+" for the selected business?")) return;
     setBusy(true); setMessage("");
     try {
@@ -55,6 +55,14 @@ export default function AdminDocuments() {
       setMessage("Document updated."); await loadDocuments(selected);
     } catch(e) { setMessage(e instanceof Error ? e.message : "Update failed."); }
     finally { setBusy(false); }
+  }
+  async function replaceDocument(event:FormEvent<HTMLFormElement>,doc:Doc){
+    event.preventDefault();const form=event.currentTarget;const body=new FormData(form);
+    body.set("applicationId",selected);body.set("replaceId",doc.id);body.set("revision",doc.revision);
+    if(!window.confirm("Stage a new private PDF for "+doc.title+"? The existing version stays active until you approve replacement."))return;
+    setBusy(true);setMessage("");
+    try{const r=await fetch("/api/admin/documents",{method:"POST",body});const d=await r.json();if(!r.ok)throw Error(d.error||"Replacement failed.");setMessage("Replacement staged privately. Activate it when Wix confirms it is ready.");form.reset();await loadDocuments(selected);}
+    catch(e){setMessage(e instanceof Error?e.message:"Replacement failed.");}finally{setBusy(false);}
   }
   async function chooseBusiness(value:string) {
     setSelected(value);setDocuments([]);setDocumentNext(null);setDocumentError("");
@@ -87,7 +95,9 @@ export default function AdminDocuments() {
       <button disabled={busy || !selected}>{busy ? "Uploading…" : "Upload private document"}</button>
     </form>{selected && <section className="summary"><h2>Assigned documents</h2>{documentError && <p role="alert">{documentError}</p>}{!documentError && !documents.length && <p>No assigned documents.</p>}
       {documents.map(doc => <article key={doc.id} style={{marginBottom:20}}><h3>{doc.title}</h3><p>{doc.category} · {doc.status==="ARCHIVED"?"Archived":doc.customerVisible?"Customer visible":"Internal only"}</p>
-      {doc.status==="ACTIVE" && <div className="dashboard-actions"><button disabled={busy} onClick={()=>void changeDocument(doc,doc.customerVisible?"hide":"publish")}>{doc.customerVisible?"Hide from customer":"Publish to customer"}</button><button disabled={busy} onClick={()=>void changeDocument(doc,"archive")}>Archive</button></div>}</article>)}
+      {doc.status==="ACTIVE" && (doc.replacementPending?<div><p>A replacement is staged privately.</p><button disabled={busy} onClick={()=>void changeDocument(doc,"activate-replacement")}>Activate replacement</button><button disabled={busy} onClick={()=>void changeDocument(doc,"discard-replacement")}>Discard replacement</button></div>:<form onSubmit={e=>void replaceDocument(e,doc)}><label>Stage replacement PDF<input type="file" name="file" accept="application/pdf" required disabled={busy}/></label><button disabled={busy}>Upload replacement</button></form>)}
+      {doc.status==="ACTIVE" && <div className="dashboard-actions"><button disabled={busy} onClick={()=>void changeDocument(doc,doc.customerVisible?"hide":"publish")}>{doc.customerVisible?"Hide from customer":"Publish to customer"}</button><button disabled={busy} onClick={()=>void changeDocument(doc,"archive")}>Archive</button></div>}
+      <details><summary>Document activity history</summary>{doc.history?.length?<ul>{doc.history.map((event,i)=><li key={i}>{event.action} · {new Date(event.at).toLocaleString()} · Staff {event.staffId}</li>)}</ul>:<p>No version history recorded for this legacy document.</p>}</details></article>)}
       {documentNext!==null && <button disabled={busy} onClick={async()=>{setBusy(true);try{await loadDocuments(selected,documentNext);}finally{setBusy(false);}}}>Load more documents</button>}
       <p>Existing temporary links may remain usable for up to two minutes after hiding or archiving.</p></section>}</>}
   </main>;

@@ -42,6 +42,7 @@ const notifications=require(path.join(root,'app/api/notifications/route.ts'));
 const origin="https://formflow.invalid";
 const get=(route,query="")=>new Request(origin+route+query);
 function upload(visible=true,content="%PDF-1.7 fixture only",requestOrigin=origin){const body=new FormData();body.set("applicationId","app-alice");body.set("title","Synthetic EIN letter");body.set("category","Federal tax");body.set("file",new File([content],"fixture.pdf",{type:"application/pdf"}));if(visible)body.set("customerVisible","true");return new Request(origin+"/api/admin/documents",{method:"POST",headers:{origin:requestOrigin,"content-length":"1024"},body});}
+function replacement(doc){const body=new FormData();body.set("applicationId","app-alice");body.set("replaceId",doc.id);body.set("revision",doc.revision);body.set("file",new File(["%PDF-1.7 new fixture"],"replacement.pdf",{type:"application/pdf"}));return new Request(origin+"/api/admin/documents",{method:"POST",headers:{origin,"content-length":"1024"},body});}
 function patch(doc,action){return new Request(origin+"/api/admin/documents",{method:"PATCH",headers:{origin,"content-type":"application/json"},body:JSON.stringify({applicationId:"app-alice",id:doc.id,revision:doc.revision,action})});}
 let checks=0;
 async function check(response,status){assert.equal(response.status,status,await response.clone().text());assert.equal(response.headers.get("cache-control"),"private, no-store");checks++;return status===303?null:response.json();}
@@ -67,7 +68,19 @@ async function check(response,status){assert.equal(response.status,status,await 
  const file=files.get(documents.find(d=>d.id===created.id).data.fileId);file.private=false;
  session("alice");await check(await client.GET(get("/api/documents","?id="+created.id)),409);file.private=true;
  file.operationStatus="PENDING";await check(await client.GET(get("/api/documents","?id="+created.id)),409);file.operationStatus="READY";
- session("staff");const archived=(await check(await admin.PATCH(patch(published,"archive")),200)).document;assert.equal(archived.status,"ARCHIVED");await check(await admin.PATCH(patch(archived,"publish")),409);
+ session("staff");
+ const oldFileId=documents.find(d=>d.id===created.id).data.fileId;
+ const staged=(await check(await admin.POST(replacement(published)),201)).document;
+ assert.equal(staged.replacementPending,true);assert.equal(documents.find(d=>d.id===created.id).data.fileId,oldFileId);
+ await check(await admin.POST(replacement(published)),409);
+ await check(await admin.PATCH(patch(staged,"archive")),409);
+ const pending=documents.find(d=>d.id===created.id).data.pendingFileId;files.get(pending).operationStatus="PENDING";
+ await check(await admin.PATCH(patch(staged,"activate-replacement")),409);
+ files.get(pending).operationStatus="READY";
+ const replaced=(await check(await admin.PATCH(patch(staged,"activate-replacement")),200)).document;
+ assert.equal(replaced.replacementPending,false);assert.equal(documents.find(d=>d.id===created.id).data.fileId,pending);assert.equal(files.get(oldFileId).private,true);
+ assert.ok(replaced.history.some(e=>e.action==="replaced"));assert.ok(!("fileId" in replaced.history[0]));
+ const archived=(await check(await admin.PATCH(patch(replaced,"archive")),200)).document;assert.equal(archived.status,"ARCHIVED");await check(await admin.PATCH(patch(archived,"publish")),409);
  session("alice");await check(await client.GET(get("/api/documents","?id="+created.id)),404);assert.equal(signed,1);
  console.log("Client document fixture route checks passed:",checks);
 })().catch(err=>{console.error(err);process.exitCode=1;});
