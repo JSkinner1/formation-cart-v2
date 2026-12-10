@@ -95,6 +95,7 @@ try {
   assert.ok(validateFields([{ ...syntheticField, type: "authorization" }], { sample: false }, true).errors.sample);
 
   const mapped = records.filter(record => record.fields.length).length;
+  assert.equal(mapped,153,"Every jurisdiction/entity must have a mapped candidate");
   const feeRegister = JSON.parse(readFileSync(join(root, "data/formation-fees.json"), "utf8"));
   const pendingFees = feeRegister.records.filter(record => record.status !== "verified");
   const missingFees = records.filter(record => !record.feeResearch);

@@ -11,7 +11,7 @@
     "test:intake": "node scripts/test-formation-intake.mjs",
     "test:backend": "node scripts/test-formation-backend.cjs",
     "test:documents": "node scripts/test-client-documents.cjs",
-    "prebuild": "npm run test:documents && npm run test:backend"
+    "prebuild": "npm run test:intake && npm run test:documents && npm run test:backend"
   },
   "dependencies": {
     "next": "^15.0.0",
