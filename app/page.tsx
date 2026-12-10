@@ -79,8 +79,7 @@ export default function Home() {
     const params = new URLSearchParams(window.location.search);
     const rawPackage = params.get("package")?.trim().toLowerCase();
     const incomingPackage = rawPackage === "elite" || rawPackage === "creator" || rawPackage === "creator-influencer" ? "Creator & Influencer" : PACKAGE_NAMES.find(name => name.toLowerCase() === rawPackage);
-    if (incomingPackage === "Elite") setPackageName("Creator & Influencer");
-    else if (incomingPackage && PACKAGE_NAMES.includes(incomingPackage as PackageName)) setPackageName(incomingPackage as PackageName);
+    if (incomingPackage) setPackageName(incomingPackage);
     const incomingState = normalizedState(params.get("state"));
     if (incomingState) setStateCode(incomingState);
     const rawEntity = (params.get("entityType") ?? params.get("entity"))?.trim().toLowerCase();
