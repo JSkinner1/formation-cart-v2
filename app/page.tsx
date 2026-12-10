@@ -161,13 +161,13 @@ export default function Home() {
     setLoading(true);
     setResult(null);
     try {
-      const response = await fetch("/api/cart", {
+      const response = await fetch("/api/quote", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ stateCode, entityType, packageName, inputs: currentQuoteInputs }),
       });
       const data = await response.json();
-      setResult(data);
+      setResult(response.ok && data.quote?.ready && !data.quote?.provisional ? { reviewReady: true, quote: data.quote } : { error: data.error || data.quote?.reason || "Quote unavailable." });
     } catch (error) {
       setResult({ error: error instanceof Error ? error.message : "Request failed" });
     } finally {
@@ -183,7 +183,7 @@ export default function Home() {
         <p className="intro">Choose your formation state, entity type and the level of support and resources that fits your business.</p>
       </header>
       <div className="notice" role="note">
-        <strong>Cart testing only.</strong> Account access is separate from cart testing. Cart preparation does not place an order, initiate payment or charge customers.
+        <strong>Cart testing only.</strong> Review your formation quote, then sign in to save your application. Payment is not enabled.
       </div>
 
       <section className="form-grid" aria-label="Formation selections">
@@ -294,18 +294,18 @@ export default function Home() {
 
       <button onClick={createCart} disabled={loading || !quoteReadyForSelection}>
         {loading
-          ? "Preparing test cart…"
+          ? "Preparing quote review…"
           : selectedRecord?.status !== "verified"
             ? "Cart unavailable until fees are verified"
             : !quoteReadyForSelection
-              ? "Complete required details to enable test cart"
-              : "Add selection to test cart"}
+              ? "Complete required details to review quote"
+              : "Review formation quote"}
       </button>
       {result && <section className="result" aria-live="polite">
-        <h2>{result.cartId ? "Test cart prepared" : "Cart not prepared"}</h2>
+        <h2>{result.reviewReady ? "Formation quote ready" : "Quote not prepared"}</h2>
         {typeof result.error === "string" && <p>{result.error}</p>}
         {typeof result.checkoutUrl === "string" && <p>Wix test checkout URL: <a href={result.checkoutUrl} target="_blank" rel="noreferrer">Open test checkout</a></p>}
-        <pre>{JSON.stringify(result, null, 2)}</pre>
+        {result.reviewReady && <p>Review the itemized quote above, then use the account section to save your selection and continue. No payment has been initiated.</p>}
       </section>}
     </main>
   );
