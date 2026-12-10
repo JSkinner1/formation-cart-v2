@@ -294,6 +294,7 @@ export default function Dashboard() {
       <a href="/">Formation packages</a>
     </nav>
     <h1>My business dashboard</h1>
+    {!signedOut && <p><a href="/documents">My business documents</a></p>}
     <p className="intro">Manage your formation application and continue where you left off.</p>
     {loading && <p>Loading your account…</p>}
     {signedOut && <a href="/api/auth/login?returnTo=%2Fdashboard">Sign in or create an account</a>}
