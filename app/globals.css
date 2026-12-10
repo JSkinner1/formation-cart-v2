@@ -68,3 +68,21 @@ input[type="radio"],.package-card input { accent-color:var(--ff-dark); }
 .account-access-link { background:var(--ff-card); border-color:var(--ff-olive); border-radius:999px; }
 select:focus-visible,input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible { outline:3px solid var(--ff-dark); outline-offset:3px; }
 @media(max-width:640px){body::before{font-size:30px;padding:22px 12px 10px;} main{margin:24px 12px;padding:22px 16px;border-radius:16px;}}
+
+/* Customer-facing layout refinement */
+main { max-width:1200px; padding:clamp(24px,4vw,52px); }
+body { font-size:17px; line-height:1.55; }
+.account-access { max-width:1200px; }
+.package-card { font-weight:400; padding:24px; line-height:1.5; }
+.package-card.selected { padding:23px; }
+.package-card strong { font-weight:500; }
+.package-card ul { padding-left:20px; font-weight:400; }
+.package-title { font-size:25px; }
+.package-description { font-size:16px; font-weight:400; }
+.package-card input { align-self:flex-start; }
+.package-card > span:nth-of-type(2) { font-size:30px; color:var(--ff-dark); font-weight:400; }
+.summary { padding:26px; }
+.summary h2,.result h2 { font-size:25px; }
+dl .total { font-size:24px; border-top:1px solid var(--ff-olive); }
+button { min-height:48px; }
+@media(max-width:640px){main{padding:20px 16px;} .package-card,.package-card.selected{padding:18px;} .summary{padding:18px;} }
