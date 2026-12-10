@@ -1,0 +1,134 @@
+// Runs the real routes in a separate Node process with fixture-only Wix responses.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const Module = require('node:module');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const ts = require(path.join(root, 'node_modules/typescript'));
+const actualResolve = Module._resolveFilename;
+Module._resolveFilename = function (request, ...rest) {
+  return actualResolve.call(this, request.startsWith('@/') ? path.join(root, request.slice(2)) : request, ...rest);
+};
+Module._extensions['.ts'] = function (mod, filename) {
+  const source = ts.transpileModule(fs.readFileSync(filename, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true } }).outputText;
+  mod._compile(source, filename);
+};
+let cookie;
+const rows = [];
+const member1 = 'member-one';
+const member2 = 'member-two';
+let patches = 0;
+let insertions = 0;
+let forceConflict = false;
+const actualLoad = Module._load;
+Module._load = function (request, ...rest) {
+  if (request === 'server-only') return {};
+  if (request === 'next/headers') return { cookies: async () => ({ get: () => cookie ? { value: cookie } : undefined, set: (_n, v) => { cookie = v; } }) };
+  if (request === 'next/server') return { NextResponse: Response };
+  return actualLoad.call(this, request, ...rest);
+};
+Object.assign(process.env, {
+  WIX_CMS_LOCKED: 'true', WIX_CMS_API_KEY: 'mock-api-key', WIX_SITE_ID: 'mock-site-id', FORM_FLOW_SESSION_SECRET: 'wholly-fake-session-secret-at-least-thirty-two-characters', FORM_FLOW_FILING_ADMIN_MEMBER_IDS: member2,
+});
+const seal = require(path.join(root, 'lib/wix-session.ts')).seal;
+const newSession = member => { cookie = member && seal({ accessToken: member, refreshToken: 'mock-refresh', expiresAt: Date.now() + 3e5 }); };
+function equal(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+function match(row, filter = {}) {
+  return Object.entries(filter).every(([key, value]) => {
+    const field = key === '_id' ? row.id : row.data[key];
+    return value?.$exists === false ? field === undefined : equal(field, value);
+  });
+}
+function addDate(data) { data._updatedDate = { $date: new Date().toISOString() }; }
+const json = Response.json.bind(Response);
+global.fetch = async (url, options) => {
+  assert.equal(options.cache, 'no-store');
+  if (url.includes('/members/')) return json({ member: { id: options.headers.Authorization } });
+  assert.equal(options.headers.Authorization, 'mock-api-key');
+  assert.equal(options.headers['wix-site-id'], 'mock-site-id');
+  const payload = JSON.parse(options.body);
+  assert.equal(payload.dataCollectionId, 'customerIntakeRecords');
+  if (url.endsWith('/query')) return json({ dataItems: rows.filter(row => match(row, payload.query.filter)).slice(payload.query.paging.offset, payload.query.paging.offset + payload.query.paging.limit) });
+  if (options.method === 'POST') {
+    const row = payload.dataItem;
+    if (rows.some(item => item.id === row.id)) return json({}, { status: 409 });
+    insertions++;
+    rows.push(row);
+    addDate(row.data);
+    return json({ dataItem: row });
+  }
+  if (options.method === 'PATCH') {
+    const row = rows.find(item => item.id === payload.patch.dataItemId);
+    if (forceConflict || !row || !match(row, payload.condition.filter)) return json({ details: { applicationError: { code: 'WDE0193' } } }, { status: 428 });
+    for (const change of payload.patch.fieldModifications) row.data[change.fieldPath] = change.setFieldOptions.value;
+    patches++;
+    addDate(row.data);
+    return json({ dataItem: row });
+  }
+  throw new Error(`Unexpected Wix request: ${url}`);
+};
+const { POST } = require(path.join(root, 'app/api/intake/route.ts'));
+const app = require(path.join(root, 'app/api/application/route.ts'));
+const admin = require(path.join(root, 'app/api/admin/filings/route.ts'));
+const origin = 'https://formflow.invalid';
+function make(method, resource, body, requestOrigin = origin) { return new Request(origin + resource, { method, headers: { origin: requestOrigin, 'content-type': 'application/json' }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) }); }
+async function result(response, expected) { const body = await response.json(); assert.equal(response.status, expected, JSON.stringify(body)); assert.equal(response.headers.get('cache-control'), 'private, no-store'); return body; }
+(async function () {
+  await result(await app.GET(), 401);
+  newSession(member1);
+  await result(await POST(make('POST', '/api/intake', {}, 'https://unrelated.invalid')), 403);
+  const selection = { stateCode: 'CA', entityType: 'LLC', packageName: 'Starter' };
+  const start = () => POST(make('POST', '/api/intake', selection));
+  const [one, two] = await Promise.all([start(), start()]).then(xs => Promise.all(xs.map(x => result(x, 200))));
+  assert.equal(insertions, 1); assert.equal(one.recordId, two.recordId);
+  const row = rows[0];
+  row.data.internalNotes = 'private';
+  row.data.unrelatedProperty = 'preserve';
+  row.data.intakeAnswers = JSON.stringify({ ...JSON.parse(row.data.intakeAnswers), entityDetails: { agent: 'legacy-draft' } });
+  const { application: initial } = await result(await app.GET(), 200);
+  assert.equal(initial.entityDetails.agent, 'legacy-draft');
+  assert(!('internalNotes' in initial));
+  const changes = { revision: initial.revision, businessName: 'Example LLC', customerName: 'A Customer', customerEmail: 'a@example.invalid', customerPhone: '202-555-0100', filingAnswers: { businessName: 'Ignore mismatched name', principalAddress: { street: '100 Example Street', city: 'Sacramento', state: 'CA', postalCode: '95814', country: 'US' }, agentType: 'Registered corporation', corporateAgent: 'Example Agent Inc.', agentName: 'Unexpected hidden branch', management: 'One manager', organizers: [{ name: 'Example Organizer' }] }, applicationStep: 'FILING_DETAILS' };
+  const write = body => app.PATCH(make('PATCH', '/api/application', body));
+  const { application: saved } = await result(await write(changes), 200);
+  assert.equal(saved.applicationStep, 'FILING_DETAILS');
+  assert.equal(saved.filingAnswers.businessName, 'Example LLC');
+  assert(!('agentName' in saved.filingAnswers));
+  assert.notEqual(saved.revision, initial.revision);
+  assert.equal(saved.entityDetails.agent, 'legacy-draft');
+  assert.equal(row.data.unrelatedProperty, 'preserve');
+  await result(await write(changes), 409);
+  forceConflict = true;
+  await result(await write({ ...changes, revision: saved.revision }), 409);
+  forceConflict = false;
+  await result(await write({ ...changes, revision: saved.revision, filingAnswers: {}, reviewConfirmed: true, submit: true }), 422);
+  await result(await write({ ...changes, revision: saved.revision, reviewConfirmed: false, submit: true }), 422);
+  row.data.formationState = require(path.join(root, 'lib/formation-requirements.ts')).formationRequirements.find(r => r.status === 'unverified' && r.entity === 'LLC').jurisdiction;
+  await result(await write({ ...changes, revision: saved.revision, reviewConfirmed: true, submit: true }), 409);
+  row.data.formationState = 'CA';
+  const submit = { ...changes, revision: saved.revision, reviewConfirmed: true, submit: true };
+  const { application: receipt } = await result(await write(submit), 200);
+  assert.match(receipt.confirmation, /^FF-\d{4}-[0-9A-F-]{36}$/);
+  assert.equal(receipt.progress, 100);
+  assert.equal(receipt.confirmation, (await result(await write(submit), 200)).application.confirmation);
+  assert.equal(patches, 2);
+  await result(await write(changes), 409);
+  await result(await admin.GET(make('GET', '/api/admin/filings')), 403);
+  newSession(member2);
+  assert.equal((await result(await app.GET(), 200)).application, null);
+  const { filings } = await result(await admin.GET(make('GET', '/api/admin/filings')), 200);
+  assert.equal(filings[0].businessId, receipt.businessId);
+  assert.equal(filings[0].applicationId, receipt.applicationId);
+  assert.equal(filings[0].customerId, member1);
+  assert.equal(filings[0].submissionReference, receipt.confirmation);
+  const adm = body => admin.PATCH(make('PATCH', '/api/admin/filings', body));
+  const update = { applicationId: receipt.applicationId, revision: filings[0].revision, formationStatus: 'FILED' };
+  await result(await adm(update), 422);
+  const { filing } = await result(await adm({ ...update, filingConfirmation: 'fixture confirmation' }), 200);
+  assert.equal(filing.formationStatus, 'FILED');
+  assert.equal(filing.internalNotes, 'private');
+  await result(await adm({ ...update, filingConfirmation: 'duplicate' }), 409);
+  delete process.env.WIX_CMS_LOCKED;
+  await result(await app.GET(), 503);
+  console.log('Mocked backend passed: origin and sign-in checks, concurrent creation, legacy preservation, draft revision, validation and gate, idempotent submission, linked IDs, staff access, filing updates, locked CMS gate.');
+})().catch(e => { console.error(e); process.exitCode = 1; });

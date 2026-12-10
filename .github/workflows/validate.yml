@@ -33,5 +33,7 @@ jobs:
         run: npm run test:fees
       - name: Test filing questionnaires and intake validation
         run: npm run test:intake
+      - name: Test Wix-backed routes with isolated fixtures
+        run: npm run test:backend
       - name: Build Next.js application
         run: npm run build
