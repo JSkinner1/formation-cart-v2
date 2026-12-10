@@ -1,0 +1,175 @@
+import { randomUUID } from "node:crypto";
+import { readJsonBody } from "@/lib/api-request";
+import { isFieldVisible } from "@/lib/filing-schema";
+import {
+  getFormationRequirements, isFilingQuestionnaireReady, validateFilingAnswers,
+} from "@/lib/formation-requirements";
+import {
+  asRecord, findMemberIntake, IntakeError, intakeError, intakeJson, intakeRevision,
+  patchIntake, readIntakeAnswers, requireIntakeMember, stableIntakeId, verifyIntakeOrigin, wixDate, type IntakeItem,
+} from "@/lib/formation-cms";
+
+export const runtime = "nodejs";
+
+const contactFields = ["businessName", "customerName", "customerEmail", "customerPhone"] as const;
+const legacyFields = ["businessPurpose", "ownershipStructure", "registeredAgentPreference", "einStatus"] as const;
+const fields = [...contactFields, ...legacyFields];
+const steps = ["BUSINESS_DETAILS", "FILING_DETAILS", "REVIEW"];
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function applicationView(item: IntakeItem) {
+  const { data, id } = item;
+  const prior = readIntakeAnswers(item);
+  const details = asRecord(prior.entityDetails);
+  return {
+    id,
+    applicationId: id,
+    customerId: data.memberId,
+    businessId: stableIntakeId("business", id),
+    revision: intakeRevision(item),
+    state: data.formationState,
+    entity: data.legalBusinessType,
+    package: data.packageIdSnapshot,
+    status: data.intakeStatus,
+    progress: data.applicationProgress ?? 0,
+    applicationStep: data.applicationStep ?? "BUSINESS_DETAILS",
+    confirmation: data.submissionConfirmationId ?? null,
+    filingAnswers: asRecord(prior.filingAnswers) ?? {},
+    entityDetails: Object.fromEntries(["management", "owners", "address", "agent", "governance"].map(key => [
+      key, typeof details?.[key] === "string" ? details[key] : "",
+    ])),
+    ...Object.fromEntries(fields.map(field => [field, typeof data[field] === "string" ? data[field] : ""])),
+  };
+}
+
+export async function GET() {
+  try {
+    const item = await findMemberIntake(await requireIntakeMember());
+    return intakeJson({ application: item ? applicationView(item) : null });
+  } catch (error) {
+    return intakeError(error);
+  }
+}
+
+export async function PATCH(request: Request) {
+  try {
+    verifyIntakeOrigin(request);
+    const memberId = await requireIntakeMember();
+    const item = await findMemberIntake(memberId);
+    if (!item) throw new IntakeError("Start a formation application first.", 404);
+    const parsed = await readJsonBody(request);
+    if (!parsed.ok) throw new IntakeError("Invalid application details.", parsed.status);
+    const body = asRecord(parsed.value);
+    if (!body || (body.submit !== undefined && typeof body.submit !== "boolean")) {
+      throw new IntakeError("Invalid application details.", 400);
+    }
+    const submit = body.submit === true;
+    const { data } = item;
+
+    // A retried submission returns the same receipt without changing submitted data.
+    if (submit && data.intakeStatus === "SUBMITTED" && typeof data.submissionConfirmationId === "string") {
+      return intakeJson({ application: applicationView(item) });
+    }
+    if (data.intakeStatus !== "DRAFT") throw new IntakeError("This application is no longer editable.", 409);
+    if (body.revision !== intakeRevision(item)) throw new IntakeError("The application changed. Reload before saving again.", 409);
+
+    const jurisdiction = String(data.formationState);
+    const entity = String(data.legalBusinessType);
+    const requirements = getFormationRequirements(jurisdiction, entity);
+    const ready = isFilingQuestionnaireReady(jurisdiction, entity);
+    if (submit && !ready) throw new IntakeError("The official filing questionnaire for this jurisdiction and entity is still under review.", 409);
+
+    const prior = readIntakeAnswers(item);
+    const changes: Record<string, unknown> = {};
+    const fieldErrors: Record<string, string> = {};
+    let coreComplete = 0;
+    for (const field of fields) {
+      const supplied = body[field];
+      const before = data[field];
+      const limit = field === "businessPurpose" ? 2000 : 250;
+      if (supplied !== undefined && (typeof supplied !== "string" || supplied.trim().length > limit)) {
+        fieldErrors[field] = "Enter a valid value.";
+        continue;
+      }
+      if (typeof supplied === "string" && supplied !== before) changes[field] = supplied.trim();
+      const value = changes[field] ?? before;
+      if ((contactFields as readonly string[]).includes(field)) {
+        if (typeof value === "string" && value.trim()) coreComplete++;
+        else if (submit) fieldErrors[field] = "This field is required.";
+      }
+    }
+    const email = changes.customerEmail ?? data.customerEmail;
+    if ((submit || changes.customerEmail !== undefined) && typeof email === "string" && email && !emailPattern.test(email)) {
+      fieldErrors.customerEmail = "Enter a valid email address.";
+    }
+
+    let filingAnswers = asRecord(prior.filingAnswers) ?? {};
+    const hasFilingBusinessName = requirements?.fields.some(field => field.id === "businessName");
+    if (body.filingAnswers !== undefined || submit) {
+      let input = body.filingAnswers === undefined ? filingAnswers : body.filingAnswers;
+      const suppliedAnswers = asRecord(input);
+      if (suppliedAnswers && hasFilingBusinessName) {
+        const name = changes.businessName ?? data.businessName;
+        input = { ...suppliedAnswers, businessName: typeof name === "string" ? name : "" };
+      }
+      const result = validateFilingAnswers(jurisdiction, entity, input, { complete: submit });
+      filingAnswers = result.answers;
+      Object.assign(fieldErrors, result.errors);
+    } else if (hasFilingBusinessName && typeof changes.businessName === "string" && Object.hasOwn(filingAnswers, "businessName")) {
+      filingAnswers = { ...filingAnswers, businessName: changes.businessName };
+    }
+    if (submit && body.reviewConfirmed !== true) fieldErrors.reviewConfirmed = "Confirm that you reviewed your application.";
+    if (Object.keys(fieldErrors).length) {
+      return intakeJson({ error: "Check the highlighted application fields.", fieldErrors }, 422);
+    }
+
+    const links = { customerId: memberId, applicationId: item.id, businessId: stableIntakeId("business", item.id) };
+    const updatedAnswers: Record<string, unknown> = { ...prior, ...links, filingAnswers };
+    const requiredVisible = requirements?.fields.filter(field => field.required && isFieldVisible(field, filingAnswers)) ?? [];
+    const missing = ready ? validateFilingAnswers(jurisdiction, entity, filingAnswers, { complete: true }).errors : {};
+    const completedFilingFields = requiredVisible.filter(field => !Object.hasOwn(missing, field.id)).length;
+    changes.applicationProgress = Math.floor(coreComplete / contactFields.length * 50 +
+      (ready && requiredVisible.length ? completedFilingFields / requiredVisible.length * 49 : 0));
+    changes.applicationStep = typeof body.applicationStep === "string" && steps.includes(body.applicationStep)
+      ? body.applicationStep : data.applicationStep ?? "BUSINESS_DETAILS";
+    changes.updatedBy = "form-flow-server";
+    if (submit && requirements) {
+      const now = new Date();
+      const filingId = stableIntakeId("filing", item.id);
+      const confirmation = `FF-${now.getUTCFullYear()}-${randomUUID().toUpperCase()}`;
+      updatedAnswers.filingRecord = {
+        ...links, id: filingId, confirmation,
+        jurisdiction, entity, submittedAt: now.toISOString(),
+        filingDocument: requirements.filingDocument, officialSources: requirements.officialSources,
+        questionnaireReviewedAt: requirements.reviewedAt,
+      };
+      Object.assign(changes, {
+        intakeStatus: "SUBMITTED",
+        applicationStep: "SUBMITTED",
+        applicationProgress: 100,
+        reviewConfirmed: true,
+        submittedAt: wixDate(now.toISOString()),
+        submissionConfirmationId: confirmation,
+        formationRecordId: filingId,
+        reviewStatus: "PENDING_REVIEW",
+        formationStatus: "NOT_FILED",
+      });
+    }
+    // Keep older answers and administrative data in the existing document.
+    changes.intakeAnswers = JSON.stringify(updatedAnswers);
+    try {
+      const saved = await patchIntake(item, { memberId, intakeStatus: "DRAFT" }, changes);
+      return intakeJson({ application: applicationView(saved) });
+    } catch (error) {
+      if (submit && error instanceof IntakeError && error.status === 409) {
+        const current = await findMemberIntake(memberId);
+        if (current?.id === item.id && current.data.intakeStatus === "SUBMITTED" && typeof current.data.submissionConfirmationId === "string") {
+          return intakeJson({ application: applicationView(current) });
+        }
+      }
+      throw error;
+    }
+  } catch (error) {
+    return intakeError(error);
+  }
+}

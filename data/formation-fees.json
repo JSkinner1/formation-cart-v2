@@ -1,0 +1,4908 @@
+{
+  "schemaVersion": 1,
+  "generatedOn": "2026-12-02",
+  "scope": "50 US states and Puerto Rico; domestic LLC, for-profit corporation, and nonprofit corporation; mandatory one-time charges required to form and commence filing only.",
+  "policy": "Recurring taxes/reports, optional services, optional expedited processing, registered-agent fees not charged by the state, and payment processing are excluded. Mandatory filing-time taxes, reservations, initial lists/licenses, publication, and required reports are included. Any variable amount remains quote-gated until exact inputs or manual quote are available.",
+  "sourceIndex": {
+    "name": "FoundIt State business fee dataset",
+    "url": "https://founditbusiness.com/data/",
+    "license": "CC BY 4.0",
+    "generatedOn": "2026-11-26",
+    "lastCheckedOn": "2026-11-30",
+    "use": "Research index only; not fee authority. Each component must be independently reconciled to its linked official government source."
+  },
+  "coverage": {
+    "states": 51,
+    "entityTypes": 3,
+    "records": 153,
+    "verifiedRecords": 140,
+    "verifiedStates": 49
+  },
+  "records": [
+    {
+      "stateCode": "AL",
+      "state": "Alabama",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-01",
+      "components": [
+        {
+          "id": "name-reservation",
+          "label": "Mandatory domestic entity name reservation",
+          "amount": 25,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.alabama.gov/sites/default/files/2022-01/domesticEntityNameReservation.pdf",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "formation-filing",
+          "label": "Domestic certificate of formation filing fee (includes $100 remitted by Secretary of State to county treasurer; no additional county formation fee)",
+          "amount": 200,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://alison.legislature.state.al.us/code-of-alabama?section=10A-1-4.31",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "AL",
+      "state": "Alabama",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-01",
+      "components": [
+        {
+          "id": "name-reservation",
+          "label": "Mandatory domestic entity name reservation",
+          "amount": 25,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.alabama.gov/sites/default/files/2022-01/domesticEntityNameReservation.pdf",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "formation-filing",
+          "label": "Domestic certificate of formation filing fee (includes $100 remitted by Secretary of State to county treasurer; no additional county formation fee)",
+          "amount": 200,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://alison.legislature.state.al.us/code-of-alabama?section=10A-1-4.31",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "AL",
+      "state": "Alabama",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-01",
+      "components": [
+        {
+          "id": "name-reservation",
+          "label": "Mandatory domestic entity name reservation",
+          "amount": 25,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.alabama.gov/sites/default/files/2022-01/domesticEntityNameReservation.pdf",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "formation-filing",
+          "label": "Domestic certificate of formation filing fee (includes $100 remitted by Secretary of State to county treasurer; no additional county formation fee)",
+          "amount": 200,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://alison.legislature.state.al.us/code-of-alabama?section=10A-1-4.31",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "AK",
+      "state": "Alaska",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic Alaska LLC Articles of Organization online filing fee",
+          "amount": 250,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.commerce.alaska.gov/web/cbpl/Corporations/CorporationFormsFees",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "initial-report",
+          "label": "Mandatory Initial Report due within six months after creation; no filing fee",
+          "amount": 0,
+          "required": true,
+          "timing": "initial-formation-period",
+          "sourceUrl": "https://www.commerce.alaska.gov/web/cbpl/Corporations/BiennialReportsFAQs",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "AK",
+      "state": "Alaska",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic Alaska business corporation Articles of Incorporation online filing fee",
+          "amount": 250,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.commerce.alaska.gov/web/cbpl/Corporations/CorporationFormsFees",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "initial-report",
+          "label": "Mandatory Initial Report due within six months after creation; no filing fee",
+          "amount": 0,
+          "required": true,
+          "timing": "initial-formation-period",
+          "sourceUrl": "https://www.commerce.alaska.gov/web/cbpl/Corporations/BiennialReportsFAQs",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "AK",
+      "state": "Alaska",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic Alaska nonprofit corporation Articles of Incorporation online filing fee",
+          "amount": 50,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.commerce.alaska.gov/web/cbpl/Corporations/CorporationFormsFees",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "initial-report",
+          "label": "Mandatory Initial Report due within six months after creation; no filing fee",
+          "amount": 0,
+          "required": true,
+          "timing": "initial-formation-period",
+          "sourceUrl": "https://www.commerce.alaska.gov/web/cbpl/Corporations/BiennialReportsFAQs",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "AZ",
+      "state": "Arizona",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of Organization regular processing filing fee",
+          "amount": 50,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://azcc.gov/docs/default-source/corps-files/fee-schedules/fee-schedule-llcs.pdf",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "public-notice-publication",
+          "label": "Conditional public-notice newspaper publication (only if required by ACC approval letter)",
+          "required": true,
+          "timing": "initial-formation-period",
+          "resolution": "manual_quote",
+          "explanation": "After ACC approval, follow the approval letter. If it directs online posting, no newspaper charge is included. If it directs newspaper publication, obtain the applicable newspaper quote for the relevant county before completing the estimate.",
+          "sourceUrl": "https://azcc.gov/faqs/BusinessServicesFAQs",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": [
+        "The statutory agent's physical street-address county determines the notice route under A.R.S. §29-3201(G). Maricopa and Pima counties qualify for ACC database posting (no newspaper fee); the other 13 counties require three consecutive publications in a newspaper of general circulation in the agent's county within 60 days. For the newspaper route, obtain the actual publisher price. The record remains incomplete until that quote is entered; a Maricopa/Pima record can resolve this publication component to $0 once the county is supplied."
+      ],
+      "requiredInputs": [
+        {
+          "id": "registered-office-county",
+          "type": "county",
+          "required": true,
+          "reason": "County of the Arizona statutory agent's physical street address; the agent must maintain an Arizona physical address.",
+          "options": [
+            "Apache",
+            "Cochise",
+            "Coconino",
+            "Gila",
+            "Graham",
+            "Greenlee",
+            "La Paz",
+            "Maricopa",
+            "Mohave",
+            "Navajo",
+            "Pima",
+            "Pinal",
+            "Santa Cruz",
+            "Yavapai",
+            "Yuma"
+          ]
+        },
+        {
+          "id": "acc-approval-notice-route",
+          "type": "enum",
+          "options": [
+            "online-database",
+            "newspaper"
+          ],
+          "required": false,
+          "reason": "For Arizona LLCs, A.R.S. §29-3201(G) makes county determinative: counties with population over 800,000 use ACC database posting; all other counties require three consecutive newspaper publications within 60 days.",
+          "derivedFrom": "registered-office-county",
+          "derivedRules": [
+            {
+              "when": "registered-office-county in [Maricopa,Pima]",
+              "value": "online-database",
+              "publicationFee": 0
+            },
+            {
+              "when": "registered-office-county in [Apache,Cochise,Coconino,Gila,Graham,Greenlee,La Paz,Mohave,Navajo,Pinal,Santa Cruz,Yavapai,Yuma]",
+              "value": "newspaper",
+              "publicationCount": 3,
+              "deadlineDays": 60
+            }
+          ]
+        },
+        {
+          "id": "newspaper-publication-quote",
+          "type": "currency",
+          "requiredWhen": "acc-approval-notice-route=newspaper",
+          "reason": "Actual newspaper quote for the required county."
+        }
+      ]
+    },
+    {
+      "stateCode": "AZ",
+      "state": "Arizona",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "For-profit Articles of Incorporation regular processing filing fee",
+          "amount": 60,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://azcc.gov/docs/default-source/corps-files/fee-schedules/fee-schedule-corporations6def4cc74b1a47129d16c2b1c3851bda.pdf",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "certificate-of-disclosure",
+          "label": "Mandatory Certificate of Disclosure",
+          "amount": 0,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.azcc.gov/docs/default-source/corps-files/instructions/c003i-instructions-certificate-of-disclosure.pdf",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "public-notice-publication",
+          "label": "Conditional public-notice newspaper publication (only if required by ACC approval letter)",
+          "required": true,
+          "timing": "initial-formation-period",
+          "resolution": "manual_quote",
+          "explanation": "After ACC approval, follow the approval letter. If it directs online posting, no newspaper charge is included. If it directs newspaper publication, obtain the applicable newspaper quote for the relevant county before completing the estimate.",
+          "sourceUrl": "https://azcc.gov/faqs/BusinessServicesFAQs",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": [
+        "The Arizona Corporation Commission determines after approval whether this filing's public notice is posted to the ACC database or must be published in a newspaper; the county of the business or statutory agent generally determines the route. Do not price newspaper publication as universal. If the approval letter requires newspaper publication, obtain the newspaper's actual quote before providing a complete formation total. The record remains incomplete until the notice route and any applicable publication charge are known."
+      ],
+      "requiredInputs": [
+        {
+          "id": "registered-office-county",
+          "type": "county",
+          "required": true,
+          "reason": "County of the Arizona statutory agent's physical street address; the agent must maintain an Arizona physical address.",
+          "options": [
+            "Apache",
+            "Cochise",
+            "Coconino",
+            "Gila",
+            "Graham",
+            "Greenlee",
+            "La Paz",
+            "Maricopa",
+            "Mohave",
+            "Navajo",
+            "Pima",
+            "Pinal",
+            "Santa Cruz",
+            "Yavapai",
+            "Yuma"
+          ]
+        },
+        {
+          "id": "acc-approval-notice-route",
+          "type": "enum",
+          "options": [
+            "online-database",
+            "newspaper"
+          ],
+          "required": true,
+          "reason": "For corporations and nonprofits, use the ACC approval letter to determine online database posting versus newspaper publication; do not apply the LLC county rule automatically."
+        },
+        {
+          "id": "newspaper-publication-quote",
+          "type": "currency",
+          "requiredWhen": "acc-approval-notice-route=newspaper",
+          "reason": "Actual newspaper quote for the required county."
+        }
+      ]
+    },
+    {
+      "stateCode": "AZ",
+      "state": "Arizona",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Nonprofit Articles of Incorporation regular processing filing fee",
+          "amount": 40,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://azcc.gov/docs/default-source/corps-files/fee-schedules/fee-schedule-corporations6def4cc74b1a47129d16c2b1c3851bda.pdf",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "certificate-of-disclosure",
+          "label": "Mandatory Certificate of Disclosure",
+          "amount": 0,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.azcc.gov/docs/default-source/corps-files/instructions/c003i-instructions-certificate-of-disclosure.pdf",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "public-notice-publication",
+          "label": "Conditional public-notice newspaper publication (only if required by ACC approval letter)",
+          "required": true,
+          "timing": "initial-formation-period",
+          "resolution": "manual_quote",
+          "explanation": "After ACC approval, follow the approval letter. If it directs online posting, no newspaper charge is included. If it directs newspaper publication, obtain the applicable newspaper quote for the relevant county before completing the estimate.",
+          "sourceUrl": "https://azcc.gov/faqs/BusinessServicesFAQs",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": [
+        "The Arizona Corporation Commission determines after approval whether this filing's public notice is posted to the ACC database or must be published in a newspaper; the county of the business or statutory agent generally determines the route. Do not price newspaper publication as universal. If the approval letter requires newspaper publication, obtain the newspaper's actual quote before providing a complete formation total. The record remains incomplete until the notice route and any applicable publication charge are known."
+      ],
+      "requiredInputs": [
+        {
+          "id": "registered-office-county",
+          "type": "county",
+          "required": true,
+          "reason": "County of the Arizona statutory agent's physical street address; the agent must maintain an Arizona physical address.",
+          "options": [
+            "Apache",
+            "Cochise",
+            "Coconino",
+            "Gila",
+            "Graham",
+            "Greenlee",
+            "La Paz",
+            "Maricopa",
+            "Mohave",
+            "Navajo",
+            "Pima",
+            "Pinal",
+            "Santa Cruz",
+            "Yavapai",
+            "Yuma"
+          ]
+        },
+        {
+          "id": "acc-approval-notice-route",
+          "type": "enum",
+          "options": [
+            "online-database",
+            "newspaper"
+          ],
+          "required": true,
+          "reason": "For corporations and nonprofits, use the ACC approval letter to determine online database posting versus newspaper publication; do not apply the LLC county rule automatically."
+        },
+        {
+          "id": "newspaper-publication-quote",
+          "type": "currency",
+          "requiredWhen": "acc-approval-notice-route=newspaper",
+          "reason": "Actual newspaper quote for the required county."
+        }
+      ]
+    },
+    {
+      "stateCode": "AR",
+      "state": "Arkansas",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-01",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic LLC Certificate of Organization online filing fee (paper $50)",
+          "amount": 45,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.arkansas.gov/business-commercial-services-bcs/forms-fees/llc",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "AR",
+      "state": "Arkansas",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-01",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic corporation Articles of Incorporation online filing fee (paper $50)",
+          "amount": 45,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.arkansas.gov/business-commercial-services-bcs/forms-fees/corporations",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "AR",
+      "state": "Arkansas",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-01",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic nonprofit corporation Articles of Incorporation online filing fee (paper $50)",
+          "amount": 45,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.arkansas.gov/business-commercial-services-bcs/nonprofit-charitable-entities",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "CA",
+      "state": "California",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "State formation filing fee",
+          "amount": 70,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.ca.gov/business-programs/business-entities/forms",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "initial-statement",
+          "label": "Initial Statement of Information (due within 90 days)",
+          "amount": 20,
+          "required": true,
+          "timing": "initial-formation-period",
+          "sourceUrl": "https://www.sos.ca.gov/business-programs/business-entities/forms",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "CA",
+      "state": "California",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "State formation filing fee",
+          "amount": 100,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.ca.gov/business-programs/business-entities/forms",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "initial-statement",
+          "label": "Initial Statement of Information (due within 90 days)",
+          "amount": 25,
+          "required": true,
+          "timing": "initial-formation-period",
+          "sourceUrl": "https://www.sos.ca.gov/business-programs/business-entities/forms",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "CA",
+      "state": "California",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "State formation filing fee",
+          "amount": 30,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.ca.gov/business-programs/business-entities/forms",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "initial-statement",
+          "label": "Initial Statement of Information (due within 90 days)",
+          "amount": 20,
+          "required": true,
+          "timing": "initial-formation-period",
+          "sourceUrl": "https://www.sos.ca.gov/business-programs/business-entities/forms",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "CO",
+      "state": "Colorado",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "State formation filing fee",
+          "amount": 50,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.coloradosos.gov/pubs/info_center/fees/business.html",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "CO",
+      "state": "Colorado",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "State formation filing fee",
+          "amount": 50,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.coloradosos.gov/pubs/info_center/fees/business.html",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "CO",
+      "state": "Colorado",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "State formation filing fee",
+          "amount": 50,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.coloradosos.gov/pubs/info_center/fees/business.html",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "CT",
+      "state": "Connecticut",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Certificate of Organization including appointment of statutory agent",
+          "amount": 120,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://business.ct.gov/knowledge-base/articles/domestic-limited-liability-companies-forms-and-fees",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "CT",
+      "state": "Connecticut",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic stock corporation Certificate of Incorporation",
+          "amount": 250,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://business.ct.gov/knowledge-base/articles/submit-paper-filings",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "organization-first-report",
+          "label": "Mandatory Organization and First Report due within 90 days",
+          "amount": 150,
+          "required": true,
+          "timing": "initial-formation-period",
+          "sourceUrl": "https://business.ct.gov/knowledge-base/articles/submit-paper-filings",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "CT",
+      "state": "Connecticut",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic nonstock Certificate of Incorporation",
+          "amount": 50,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://business.ct.gov/knowledge-base/articles/submit-paper-filings",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "organization-first-report",
+          "label": "Mandatory Organization and First Report due within 90 days",
+          "amount": 50,
+          "required": true,
+          "timing": "initial-formation-period",
+          "sourceUrl": "https://business.ct.gov/knowledge-base/articles/submit-paper-filings",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "DE",
+      "state": "Delaware",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic LLC formation filing fee (includes municipality fee)",
+          "amount": 110,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://corpfiles.delaware.gov/Fee_Schedule/AugustFee2026.pdf",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "DE",
+      "state": "Delaware",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Stock-dependent domestic corporation incorporation filing fee (official stock-type calculator required)",
+          "required": true,
+          "timing": "formation",
+          "resolution": "manual_quote",
+          "explanation": "The August 1, 2026 fee schedule lists $109 for a one-page incorporation but marks the amount as varying based on stock; add $9 per additional page. Delaware provides separate new-company filing-fee calculators for stock with par value and stock with no par value on its Corporate Fee Schedule page. Use the calculator matching the articles' stock terms and verify the full filing amount and document page count. These filing-fee calculators are distinct from the annual franchise-tax calculator; recurring annual franchise tax is outside this one-time formation quote.",
+          "sourceUrl": "https://corp.delaware.gov/fee/",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": [
+        "The August 1, 2026 schedule marks the $109 one-page incorporation amount as varying based on stock; it is not safe to model as a guaranteed flat fee. The Division's official page links separate Excel calculators for par-value and no-par-value stock, and the fee schedule adds $9 per additional page. Obtain the result from the correct new-company filing calculator and verify page count before quoting. Do not confuse these calculators with the separate annual franchise-tax calculator; recurring annual franchise tax is excluded."
+      ],
+      "requiredInputs": [
+        {
+          "id": "stock-par-value-type",
+          "type": "enum",
+          "options": [
+            "par-value",
+            "no-par-value"
+          ],
+          "required": true,
+          "reason": "Selects the official Delaware new-company filing-fee calculator."
+        },
+        {
+          "id": "authorized-stock-details",
+          "type": "object",
+          "required": true,
+          "reason": "Enter the authorized share count and par value (if applicable) exactly as stated in the certificate."
+        },
+        {
+          "id": "certificate-page-count",
+          "type": "integer",
+          "minimum": 1,
+          "required": true,
+          "reason": "Additional pages are charged at $9 per page above the first."
+        },
+        {
+          "id": "official-calculator-result",
+          "type": "currency",
+          "required": true,
+          "reason": "Record the output of the matching official calculator; do not substitute the annual franchise-tax calculator."
+        }
+      ]
+    },
+    {
+      "stateCode": "DE",
+      "state": "Delaware",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic exempt nonprofit corporation certificate of incorporation filing fee (one-page certificate)",
+          "amount": 109,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://corpfiles.delaware.gov/Corp_Forms/Incorporation%20-%20Exempt.pdf",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "FL",
+      "state": "Florida",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of Organization filing fee",
+          "amount": 100,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://dos.fl.gov/sunbiz/forms/fees/",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "registered-agent-designation",
+          "label": "Mandatory registered-agent designation",
+          "amount": 25,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://dos.fl.gov/sunbiz/forms/fees/",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "FL",
+      "state": "Florida",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of Incorporation filing fee",
+          "amount": 35,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://dos.fl.gov/sunbiz/forms/fees/",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "registered-agent-designation",
+          "label": "Mandatory registered-agent designation",
+          "amount": 35,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://dos.fl.gov/sunbiz/forms/fees/",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "FL",
+      "state": "Florida",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of Incorporation filing fee",
+          "amount": 35,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://dos.fl.gov/sunbiz/forms/fees/",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "registered-agent-designation",
+          "label": "Mandatory registered-agent designation",
+          "amount": 35,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://dos.fl.gov/sunbiz/forms/fees/",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "GA",
+      "state": "Georgia",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Formation filing fee plus mandatory service charge",
+          "amount": 110,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.ga.gov/index.php/node/1925",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "GA",
+      "state": "Georgia",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Formation filing fee plus mandatory service charge",
+          "amount": 110,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.ga.gov/index.php/node/1925",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "initial-annual-registration",
+          "label": "Initial annual registration (due within 90 days; October 2–December 31 formations file January 1–April 1 of the following year)",
+          "amount": 60,
+          "required": true,
+          "timing": "initial-formation-period",
+          "sourceUrl": "https://sos.ga.gov/how-to-guide/how-guide-register-domestic-entity",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "publication-notice",
+          "label": "Mandatory notice of intent to incorporate published in the county legal organ or qualifying newspaper (two consecutive weekly insertions; $40 publisher fee due by next business day after filing)",
+          "amount": 40,
+          "required": true,
+          "timing": "initial-formation-period",
+          "sourceUrl": "https://sos.ga.gov/sites/default/files/forms/Filing%20Procedure%20-%20Corporation_1.pdf",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "GA",
+      "state": "Georgia",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Formation filing fee plus mandatory service charge",
+          "amount": 110,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.ga.gov/index.php/node/1925",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "initial-annual-registration",
+          "label": "Initial annual registration (due within 90 days; October 2–December 31 formations file January 1–April 1 of the following year; current online guide total includes service charge)",
+          "amount": 50,
+          "required": true,
+          "timing": "initial-formation-period",
+          "sourceUrl": "https://sos.ga.gov/how-to-guide/how-guide-register-domestic-entity",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "publication-notice",
+          "label": "Mandatory notice of intent to incorporate published in the county legal organ or qualifying newspaper (two consecutive weekly insertions; $40 publisher fee due by next business day after filing)",
+          "amount": 40,
+          "required": true,
+          "timing": "initial-formation-period",
+          "sourceUrl": "https://sos.ga.gov/sites/default/files/forms/Filing%20Procedure%20-%20Corporation_1.pdf",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "HI",
+      "state": "Hawaii",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-01",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic llc Articles filing fee",
+          "amount": 50,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.cca.hawaii.gov/breg/registration/dllc/",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "state-archives",
+          "label": "Mandatory State Archives fee",
+          "amount": 1,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.cca.hawaii.gov/breg/registration/dllc/",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "HI",
+      "state": "Hawaii",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-01",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic corporation Articles filing fee",
+          "amount": 50,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.cca.hawaii.gov/breg/registration/dpc/",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "state-archives",
+          "label": "Mandatory State Archives fee",
+          "amount": 1,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.cca.hawaii.gov/breg/registration/dpc/",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "HI",
+      "state": "Hawaii",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-01",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic nonprofit Articles filing fee",
+          "amount": 25,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.cca.hawaii.gov/breg/registration/dnc/",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "state-archives",
+          "label": "Mandatory State Archives fee",
+          "amount": 1,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.cca.hawaii.gov/breg/registration/dnc/",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "ID",
+      "state": "Idaho",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "State formation filing plus required manual processing fee",
+          "amount": 120,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.idaho.gov/business-forms/",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "ID",
+      "state": "Idaho",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "State formation filing plus required manual processing fee",
+          "amount": 120,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.idaho.gov/business-forms/",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "ID",
+      "state": "Idaho",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "State formation filing plus required manual processing fee",
+          "amount": 50,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.idaho.gov/business-forms/",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "IL",
+      "state": "Illinois",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-01",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic LLC Articles of Organization filing fee",
+          "amount": 150,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.ilsos.gov/departments/business-services/organization/llc-instructions.html",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "IL",
+      "state": "Illinois",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "base-filing",
+          "label": "Domestic business corporation Articles of Incorporation filing fee",
+          "amount": 150,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.ilsos.gov/departments/business-services/incorporation/corp-instructions.html",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "initial-franchise-tax",
+          "label": "Initial franchise tax on paid-in capital represented in Illinois (calculated from company allocation inputs)",
+          "calculation": "illinois-initial-franchise-tax",
+          "rate": 0.0015,
+          "exemption": 10000,
+          "minimum": 25,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.ilga.gov/legislation/ilcs/fulltext?DocName=080500050K15.45",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true,
+          "explanation": "Calculated as paid-in capital multiplied by the Illinois allocation factor: (Illinois property + gross business transacted at/from Illinois locations) ÷ (all property + gross business everywhere). Apply 0.15%; the first $10,000 of franchise-tax liability is exempt for filings on/after January 1, 2025. If tax remains after the exemption, the initial minimum is $25; the statutory ceiling is $2,000,000 plus 0.10% of the basis. See 805 ILCS 5/15.35, 15.40 and 15.45.",
+          "maximumBase": 2000000,
+          "surchargeRate": 0.001
+        }
+      ],
+      "blockers": [
+        "The $150 Articles filing fee is confirmed. The current statute sets the first $10,000 of initial franchise tax liability as exempt for filings on or after January 1, 2025; the March 2026 BCA 2.10 form still displays the $1,000 exemption that began in 2021. The statute controls, so this is not treated as an unresolved legal conflict. A final tax amount still requires the corporation's paid-in capital, Illinois property value, total property value, gross business transacted in Illinois, and gross business everywhere; the record remains quote-gated until those inputs are supplied and the tax is calculated."
+      ],
+      "requiredInputs": [
+        {
+          "id": "paid-in-capital",
+          "type": "currency",
+          "required": true
+        },
+        {
+          "id": "illinois-property-value",
+          "type": "currency",
+          "required": true
+        },
+        {
+          "id": "total-property-value",
+          "type": "currency",
+          "required": true
+        },
+        {
+          "id": "illinois-gross-business",
+          "type": "currency",
+          "required": true
+        },
+        {
+          "id": "total-gross-business",
+          "type": "currency",
+          "required": true
+        }
+      ]
+    },
+    {
+      "stateCode": "IL",
+      "state": "Illinois",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-01",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic not-for-profit Articles of Incorporation filing fee (routine 10-business-day service)",
+          "amount": 50,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.ilsos.gov/departments/business-services/incorporation/nfp-instructions.html",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "IN",
+      "state": "Indiana",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic business entity registration fee (base; excludes optional card surcharge)",
+          "amount": 85,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.in.gov/ai/appfiles/sos-registration/faq.html",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "IN",
+      "state": "Indiana",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic business entity registration fee (base; excludes optional card surcharge)",
+          "amount": 85,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.in.gov/ai/appfiles/sos-registration/faq.html",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "IN",
+      "state": "Indiana",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic business entity registration fee (base; excludes optional card surcharge)",
+          "amount": 25,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.in.gov/ai/appfiles/sos-registration/faq.html",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "IA",
+      "state": "Iowa",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Certificate of Organization filing fee",
+          "amount": 50,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.iowa.gov/businesses/business-entity-forms-and-fees",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "IA",
+      "state": "Iowa",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of Incorporation filing fee",
+          "amount": 50,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.iowa.gov/businesses/business-entity-forms-and-fees",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "IA",
+      "state": "Iowa",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Nonprofit Articles of Incorporation filing fee",
+          "amount": 20,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.iowa.gov/businesses/business-entity-forms-and-fees",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "KS",
+      "state": "Kansas",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-01",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of Organization online filing fee",
+          "amount": 85,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.ks.gov/forms/business_services/DL.pdf",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "KS",
+      "state": "Kansas",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-01",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of Incorporation online filing fee",
+          "amount": 85,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.ks.gov/forms/business_services/AI.pdf",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "KS",
+      "state": "Kansas",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-01",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Not-for-profit Articles of Incorporation filing fee",
+          "amount": 20,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.ks.gov/forms/business_services/AI.pdf",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "KY",
+      "state": "Kentucky",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of Organization",
+          "amount": 40,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.ky.gov/bus/Business-Filings/Pages/Fees.aspx",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "KY",
+      "state": "Kentucky",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of Incorporation filing fee",
+          "amount": 40,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.ky.gov/bus/Business-Filings/Pages/Fees.aspx",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "corporate-organization-tax",
+          "label": "Corporate organization tax based on authorized shares",
+          "units": "authorized_shares",
+          "tiers": [
+            {
+              "upTo": 20000,
+              "amountPerUnit": 0.01
+            },
+            {
+              "upTo": 200000,
+              "amountPerUnit": 0.005
+            },
+            {
+              "upTo": null,
+              "amountPerUnit": 0.002
+            }
+          ],
+          "minimumAmount": 10,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.ky.gov/bus/Business-Filings/Pages/Fees.aspx",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ]
+    },
+    {
+      "stateCode": "KY",
+      "state": "Kentucky",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Nonprofit Articles of Incorporation",
+          "amount": 8,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.ky.gov/bus/Business-Filings/Pages/Fees.aspx",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "LA",
+      "state": "Louisiana",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "articles-and-initial-report",
+          "label": "Louisiana domestic LLC Articles of Organization and mandatory Initial Report filing fee",
+          "amount": 125,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.la.gov/business-services/forms-fee-schedule",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "supplemental-initial-report",
+          "label": "Louisiana LLC Supplemental Initial Report fee when first managers or members are not identified on the Initial Report",
+          "amount": 30,
+          "conditionInput": "laSupplementalInitialReportRequired",
+          "conditionValue": true,
+          "required": true,
+          "timing": "initial-formation-period",
+          "sourceUrl": "https://legis.la.gov/Legis/Law.aspx?d=103670",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "LA",
+      "state": "Louisiana",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "base-filing",
+          "label": "Louisiana domestic business corporation Articles of Incorporation filing fee",
+          "amount": 95,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.la.gov/business-services/forms-fee-schedule",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "parish-mortgage-recording",
+          "label": "Parish recorder of mortgages recording charge for certified Articles and Certificate of Incorporation",
+          "required": true,
+          "timing": "initial-formation-period",
+          "resolution": "manual_quote",
+          "explanation": "Within 30 days after filing with the Secretary of State, a multiple original or Secretary-of-State-certified copy of the Articles, together with a copy of the Certificate of Incorporation, must be filed for record with the recorder of mortgages in the parish where the corporation's registered office is located. The statewide Secretary of State fee schedule does not state a parish recording amount; contact that parish recorder for the applicable recording charge before completing the total.",
+          "sourceUrl": "https://legis.la.gov/legis/Law.aspx?d=76391",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": [
+        "The $95 Secretary of State Articles of Incorporation fee is listed on the current official fee schedule. A multiple original or Secretary-of-State-certified copy of the Articles, together with a copy of the Certificate of Incorporation, must also be recorded with the recorder of mortgages in the parish where the corporation's registered office is located within 30 days after filing. The parish recording amount is not a statewide fixed fee; obtain a quote from the relevant parish recorder before presenting a complete total."
+      ],
+      "requiredInputs": [
+        {
+          "id": "registered-office-parish",
+          "type": "parish",
+          "required": true,
+          "options": [
+            "Acadia",
+            "Allen",
+            "Ascension",
+            "Assumption",
+            "Avoyelles",
+            "Beauregard",
+            "Bienville",
+            "Bossier",
+            "Caddo",
+            "Calcasieu",
+            "Caldwell",
+            "Cameron",
+            "Catahoula",
+            "Claiborne",
+            "Concordia",
+            "DeSoto",
+            "East Baton Rouge",
+            "East Carroll",
+            "East Feliciana",
+            "Evangeline",
+            "Franklin",
+            "Grant",
+            "Iberia",
+            "Iberville",
+            "Jackson",
+            "Jefferson",
+            "Jefferson Davis",
+            "Lafayette",
+            "Lafourche",
+            "LaSalle",
+            "Lincoln",
+            "Livingston",
+            "Madison",
+            "Morehouse",
+            "Natchitoches",
+            "Orleans",
+            "Ouachita",
+            "Plaquemines",
+            "Pointe Coupee",
+            "Rapides",
+            "Red River",
+            "Richland",
+            "Sabine",
+            "St. Bernard",
+            "St. Charles",
+            "St. Helena",
+            "St. James",
+            "St. John the Baptist",
+            "St. Landry",
+            "St. Martin",
+            "St. Mary",
+            "St. Tammany",
+            "Tangipahoa",
+            "Tensas",
+            "Terrebonne",
+            "Union",
+            "Vermilion",
+            "Vernon",
+            "Washington",
+            "Webster",
+            "West Baton Rouge",
+            "West Carroll",
+            "West Feliciana",
+            "Winn"
+          ],
+          "reason": "Select the parish of the entity's Louisiana physical registered office; Louisiana requires an in-state registered agent with a physical address."
+        },
+        {
+          "id": "recorded-document-page-count",
+          "type": "integer",
+          "minimum": 1,
+          "required": true
+        },
+        {
+          "id": "parish-recorder-fee-quote",
+          "type": "currency",
+          "required": true,
+          "reason": "Obtain the current recording amount from the recorder of mortgages for the registered-office parish."
+        }
+      ]
+    },
+    {
+      "stateCode": "LA",
+      "state": "Louisiana",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "base-filing",
+          "label": "Articles of Incorporation nonprofit",
+          "amount": 95,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.la.gov/business-services/forms-fee-schedule",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "parish-mortgage-recording",
+          "label": "Parish recorder of mortgages recording charge for certified Articles and Certificate of Incorporation",
+          "required": true,
+          "timing": "initial-formation-period",
+          "resolution": "manual_quote",
+          "explanation": "Within 30 days after filing with the Secretary of State, a multiple original or Secretary-of-State-certified copy of the Articles, together with a copy of the Certificate of Incorporation, must be filed for record with the recorder of mortgages in the parish where the corporation's registered office is located. The statewide Secretary of State fee schedule does not state a parish recording amount; contact that parish recorder for the applicable recording charge before completing the total.",
+          "sourceUrl": "https://legis.la.gov/legis/Law.aspx?d=76391",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": [
+        "The current Louisiana Secretary of State fee schedule lists $95 for domestic nonprofit Form 395. The currently linked Form 395 PDF and its instructions still show $75 (revision 01/24); the current fee schedule is the latest official published fee, but the stale form should be confirmed with the Commercial Division before filing.",
+        "Within 30 days after filing with the Secretary of State, a multiple original or certified copy of the Articles, together with a copy of the Certificate of Incorporation, must be recorded with the recorder of mortgages in the parish where the corporation's registered office is located. The parish recording amount is not a statewide fixed fee; obtain a quote from the relevant parish recorder before presenting a complete total."
+      ],
+      "requiredInputs": [
+        {
+          "id": "registered-office-parish",
+          "type": "parish",
+          "required": true,
+          "options": [
+            "Acadia",
+            "Allen",
+            "Ascension",
+            "Assumption",
+            "Avoyelles",
+            "Beauregard",
+            "Bienville",
+            "Bossier",
+            "Caddo",
+            "Calcasieu",
+            "Caldwell",
+            "Cameron",
+            "Catahoula",
+            "Claiborne",
+            "Concordia",
+            "DeSoto",
+            "East Baton Rouge",
+            "East Carroll",
+            "East Feliciana",
+            "Evangeline",
+            "Franklin",
+            "Grant",
+            "Iberia",
+            "Iberville",
+            "Jackson",
+            "Jefferson",
+            "Jefferson Davis",
+            "Lafayette",
+            "Lafourche",
+            "LaSalle",
+            "Lincoln",
+            "Livingston",
+            "Madison",
+            "Morehouse",
+            "Natchitoches",
+            "Orleans",
+            "Ouachita",
+            "Plaquemines",
+            "Pointe Coupee",
+            "Rapides",
+            "Red River",
+            "Richland",
+            "Sabine",
+            "St. Bernard",
+            "St. Charles",
+            "St. Helena",
+            "St. James",
+            "St. John the Baptist",
+            "St. Landry",
+            "St. Martin",
+            "St. Mary",
+            "St. Tammany",
+            "Tangipahoa",
+            "Tensas",
+            "Terrebonne",
+            "Union",
+            "Vermilion",
+            "Vernon",
+            "Washington",
+            "Webster",
+            "West Baton Rouge",
+            "West Carroll",
+            "West Feliciana",
+            "Winn"
+          ],
+          "reason": "Select the parish of the entity's Louisiana physical registered office; Louisiana requires an in-state registered agent with a physical address."
+        },
+        {
+          "id": "recorded-document-page-count",
+          "type": "integer",
+          "minimum": 1,
+          "required": true
+        },
+        {
+          "id": "parish-recorder-fee-quote",
+          "type": "currency",
+          "required": true,
+          "reason": "Obtain the current recording amount from the recorder of mortgages for the registered-office parish."
+        },
+        {
+          "id": "nonprofit-sos-fee-confirmation",
+          "type": "currency",
+          "required": true,
+          "reason": "Confirm $95 current fee schedule against stale $75 Form 395 instructions before filing."
+        }
+      ]
+    },
+    {
+      "stateCode": "ME",
+      "state": "Maine",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-01",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic LLC Certificate of Formation filing fee",
+          "amount": 175,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/mllc6.pdf",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "ME",
+      "state": "Maine",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-01",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic business corporation Articles of Incorporation filing fee",
+          "amount": 145,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://legislature.maine.gov/statutes/13-c/title13-Csec123.html",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "ME",
+      "state": "Maine",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-01",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic nonprofit corporation Articles of Incorporation filing fee",
+          "amount": 40,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.legislature.maine.gov/statutes/13-B/title13-Bsec1401.html",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "MD",
+      "state": "Maryland",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic LLC Articles of Organization standard filing fee (paper; expedited processing is optional)",
+          "amount": 100,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://dat.maryland.gov/Documents/Accessible%20Documents/Charter%20-%20Create%20or%20Start%20a%20Business/Articles%20of%20Organization%20for%20a%20Limited%20Liability%20Company_0526-A.pdf",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "MD",
+      "state": "Maryland",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "articles-filing",
+          "label": "Maryland Articles of Incorporation processing fee",
+          "amount": 100,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gca&section=1-203",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "organization-capitalization-fee",
+          "label": "Maryland organization and capitalization fee based on aggregate par value (no-par shares count as $20 per authorized share)",
+          "units": "authorized_capital",
+          "brackets": [
+            {
+              "upTo": 100000,
+              "amount": 20
+            },
+            {
+              "upTo": 1000000,
+              "amount": 20,
+              "stepUnits": 5000,
+              "stepAmount": 1
+            },
+            {
+              "upTo": 2000000,
+              "amount": 200,
+              "stepUnits": 100000,
+              "stepAmount": 10
+            },
+            {
+              "upTo": 5000000,
+              "amount": 300,
+              "stepUnits": 500000,
+              "stepAmount": 15
+            },
+            {
+              "upTo": null,
+              "amount": 390,
+              "stepUnits": 1000000,
+              "stepAmount": 20
+            }
+          ],
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://mgaleg.maryland.gov/2026RS/Statute_Web/gca/1-204.pdf",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "MD",
+      "state": "Maryland",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "articles-filing",
+          "label": "Maryland nonstock nonprofit Articles of Incorporation processing fee (standard; 501(c)(3), (4), or (6) organizations pay $150 instead)",
+          "amount": 100,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gca&section=1-203",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "organization-capitalization-fee",
+          "label": "Maryland nonstock organization and capitalization fee",
+          "amount": 20,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://mgaleg.maryland.gov/2026RS/Statute_Web/gca/1-204.pdf",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "501-nonprofit-program-fund",
+          "label": "Additional Maryland Not-For-Profit Development Center Program Fund fee for organizations operating under IRS section 501(c)(3), (4), or (6)",
+          "amount": 50,
+          "conditionInput": "md501TaxExempt",
+          "conditionValue": true,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://mgale.maryland.gov/mgawebsite/Laws/StatuteText?article=gca&section=1-203",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "MA",
+      "state": "Massachusetts",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic LLC Certificate of Organization filing fee",
+          "amount": 500,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sec.state.ma.us/divisions/corporations/filing-by-subject/limited-liability/corporations-limited-liability-company.htm",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "MA",
+      "state": "Massachusetts",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "authorized-share-filing-fee",
+          "label": "Domestic profit corporation Articles of Organization fee (base $275 includes up to 275,000 shares; each additional 100,000 shares or portion adds $100)",
+          "units": "authorized_shares",
+          "brackets": [
+            {
+              "upTo": 275000,
+              "amount": 275
+            },
+            {
+              "upTo": null,
+              "amount": 275,
+              "stepUnits": 100000,
+              "stepAmount": 100
+            }
+          ],
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sec.state.ma.us/divisions/corporations/general-information/corporations-filing-fees.htm",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "MA",
+      "state": "Massachusetts",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Nonprofit corporation Articles of Organization filing fee",
+          "amount": 35,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sec.state.ma.us/divisions/corporations/general-information/corporations-filing-fees.htm",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "MI",
+      "state": "Michigan",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of Organization filing fee",
+          "amount": 50,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.michigan.gov/lara/bureau-list/cscl/corps/filing-fees",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "MI",
+      "state": "Michigan",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "articles-filing-fee",
+          "label": "Articles of Incorporation filing fee",
+          "amount": 10,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.michigan.gov/lara/bureau-list/cscl/corps/filing-fees/domestic-profit-professional",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "authorized-share-organization-fee",
+          "label": "Profit corporation organization fee based on authorized shares",
+          "units": "authorized_shares",
+          "brackets": [
+            {
+              "upTo": 60000,
+              "amount": 50
+            },
+            {
+              "upTo": 1000000,
+              "amount": 100
+            },
+            {
+              "upTo": 5000000,
+              "amount": 300
+            },
+            {
+              "upTo": 10000000,
+              "amount": 500
+            },
+            {
+              "upTo": null,
+              "amount": 500,
+              "stepUnits": 10000000,
+              "stepAmount": 1000
+            }
+          ],
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.michigan.gov/lara/bureau-list/cscl/corps/filing-fees/domestic-profit-professional",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "MI",
+      "state": "Michigan",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Nonprofit Articles of Incorporation filing and franchise fee",
+          "amount": 20,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.michigan.gov/lara/bureau-list/cscl/corps/filing-fees",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "MN",
+      "state": "Minnesota",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "State formation filing fee (mail/non-expedited)",
+          "amount": 135,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.mn.gov/business-liens/start-a-business/business-filing-certification-fee-schedule",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "MN",
+      "state": "Minnesota",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "State formation filing fee (mail/non-expedited)",
+          "amount": 135,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.mn.gov/business-liens/start-a-business/business-filing-certification-fee-schedule",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "MN",
+      "state": "Minnesota",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "State formation filing fee (mail/non-expedited)",
+          "amount": 70,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.mn.gov/business-liens/start-a-business/business-filing-certification-fee-schedule",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "MS",
+      "state": "Mississippi",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic LLC Certificate of Formation",
+          "amount": 50,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.ms.gov/content/documents/Business/Services%20%26%20Fees%20Document.pdf",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "MS",
+      "state": "Mississippi",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Business corporation Articles of Incorporation",
+          "amount": 50,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.ms.gov/content/documents/Business/Services%20%26%20Fees%20Document.pdf",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "MS",
+      "state": "Mississippi",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Nonprofit corporation Articles of Incorporation",
+          "amount": 50,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.ms.gov/content/documents/Business/Services%20%26%20Fees%20Document.pdf",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "MO",
+      "state": "Missouri",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic LLC articles of organization (online filing)",
+          "amount": 50,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.mo.gov/CMSImages/Business/fees.pdf",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "MO",
+      "state": "Missouri",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "authorized-capital-incorporation-fee",
+          "label": "Missouri domestic corporation incorporation fee ($58 through $30,000 authorized capital, then $5 per additional $10,000 or fraction; includes certificate and technology charges)",
+          "units": "authorized_capital",
+          "brackets": [
+            {
+              "upTo": 30000,
+              "amount": 58
+            },
+            {
+              "upTo": null,
+              "amount": 58,
+              "stepUnits": 10000,
+              "stepAmount": 5
+            }
+          ],
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.mo.gov/business/startBusiness",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "MO",
+      "state": "Missouri",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Nonprofit corporation incorporation filing fee",
+          "amount": 25,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.mo.gov/CMSImages/Business/fees.pdf",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "MT",
+      "state": "Montana",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of Organization filing fee",
+          "amount": 35,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sosmt.gov/business/fees/",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "MT",
+      "state": "Montana",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Profit corporation Articles of Incorporation filing fee",
+          "amount": 35,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sosmt.gov/business/fees/",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "MT",
+      "state": "Montana",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Nonprofit Articles of Incorporation filing fee",
+          "amount": 20,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sosmt.gov/business/fees/",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "NE",
+      "state": "Nebraska",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Online Certificate of Organization filing fee",
+          "amount": 100,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.nebraska.gov/business-services/forms-and-fee-information",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "NE",
+      "state": "Nebraska",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Online Articles of Incorporation filing fee",
+          "amount": 100,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.nebraska.gov/business-services/forms-and-fee-information",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "NE",
+      "state": "Nebraska",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Online nonprofit Articles of Incorporation filing fee",
+          "amount": 25,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.nebraska.gov/business-services/forms-and-fee-information",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "NV",
+      "state": "Nevada",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of organization",
+          "amount": 75,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.leg.state.nv.us/NRS/NRS-086.html",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "initial-list",
+          "label": "Initial list of managers or managing members",
+          "amount": 150,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.leg.state.nv.us/NRS/NRS-086.html",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "state-business-license",
+          "label": "Initial state business license",
+          "amount": 200,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.leg.state.nv.us/NRS/NRS-076.html",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "NV",
+      "state": "Nevada",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of incorporation fee based on aggregate authorized share value (par-value shares at aggregate par; no-par shares at $1 each; $35,000 maximum)",
+          "units": "authorized_capital",
+          "brackets": [
+            {
+              "upTo": 75000,
+              "amount": 75
+            },
+            {
+              "upTo": 200000,
+              "amount": 175
+            },
+            {
+              "upTo": 500000,
+              "amount": 275
+            },
+            {
+              "upTo": 1000000,
+              "amount": 375
+            },
+            {
+              "upTo": null,
+              "amount": 375,
+              "stepUnits": 500000,
+              "stepAmount": 275
+            }
+          ],
+          "maximumAmount": 35000,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.leg.state.nv.us/nrs/nrs-078.html",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "initial-list",
+          "label": "Initial list of officers and directors",
+          "amount": 150,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.leg.state.nv.us/nrs/nrs-078.html",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "state-business-license",
+          "label": "Initial state business license for a Nevada corporation",
+          "amount": 500,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.leg.state.nv.us/nrs/nrs-076.html",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "NV",
+      "state": "Nevada",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of incorporation",
+          "amount": 50,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.leg.state.nv.us/NRS/NRS-082.html",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "initial-list",
+          "label": "Initial list of officers and directors",
+          "amount": 50,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.leg.state.nv.us/NRS/NRS-082.html",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "NH",
+      "state": "New Hampshire",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Online formation filing fee",
+          "amount": 100,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.nh.gov/corporations-0/forms-and-fees",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "online-handling",
+          "label": "Mandatory electronic filing handling charge",
+          "amount": 2,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.nh.gov/corporations-0/forms-and-fees",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "NH",
+      "state": "New Hampshire",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Online formation filing fee",
+          "amount": 100,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.nh.gov/corporations-0/forms-and-fees",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "online-handling",
+          "label": "Mandatory electronic filing handling charge",
+          "amount": 2,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.nh.gov/corporations-0/forms-and-fees",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "NH",
+      "state": "New Hampshire",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Online formation filing fee",
+          "amount": 25,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.nh.gov/corporations-0/forms-and-fees",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "online-handling",
+          "label": "Mandatory electronic filing handling charge",
+          "amount": 2,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.nh.gov/corporations-0/forms-and-fees",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "NJ",
+      "state": "New Jersey",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Certificate of formation",
+          "amount": 100,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://nj.gov/treasury/revenue/fees.shtml",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "NJ",
+      "state": "New Jersey",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Certificate of incorporation",
+          "amount": 100,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://nj.gov/treasury/revenue/fees.shtml",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "NJ",
+      "state": "New Jersey",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic nonprofit certificate of incorporation",
+          "amount": 50,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.nj.gov/treasury/revenue/fees.shtml",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "NM",
+      "state": "New Mexico",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of Organization",
+          "amount": 50,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://enterprise.sos.nm.gov/forms/business/",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "NM",
+      "state": "New Mexico",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "authorized-share-filing-fee",
+          "label": "Domestic profit corporation filing fee ($100 through 100,000 authorized shares; $1 per additional 1,000 shares or fraction; $1,000 maximum)",
+          "units": "authorized_shares",
+          "brackets": [
+            {
+              "upTo": 100000,
+              "amount": 100
+            },
+            {
+              "upTo": null,
+              "amount": 100,
+              "stepUnits": 1000,
+              "stepAmount": 1
+            }
+          ],
+          "maximumAmount": 1000,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.nm.gov/business-services/statutes-governing-business-in-nm/",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "NM",
+      "state": "New Mexico",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic Nonprofit Articles of Incorporation",
+          "amount": 25,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://enterprise.sos.nm.gov/forms/business/",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "NY",
+      "state": "New York",
+      "entityType": "LLC",
+      "status": "incomplete",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic LLC Articles of Organization filing fee",
+          "amount": 200,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://dos.ny.gov/node/35506",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "publication-certificate",
+          "label": "Certificate of Publication filing fee (mandatory; newspaper publication cost varies by county)",
+          "amount": 50,
+          "required": true,
+          "timing": "initial-formation-period",
+          "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "county-newspaper-publication",
+          "label": "Mandatory two-newspaper publication for six consecutive weeks (county price varies)",
+          "required": true,
+          "timing": "initial-formation-period",
+          "resolution": "manual_quote",
+          "explanation": "The county clerk designates two newspapers. Publish once weekly for six successive weeks, obtain affidavits, and file the Certificate of Publication with the Department of State within 120 days. Newspaper charges are set by publishers and must be obtained for the LLC's county.",
+          "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": [
+        "Most New York LLCs must publish the Articles or a formation notice in two county-designated newspapers once a week for six successive weeks and file the $50 Certificate of Publication with affidavits within 120 days. Newspaper charges vary by county; county-specific publication quotes are not included, so the complete quote remains gated."
+      ],
+      "requiredInputs": [
+        {
+          "id": "county-of-office",
+          "type": "county",
+          "required": true,
+          "options": [
+            "Albany",
+            "Allegany",
+            "Bronx",
+            "Broome",
+            "Cattaraugus",
+            "Cayuga",
+            "Chautauqua",
+            "Chemung",
+            "Chenango",
+            "Clinton",
+            "Columbia",
+            "Cortland",
+            "Delaware",
+            "Dutchess",
+            "Erie",
+            "Essex",
+            "Franklin",
+            "Fulton",
+            "Genesee",
+            "Greene",
+            "Hamilton",
+            "Herkimer",
+            "Jefferson",
+            "Kings",
+            "Lewis",
+            "Livingston",
+            "Madison",
+            "Monroe",
+            "Montgomery",
+            "Nassau",
+            "New York",
+            "Niagara",
+            "Oneida",
+            "Onondaga",
+            "Ontario",
+            "Orange",
+            "Orleans",
+            "Oswego",
+            "Otsego",
+            "Putnam",
+            "Queens",
+            "Rensselaer",
+            "Richmond",
+            "Rockland",
+            "St. Lawrence",
+            "Saratoga",
+            "Schenectady",
+            "Schoharie",
+            "Schuyler",
+            "Seneca",
+            "Steuben",
+            "Suffolk",
+            "Sullivan",
+            "Tioga",
+            "Tompkins",
+            "Ulster",
+            "Warren",
+            "Washington",
+            "Wayne",
+            "Westchester",
+            "Wyoming",
+            "Yates"
+          ],
+          "label": "County of LLC office stated in Articles of Organization",
+          "reason": "The Articles must designate the New York county where the LLC office is located; the county clerk designates the two newspapers for the six-week publication."
+        },
+        {
+          "id": "weekly-newspaper-quote",
+          "type": "currency",
+          "required": true,
+          "reason": "County-designated weekly newspaper; publication once per week for six successive weeks."
+        },
+        {
+          "id": "daily-newspaper-quote",
+          "type": "currency",
+          "required": true,
+          "reason": "County-designated daily newspaper; publication once per week for six successive weeks."
+        }
+      ]
+    },
+    {
+      "stateCode": "NY",
+      "state": "New York",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic business corporation Certificate of Incorporation",
+          "amount": 125,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://dos.ny.gov/certificate-incorporation-domestic-business-corporation",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "NY",
+      "state": "New York",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic not-for-profit Certificate of Incorporation",
+          "amount": 75,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://dos.ny.gov/system/files/documents/2026/04/1511-inst.pdf",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "NC",
+      "state": "North Carolina",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of Organization/Incorporation filing fee",
+          "amount": 125,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sosnc.gov/fees/",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "registered-agent-designation",
+          "label": "Designation of registered agent",
+          "amount": 5,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sosnc.gov/fees/",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "NC",
+      "state": "North Carolina",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of Organization/Incorporation filing fee",
+          "amount": 125,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sosnc.gov/fees/",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "registered-agent-designation",
+          "label": "Designation of registered agent",
+          "amount": 5,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sosnc.gov/fees/",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "NC",
+      "state": "North Carolina",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of Organization/Incorporation filing fee",
+          "amount": 60,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sosnc.gov/fees/",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "registered-agent-designation",
+          "label": "Designation of registered agent",
+          "amount": 5,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sosnc.gov/fees/",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "ND",
+      "state": "North Dakota",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "North Dakota initial registration/formation filing fee",
+          "amount": 135,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.nd.gov/business/business-services/business-structures/limited-liability-company-llc",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "ND",
+      "state": "North Dakota",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "North Dakota initial registration/formation filing fee",
+          "amount": 100,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.nd.gov/business/business-services/business-structures/corporation",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "ND",
+      "state": "North Dakota",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "North Dakota initial registration/formation filing fee",
+          "amount": 40,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.nd.gov/business/nonprofit-services/register-nonprofit/north-dakota-nonprofit",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "OH",
+      "state": "Ohio",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "State formation filing fee",
+          "amount": 99,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.ohiosos.gov/business/business-filing-forms",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "OH",
+      "state": "Ohio",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "authorized-share-filing-fee",
+          "label": "Domestic corporation Articles of Incorporation filing fee (graduated authorized-share rates; $99 minimum and $100,000 maximum)",
+          "units": "authorized_shares",
+          "tiers": [
+            {
+              "upTo": 1000,
+              "amountPerUnit": 0.1
+            },
+            {
+              "upTo": 10000,
+              "amountPerUnit": 0.05
+            },
+            {
+              "upTo": 50000,
+              "amountPerUnit": 0.02
+            },
+            {
+              "upTo": 100000,
+              "amountPerUnit": 0.01
+            },
+            {
+              "upTo": 500000,
+              "amountPerUnit": 0.005
+            },
+            {
+              "upTo": null,
+              "amountPerUnit": 0.0025
+            }
+          ],
+          "minimumAmount": 99,
+          "maximumAmount": 100000,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://codes.ohio.gov/ohio-revised-code/section-111.16",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "OH",
+      "state": "Ohio",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "State formation filing fee",
+          "amount": 99,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.ohiosos.gov/business/business-filing-forms",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "OK",
+      "state": "Oklahoma",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of organization",
+          "amount": 100,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://oklahoma.gov/content/dam/ok/en/sos/documents/businesses/forms/Fm0074.pdf",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "OK",
+      "state": "Oklahoma",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "For-profit certificate of incorporation fee (0.1% of total authorized capital; $50 minimum; no-par shares valued at $50 each)",
+          "amountPerUnit": 0.001,
+          "units": "authorized_capital",
+          "minimum": 50,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://oklahoma.gov/content/dam/ok/en/sos/documents/businesses/forms/Fm0001.pdf",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "OK",
+      "state": "Oklahoma",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Certificate of incorporation (not-for-profit)",
+          "amount": 25,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://oklahoma.gov/content/dam/ok/en/sos/documents/businesses/forms/Fm0008.pdf",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "OR",
+      "state": "Oregon",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic formation Articles filing",
+          "amount": 100,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.oregon.gov/business/Documents/business-registry-forms/br-fee-schedule.pdf",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "OR",
+      "state": "Oregon",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic formation Articles filing",
+          "amount": 100,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.oregon.gov/business/Documents/business-registry-forms/br-fee-schedule.pdf",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "OR",
+      "state": "Oregon",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic nonprofit Articles of Incorporation",
+          "amount": 50,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.oregon.gov/business/Documents/business-registry-forms/br-fee-schedule.pdf",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "PA",
+      "state": "Pennsylvania",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Certificate of organization",
+          "amount": 125,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/fees-and-payments",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "PA",
+      "state": "Pennsylvania",
+      "entityType": "Corporation",
+      "status": "incomplete",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of incorporation",
+          "amount": 125,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/fees-and-payments",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "statutory-publication",
+          "label": "Mandatory one-time notice publication in county newspapers (price varies by county)",
+          "required": true,
+          "timing": "formation",
+          "resolution": "manual_quote",
+          "explanation": "Publish the notice once in the newspapers required for the county of the initial registered office. One publication may be sufficient if only one newspaper of general circulation is published in that county. Obtain publisher quotes before finalizing the total.",
+          "sourceUrl": "https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/15/00.077.004.000..HTM",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": [
+        "Pennsylvania business corporation incorporators must publish the intent to file or the actual filing once in two newspapers in the county of the initial registered office; one should be the designated legal journal if available. If only one newspaper of general circulation is published in the county, one is sufficient. Publication prices vary and are not included, so the complete quote remains gated."
+      ],
+      "requiredInputs": [
+        {
+          "id": "registered-office-method",
+          "type": "enum",
+          "options": [
+            "physical-address",
+            "CROP"
+          ],
+          "required": true,
+          "reason": "Pennsylvania permits an actual in-state street address or rural-route box, or a contracted Commercial Registered Office Provider; a PO box alone is insufficient."
+        },
+        {
+          "id": "initial-registered-office-county",
+          "type": "county",
+          "required": true,
+          "options": [
+            "Adams",
+            "Allegheny",
+            "Armstrong",
+            "Beaver",
+            "Bedford",
+            "Berks",
+            "Blair",
+            "Bradford",
+            "Bucks",
+            "Butler",
+            "Cambria",
+            "Cameron",
+            "Carbon",
+            "Centre",
+            "Chester",
+            "Clarion",
+            "Clearfield",
+            "Clinton",
+            "Columbia",
+            "Crawford",
+            "Cumberland",
+            "Dauphin",
+            "Delaware",
+            "Elk",
+            "Erie",
+            "Fayette",
+            "Forest",
+            "Franklin",
+            "Fulton",
+            "Greene",
+            "Huntingdon",
+            "Indiana",
+            "Jefferson",
+            "Juniata",
+            "Lackawanna",
+            "Lancaster",
+            "Lawrence",
+            "Lebanon",
+            "Lehigh",
+            "Luzerne",
+            "Lycoming",
+            "McKean",
+            "Mercer",
+            "Mifflin",
+            "Monroe",
+            "Montgomery",
+            "Montour",
+            "Northampton",
+            "Northumberland",
+            "Perry",
+            "Philadelphia",
+            "Pike",
+            "Potter",
+            "Schuylkill",
+            "Snyder",
+            "Somerset",
+            "Sullivan",
+            "Susquehanna",
+            "Tioga",
+            "Union",
+            "Venango",
+            "Warren",
+            "Washington",
+            "Wayne",
+            "Westmoreland",
+            "Wyoming",
+            "York"
+          ],
+          "reason": "Select the county of the Pennsylvania registered office, or the county of venue designated with a CROP under 15 Pa.C.S. §109."
+        },
+        {
+          "id": "general-circulation-newspaper-quote",
+          "type": "currency",
+          "required": true
+        },
+        {
+          "id": "legal-journal-quote",
+          "type": "currency",
+          "required": false,
+          "reason": "When more than one general-circulation newspaper exists in the county, enter the designated legal journal quote; enter 0 if the county has no designated legal journal.",
+          "requiredWhen": "single-newspaper-county-confirmation=false"
+        },
+        {
+          "id": "single-newspaper-county-confirmation",
+          "type": "boolean",
+          "required": true,
+          "reason": "If only one newspaper of general circulation is published in the county, one publication is sufficient."
+        },
+        {
+          "id": "crop-county-of-venue",
+          "type": "county",
+          "options": [
+            "Adams",
+            "Allegheny",
+            "Armstrong",
+            "Beaver",
+            "Bedford",
+            "Berks",
+            "Blair",
+            "Bradford",
+            "Bucks",
+            "Butler",
+            "Cambria",
+            "Cameron",
+            "Carbon",
+            "Centre",
+            "Chester",
+            "Clarion",
+            "Clearfield",
+            "Clinton",
+            "Columbia",
+            "Crawford",
+            "Cumberland",
+            "Dauphin",
+            "Delaware",
+            "Elk",
+            "Erie",
+            "Fayette",
+            "Forest",
+            "Franklin",
+            "Fulton",
+            "Greene",
+            "Huntingdon",
+            "Indiana",
+            "Jefferson",
+            "Juniata",
+            "Lackawanna",
+            "Lancaster",
+            "Lawrence",
+            "Lebanon",
+            "Lehigh",
+            "Luzerne",
+            "Lycoming",
+            "McKean",
+            "Mercer",
+            "Mifflin",
+            "Monroe",
+            "Montgomery",
+            "Montour",
+            "Northampton",
+            "Northumberland",
+            "Perry",
+            "Philadelphia",
+            "Pike",
+            "Potter",
+            "Schuylkill",
+            "Snyder",
+            "Somerset",
+            "Sullivan",
+            "Susquehanna",
+            "Tioga",
+            "Union",
+            "Venango",
+            "Warren",
+            "Washington",
+            "Wayne",
+            "Westmoreland",
+            "Wyoming",
+            "York"
+          ],
+          "requiredWhen": "registered-office-method=CROP",
+          "reason": "When using a CROP, select the county that will be deemed the registered-office county for venue and official-publication purposes."
+        }
+      ]
+    },
+    {
+      "stateCode": "PA",
+      "state": "Pennsylvania",
+      "entityType": "Nonprofit",
+      "status": "incomplete",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Nonprofit articles of incorporation",
+          "amount": 125,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/fees-and-payments",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "statutory-publication",
+          "label": "Mandatory one-time notice publication in county newspapers (price varies by county)",
+          "required": true,
+          "timing": "formation",
+          "resolution": "manual_quote",
+          "explanation": "Publish the notice once in the newspapers required for the county of the initial registered office. One publication may be sufficient if only one newspaper of general circulation is published in that county. Obtain publisher quotes before finalizing the total.",
+          "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": [
+        "Pennsylvania nonprofit incorporators must publish the intent to file or the actual filing once in two newspapers in the county of the initial registered office; one should be the designated legal journal if available. If only one newspaper of general circulation is published in the county, one is sufficient. Publication prices vary and are not included, so the complete quote remains gated."
+      ],
+      "requiredInputs": [
+        {
+          "id": "registered-office-method",
+          "type": "enum",
+          "options": [
+            "physical-address",
+            "CROP"
+          ],
+          "required": true,
+          "reason": "Pennsylvania permits an actual in-state street address or rural-route box, or a contracted Commercial Registered Office Provider; a PO box alone is insufficient."
+        },
+        {
+          "id": "initial-registered-office-county",
+          "type": "county",
+          "required": true,
+          "options": [
+            "Adams",
+            "Allegheny",
+            "Armstrong",
+            "Beaver",
+            "Bedford",
+            "Berks",
+            "Blair",
+            "Bradford",
+            "Bucks",
+            "Butler",
+            "Cambria",
+            "Cameron",
+            "Carbon",
+            "Centre",
+            "Chester",
+            "Clarion",
+            "Clearfield",
+            "Clinton",
+            "Columbia",
+            "Crawford",
+            "Cumberland",
+            "Dauphin",
+            "Delaware",
+            "Elk",
+            "Erie",
+            "Fayette",
+            "Forest",
+            "Franklin",
+            "Fulton",
+            "Greene",
+            "Huntingdon",
+            "Indiana",
+            "Jefferson",
+            "Juniata",
+            "Lackawanna",
+            "Lancaster",
+            "Lawrence",
+            "Lebanon",
+            "Lehigh",
+            "Luzerne",
+            "Lycoming",
+            "McKean",
+            "Mercer",
+            "Mifflin",
+            "Monroe",
+            "Montgomery",
+            "Montour",
+            "Northampton",
+            "Northumberland",
+            "Perry",
+            "Philadelphia",
+            "Pike",
+            "Potter",
+            "Schuylkill",
+            "Snyder",
+            "Somerset",
+            "Sullivan",
+            "Susquehanna",
+            "Tioga",
+            "Union",
+            "Venango",
+            "Warren",
+            "Washington",
+            "Wayne",
+            "Westmoreland",
+            "Wyoming",
+            "York"
+          ],
+          "reason": "Select the county of the Pennsylvania registered office, or the county of venue designated with a CROP under 15 Pa.C.S. §109."
+        },
+        {
+          "id": "general-circulation-newspaper-quote",
+          "type": "currency",
+          "required": true
+        },
+        {
+          "id": "legal-journal-quote",
+          "type": "currency",
+          "required": false,
+          "reason": "When more than one general-circulation newspaper exists in the county, enter the designated legal journal quote; enter 0 if the county has no designated legal journal.",
+          "requiredWhen": "single-newspaper-county-confirmation=false"
+        },
+        {
+          "id": "single-newspaper-county-confirmation",
+          "type": "boolean",
+          "required": true,
+          "reason": "If only one newspaper of general circulation is published in the county, one publication is sufficient."
+        },
+        {
+          "id": "crop-county-of-venue",
+          "type": "county",
+          "options": [
+            "Adams",
+            "Allegheny",
+            "Armstrong",
+            "Beaver",
+            "Bedford",
+            "Berks",
+            "Blair",
+            "Bradford",
+            "Bucks",
+            "Butler",
+            "Cambria",
+            "Cameron",
+            "Carbon",
+            "Centre",
+            "Chester",
+            "Clarion",
+            "Clearfield",
+            "Clinton",
+            "Columbia",
+            "Crawford",
+            "Cumberland",
+            "Dauphin",
+            "Delaware",
+            "Elk",
+            "Erie",
+            "Fayette",
+            "Forest",
+            "Franklin",
+            "Fulton",
+            "Greene",
+            "Huntingdon",
+            "Indiana",
+            "Jefferson",
+            "Juniata",
+            "Lackawanna",
+            "Lancaster",
+            "Lawrence",
+            "Lebanon",
+            "Lehigh",
+            "Luzerne",
+            "Lycoming",
+            "McKean",
+            "Mercer",
+            "Mifflin",
+            "Monroe",
+            "Montgomery",
+            "Montour",
+            "Northampton",
+            "Northumberland",
+            "Perry",
+            "Philadelphia",
+            "Pike",
+            "Potter",
+            "Schuylkill",
+            "Snyder",
+            "Somerset",
+            "Sullivan",
+            "Susquehanna",
+            "Tioga",
+            "Union",
+            "Venango",
+            "Warren",
+            "Washington",
+            "Wayne",
+            "Westmoreland",
+            "Wyoming",
+            "York"
+          ],
+          "requiredWhen": "registered-office-method=CROP",
+          "reason": "When using a CROP, select the county that will be deemed the registered-office county for venue and official-publication purposes."
+        }
+      ]
+    },
+    {
+      "stateCode": "RI",
+      "state": "Rhode Island",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of organization",
+          "amount": 150,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.ri.gov/divisions/business-services/ri-business/start-your-rhode-island-business",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "RI",
+      "state": "Rhode Island",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "articles-filing",
+          "label": "Domestic business corporation Articles of Incorporation filing fee",
+          "amount": 70,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://webserver.rilegislature.gov/Statutes/TITLE7/7-1.2/7-16/7-1.2-1602.htm",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "corporate-license-fee",
+          "label": "Domestic corporation license fee: $160 below 75 million authorized shares; at 75 million or more, 0.2 cents per authorized share",
+          "units": "authorized_shares",
+          "brackets": [
+            {
+              "upTo": 74999999,
+              "amount": 160
+            },
+            {
+              "upTo": null,
+              "amount": 0,
+              "stepUnits": 1,
+              "stepAmount": 0.002,
+              "stepFrom": 0
+            }
+          ],
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://webserver.rilegislature.gov/Statutes/TITLE7/7-1.2/7-16/7-1.2-1602.htm",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "RI",
+      "state": "Rhode Island",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of incorporation (domestic nonprofit)",
+          "amount": 35,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.ri.gov/divisions/business-services/non-profit/start-a-non-profit-corporation",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "SC",
+      "state": "South Carolina",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of Organization",
+          "amount": 110,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://businessfilings.sc.gov/BusinessFiling/Home/DownloadForms?pdfCategoryId=1",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "SC",
+      "state": "South Carolina",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of Incorporation",
+          "amount": 110,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://businessfilings.sc.gov/BusinessFiling/Home/DownloadForms?pdfCategoryId=1",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "cl1-initial-report",
+          "label": "Mandatory CL-1 initial report fee",
+          "amount": 25,
+          "required": true,
+          "timing": "initial-formation-period",
+          "sourceUrl": "https://businessfilings.sc.gov/BusinessFiling/Home/DownloadForms?pdfCategoryId=1",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "SC",
+      "state": "South Carolina",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Nonprofit Articles of Incorporation",
+          "amount": 25,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://businessfilings.sc.gov/BusinessFiling/Entity/DownloadForm?entityType=6&filingType=Articles+of+Incorporation&formName=F0014",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "political-association-cl1",
+          "label": "Additional CL-1 filing fee for nonprofit political associations only",
+          "amount": 25,
+          "conditionInput": "politicalAssociation",
+          "conditionValue": true,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://businessfilings.sc.gov/BusinessFiling/Home/DownloadForms?pdfCategoryId=1",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "SD",
+      "state": "South Dakota",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-01",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic LLC Articles of Organization online filing fee (paper $165 includes $15 paper fee)",
+          "amount": 150,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sdsos.gov/general-information/filing-fees.aspx",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "SD",
+      "state": "South Dakota",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-01",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic business corporation Articles of Incorporation online filing fee (paper $165 includes $15 paper fee)",
+          "amount": 150,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sdsos.gov/general-information/filing-fees.aspx",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "SD",
+      "state": "South Dakota",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-01",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic nonprofit corporation Articles of Incorporation filing fee",
+          "amount": 30,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sdsos.gov/general-information/filing-fees.aspx",
+          "verifiedOn": "2026-12-01",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "TN",
+      "state": "Tennessee",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Tennessee domestic LLC Articles of Organization fee ($50 per member, $300 minimum, $3,000 maximum)",
+          "amountPerUnit": 50,
+          "units": "members",
+          "minimum": 300,
+          "maximum": 3000,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos-prod.tnsosgovfiles.com/s3fs-public/document/SS-4270%20LLC_0.pdf?VersionId=SHQcvmBKLxqwiWe3Ficu3Iv3gOHscm6X",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "county-recording-base",
+          "label": "County Register of Deeds charter recording fee for the first five pages",
+          "amount": 5,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.hardemancounty.org/government/register-of-deeds/",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "county-recording-extra-pages",
+          "label": "County Register of Deeds additional-page charge after the first five pages ($0.50 per additional page)",
+          "units": "document_pages",
+          "brackets": [
+            {
+              "upTo": 5,
+              "amount": 0
+            },
+            {
+              "upTo": null,
+              "amount": 0,
+              "stepUnits": 1,
+              "stepAmount": 0.5,
+              "stepFrom": 5
+            }
+          ],
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.hardemancounty.org/government/register-of-deeds/",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "county-data-processing",
+          "label": "County Register of Deeds data-processing fee (not charged in Morgan, Scott, or Sevier counties)",
+          "amount": 2,
+          "conditionInput": "tnCountyDataProcessingFeeApplies",
+          "conditionValue": true,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.hardemancounty.org/government/register-of-deeds/",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "TN",
+      "state": "Tennessee",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Tennessee for-profit corporation charter filing fee",
+          "amount": 100,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos-prod.tnsosgovfiles.com/s3fs-public/document/SS-4417%20Charter%20For-Profit.pdf?VersionId=RqXnvqQmtsCgeCTAv_nF3uyw6DmD2Xui",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "county-recording-base",
+          "label": "County Register of Deeds charter recording fee for the first five pages",
+          "amount": 5,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://rutherfordcountytn.gov/state-fees",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "county-recording-extra-pages",
+          "label": "County Register of Deeds additional-page charge after the first five pages ($0.50 per additional page)",
+          "units": "document_pages",
+          "brackets": [
+            {
+              "upTo": 5,
+              "amount": 0
+            },
+            {
+              "upTo": null,
+              "amount": 0,
+              "stepUnits": 1,
+              "stepAmount": 0.5,
+              "stepFrom": 5
+            }
+          ],
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://rutherfordcountytn.gov/state-fees",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "county-data-processing",
+          "label": "County Register of Deeds data-processing fee (not charged in Morgan, Scott, or Sevier counties)",
+          "amount": 2,
+          "conditionInput": "tnCountyDataProcessingFeeApplies",
+          "conditionValue": true,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://rutherfordcountytn.gov/state-fees",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "TN",
+      "state": "Tennessee",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Tennessee nonprofit corporation charter filing fee",
+          "amount": 100,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos-prod.tnsosgovfiles.com/s3fs-public/document/SS-4418%20Charter%20Non-Profit_0.pdf?VersionId=bHpKyWSRxvjGQXeUBTUL7Bx_hIPFJLCP",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "county-recording-base",
+          "label": "County Register of Deeds charter recording fee for the first five pages",
+          "amount": 5,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://rutherfordcountytn.gov/state-fees",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "county-recording-extra-pages",
+          "label": "County Register of Deeds additional-page charge after the first five pages ($0.50 per additional page)",
+          "units": "document_pages",
+          "brackets": [
+            {
+              "upTo": 5,
+              "amount": 0
+            },
+            {
+              "upTo": null,
+              "amount": 0,
+              "stepUnits": 1,
+              "stepAmount": 0.5,
+              "stepFrom": 5
+            }
+          ],
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://rutherfordcountytn.gov/state-fees",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "county-data-processing",
+          "label": "County Register of Deeds data-processing fee (not charged in Morgan, Scott, or Sevier counties)",
+          "amount": 2,
+          "conditionInput": "tnCountyDataProcessingFeeApplies",
+          "conditionValue": true,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://rutherfordcountytn.gov/state-fees",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "TX",
+      "state": "Texas",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Certificate of Formation LLC",
+          "amount": 300,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.state.tx.us/corp/instructions/205.shtml",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "TX",
+      "state": "Texas",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Certificate of Formation for-profit corporation",
+          "amount": 300,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.state.tx.us/corp/instructions/201.shtml",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "TX",
+      "state": "Texas",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Certificate of Formation nonprofit corporation",
+          "amount": 25,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.state.tx.us/corp/instructions/202.shtml",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "UT",
+      "state": "Utah",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "State formation filing fee",
+          "amount": 59,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://commerce.utah.gov/wp-content/uploads/2023/04/currentfees.pdf",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "UT",
+      "state": "Utah",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "State formation filing fee",
+          "amount": 59,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://commerce.utah.gov/wp-content/uploads/2023/04/currentfees.pdf",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "UT",
+      "state": "Utah",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "State formation filing fee",
+          "amount": 59,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://commerce.utah.gov/wp-content/uploads/2023/04/currentfees.pdf",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "VT",
+      "state": "Vermont",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Mandatory articles of organization/incorporation filing fee",
+          "amount": 155,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.vermont.gov/business-services/fees-statutes",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "VT",
+      "state": "Vermont",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Mandatory articles of organization/incorporation filing fee",
+          "amount": 155,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.vermont.gov/business-services/fees-statutes",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "VT",
+      "state": "Vermont",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Mandatory articles of organization/incorporation filing fee",
+          "amount": 155,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.vermont.gov/business-services/fees-statutes",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "VA",
+      "state": "Virginia",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Articles of Organization filing fee",
+          "amount": 100,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.scc.virginia.gov/businesses/forms-and-fees/virginia-limited-liability-companies/",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "VA",
+      "state": "Virginia",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "articles-filing-fee",
+          "label": "Stock corporation Articles of Incorporation filing fee",
+          "amount": 25,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.scc.virginia.gov/media/sccvirginiagov-home/business-home/forms-and-fees/virginia-stock-corporations/cht_fee.pdf",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "charter-entrance-fee",
+          "label": "Stock corporation charter/entrance fee ($50 per 25,000 authorized shares or fraction, capped at $2,500 above 1,000,000 shares)",
+          "units": "authorized_shares",
+          "brackets": [
+            {
+              "upTo": 1000000,
+              "amount": 0,
+              "stepUnits": 25000,
+              "stepAmount": 50
+            },
+            {
+              "upTo": null,
+              "amount": 2500
+            }
+          ],
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.scc.virginia.gov/media/sccvirginiagov-home/business-home/forms-and-fees/virginia-stock-corporations/cht_fee.pdf",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "VA",
+      "state": "Virginia",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Nonstock Articles of Incorporation including charter/entrance fee",
+          "amount": 75,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.scc.virginia.gov/businesses/forms-and-fees/virginia-nonstock-corporations/",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "WA",
+      "state": "Washington",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Washington domestic LLC certificate of formation filing fee",
+          "amount": 180,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.wa.gov/corporations-charities/business-entities/online-filing-instructions/start-domestic-wa-limited-liability-company-llc-online",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "online-processing",
+          "label": "Mandatory online processing fee",
+          "amount": 20,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.wa.gov/corporations-charities/frequently-asked-questions-faqs/online-filing-system-tools-resources",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "WA",
+      "state": "Washington",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Washington domestic profit corporation articles of incorporation filing fee",
+          "amount": 180,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.wa.gov/corporations-charities/business-entities/online-filing-instructions/start-domestic-wa-profit-corporation-online",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "online-processing",
+          "label": "Mandatory online processing fee",
+          "amount": 20,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.wa.gov/corporations-charities/frequently-asked-questions-faqs/online-filing-system-tools-resources",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "WA",
+      "state": "Washington",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic nonprofit corporation online articles filing fee (default tier; $40 reduced tier is available with voluntary certification of gross revenue below $500,000)",
+          "amount": 80,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.wa.gov/corporations-charities/business-entities/online-filing-instructions/start-domestic-wa-nonprofit-corporation-online",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "online-processing",
+          "label": "Mandatory online processing fee",
+          "amount": 20,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.sos.wa.gov/corporations-charities/frequently-asked-questions-faqs/online-filing-system-tools-resources",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "WV",
+      "state": "West Virginia",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic LLC Articles of Organization online filing fee",
+          "amount": 100,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.wv.gov/register-new-wv-business",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "online-processing",
+          "label": "Mandatory online processing fee",
+          "amount": 1,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.wv.gov/register-new-wv-business",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "business-registration-certificate",
+          "label": "West Virginia Business Registration Certificate fee when required for business activity and not exempt",
+          "amount": 30,
+          "conditionInput": "wvBusinessRegistrationFeeApplies",
+          "conditionValue": true,
+          "required": true,
+          "timing": "initial-formation-period",
+          "sourceUrl": "https://tax.wv.gov/Business/BusinessRegistration/Pages/BusinessRegistrationQuestionsAndAnswers.aspx",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "WV",
+      "state": "West Virginia",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic for-profit Articles of Incorporation online filing fee",
+          "amount": 100,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.wv.gov/register-new-wv-business",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "online-processing",
+          "label": "Mandatory online processing fee",
+          "amount": 1,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.wv.gov/register-new-wv-business",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "business-registration-certificate",
+          "label": "West Virginia Business Registration Certificate fee when required for business activity and not exempt",
+          "amount": 30,
+          "conditionInput": "wvBusinessRegistrationFeeApplies",
+          "conditionValue": true,
+          "required": true,
+          "timing": "initial-formation-period",
+          "sourceUrl": "https://tax.wv.gov/Business/BusinessRegistration/Pages/BusinessRegistrationQuestionsAndAnswers.aspx",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "WV",
+      "state": "West Virginia",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Domestic nonprofit Articles of Incorporation online filing fee",
+          "amount": 25,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.wv.gov/register-new-wv-business",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "online-processing",
+          "label": "Mandatory online processing fee",
+          "amount": 1,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.wv.gov/register-new-wv-business",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        },
+        {
+          "id": "business-registration-certificate",
+          "label": "West Virginia Business Registration Certificate fee when required for business activity and not exempt",
+          "amount": 30,
+          "conditionInput": "wvBusinessRegistrationFeeApplies",
+          "conditionValue": true,
+          "required": true,
+          "timing": "initial-formation-period",
+          "sourceUrl": "https://tax.wv.gov/Business/BusinessRegistration/Pages/BusinessRegistrationQuestionsAndAnswers.aspx",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "WI",
+      "state": "Wisconsin",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Online Articles of Organization filing fee",
+          "amount": 130,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://apps.dfi.wi.gov/apps/corpformation/directions.aspx?type=12",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "WI",
+      "state": "Wisconsin",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Business Corporation Articles of Incorporation filing fee",
+          "amount": 100,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://dfi.wi.gov/Documents/BusinessServices/BusinessEntities/Forms/CORP2.pdf",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "WI",
+      "state": "Wisconsin",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-02",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Nonstock Corporation Articles of Incorporation filing fee",
+          "amount": 35,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://dfi.wi.gov/Documents/BusinessServices/BusinessEntities/Forms/CORP102.pdf",
+          "verifiedOn": "2026-12-02",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "WY",
+      "state": "Wyoming",
+      "entityType": "LLC",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "State formation filing fee",
+          "amount": 100,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.wyo.gov/Business/Docs/BusinessFees.pdf",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "WY",
+      "state": "Wyoming",
+      "entityType": "Corporation",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "State formation filing fee",
+          "amount": 100,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.wyo.gov/Business/Docs/BusinessFees.pdf",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "WY",
+      "state": "Wyoming",
+      "entityType": "Nonprofit",
+      "status": "verified",
+      "lastReviewedOn": "2026-11-30",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "State formation filing fee",
+          "amount": 50,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://sos.wyo.gov/Business/Docs/BusinessFees.pdf",
+          "verifiedOn": "2026-11-30",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": []
+    },
+    {
+      "stateCode": "PR",
+      "state": "Puerto Rico",
+      "entityType": "LLC",
+      "status": "needs_review",
+      "lastReviewedOn": "2026-12-09",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Certificate of Organization",
+          "amount": 250,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.estado.pr.gov/formularios-para-corporaciones",
+          "verifiedOn": "2026-12-09",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": [
+        "Reconcile the current fee schedule with the older formation PDF and confirm any mandatory filing-time or initial-period charges. The $150 annual fee is recurring."
+      ]
+    },
+    {
+      "stateCode": "PR",
+      "state": "Puerto Rico",
+      "entityType": "Corporation",
+      "status": "needs_review",
+      "lastReviewedOn": "2026-12-09",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "For-profit Certificate of Incorporation",
+          "amount": 150,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.estado.pr.gov/formularios-para-corporaciones",
+          "verifiedOn": "2026-12-09",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": [
+        "Confirm that the current fee applies to the supported domestic filing route and reconcile any mandatory initial-period charges."
+      ]
+    },
+    {
+      "stateCode": "PR",
+      "state": "Puerto Rico",
+      "entityType": "Nonprofit",
+      "status": "needs_review",
+      "lastReviewedOn": "2026-12-09",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Nonprofit Certificate of Incorporation",
+          "amount": 5,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.estado.pr.gov/formularios-para-corporaciones",
+          "verifiedOn": "2026-12-09",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": [
+        "Confirm which applicants qualify for the formation form’s Article 17(c)(15) fee waiver and whether other mandatory initial charges apply."
+      ]
+    }
+  ]
+}

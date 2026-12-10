@@ -1,0 +1,39 @@
+name: Validate formation fee matrix
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - fee-matrix-accurate-model
+  pull_request:
+    branches:
+      - main
+      - fee-matrix-accurate-model
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Audit all 153 fee records
+        run: npm run audit:fees
+      - name: Test quote calculations for all verified records
+        run: npm run test:fees
+      - name: Test filing questionnaires and intake validation
+        run: npm run test:intake
+      - name: Test Wix-backed routes with isolated fixtures
+        run: npm run test:backend
+      - name: Build Next.js application
+        run: npm run build
