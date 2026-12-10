@@ -130,3 +130,12 @@ The dashboard resumes a signed-in Wix member’s application from the `customerI
 Submission writes the validated questionnaire, source document metadata, linked member/application/business IDs and the confirmation reference in one conditional update. A retry returns the existing reference. The customer dashboard can read the submission and receipt, and Wix CMS staff can manage its Review Status, Formation Status, Formation Record ID, Filing Confirmation and Internal Notes in Customer Intake Records. The filing record tracks staff work after submission. Staff obtain any required signatures and file with the jurisdiction separately.
 
 The optional `/api/admin/filings` staff API requires an active Wix member session whose member ID appears in the server-only `FORM_FLOW_FILING_ADMIN_MEMBER_IDS` comma-separated allowlist. `GET` lists submissions or reads one using `?applicationId=...`. `PATCH` accepts `applicationId`, the current `revision`, and any changes to `reviewStatus`, `formationStatus`, `filingConfirmation` and `internalNotes`. A stale revision requires reloading the record before updating it.
+
+### Customer application API
+
+- `POST /api/intake` accepts `stateCode`, `entityType` and `packageName` for the signed-in member. It returns the existing record when the selection matches and HTTP 409 when the member already has an application for another selection.
+- `GET /api/application` returns `{ application }`. It includes the linked IDs, current `revision`, saved `applicationStep`, `filingAnswers` and the receipt after submission. `application` is null until a selection is saved.
+- `GET /api/formation-requirements?state=AL&entity=LLC` returns the official document and field definitions for a verified configuration. A field with `requiredWhen` applies only when its controlling answer matches.
+- `PATCH /api/application` accepts the current `revision`, contact fields, the visible `filingAnswers` and the step to resume. Use `submit: true` and `reviewConfirmed: true` to submit. HTTP 422 returns `fieldErrors` keyed by input ID. HTTP 409 requires a reload or indicates the questionnaire is gated. Retrying a completed submission returns the original receipt.
+
+See [formation progress](FORMATION-PROGRESS.md) for jurisdiction and fee status. Run `npm run test:backend` to exercise the application and staff routes with only synthetic records.
