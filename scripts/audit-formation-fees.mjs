@@ -9,7 +9,7 @@ const expectedStateCodes = new Set([
   "HI", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD",
   "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ",
   "NM", "NY", "NC", "ND", "OH", "OK", "OR", "PA", "RI", "SC",
-  "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY",
+  "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY", "PR",
 ]);
 const errors = [];
 const seen = new Set();
@@ -33,7 +33,7 @@ function isOfficialSource(value) {
 }
 
 if (!Array.isArray(matrix.records)) errors.push("records must be an array");
-if (matrix.records?.length !== 150) errors.push(`Expected 150 records; found ${matrix.records?.length ?? 0}`);
+if (matrix.records?.length !== 153) errors.push(`Expected 153 records; found ${matrix.records?.length ?? 0}`);
 
 for (const record of matrix.records ?? []) {
   const key = `${record.stateCode}:${record.entityType}`;
@@ -85,7 +85,7 @@ for (const record of matrix.records ?? []) {
   }
 }
 
-if (states.size !== 50) errors.push(`Expected 50 states; found ${states.size}`);
+if (states.size !== 51) errors.push(`Expected 51 jurisdictions; found ${states.size}`);
 for (const code of expectedStateCodes) if (!states.has(code)) errors.push(`Missing state ${code}`);
 for (const [stateCode, state] of states) {
   for (const entity of expectedEntities) {

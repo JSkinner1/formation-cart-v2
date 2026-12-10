@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "generatedOn": "2026-12-02",
-  "scope": "50 US states; domestic LLC, for-profit corporation, and nonprofit corporation; mandatory one-time charges required to form and commence filing only.",
+  "scope": "50 US states and Puerto Rico; domestic LLC, for-profit corporation, and nonprofit corporation; mandatory one-time charges required to form and commence filing only.",
   "policy": "Recurring taxes/reports, optional services, optional expedited processing, registered-agent fees not charged by the state, and payment processing are excluded. Mandatory filing-time taxes, reservations, initial lists/licenses, publication, and required reports are included. Any variable amount remains quote-gated until exact inputs or manual quote are available.",
   "sourceIndex": {
     "name": "FoundIt State business fee dataset",
@@ -12,9 +12,9 @@
     "use": "Research index only; not fee authority. Each component must be independently reconciled to its linked official government source."
   },
   "coverage": {
-    "states": 50,
+    "states": 51,
     "entityTypes": 3,
-    "records": 150,
+    "records": 153,
     "verifiedRecords": 140,
     "verifiedStates": 49
   },
@@ -4837,6 +4837,72 @@
         }
       ],
       "blockers": []
+    },
+    {
+      "stateCode": "PR",
+      "state": "Puerto Rico",
+      "entityType": "LLC",
+      "status": "needs_review",
+      "lastReviewedOn": "2026-12-09",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Certificate of Organization",
+          "amount": 250,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.estado.pr.gov/formularios-para-corporaciones",
+          "verifiedOn": "2026-12-09",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": [
+        "Reconcile the current fee schedule with the older formation PDF and confirm any mandatory filing-time or initial-period charges. The $150 annual fee is recurring."
+      ]
+    },
+    {
+      "stateCode": "PR",
+      "state": "Puerto Rico",
+      "entityType": "Corporation",
+      "status": "needs_review",
+      "lastReviewedOn": "2026-12-09",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "For-profit Certificate of Incorporation",
+          "amount": 150,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.estado.pr.gov/formularios-para-corporaciones",
+          "verifiedOn": "2026-12-09",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": [
+        "Confirm that the current fee applies to the supported domestic filing route and reconcile any mandatory initial-period charges."
+      ]
+    },
+    {
+      "stateCode": "PR",
+      "state": "Puerto Rico",
+      "entityType": "Nonprofit",
+      "status": "needs_review",
+      "lastReviewedOn": "2026-12-09",
+      "components": [
+        {
+          "id": "formation-filing",
+          "label": "Nonprofit Certificate of Incorporation",
+          "amount": 5,
+          "required": true,
+          "timing": "formation",
+          "sourceUrl": "https://www.estado.pr.gov/formularios-para-corporaciones",
+          "verifiedOn": "2026-12-09",
+          "officialSourceConfirmed": true
+        }
+      ],
+      "blockers": [
+        "Confirm which applicants qualify for the formation form’s Article 17(c)(15) fee waiver and whether other mandatory initial charges apply."
+      ]
     }
   ]
 }

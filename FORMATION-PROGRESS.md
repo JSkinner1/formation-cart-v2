@@ -58,8 +58,8 @@ Verified paths can accept intake for staff review. Gated paths accept selection 
 | WY | Verified | Verified | Verified |
 | PR | Verified | Verified | Verified |
 
-Fee register: 140/150 verified. Outstanding records: AZ/LLC, AZ/Corporation, AZ/Nonprofit, DE/Corporation, IL/Corporation, LA/Corporation, LA/Nonprofit, NY/LLC, PA/Corporation, PA/Nonprofit.
-Fee configurations outside the current register: PR/LLC, PR/Corporation, PR/Nonprofit.
+Fee register: 140/153 verified. Outstanding records: AZ/LLC, AZ/Corporation, AZ/Nonprofit, DE/Corporation, IL/Corporation, LA/Corporation, LA/Nonprofit, NY/LLC, PA/Corporation, PA/Nonprofit, PR/LLC, PR/Corporation, PR/Nonprofit.
+
 
 Backend: member-owned draft, revision checks, source-aware submission validation, linked identifiers, unique receipt and staff filing record implemented. Local tests used mocked Wix identity and storage. An isolated Wix test row confirmed conditional updates, stale-write rejection and cleanup. Authenticated end-to-end preview testing still needs an isolated Wix member and matching preview credentials.
 
