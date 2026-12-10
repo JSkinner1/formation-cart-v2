@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { safeReturnTo } from "@/lib/auth-return";
 import { cookies } from "next/headers";
 import { seal, sessionCookieName, stateCookieName, unseal } from "@/lib/wix-session";
 
@@ -57,6 +58,6 @@ export async function POST(request: Request) {
     maxAge: 60 * 60 * 24 * 14,
   });
   cookieStore.delete(stateCookieName());
-  const returnTo = saved.returnTo || "/";
+  const returnTo = safeReturnTo(saved.returnTo, new URL(request.url).origin);
   return NextResponse.json({ ok: true, returnTo });
 }

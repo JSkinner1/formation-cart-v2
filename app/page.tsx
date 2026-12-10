@@ -45,7 +45,6 @@ export default function Home() {
   const [feeRecords, setFeeRecords] = useState<Array<{ stateCode: string; entityType: string; status: "verified" | "needs_review" | "incomplete"; lastReviewedOn: string | null; components: any[]; requiredInputs?: any[] }>>([]);
   const [pricingConfigured, setPricingConfigured] = useState(false);
   const [pricingMessage, setPricingMessage] = useState("Checking verified state-fee configuration…");
-  const [feeCoverage, setFeeCoverage] = useState<{ records: number; verifiedRecords: number; needsReviewRecords: number; incompleteRecords: number } | null>(null);
   const [loading, setLoading] = useState(false);
   const [quoteData, setQuoteData] = useState<Record<string, any> | null>(null);
   const [quoteLoading, setQuoteLoading] = useState(false);
@@ -78,12 +77,14 @@ export default function Home() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const incomingPackage = params.get("package");
+    const rawPackage = params.get("package")?.trim().toLowerCase();
+    const incomingPackage = rawPackage === "elite" || rawPackage === "creator" || rawPackage === "creator-influencer" ? "Creator & Influencer" : PACKAGE_NAMES.find(name => name.toLowerCase() === rawPackage);
     if (incomingPackage === "Elite") setPackageName("Creator & Influencer");
     else if (incomingPackage && PACKAGE_NAMES.includes(incomingPackage as PackageName)) setPackageName(incomingPackage as PackageName);
     const incomingState = normalizedState(params.get("state"));
     if (incomingState) setStateCode(incomingState);
-    const incomingEntity = params.get("entityType") ?? params.get("entity");
+    const rawEntity = (params.get("entityType") ?? params.get("entity"))?.trim().toLowerCase();
+    const incomingEntity = ENTITY_TYPES.find(type => type.toLowerCase() === rawEntity);
     if (incomingEntity && ENTITY_TYPES.includes(incomingEntity as typeof ENTITY_TYPES[number])) setEntityType(incomingEntity);
 
     fetch("/api/auth/session", { cache: "no-store" })
@@ -96,7 +97,6 @@ export default function Home() {
         const data = await response.json();
         setPricingConfigured(Boolean(data.configured));
         setFeeRecords(data.records ?? []);
-        setFeeCoverage(data.coverage ?? null);
         setPricingMessage(data.message ?? "Verified state pricing configuration needed.");
       })
       .catch(() => setPricingMessage("Verified state pricing configuration could not be loaded."));
@@ -161,13 +161,13 @@ export default function Home() {
     setLoading(true);
     setResult(null);
     try {
-      const response = await fetch("/api/cart", {
+      const response = await fetch("/api/quote", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ stateCode, entityType, packageName, inputs: currentQuoteInputs }),
       });
       const data = await response.json();
-      setResult(data);
+      setResult(response.ok && data.quote?.ready && !data.quote?.provisional ? { reviewReady: true, quote: data.quote } : { error: data.error || data.quote?.reason || "Quote unavailable." });
     } catch (error) {
       setResult({ error: error instanceof Error ? error.message : "Request failed" });
     } finally {
@@ -183,7 +183,7 @@ export default function Home() {
         <p className="intro">Choose your formation state, entity type and the level of support and resources that fits your business.</p>
       </header>
       <div className="notice" role="note">
-        <strong>Cart testing only.</strong> Account access is separate from cart testing. Cart preparation does not place an order, initiate payment or charge customers.
+        <strong>Preview only.</strong> Review your formation quote, then sign in to save your application. Payment is not enabled.
       </div>
 
       <section className="form-grid" aria-label="Formation selections">
@@ -277,8 +277,6 @@ export default function Home() {
         {selectedRecord && (selectedRecord.status !== "verified"
           ? <p className="pricing-warning">This fee record needs verification. Where estimate fields are available, enter the actual publisher, recorder or official calculator amounts above. A cart remains disabled until all mandatory charges are independently verified.</p>
           : <p className="pricing-ready">This fee record is verified. Quote details will be shown after any required inputs are collected.</p>)}
-        <p className="pricing-status">{pricingMessage}</p>
-        {feeCoverage && <p className="pricing-status">Coverage: {feeCoverage.records}/{feeCoverage.records} combinations mapped; {feeCoverage.verifiedRecords} fully verified; {feeCoverage.needsReviewRecords} need review; {feeCoverage.incompleteRecords} need variable-fee inputs or source confirmation.</p>}
       </section>
 
       <section className="summary" aria-live="polite">
@@ -295,18 +293,18 @@ export default function Home() {
 
       <button onClick={createCart} disabled={loading || !quoteReadyForSelection}>
         {loading
-          ? "Preparing test cart…"
+          ? "Preparing quote review…"
           : selectedRecord?.status !== "verified"
             ? "Cart unavailable until fees are verified"
             : !quoteReadyForSelection
-              ? "Complete required details to enable test cart"
-              : "Add selection to test cart"}
+              ? "Complete required details to review quote"
+              : "Review formation quote"}
       </button>
       {result && <section className="result" aria-live="polite">
-        <h2>{result.cartId ? "Test cart prepared" : "Cart not prepared"}</h2>
+        <h2>{result.reviewReady ? "Formation quote ready" : "Quote not prepared"}</h2>
         {typeof result.error === "string" && <p>{result.error}</p>}
         {typeof result.checkoutUrl === "string" && <p>Wix test checkout URL: <a href={result.checkoutUrl} target="_blank" rel="noreferrer">Open test checkout</a></p>}
-        <pre>{JSON.stringify(result, null, 2)}</pre>
+        {result.reviewReady === true && <p>Review the itemized quote above, then use the account section to save your selection and continue. No payment has been initiated.</p>}
       </section>}
     </main>
   );

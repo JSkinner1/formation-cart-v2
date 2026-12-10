@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { safeReturnTo } from "@/lib/auth-return";
 import { cookies } from "next/headers";
 import { pkceChallenge, randomOAuthValue, seal, stateCookieName } from "@/lib/wix-session";
 
@@ -17,7 +18,7 @@ export async function GET(request: Request) {
   const challenge = pkceChallenge(verifier);
   const state = randomOAuthValue(32);
   const requestedReturnTo = new URL(request.url).searchParams.get("returnTo") || "/";
-  const returnTo = requestedReturnTo.startsWith("/") && !requestedReturnTo.startsWith("//") && !requestedReturnTo.startsWith("/api/") && requestedReturnTo !== "/auth/callback" ? requestedReturnTo : "/";
+  const returnTo = safeReturnTo(requestedReturnTo, origin);
 
   const visitorResponse = await fetch("https://www.wixapis.com/oauth2/token", {
     method: "POST",
