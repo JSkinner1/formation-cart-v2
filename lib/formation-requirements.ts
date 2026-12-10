@@ -2,8 +2,10 @@ import feeData from "../data/formation-fees.json";
 import type { StateEntityFeeRecord } from "./fee-matrix";
 import { coastal } from "./filing-configs/coastal";
 import { east } from "./filing-configs/east";
+import { newJersey } from "./filing-configs/new-jersey";
 import { newMexico } from "./filing-configs/new-mexico";
 import { northern } from "./filing-configs/northern";
+import { pennsylvania } from "./filing-configs/pennsylvania";
 import { south } from "./filing-configs/south";
 import { west } from "./filing-configs/west";
 import type { FilingConfig, FilingField } from "./filing-schema";
@@ -33,7 +35,7 @@ const fees = new Map((feeData.records as unknown as Array<StateEntityFeeRecord &
   [`${record.stateCode}/${record.entityType}`, record],
 ));
 const configKeys = new Map<string, FilingConfig>();
-for (const config of [...coastal, ...east, ...newMexico, ...northern, ...south, ...west]) {
+for (const config of [...coastal, ...east, ...newJersey, ...newMexico, ...northern, ...pennsylvania, ...south, ...west]) {
   const key = `${config.jurisdiction}/${config.entity}`;
   if (configKeys.has(key)) throw new Error(`Duplicate filing configuration: ${key}`);
   if (!STATES.some(([code]) => code === config.jurisdiction) || !ENTITY_TYPES.includes(config.entity)) {
