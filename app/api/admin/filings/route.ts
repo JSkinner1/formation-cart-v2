@@ -1,4 +1,5 @@
 import { readJsonBody } from "@/lib/api-request";
+import { getFormationRequirements } from "@/lib/formation-requirements";
 import {
   asRecord, IntakeError, intakeError, intakeJson, intakeRevision, patchIntake, queryIntakeItems,
   readIntakeAnswers, requireIntakeMember, stableIntakeId, verifyIntakeOrigin, wixDate, type IntakeItem,
@@ -39,12 +40,16 @@ function filingSummary(item: IntakeItem) {
 function filingDetail(item: IntakeItem) {
   const { data } = item;
   const answers = readIntakeAnswers(item);
+  const requirements = getFormationRequirements(String(data.formationState), String(data.legalBusinessType));
   return {
     ...filingSummary(item),
     contact: { name: data.customerName, email: data.customerEmail, phone: data.customerPhone },
     filingAnswers: asRecord(answers.filingAnswers) ?? {},
     filingDocument: asRecord(answers.filingRecord) ?? null,
     internalNotes: data.internalNotes ?? "",
+    fieldLabels: Object.fromEntries((requirements?.fields ?? []).map(field => [field.id, field.label])),
+    pricing: asRecord(asRecord(answers.pricingSnapshot)?.quote),
+    einStatus: typeof data.einStatus === "string" ? data.einStatus : "",
   };
 }
 
@@ -71,7 +76,10 @@ export async function GET(request: Request) {
     if (!Number.isSafeInteger(offset) || offset < 0 || offset > 100_000) {
       throw new IntakeError("Invalid page offset.", 400);
     }
-    const results = await queryIntakeItems({ intakeStatus: "SUBMITTED" }, pageSize + 1, offset);
+    const reference = params.get("reference")?.trim();
+    if (reference && reference.length > 256) throw new IntakeError("Invalid application reference.",400);
+    const results = await queryIntakeItems({ intakeStatus: "SUBMITTED", ...(reference ? { submissionConfirmationId: reference } : {}) }, pageSize + 1, offset);
+    if (results.some(item => item.data.intakeStatus !== "SUBMITTED" || (reference && item.data.submissionConfirmationId !== reference))) throw new IntakeError("Unable to verify filing search results.",502);
     const filings = results.slice(0, pageSize).map(filingSummary);
     return intakeJson({ filings, nextOffset: results.length > pageSize ? offset + pageSize : null });
   } catch (error) {

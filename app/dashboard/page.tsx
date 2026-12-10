@@ -293,10 +293,6 @@ export default function Dashboard() {
   }
 
   return <main className="dashboard">
-    <nav className="dashboard-nav" aria-label="Formation navigation">
-      <a href="https://theskinnerenterpri.wixsite.com/form-flow">Form Flow</a>
-      <a href="/">Formation packages</a>
-    </nav>
     <h1>My business dashboard</h1>
     {!signedOut && <p><a href="/documents">My business documents</a></p>}
     <p className="intro">Manage your formation application and continue where you left off.</p>

@@ -20,7 +20,21 @@ export default function AdminDocuments() {
       setAuthorized(true); setFilings(previous => offset ? [...previous, ...data.filings] : data.filings); setNext(data.nextOffset);
     } catch (e) { setMessage(e instanceof Error ? e.message : "Unable to load filings."); }
   }
-  useEffect(() => { void load(); }, []);
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get("applicationId");
+    async function initialize() {
+      if (requested) {
+        try {
+          const r = await fetch("/api/admin/filings?applicationId="+encodeURIComponent(requested),{cache:"no-store"});
+          const data = await r.json();
+          if (!r.ok || data.filing?.applicationId !== requested) throw new Error(data.error || "Business not found.");
+          setAuthorized(true);setFilings([data.filing]);setSelected(requested);
+          await loadDocuments(requested);
+        } catch(e) {setMessage(e instanceof Error?e.message:"Unable to open business.");}
+      } else await load();
+    }
+    void initialize();
+  }, []);
   async function loadDocuments(applicationId: string, offset = 0) {
     setDocumentError("");
     try {
@@ -62,7 +76,7 @@ export default function AdminDocuments() {
     } catch (e) { setMessage(e instanceof Error ? e.message : "Upload failed."); }
     finally { setBusy(false); }
   }
-  return <main><h1>Business document delivery</h1><p>Upload an official PDF to a submitted business application.</p>
+  return <main className="document-admin"><p><a href="/admin/filings">Back to filing management</a></p><h1>Business document delivery</h1><p>Upload an official PDF to a submitted business application.</p>
     {message && <p role="status">{message}</p>}
     {authorized && <><label>Search loaded businesses<input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Name or application reference" /></label><form onSubmit={upload}><label>Business<select name="applicationId" required value={selected} disabled={busy} onChange={e => void chooseBusiness(e.target.value)}><option value="">Select business</option>{filings.filter(f => f.applicationId===selected || ((f.businessName||"")+" "+(f.submissionReference||"")+" "+f.applicationId).toLowerCase().includes(search.toLowerCase())).map(f => <option key={f.applicationId} value={f.applicationId}>{f.businessName || "Unnamed business"} — {f.submissionReference || f.applicationId}</option>)}</select></label>
       {next !== null && <button type="button" onClick={() => void load(next)}>Load more businesses</button>}
