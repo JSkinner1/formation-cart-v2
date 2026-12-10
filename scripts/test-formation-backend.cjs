@@ -169,6 +169,39 @@ async function result(response, expected) { const body = await response.json(); 
   assert.equal(filing.formationStatus, 'FILED');
   assert.equal(filing.internalNotes, 'private');
   await result(await adm({ ...update, filingConfirmation: 'duplicate' }), 409);
+  // Exercise the entire demo route against synthetic Wix responses; never call Wix.
+  newSession(member1);
+  Object.assign(process.env,{FORM_FLOW_FILING_ADMIN_MEMBER_IDS:member1,FORM_FLOW_DEMO_CHECKOUT_ENABLED:"true",FORM_FLOW_ISOLATED_CHECKOUT_SITE_ID:"mock-site-id",WIX_CHECKOUT_TEST_API_KEY:"fixture-commerce-key",FORM_FLOW_DEMO_CHECKOUT_HOST:"checkout.example.invalid"});
+  const cmsFetch=global.fetch;let creates=0,placedOrder=false,failCreate=false;
+  global.fetch=async (url,opt)=>{
+    if(!url.includes("/ecom/"))return cmsFetch(url,opt);
+    assert.equal(opt.headers.Authorization,"fixture-commerce-key");assert.equal(opt.headers["wix-site-id"],"mock-site-id");
+    if(url.endsWith("/ecom/v2/carts")&&opt.method==="POST"){
+      creates++;const payload=JSON.parse(opt.body);assert.equal(payload.cart.settings.demoOverride,true);assert.equal(payload.cart.customerInfo.memberId,member1);
+      assert.equal(JSON.parse(row.data.intakeAnswers).demoCheckoutAttempt.status,"PREPARING");
+      if(failCreate)throw Error("Fixture lost response");
+      return json({cart});
+    }
+    if(url.endsWith("/calculate"))return json(calculation);
+    if(url.endsWith("/get-checkout-url"))return json({checkoutUrl:"https://checkout.example.invalid/demo"});
+    if(url.endsWith("/carts/"+cartId))return json({cart:placedOrder?placed:cart});
+    if(url.endsWith("/orders/"+orderId))return json({order});
+    throw Error("Unexpected fixture commerce request");
+  };
+  const runDemo=(action)=>demoRoute.POST(make("POST","/api/admin/demo-checkout",{action,fingerprint:reviewed.fingerprint}));
+  const started=await result(await runDemo("start"),200);assert.equal(started.cartId,cartId);assert.equal(creates,1);
+  assert.equal((await result(await runDemo("start"),200)).checkoutUrl,started.checkoutUrl);assert.equal(creates,1);
+  assert.equal((await result(await runDemo("reconcile"),200)).demoPaymentStatus,"NOT_PLACED");
+  placedOrder=true;assert.equal((await result(await runDemo("reconcile"),200)).realPaymentVerified,false);
+  assert.equal((await result(await checkout.GET(),200)).paymentStatus,"NOT_COLLECTED");
+  await result(await runDemo("start"),409);assert.equal(creates,1);
+  // Simulate a separate fixture scenario with an ambiguous creation response.
+  const clean=JSON.parse(row.data.intakeAnswers);delete clean.demoCheckoutAttempt;row.data.intakeAnswers=JSON.stringify(clean);failCreate=true;
+  const failed=await runDemo("start");assert.ok(failed.status>=500);
+  assert.equal(JSON.parse(row.data.intakeAnswers).demoCheckoutAttempt.status,"PREPARING");
+  await result(await runDemo("start"),409);assert.equal(creates,2);
+  console.log("Demo route lifecycle passed: reservation, reuse, order status, ambiguous failure and duplicate prevention.");
+  global.fetch=cmsFetch;
   delete process.env.WIX_CMS_LOCKED;
   await result(await app.GET(), 503);
   console.log('Mocked backend passed: origin and sign-in checks, concurrent creation, legacy preservation, draft revision, validation and gate, idempotent submission, linked IDs, staff access, filing updates, locked CMS gate.');
