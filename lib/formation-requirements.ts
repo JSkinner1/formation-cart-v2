@@ -1,55 +1,103 @@
-import { STATES, ENTITY_TYPES } from "./pricing";
 import feeData from "../data/formation-fees.json";
-import type { FeeMatrix } from "./fee-matrix";
-const fees = feeData as unknown as FeeMatrix;
-export type FilingField = {
- id: string;
- label: string;
- type: "text" | "address" | "number" | "choice" | "boolean" | "people" | "authorization";
- required: boolean;
- options?: string[];
- requiredWhen?: { field: string; equals: string };
- sourceUrl: string;
- sourceSection: string;
-};
+import type { StateEntityFeeRecord } from "./fee-matrix";
+import { coastal } from "./filing-configs/coastal";
+import { east } from "./filing-configs/east";
+import { northern } from "./filing-configs/northern";
+import { south } from "./filing-configs/south";
+import { west } from "./filing-configs/west";
+import type { FilingConfig, FilingField } from "./filing-schema";
+import { validateFields } from "./filing-validation";
+import { ENTITY_TYPES, STATES } from "./pricing";
+
+export type { FilingField } from "./filing-schema";
+
 export type FormationRequirements = {
- jurisdiction: string;
- entity: string;
- status: "unverified" | "verified";
- officialSources: string[];
- reviewedAt: string | null;
- filingDocument: string | null;
- fields: FilingField[];
- additionalRequirements: string[];
- feeResearch?: { status: string; sources: string[]; inputs: NonNullable<FeeMatrix[string]["LLC"]>["requiredInputs"]; manualReview: string[] };
+  jurisdiction: string;
+  entity: string;
+  status: "unverified" | "verified";
+  officialSources: string[];
+  reviewedAt: string | null;
+  filingDocument: string | null;
+  fields: FilingField[];
+  additionalRequirements: string[];
+  feeResearch?: {
+    status: string;
+    sources: string[];
+    inputs: StateEntityFeeRecord["requiredInputs"];
+    manualReview: string[];
+  };
 };
+
+const fees = new Map((feeData.records as unknown as Array<StateEntityFeeRecord & { blockers?: string[] }>).map(record =>
+  [`${record.stateCode}/${record.entityType}`, record],
+));
+const configKeys = new Map<string, FilingConfig>();
+for (const config of [...coastal, ...east, ...northern, ...south, ...west]) {
+  const key = `${config.jurisdiction}/${config.entity}`;
+  if (configKeys.has(key)) throw new Error(`Duplicate filing configuration: ${key}`);
+  if (!STATES.some(([code]) => code === config.jurisdiction) || !ENTITY_TYPES.includes(config.entity)) {
+    throw new Error(`Unsupported filing configuration: ${key}`);
+  }
+  configKeys.set(key, config);
+}
+
 export const formationRequirements: FormationRequirements[] = STATES.flatMap(([jurisdiction]) =>
- ENTITY_TYPES.map(entity => {
- const fee=fees[jurisdiction]?.[entity];
- return {jurisdiction,entity,status:"unverified" as const,officialSources:[],reviewedAt:null,filingDocument:null,fields:[],additionalRequirements:[],feeResearch:fee?{status:fee.status,sources:[...new Set(fee.components.map(c=>c.sourceUrl))],inputs:fee.requiredInputs??[],manualReview:fee.components.flatMap(c=>"resolution" in c?[c.explanation]:[])}:undefined};
- })
+  ENTITY_TYPES.map(entity => {
+    const fee = fees.get(`${jurisdiction}/${entity}`);
+    const config = configKeys.get(`${jurisdiction}/${entity}`);
+    return {
+      jurisdiction,
+      entity,
+      status: config?.status ?? "unverified",
+      officialSources: config?.officialSources ?? [],
+      reviewedAt: config?.reviewedAt ?? null,
+      filingDocument: config?.filingDocument ?? null,
+      fields: config?.fields ?? [],
+      additionalRequirements: config?.additionalRequirements ?? [],
+      feeResearch: fee && {
+        status: fee.status,
+        sources: [...new Set(fee.components.map(component => component.sourceUrl))],
+        inputs: fee.requiredInputs ?? [],
+        manualReview: [...new Set([
+          ...(fee.blockers ?? []),
+          ...fee.components.flatMap(component => "resolution" in component ? [component.explanation] : []),
+        ])],
+      },
+    };
+  }),
 );
-const californiaLLC=formationRequirements.find(r=>r.jurisdiction==="CA"&&r.entity==="LLC");
-if(californiaLLC) Object.assign(californiaLLC,{"filingDocument":"Articles of Organization LLC-1 (rev 11/2023)","officialSources":["https://bpd.cdn.sos.ca.gov/llc/forms/llc-1.pdf","https://www.sos.ca.gov/business-programs/business-entities/faqs"],"reviewedAt":"2026-12-09","fields":[{"id":"businessName","label":"Proposed LLC legal name","type":"text","required":true,"sourceUrl":"https://bpd.cdn.sos.ca.gov/llc/forms/llc-1.pdf","sourceSection":"LLC-1 item 1"},{"id":"principalAddress","label":"Principal office street address (no PO box)","type":"address","required":true,"sourceUrl":"https://bpd.cdn.sos.ca.gov/llc/forms/llc-1.pdf","sourceSection":"LLC-1 item 2a"},{"id":"mailingAddress","label":"Mailing address if different","type":"address","required":false,"sourceUrl":"https://bpd.cdn.sos.ca.gov/llc/forms/llc-1.pdf","sourceSection":"LLC-1 item 2b"},{"id":"agentType","label":"Agent type","type":"choice","required":true,"sourceUrl":"https://bpd.cdn.sos.ca.gov/llc/forms/llc-1.pdf","sourceSection":"LLC-1 item 3","options":["Individual","Registered corporation"]},{"id":"agentName","label":"Individual agent full legal name","type":"text","required":true,"sourceUrl":"https://bpd.cdn.sos.ca.gov/llc/forms/llc-1.pdf","sourceSection":"LLC-1 item 3a","requiredWhen":{"field":"agentType","equals":"Individual"}},{"id":"agentAddress","label":"California agent street address (no PO box)","type":"address","required":true,"sourceUrl":"https://bpd.cdn.sos.ca.gov/llc/forms/llc-1.pdf","sourceSection":"LLC-1 item 3b","requiredWhen":{"field":"agentType","equals":"Individual"}},{"id":"corporateAgent","label":"Registered corporate agent legal name","type":"text","required":true,"sourceUrl":"https://bpd.cdn.sos.ca.gov/llc/forms/llc-1.pdf","sourceSection":"LLC-1 item 3c","requiredWhen":{"field":"agentType","equals":"Registered corporation"}},{"id":"management","label":"Management structure","type":"choice","required":true,"sourceUrl":"https://bpd.cdn.sos.ca.gov/llc/forms/llc-1.pdf","sourceSection":"LLC-1 item 4","options":["One manager","More than one manager","All LLC members"]},{"id":"organizerName","label":"Organizer printed legal name","type":"text","required":true,"sourceUrl":"https://bpd.cdn.sos.ca.gov/llc/forms/llc-1.pdf","sourceSection":"LLC-1 item 6"}],"additionalRequirements":["Use the statutory purpose statement without alteration.","Obtain actual authorized organizer signature and certification before filing; intake is not a signed filing.","Confirm current online filing prompts and any additional provisions before enabling submission."]});
-// Candidate research inputs are not verified filing requirements.
-for(const candidate of [{"jurisdiction":"FL","entity":"Corporation","filingDocument":"Florida Corporation Articles of Incorporation","officialSources":["https://dos.fl.gov/sunbiz/start-business/efile/fl-profit-corporation/instructions/"],"reviewedAt":"2026-12-09","fields":[{"id":"businessName","label":"Legal corporate name","type":"text","required":true,"sourceSection":"Corporation Name","sourceUrl":"https://dos.fl.gov/sunbiz/start-business/efile/fl-profit-corporation/instructions/"},{"id":"principalAddress","label":"Principal office street address","type":"address","required":true,"sourceSection":"Principal Place of Business Address","sourceUrl":"https://dos.fl.gov/sunbiz/start-business/efile/fl-profit-corporation/instructions/"},{"id":"mailingAddress","label":"Mailing address if different","type":"address","required":false,"sourceSection":"Mailing Address","sourceUrl":"https://dos.fl.gov/sunbiz/start-business/efile/fl-profit-corporation/instructions/"},{"id":"agentName","label":"Registered agent legal name","type":"text","required":true,"sourceSection":"Registered Agent Name and Address","sourceUrl":"https://dos.fl.gov/sunbiz/start-business/efile/fl-profit-corporation/instructions/"},{"id":"agentAddress","label":"Florida registered agent street address","type":"address","required":true,"sourceSection":"Registered Agent Name and Address","sourceUrl":"https://dos.fl.gov/sunbiz/start-business/efile/fl-profit-corporation/instructions/"},{"id":"agentSigner","label":"Agent or authorized representative name","type":"text","required":true,"sourceSection":"Registered Agent’s Signature","sourceUrl":"https://dos.fl.gov/sunbiz/start-business/efile/fl-profit-corporation/instructions/"},{"id":"purpose","label":"Corporate purpose","type":"text","required":false,"sourceSection":"Corporate Purpose","sourceUrl":"https://dos.fl.gov/sunbiz/start-business/efile/fl-profit-corporation/instructions/"},{"id":"officers","label":"Optional officer/director names and street addresses","type":"people","required":false,"sourceSection":"Officer/Director","sourceUrl":"https://dos.fl.gov/sunbiz/start-business/efile/fl-profit-corporation/instructions/"},{"id":"effectiveDate","label":"Requested alternate effective date","type":"text","required":false,"sourceSection":"Effective Date","sourceUrl":"https://dos.fl.gov/sunbiz/start-business/efile/fl-profit-corporation/instructions/"},{"id":"incorporator","label":"Incorporator legal name","type":"text","required":true,"sourceSection":"Incorporator’s Signature","sourceUrl":"https://dos.fl.gov/sunbiz/start-business/efile/fl-profit-corporation/instructions/"},{"id":"correspondenceName","label":"Correspondence contact name","type":"text","required":true,"sourceSection":"Correspondence Name and Email","sourceUrl":"https://dos.fl.gov/sunbiz/start-business/efile/fl-profit-corporation/instructions/"},{"id":"correspondenceEmail","label":"Correspondence email","type":"text","required":true,"sourceSection":"Correspondence Name and Email","sourceUrl":"https://dos.fl.gov/sunbiz/start-business/efile/fl-profit-corporation/instructions/"},{"id":"authorizedShares","label":"Number of authorized shares (minimum 1)","type":"number","required":true,"sourceSection":"Stock Shares","sourceUrl":"https://dos.fl.gov/sunbiz/start-business/efile/fl-profit-corporation/instructions/"}],"additionalRequirements":["Obtain actual agent acceptance and incorporator authorization; do not sign on behalf of another person without permission.","Confirm online form fields and effective date limits before enabling submission.","Professional associations require separate review."]},{"jurisdiction":"FL","entity":"Nonprofit","filingDocument":"Florida Nonprofit Articles of Incorporation","officialSources":["https://dos.fl.gov/sunbiz/start-business/efile/fl-nonprofit-corporation/instructions/"],"reviewedAt":"2026-12-09","fields":[{"id":"businessName","label":"Legal corporate name","type":"text","required":true,"sourceSection":"Corporation Name","sourceUrl":"https://dos.fl.gov/sunbiz/start-business/efile/fl-nonprofit-corporation/instructions/"},{"id":"principalAddress","label":"Principal office street address","type":"address","required":true,"sourceSection":"Principal Place of Business Address","sourceUrl":"https://dos.fl.gov/sunbiz/start-business/efile/fl-nonprofit-corporation/instructions/"},{"id":"mailingAddress","label":"Mailing address if different","type":"address","required":false,"sourceSection":"Mailing Address","sourceUrl":"https://dos.fl.gov/sunbiz/start-business/efile/fl-nonprofit-corporation/instructions/"},{"id":"agentName","label":"Registered agent legal name","type":"text","required":true,"sourceSection":"Registered Agent Name and Address","sourceUrl":"https://dos.fl.gov/sunbiz/start-business/efile/fl-nonprofit-corporation/instructions/"},{"id":"agentAddress","label":"Florida registered agent street address","type":"address","required":true,"sourceSection":"Registered Agent Name and Address","sourceUrl":"https://dos.fl.gov/sunbiz/start-business/efile/fl-nonprofit-corporation/instructions/"},{"id":"agentSigner","label":"Agent or authorized representative name","type":"text","required":true,"sourceSection":"Registered Agent’s Signature","sourceUrl":"https://dos.fl.gov/sunbiz/start-business/efile/fl-nonprofit-corporation/instructions/"},{"id":"purpose","label":"Corporate purpose","type":"text","required":true,"sourceSection":"Corporate Purpose","sourceUrl":"https://dos.fl.gov/sunbiz/start-business/efile/fl-nonprofit-corporation/instructions/"},{"id":"officers","label":"Optional officer/director names and street addresses","type":"people","required":false,"sourceSection":"Officer/Director","sourceUrl":"https://dos.fl.gov/sunbiz/start-business/efile/fl-nonprofit-corporation/instructions/"},{"id":"effectiveDate","label":"Requested alternate effective date","type":"text","required":false,"sourceSection":"Effective Date","sourceUrl":"https://dos.fl.gov/sunbiz/start-business/efile/fl-nonprofit-corporation/instructions/"},{"id":"incorporator","label":"Incorporator legal name","type":"text","required":true,"sourceSection":"Incorporator’s Signature","sourceUrl":"https://dos.fl.gov/sunbiz/start-business/efile/fl-nonprofit-corporation/instructions/"},{"id":"correspondenceName","label":"Correspondence contact name","type":"text","required":true,"sourceSection":"Correspondence Name and Email","sourceUrl":"https://dos.fl.gov/sunbiz/start-business/efile/fl-nonprofit-corporation/instructions/"},{"id":"correspondenceEmail","label":"Correspondence email","type":"text","required":true,"sourceSection":"Correspondence Name and Email","sourceUrl":"https://dos.fl.gov/sunbiz/start-business/efile/fl-nonprofit-corporation/instructions/"}],"additionalRequirements":["Obtain actual agent acceptance and incorporator authorization; do not sign on behalf of another person without permission.","Confirm online form fields and effective date limits before enabling submission.","Review applicable tax exemption language and solicitation registration separately."]}]) {
- const record=formationRequirements.find(r=>r.jurisdiction===candidate.jurisdiction&&r.entity===candidate.entity);
- if(record) Object.assign(record,candidate);
+
+export function getResearchQueue() {
+  return formationRequirements.map(record => ({
+    jurisdiction: record.jurisdiction,
+    entity: record.entity,
+    status: record.status,
+    mappedFields: record.fields.length,
+    sourceCandidates: [...new Set([...record.officialSources, ...(record.feeResearch?.sources ?? [])])],
+    feeInputs: record.feeResearch?.inputs ?? [],
+    manualReview: record.feeResearch?.manualReview ?? [],
+    missing: record.status === "verified" ? [] : [
+      ...(record.filingDocument ? [] : ["Official current formation form and instructions"]),
+      "Confirm all applicable fields, conditions, signature requirements and filing channel",
+    ],
+  }));
 }
-export function getResearchQueue(){
- return formationRequirements.map(r=>({
- jurisdiction:r.jurisdiction,entity:r.entity,
- status:r.status, mappedFields:r.fields.length,
- sourceCandidates:[...new Set([...r.officialSources,...(r.feeResearch?.sources??[])])],
- feeInputs:r.feeResearch?.inputs??[],
- manualReview:r.feeResearch?.manualReview??[],
- missing:["Official current formation form and instructions","Online filing requirements","Conditional field and signature validation"].filter(()=>r.status!=="verified")
- }));
+
+export function getFormationRequirements(jurisdiction: string, entity: string) {
+  return formationRequirements.find(record => record.jurisdiction === jurisdiction && record.entity === entity);
 }
-export function getFormationRequirements(jurisdiction:string,entity:string){
- return formationRequirements.find(r=>r.jurisdiction===jurisdiction&&r.entity===entity);
+
+export function isFilingQuestionnaireReady(jurisdiction: string, entity: string): boolean {
+  const record = getFormationRequirements(jurisdiction, entity);
+  return Boolean(record?.status === "verified" && record.reviewedAt && record.filingDocument &&
+    record.officialSources.length && record.fields.length &&
+    record.fields.every(field => field.sourceUrl && field.sourceSection && record.officialSources.includes(field.sourceUrl)));
 }
-export function isFilingQuestionnaireReady(jurisdiction:string,entity:string):boolean {
- const r=getFormationRequirements(jurisdiction,entity);
- return Boolean(r && r.status==="verified" && r.reviewedAt && r.filingDocument && r.officialSources.length && r.fields.length && r.fields.every(f=>f.sourceUrl && f.sourceSection));
+
+export function validateFilingAnswers(jurisdiction: string, entity: string, input: unknown, { complete }: { complete: boolean }) {
+  const record = getFormationRequirements(jurisdiction, entity);
+  if (!record || (complete && !isFilingQuestionnaireReady(jurisdiction, entity))) {
+    return { answers: {}, errors: { questionnaire: "Intake for this jurisdiction and entity is pending filing requirements review." } };
+  }
+  return validateFields(record.fields, input, complete);
 }

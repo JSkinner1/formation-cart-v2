@@ -188,9 +188,9 @@ export default function Home() {
 
       <section className="form-grid" aria-label="Formation selections">
         <div>
-          <label htmlFor="state">Formation state</label>
+          <label htmlFor="state">Formation jurisdiction</label>
           <select id="state" value={stateCode} onChange={event => setStateCode(event.target.value)}>
-            {STATES.filter(([code]) => code !== "PR").map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+            {STATES.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
           </select>
         </div>
         <div>
@@ -273,9 +273,10 @@ export default function Home() {
           <div><dt>Package service price</dt><dd>${packageInfo.price}.00</dd></div>
 
         </dl>
-        {!selectedRecord || selectedRecord.status !== "verified"
-          ? <p className="pricing-warning">This state/entity combination is not fully verified. Enter the actual publisher, recorder, or official-calculator amounts below to prepare a provisional estimate. A cart remains disabled until all mandatory charges are independently verified.</p>
-          : <p className="pricing-ready">This state/entity fee record is verified. Quote details will be shown after any required inputs are collected.</p>}
+        {!selectedRecord && <p className="pricing-warning">A fee quote is currently unavailable for this selection. You can still save your formation selection.</p>}
+        {selectedRecord && (selectedRecord.status !== "verified"
+          ? <p className="pricing-warning">This fee record needs verification. Where estimate fields are available, enter the actual publisher, recorder or official calculator amounts above. A cart remains disabled until all mandatory charges are independently verified.</p>
+          : <p className="pricing-ready">This fee record is verified. Quote details will be shown after any required inputs are collected.</p>)}
         <p className="pricing-status">{pricingMessage}</p>
         {feeCoverage && <p className="pricing-status">Coverage: {feeCoverage.records}/{feeCoverage.records} combinations mapped; {feeCoverage.verifiedRecords} fully verified; {feeCoverage.needsReviewRecords} need review; {feeCoverage.incompleteRecords} need variable-fee inputs or source confirmation.</p>}
       </section>
@@ -286,7 +287,7 @@ export default function Home() {
           ? <p className="pricing-status">Checking your Form Flow account…</p>
           : authenticated
             ? savedIntake
-              ? <><p className="pricing-ready">Your draft selection has been saved to your account.</p><p className="pricing-status">Record reference: {savedIntake.recordId}</p><p className="pricing-status">Next: complete your business details and formation intake.</p></>
+              ? <><p className="pricing-ready">Your draft selection has been saved to your account.</p><p className="pricing-status">Record reference: {savedIntake.recordId}</p><p><a href="/dashboard">Continue to your formation application</a></p></>
               : <><p>Save your selected state, business type, and package to your signed-in account before continuing.</p><button onClick={saveSelection} disabled={savingIntake}>{savingIntake ? "Saving to your account…" : "Save selection to my account"}</button></>
             : <><p>Sign in or create your Form Flow account to save this selection and continue your formation application.</p><a href={"/api/auth/login?returnTo=" + encodeURIComponent("/?" + new URLSearchParams({state: stateCode, entityType, package: packageName}).toString())}>Sign in / Create account</a></>}
         {intakeSaveError && <p className="pricing-warning" role="alert">{intakeSaveError}</p>}

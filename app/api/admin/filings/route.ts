@@ -1,0 +1,125 @@
+import { readJsonBody } from "@/lib/api-request";
+import {
+  asRecord, IntakeError, intakeError, intakeJson, intakeRevision, patchIntake, queryIntakeItems,
+  readIntakeAnswers, requireIntakeMember, stableIntakeId, verifyIntakeOrigin, wixDate, type IntakeItem,
+} from "@/lib/formation-cms";
+
+export const runtime = "nodejs";
+
+const pageSize = 25;
+const reviewStatuses = ["PENDING_REVIEW", "NEEDS_INFORMATION", "APPROVED"];
+const filingStatuses = ["NOT_FILED", "FILED", "ACCEPTED", "REJECTED"];
+
+async function requireFilingStaff() {
+  const memberId = await requireIntakeMember();
+  const allowed = (process.env.FORM_FLOW_FILING_ADMIN_MEMBER_IDS ?? "").split(",").map(id => id.trim());
+  if (!allowed.includes(memberId)) throw new IntakeError("Filing staff access is required.", 403);
+  return memberId;
+}
+
+function filingSummary(item: IntakeItem) {
+  const { id, data } = item;
+  return {
+    id: data.formationRecordId ?? null,
+    customerId: data.memberId,
+    applicationId: id,
+    businessId: stableIntakeId("business", id),
+    revision: intakeRevision(item),
+    jurisdiction: data.formationState,
+    entity: data.legalBusinessType,
+    businessName: data.businessName,
+    submissionReference: data.submissionConfirmationId,
+    submittedAt: asRecord(data.submittedAt)?.$date ?? data.submittedAt,
+    reviewStatus: data.reviewStatus ?? "PENDING_REVIEW",
+    formationStatus: data.formationStatus ?? "NOT_FILED",
+    filingConfirmation: data.filingConfirmation ?? null,
+  };
+}
+
+function filingDetail(item: IntakeItem) {
+  const { data } = item;
+  const answers = readIntakeAnswers(item);
+  return {
+    ...filingSummary(item),
+    contact: { name: data.customerName, email: data.customerEmail, phone: data.customerPhone },
+    filingAnswers: asRecord(answers.filingAnswers) ?? {},
+    filingDocument: asRecord(answers.filingRecord) ?? null,
+    internalNotes: data.internalNotes ?? "",
+  };
+}
+
+async function getSubmittedApplication(applicationId: unknown) {
+  if (typeof applicationId !== "string" || !applicationId || applicationId.length > 256) {
+    throw new IntakeError("A valid application ID is required.", 400);
+  }
+  const [item] = await queryIntakeItems({ _id: applicationId, intakeStatus: "SUBMITTED" }, 1);
+  if (!item || item.id !== applicationId || item.data.intakeStatus !== "SUBMITTED") {
+    throw new IntakeError("The submitted application could not be found.", 404);
+  }
+  return item;
+}
+
+export async function GET(request: Request) {
+  try {
+    await requireFilingStaff();
+    const params = new URL(request.url).searchParams;
+    if (params.has("applicationId")) {
+      const item = await getSubmittedApplication(params.get("applicationId"));
+      return intakeJson({ filing: filingDetail(item) });
+    }
+    const offset = Number(params.get("offset") ?? "0");
+    if (!Number.isSafeInteger(offset) || offset < 0 || offset > 100_000) {
+      throw new IntakeError("Invalid page offset.", 400);
+    }
+    const results = await queryIntakeItems({ intakeStatus: "SUBMITTED" }, pageSize + 1, offset);
+    const filings = results.slice(0, pageSize).map(filingSummary);
+    return intakeJson({ filings, nextOffset: results.length > pageSize ? offset + pageSize : null });
+  } catch (error) {
+    return intakeError(error);
+  }
+}
+
+export async function PATCH(request: Request) {
+  try {
+    verifyIntakeOrigin(request);
+    const staffId = await requireFilingStaff();
+    const parsed = await readJsonBody(request);
+    if (!parsed.ok) throw new IntakeError("Invalid filing update.", parsed.status);
+    const body = asRecord(parsed.value);
+    if (!body) throw new IntakeError("Invalid filing update.", 400);
+    const item = await getSubmittedApplication(body.applicationId);
+    if (body.revision !== intakeRevision(item)) throw new IntakeError("The filing record changed. Reload before saving again.", 409);
+
+    const changes: Record<string, unknown> = {};
+    for (const [field, values] of [["reviewStatus", reviewStatuses], ["formationStatus", filingStatuses]] as const) {
+      const value = body[field];
+      if (value === undefined) continue;
+      if (typeof value !== "string" || !values.includes(value)) throw new IntakeError("Invalid filing or review status.", 422);
+      changes[field] = value;
+    }
+    for (const [field, limit] of [["filingConfirmation", 250], ["internalNotes", 4000]] as const) {
+      const value = body[field];
+      if (value === undefined) continue;
+      if (typeof value !== "string" || value.trim().length > limit) throw new IntakeError("Invalid filing confirmation or staff notes.", 422);
+      changes[field] = value.trim();
+    }
+    if (!Object.keys(changes).length) throw new IntakeError("No filing updates were supplied.", 400);
+
+    const status = changes.formationStatus ?? item.data.formationStatus;
+    if (["FILED", "ACCEPTED"].some(value => value === status)) {
+      const confirmation = changes.filingConfirmation ?? item.data.filingConfirmation;
+      if (typeof confirmation !== "string" || !confirmation.trim()) {
+        throw new IntakeError("Enter the jurisdiction's filing confirmation.", 422);
+      }
+    }
+    const now = wixDate(new Date().toISOString());
+    if (changes.formationStatus === "FILED" && !item.data.formationStartedAt) changes.formationStartedAt = now;
+    if (changes.formationStatus === "ACCEPTED" && !item.data.formationCompletedAt) changes.formationCompletedAt = now;
+    changes.updatedBy = staffId;
+
+    const saved = await patchIntake(item, { intakeStatus: "SUBMITTED" }, changes);
+    return intakeJson({ filing: filingDetail(saved) });
+  } catch (error) {
+    return intakeError(error);
+  }
+}

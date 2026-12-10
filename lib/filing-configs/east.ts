@@ -1,0 +1,701 @@
+import type { FilingConfig } from "../filing-schema";
+
+type Field = FilingConfig["fields"][number];
+type FieldOptions = Partial<Omit<Field, "id" | "label" | "type" | "sourceSection">>;
+
+function filing(
+  jurisdiction: string,
+  entity: FilingConfig["entity"],
+  filingDocument: string,
+  sourceUrl: string,
+  define: (field: (sourceSection: string, id: string, label: string, type?: Field["type"], options?: FieldOptions) => Field) => Field[],
+  additionalRequirements: string[],
+  officialSources: string[] = [],
+): FilingConfig {
+  return {
+    jurisdiction,
+    entity,
+    filingDocument,
+    status: "unverified",
+    officialSources: [sourceUrl, ...officialSources],
+    reviewedAt: "2026-12-09",
+    fields: define((sourceSection, id, label, type = "text", options = {}) => ({
+      id,
+      label,
+      type,
+      required: true,
+      sourceSection,
+      sourceUrl,
+      ...options,
+    })),
+    additionalRequirements,
+  };
+}
+
+const optional = { required: false };
+const positiveInteger = { min: 1, integer: true };
+const connecticutForms = "https://business.ct.gov/-/media/businessonestop/";
+const kansasForms = "https://sos.ks.gov/forms/business_services/";
+const ohioForms = "https://www.ohiosos.gov/assets/";
+const wisconsinForms = "https://dfi.wi.gov/Documents/BusinessServices/BusinessEntities/Forms/";
+
+function ctAgent(f: Parameters<Parameters<typeof filing>[4]>[0], section: string): Field[] {
+  const individual = { requiredWhen: { field: "agentType", equals: "Individual" } };
+  const business = { requiredWhen: { field: "agentType", equals: "Business" } };
+  return [
+    f(section, "agentType", "Registered agent type", "choice", { options: ["Individual", "Business"] }),
+    f(section, "agentName", "Registered agent's full legal name"),
+    f(section, "agentBusinessAddress", "Individual agent's business street address", "address", { streetOnly: true, ...individual }),
+    f(section, "agentResidence", "Individual agent's Connecticut residence street address", "address", { streetOnly: true, addressState: "CT", ...individual }),
+    f(section, "agentOffice", "Business agent's Connecticut principal office street address", "address", { streetOnly: true, addressState: "CT", ...business }),
+    f(section, "agentMail", "Registered agent's Connecticut mailing address", "address", { addressState: "CT" }),
+    f(section, "agentSigner", "Printed full name and capacity of business agent's signer", "text", business),
+  ];
+}
+
+const connecticut: FilingConfig[] = [
+  filing("CT", "LLC", "Certificate of Organization (rev. 12/2025)", connecticutForms + "bsd_forms/llc---20211221/certificate_of_organization-fillable.pdf", f => [
+    f("Item 1", "businessName", "Limited liability company legal name"),
+    f("Item 2", "principalAddress", "Principal office street address", "address", { streetOnly: true }),
+    f("Item 3", "mailingAddress", "Mailing address", "address"),
+    ...ctAgent(f, "Item 4"),
+    f("Item 5", "principals", "Managers or members with title and residence street address", "people", { min: 1, personTitle: true, personAddress: true }),
+    f("Item 5", "principalBusinessAddresses", "Business street address for each listed manager or member, or indicate none"),
+    f("Item 6", "entityEmail", "Entity email", "email"),
+    f("Item 7", "naics", "Six-digit NAICS code", "text", { pattern: "^\\d{6}$" }),
+    f("Item 8", "organizerName", "Organizer's printed full legal name"),
+  ], ["Obtain the organizer's dated signature and the registered agent's acceptance signature on the certificate. The LLC cannot act as its own organizer or registered agent. Check whether any member or manager qualifies for the separate protected-address treatment."]),
+  filing("CT", "Corporation", "Certificate of Incorporation — Stock Corporation", connecticutForms + "brs-forms/corporation-forms/cert-of-incorporation-stock-corp-2020r11afillable-430.pdf", f => [
+    f("Item 1", "businessName", "Stock corporation legal name"),
+    f("Item 2", "authorizedShares", "Total authorized shares", "number", positiveInteger),
+    f("Items 2–3", "multipleClasses", "Will the corporation authorize more than one share class?", "boolean"),
+    f("Items 2–3", "shareClasses", "Share classes and series, quantities, terms, limitations, relative rights and preferences", "text", { requiredWhen: { field: "multipleClasses", equals: true } }),
+    f("Item 4", "entityEmail", "Corporation email", "email"),
+    f("Item 5", "naics", "Six-digit NAICS code", "text", { pattern: "^\\d{6}$" }),
+    ...ctAgent(f, "Item 6"),
+    f("Item 7", "benefitCorporation", "Elect Connecticut benefit corporation status?", "boolean"),
+    f("Item 8", "otherProvisions", "Other provisions, including any elected specific public benefits", "text", optional),
+    f("Item 9", "incorporators", "Every incorporator's name and complete address", "people", { min: 1, personAddress: true }),
+  ], ["Obtain each incorporator's signature and the registered agent's acceptance signature. Include the separate Organization and First Report filing in the filing workflow."]),
+  filing("CT", "Nonprofit", "Certificate of Incorporation — Nonstock Corporation", connecticutForms + "brs-forms/corporation-forms/cert-of-incorporation-nonstock-corp-2020--final-version.pdf", f => [
+    f("Item 1", "businessName", "Nonstock corporation legal name"),
+    f("Item 2", "membership", "Membership structure", "choice", { options: ["No members", "Only nonvoting members", "One class of members", "Multiple classes of members"] }),
+    f("Item 2", "memberClasses", "Designations of each member class", "text", { requiredWhen: { field: "membership", equals: "Multiple classes of members" } }),
+    f("Item 3", "purpose", "Nature of activities or corporate purposes"),
+    f("Item 4", "otherProvisions", "Other permitted certificate provisions", "text", optional),
+    f("Item 5", "entityEmail", "Corporation email", "email"),
+    f("Item 6", "naics", "Six-digit NAICS code", "text", { pattern: "^\\d{6}$" }),
+    ...ctAgent(f, "Item 7"),
+    f("Item 8", "incorporators", "Every incorporator's name and complete address", "people", { min: 1, personAddress: true }),
+  ], ["Obtain each incorporator's signature and the registered agent's acceptance signature. Member election, appointment, qualifications and rights may be in the bylaws. Include the separate Organization and First Report filing in the filing workflow."]),
+];
+
+const kansas = [
+  filing("KS", "LLC", "Articles of Organization — Domestic Limited Liability Company (DL)", kansasForms + "DL.pdf", f => [
+    f("Item 1", "businessName", "Kansas limited liability company legal name"),
+    f("Item 2", "agentName", "Kansas resident agent's legal name"),
+    f("Item 3", "agentAddress", "Kansas registered office street address", "address", { addressState: "KS", streetOnly: true }),
+    f("Item 4", "organizers", "Authorized persons signing the articles", "people", { min: 1 }),
+  ], ["Obtain at least one authorized person's signature under penalty of perjury. Confirm any business resident agent is registered and in good standing."]),
+  ...(["Corporation", "Nonprofit"] as const).map(entity =>
+    filing("KS", entity, "Articles of Incorporation — Domestic Corporation (AI)", kansasForms + "AI.pdf", f => [
+      f("Item 2", "businessName", entity === "Corporation" ? "Kansas for-profit corporation legal name" : "Kansas not-for-profit corporation legal name"),
+      f("Item 3", "agentName", "Kansas resident agent's legal name"),
+      f("Item 4", "agentAddress", "Kansas registered office street address", "address", { addressState: "KS", streetOnly: true }),
+      f("Item 5", "purpose", "Nature of business or corporate purpose"),
+      f("Item 6a", "issuesStock", "Will this corporation have authority to issue capital stock?", "boolean"),
+      f("Item 6b", "stockTerms", "Authorized quantity, class, and par or no-par status for each share class", "text", { requiredWhen: { field: "issuesStock", equals: true } }),
+      f("Items 7 and 9", "incorporators", "Name and mailing address of every incorporator", "people", { min: 1, personAddress: true }),
+      f("Item 8", "incorporatorPowerTerminates", "Will the incorporators' authority terminate upon filing?", "boolean"),
+      f("Item 8", "directors", "Names and mailing addresses of initial directors", "people", { min: 1, personAddress: true, requiredWhen: { field: "incorporatorPowerTerminates", equals: true } }),
+    ], ["Set Item 1 to the selected corporation type and obtain the matching signature of everyone listed in Item 7. Confirm the agent is eligible and the requested stock and purpose are appropriate for the selected entity type."])
+  ),
+];
+
+function ohioAppointment(f: Parameters<Parameters<typeof filing>[4]>[0]): Field[] {
+  return [
+    f("Original Appointment of Statutory Agent", "agentName", "Statutory agent's legal name"),
+    f("Original Appointment of Statutory Agent", "agentAddress", "Ohio statutory agent street address", "address", { streetOnly: true, addressState: "OH" }),
+    f("Acceptance of Appointment", "agentSigner", "Name of statutory agent or representative accepting appointment"),
+    f("Signature and name", "filingSigners", "Organizers or incorporators who will sign", "people", { min: 1 }),
+  ];
+}
+
+const ohio = [
+  filing("OH", "LLC", "Articles of Organization for Domestic Limited Liability Company (Form 610)", ohioForms + "610.pdf", f => [
+    f("Articles", "businessName", "Ohio limited liability company legal name"),
+    f("Articles — Optional effective date and time", "effectiveDate", "Delayed effective date", "date", optional),
+    f("Articles — Optional effective date and time", "effectiveTime", "Delayed effective time", "text", optional),
+    f("Articles — Optional purpose", "purpose", "Purpose clause", "text", optional),
+    ...ohioAppointment(f),
+  ], ["A delayed effective date cannot exceed 90 days after receipt. Obtain the authorized signer's execution and the statutory agent's signature accepting appointment."]),
+  ...(["Corporation", "Nonprofit"] as const).map(entity => {
+    const stock = entity === "Corporation";
+    return filing("OH", entity, stock ? "Initial Articles of Incorporation (For Profit, Domestic), Form 532A" : "Initial Articles of Incorporation (Nonprofit, Domestic), Form 532B", ohioForms + (stock ? "532a-web.pdf" : "532b-web.pdf"), f => [
+      f("First", "businessName", stock ? "Ohio for-profit corporation legal name" : "Ohio nonprofit corporation legal name"),
+      f("Second", "officeCity", "Ohio principal office city"),
+      f("Second", "officeCounty", "Ohio principal office county"),
+      f("Optional effective date", "effectiveDate", "Delayed effective date", "date", optional),
+      ...(stock ? [
+        f("Third", "authorizedShares", "Authorized shares", "number", positiveInteger),
+        f("Third", "stockTerms", "Share classes, share counts, common or preferred status, and par value if any"),
+        f("Fourth", "statedCapital", "Initial stated capital, if specified", "number", { ...optional, min: 0 }),
+      ] : []),
+      f(stock ? "Optional purpose" : "Third", "purpose", "Corporate purpose", "text", { required: !stock }),
+      f("Special-purpose checkbox", "specialPurpose", stock ? "Is this a community development corporation?" : "Is this a community improvement corporation?", "boolean"),
+      ...ohioAppointment(f),
+    ], ["A delayed effective date cannot exceed 90 days after filing. Obtain required incorporator and statutory-agent acceptance signatures. Route specialized community, professional or benefit corporation terms to filing staff for review."]);
+  }),
+];
+
+const wisconsin = [
+  filing("WI", "LLC", "Wisconsin Articles of Organization (Form Corp502)", wisconsinForms + "CORP502.pdf", f => [
+    f("Article 1", "businessName", "Wisconsin limited liability company legal name"),
+    f("Article 3", "agentName", "Initial registered agent's legal name"),
+    f("Article 4", "agentEmail", "Initial registered agent email", "email"),
+    f("Article 5", "agentAddress", "Wisconsin registered office street address", "address", { addressState: "WI", streetOnly: true }),
+    f("Article 6", "principalAddress", "Principal office street address", "address", { streetOnly: true }),
+    f("Article 6", "principalMail", "Principal office mailing address if different", "address", optional),
+    f("Article 7", "organizers", "Organizers' names and complete addresses", "people", { min: 1, personAddress: true }),
+    f("Article 8", "otherProvisions", "Additional articles or provisions", "text", optional),
+    f("Drafter", "drafterName", "Name of individual who drafted the document"),
+    f("Delayed effective date", "effectiveDate", "Delayed effective date, if requested", "date", optional),
+  ], ["Use the statement required by Wisconsin Stats. § 183.0201(2)(a). Obtain organizer execution and confirm any delayed effective date and time with filing staff."]),
+  filing("WI", "Corporation", "Wisconsin Articles of Incorporation (Form Corp2, rev. May 2026)", wisconsinForms + "CORP2.pdf", f => [
+    f("Article 1", "businessName", "Wisconsin stock corporation legal name"),
+    f("Article 3", "agentName", "Initial registered agent's legal name"),
+    f("Article 3", "agentEmail", "Initial registered agent email", "email"),
+    f("Article 4", "agentAddress", "Wisconsin registered office street address", "address", { addressState: "WI", streetOnly: true }),
+    f("Article 5", "authorizedShares", "Number of authorized shares", "number", positiveInteger),
+    f("Article 5", "hasShareClasses", "Will there be more than one class or any series within a class?", "boolean"),
+    f("Article 5", "shareClasses", "Each share class or series designation, authorized quantity, preferences, limitations and relative rights", "text", { requiredWhen: { field: "hasShareClasses", equals: true } }),
+    f("Article 6", "incorporators", "Incorporators' names and complete addresses", "people", { min: 1, personAddress: true }),
+    f("Article 7", "otherProvisions", "Additional articles or provisions", "text", optional),
+    f("Drafter", "drafterName", "Name of individual who drafted the document"),
+    f("Delayed effective date", "effectiveDate", "Delayed effective date, if requested", "date", optional),
+  ], ["Use the statement required by Wisconsin Stats. § 180.0202(1)(a). Obtain incorporator execution and confirm any delayed effective date and time. Route investment companies or other specialized structures to filing staff."]),
+  filing("WI", "Nonprofit", "Wisconsin Nonstock Articles of Incorporation (Form Corp102)", wisconsinForms + "CORP102.pdf", f => [
+    f("Article 1", "businessName", "Wisconsin nonstock corporation legal name"),
+    f("Article 2", "principalMail", "Initial principal office mailing address", "address"),
+    f("Article 3", "agentName", "Initial registered agent's legal name"),
+    f("Article 3", "agentEmail", "Initial registered agent email", "email"),
+    f("Article 3", "agentAddress", "Wisconsin registered office street address", "address", { addressState: "WI", streetOnly: true }),
+    f("Article 4", "hasMembers", "Will the corporation have members?", "boolean"),
+    f("Article 5", "authorizesDistributions", "Do the articles authorize distributions under Wis. Stats. § 181.1302(4)?", "boolean"),
+    f("Article 6", "incorporators", "Incorporators' names and complete addresses", "people", { min: 1, personAddress: true }),
+    f("Article 7", "otherProvisions", "Additional articles or tax-exemption provisions", "text", optional),
+    f("Drafter", "drafterName", "Name of individual who drafted the document"),
+    f("Delayed effective date", "effectiveDate", "Delayed effective date, if requested", "date", optional),
+  ], ["Obtain incorporator execution and confirm any delayed effective date and time. Review any tax exemption terms before filing."]),
+];
+
+const nyCounties = [
+  "Albany", "Allegany", "Bronx", "Broome", "Cattaraugus", "Cayuga", "Chautauqua",
+  "Chemung", "Chenango", "Clinton", "Columbia", "Cortland", "Delaware", "Dutchess",
+  "Erie", "Essex", "Franklin", "Fulton", "Genesee", "Greene", "Hamilton", "Herkimer",
+  "Jefferson", "Kings", "Lewis", "Livingston", "Madison", "Monroe", "Montgomery",
+  "Nassau", "New York", "Niagara", "Oneida", "Onondaga", "Ontario", "Orange",
+  "Orleans", "Oswego", "Otsego", "Putnam", "Queens", "Rensselaer", "Richmond",
+  "Rockland", "St. Lawrence", "Saratoga", "Schenectady", "Schoharie", "Schuyler",
+  "Seneca", "Steuben", "Suffolk", "Sullivan", "Tioga", "Tompkins", "Ulster",
+  "Warren", "Washington", "Wayne", "Westchester", "Wyoming", "Yates",
+];
+
+function nyFiler(f: Parameters<Parameters<typeof filing>[4]>[0]): Field[] {
+  return [
+    f("Filer's Name and Mailing Address", "filerName", "Filer's name"),
+    f("Filer's Name and Mailing Address", "filerCompany", "Filer's company if applicable", "text", optional),
+    f("Filer's Name and Mailing Address", "filerMail", "Filer's mailing address", "address"),
+  ];
+}
+
+const newYork = [
+  filing("NY", "LLC", "New York Articles of Organization (DOS-1336-f)", "https://dos.ny.gov/articles-organization-domestic-limited-liability-company", f => [
+    f("First", "businessName", "New York limited liability company legal name", "text", { pattern: "(?:Limited Liability Company|L\\.L\\.C\\.|LLC)$" }),
+    f("Second", "officeCounty", "New York office county", "choice", { options: nyCounties }),
+    f("Third", "processAddress", "Address where the Secretary of State mails service of process", "address"),
+    f("Third", "processEmail", "Email for notice of electronic service of process", "email", optional),
+    f("Execution", "organizerName", "Organizer's printed legal name"),
+    ...nyFiler(f),
+  ], ["Use the Secretary of State as designated agent for service of process. Obtain the organizer's actual signature. Adopt the written operating agreement within 90 days. Unless an exception applies, obtain the two county-clerk-designated papers' affidavits after six consecutive weeks of publication, and file them with the Certificate of Publication within 120 days after formation."], ["https://dos.ny.gov/forming-limited-liability-company-new-york"]),
+  filing("NY", "Corporation", "Certificate of Incorporation (DOS-1239-f) and BCL § 402", "https://dos.ny.gov/certificate-incorporation-0", f => [
+    f("First", "businessName", "New York business corporation legal name"),
+    f("Third", "officeCounty", "New York office county", "choice", { options: nyCounties }),
+    f("Fourth", "standardShares", "Use the Department of State form's 200 common no-par shares?", "boolean"),
+    f("Fourth; BCL § 402(a)(4)–(6)", "stockTerms", "Custom authorized share counts, classes, series, par value and rights", "text", { requiredWhen: { field: "standardShares", equals: false }, sourceUrl: "https://www.nysenate.gov/legislation/laws/BSC/402" }),
+    f("Fifth", "processAddress", "Address where the Secretary of State mails service of process", "address"),
+    f("Fifth", "processEmail", "Email for notice of electronic service of process", "email", optional),
+    f("Execution", "incorporators", "Natural-person incorporator's printed name and complete address", "people", { min: 1, max: 1, personAddress: true }),
+    ...nyFiler(f),
+  ], ["The standard certificate uses a general lawful purpose and names the Secretary of State as agent for service. Route custom share structures or restricted purposes to filing staff for a compliant certificate and any required approval. Obtain the incorporator's actual signature."], ["https://www.nysenate.gov/legislation/laws/BSC/402", "https://dos.ny.gov/certificate-incorporation-domestic-business-corporation"]),
+  filing("NY", "Nonprofit", "Certificate of Incorporation under NPCL § 402 (DOS-1511 instructions)", "https://dos.ny.gov/system/files/documents/2026/04/1511-inst.pdf", f => [
+    f("Paragraph First", "businessName", "New York not-for-profit corporation legal name"),
+    f("Paragraph Third", "purposeType", "How will the corporate purposes be stated?", "choice", { options: ["General charitable", "General non-charitable", "General NPCL purpose", "Specific purposes"] }),
+    f("Paragraph Third", "purpose", "Specific corporate purposes", "text", { requiredWhen: { field: "purposeType", equals: "Specific purposes" } }),
+    f("Paragraph Fourth", "agencyApproval", "Are prior government consents or approvals required?", "boolean"),
+    f("Paragraph Fourth", "agencyApprovalDetails", "Approving government agency and purpose requiring consent", "text", { requiredWhen: { field: "agencyApproval", equals: true } }),
+    f("Paragraph Fifth", "corporationCategory", "Corporate category", "choice", { options: ["Charitable", "Non-charitable"] }),
+    f("Paragraph Sixth", "officeCounty", "New York office county", "choice", { options: nyCounties }),
+    f("Paragraph Seventh", "directors", "Initial directors' names and addresses (minimum three)", "people", { min: 3, personAddress: true }),
+    f("Paragraph Eighth", "processAddress", "United States address for Secretary of State service-of-process mail", "address"),
+    f("Paragraph Ninth", "taxExemptProvisions", "Tax-exemption provisions to add, if applicable", "text", optional),
+    f("Signing the Certificate", "incorporators", "Incorporator's printed name and address", "people", { min: 1, max: 1, personAddress: true }),
+    ...nyFiler(f),
+  ], ["Use the statutory nonprofit definition and designate New York's Secretary of State as agent for service of process. Confirm that corporate category matches the purposes and attach any actual consent required by NPCL § 404. Obtain the signature of the eligible natural-person incorporator."]),
+];
+
+const rhodeIslandForms = "https://docs.sos.ri.gov/documents/BusinessServices/";
+
+const rhodeIsland = [
+  filing("RI", "LLC", "Rhode Island Articles of Organization (Form 400, rev. 03/2026)", rhodeIslandForms + "400-articles-of-organization.pdf", f => [
+    f("Item 1", "businessName", "Rhode Island limited liability company legal name"),
+    f("Item 2", "agentName", "Initial resident agent's legal name"),
+    f("Item 2", "agentAddress", "Rhode Island registered office street address", "address", { addressState: "RI", streetOnly: true }),
+    f("Item 3", "taxTreatment", "Intended federal income tax treatment", "choice", { options: ["Disregarded entity", "Partnership", "Corporation"] }),
+    f("Item 4", "principalAddress", "Principal office address, if determined", "address", optional),
+    f("Items 5–6", "otherProvisions", "Additional provisions or limits on purpose or duration", "text", optional),
+    f("Item 7", "management", "Who will manage the company?", "choice", { options: ["Members", "Managers"] }),
+    f("Item 7", "managers", "Names and addresses of managers", "people", { min: 1, personAddress: true, requiredWhen: { field: "management", equals: "Managers" } }),
+    f("Item 8", "effectiveDate", "Later effective date, if requested", "date", optional),
+    f("Item 9", "organizer", "Authorized person's legal name and address", "people", { min: 1, max: 1, personAddress: true }),
+  ], ["Files as of receipt unless a later date within 90 days of filing is selected. Obtain the authorized person's dated signature. Review the intended tax treatment when it may conflict with the ownership structure."]),
+  filing("RI", "Corporation", "Rhode Island Articles of Incorporation (Form 100)", rhodeIslandForms + "100-articles-of-incorporation.pdf", f => [
+    f("Item 1", "businessName", "Rhode Island business corporation legal name"),
+    f("Item 2", "authorizedShares", "Total authorized shares", "number", positiveInteger),
+    f("Item 2", "stockClass", "Class of stock"),
+    f("Item 2", "parValue", "Par value per share if different from the $0.01 default", "number", { ...optional, min: 0 }),
+    f("Item 3", "agentName", "Initial registered agent's legal name"),
+    f("Item 3", "agentAddress", "Rhode Island registered office street address", "address", { addressState: "RI", streetOnly: true }),
+    f("Items 4–5", "otherProvisions", "Additional provisions, including share terms or limits on duration or purpose", "text", optional),
+    f("Item 6", "incorporators", "All incorporators' names and addresses", "people", { min: 1, personAddress: true }),
+    f("Item 7", "effectiveDate", "Later effective date, if requested", "date", optional),
+  ], ["Use the form's lawful-purpose and perpetual-duration defaults unless additional provisions limit them. Later dates must be within 90 days of filing. Obtain the dated signature of all incorporators."]),
+  filing("RI", "Nonprofit", "Rhode Island Nonprofit Articles of Incorporation (Form 200)", rhodeIslandForms + "200-articles-of-incorporation.pdf", f => [
+    f("Item 1", "businessName", "Rhode Island nonprofit corporation legal name"),
+    f("Item 2", "perpetual", "Will the corporation have perpetual duration?", "boolean"),
+    f("Item 2", "duration", "Nonperpetual period of duration", "text", { requiredWhen: { field: "perpetual", equals: false } }),
+    f("Item 3", "purpose", "Specific nonprofit purpose or purposes"),
+    f("Item 4", "otherProvisions", "Additional provisions or tax-exemption language", "text", optional),
+    f("Item 5", "agentName", "Initial registered agent's legal name"),
+    f("Item 5", "agentAddress", "Rhode Island registered office street address", "address", { addressState: "RI", streetOnly: true }),
+    f("Item 6", "directors", "Name and address for each initial director", "people", { min: 3, personAddress: true }),
+    f("Item 7", "incorporators", "All incorporators' names and addresses", "people", { min: 1, personAddress: true }),
+    f("Item 8", "effectiveDate", "Later effective date, if requested", "date", optional),
+  ], ["Later dates must be within 90 days of filing. Obtain the dated signature of all incorporators. Review intended tax exemption language before filing."]),
+];
+
+const minnesota = [
+  { entity: "LLC", document: "Articles of Organization under Chapter 322C", url: "1824/llcarticlesoforganization.pdf" },
+  { entity: "Corporation", document: "Business Corporation Articles of Incorporation under Chapter 302A", url: "1388/domesticbusinesscorparticlesofinc.pdf" },
+  { entity: "Nonprofit", document: "Nonprofit Articles of Incorporation under Chapter 317A", url: "6178/nonprofitarticlesofincorporation.pdf" },
+].map(({ entity, document, url }) => {
+  const llc = entity === "LLC";
+  const stock = entity === "Corporation";
+  return filing("MN", entity as FilingConfig["entity"], "Minnesota " + document, "https://www.sos.mn.gov/media/" + url, f => [
+    f("Article I", "businessName", llc ? "Minnesota limited liability company legal name" : "Minnesota corporation legal name", "text", llc ? { pattern: "(?:[Ll][Ii][Mm][Ii][Tt][Ee][Dd] [Ll][Ii][Aa][Bb][Ii][Ll][Ii][Tt][Yy] [Cc][Oo][Mm][Pp][Aa][Nn][Yy]|[Ll][Ll][Cc])" } : {}),
+    f("Article II", "agentAddress", "Minnesota registered office street address or rural route", "address", { addressState: "MN", streetOnly: true }),
+    f("Article II", "agentName", "Registered agent at that office, if appointed", "text", optional),
+    ...(stock ? [f("Article III", "authorizedShares", "Total authorized shares", "number", positiveInteger)] : []),
+    f(llc || stock ? "Article IV" : "Article III", llc ? "organizers" : "incorporators", llc ? "Name and complete address of each organizer" : "Name and complete address of each incorporator", "people", { min: 1, personAddress: true }),
+    f("Email Address for Official Notices", "noticesEmail", "Email address for official notices", "email"),
+    f("Email Address for Official Notices", "excludeBulkEmail", "Request to exclude email from bulk requests where allowed?", "boolean"),
+    f("Filing contact", "filingContact", "Name of filing contact"),
+    f("Filing contact", "filingPhone", "Daytime phone for filing contact"),
+  ], ["Obtain the execution of all organizers or incorporators, or the signature of an actual authorized agent acting on their behalf. Route professional organizations and nonprofit tax-exemption terms to filing staff. The Minnesota Business Snapshot is voluntary."]);
+});
+
+type FieldBuilder = Parameters<Parameters<typeof filing>[4]>[0];
+
+function southDakotaAgent(f: FieldBuilder, section: string, llc = false): Field[] {
+  const types = llc ? ["Noncommercial agent", "Commercial agent"] : ["Noncommercial agent", "Commercial agent", "Office holder"];
+  const branch = (equals: string) => ({ requiredWhen: { field: "agentType", equals } });
+  return [
+    f(section, "agentType", "South Dakota registered agent type", "choice", { options: types }),
+    f(section, "noncommercialAgent", "Noncommercial registered agent name", "text", branch("Noncommercial agent")),
+    f(section, "agentAddress", "South Dakota noncommercial agent street address", "address", { addressState: "SD", streetOnly: true, ...branch("Noncommercial agent") }),
+    f(section, "agentMail", "South Dakota noncommercial agent mailing address if different", "address", { addressState: "SD", ...optional, ...branch("Noncommercial agent") }),
+    f(section, "agentEmail", "Noncommercial agent email", "email", { ...optional, ...branch("Noncommercial agent") }),
+    f(section, "commercialAgent", "Commercial registered agent name", "text", branch("Commercial agent")),
+    f(section, "commercialAgentNumber", "Commercial registered agent number (CRA#)", "text", branch("Commercial agent")),
+    ...(llc ? [] : [
+      f(section, "officeHolderTitle", "Office or position in the corporation", "text", branch("Office holder")),
+      f(section, "officeHolderAddress", "South Dakota business office street address", "address", { addressState: "SD", streetOnly: true, ...branch("Office holder") }),
+      f(section, "officeHolderMail", "South Dakota business office mailing address if different", "address", { addressState: "SD", ...optional, ...branch("Office holder") }),
+      f(section, "officeHolderEmail", "Office holder email", "email", { ...optional, ...branch("Office holder") }),
+    ]),
+  ];
+}
+
+const southDakota = [
+  { entity: "LLC", path: "llc-domestic-articlesoforganization.pdf" },
+  { entity: "Corporation", path: "corporation-domestic-articlesofincorporation.pdf" },
+  { entity: "Nonprofit", path: "nonprofitarticlesofincorporation20180215.pdf" },
+] as const;
+const southDakotaConfigs = southDakota.map(({ entity, path }) => {
+  const llc = entity === "LLC";
+  const stock = entity === "Corporation";
+  const nonprofit = entity === "Nonprofit";
+  const officeSection = llc ? "Article II" : stock ? "Article III" : "Article IV";
+  return filing("SD", entity, llc ? "South Dakota Articles of Organization — Domestic LLC" : "South Dakota Articles of Incorporation — Domestic " + entity, "https://sdsos.gov/docs/business/" + path, f => [
+    f("Article I", "businessName", "South Dakota " + (llc ? "limited liability company" : entity.toLowerCase()) + " legal name"),
+    f("Article IA", "purpose", "Entity purpose", "text", { required: nonprofit }),
+    ...(stock ? [f("Article II", "authorizedShares", "Number of authorized shares", "number", positiveInteger)] : []),
+    ...(nonprofit ? [
+      f("Article II", "perpetual", "Will the corporation have perpetual duration?", "boolean"),
+      f("Article II", "ceasesDate", "Date the corporation ceases to exist", "date", { requiredWhen: { field: "perpetual", equals: false } }),
+      f("Article III", "hasMembers", "Will the corporation have members?", "boolean"),
+    ] : []),
+    f(officeSection, "principalAddress", "Initial designated or principal office street address", "address", { streetOnly: true }),
+    f(officeSection, "principalMail", "Principal office mailing address, if different", "address", optional),
+    f(officeSection, "principalEmail", "Principal office email", "email", optional),
+    ...southDakotaAgent(f, llc ? "Article III" : stock ? "Article IV" : "Article V", llc),
+    f(llc ? "Article IV" : stock ? "Article V" : "Article VI", llc ? "organizers" : "incorporators", llc ? "Each organizer's name and address" : "Each incorporator's name and address", "people", { min: 1, personAddress: true }),
+    ...(llc ? [
+      f("Article V", "duration", "Duration if other than perpetual", "text", optional),
+      f("Article VI", "management", "LLC management", "choice", { options: ["Member-managed", "Manager-managed"] }),
+      f("Article VI", "managers", "Name and address for each initial manager", "people", { min: 1, personAddress: true, requiredWhen: { field: "management", equals: "Manager-managed" } }),
+    ] : []),
+    ...(nonprofit ? [
+      f("Article VII", "directors", "Initial directors and their street addresses", "people", { min: 3, personAddress: true }),
+      f("Article VIII", "memberClasses", "Elected membership class qualifications and rights", "text", { ...optional, requiredWhen: { field: "hasMembers", equals: true } }),
+      f("Article IX", "otherDirectorSelection", "Will directors be selected by a method other than election or appointment by members?", "boolean"),
+      f("Article IX", "directorSelection", "Director selection method", "text", { requiredWhen: { field: "otherDirectorSelection", equals: true } }),
+    ] : []),
+    f(llc ? "Article VIII" : stock ? "Additional Articles" : "Additional Provisions", "otherProvisions", "Additional provisions", "text", optional),
+  ], ["Obtain execution from the required signing parties and check the registered agent's eligibility and acceptance. Only collect optional beneficial-owner information separately when the filing team determines it should be included."]);
+});
+
+const illinoisForms = "https://www.ilsos.gov/content/dam/publications/pdf_publications/";
+
+function illinoisRegistered(f: FieldBuilder, section: string): Field[] {
+  return [
+    f(section, "agentName", "Illinois registered agent's legal name"),
+    f(section, "agentAddress", "Illinois registered office street address", "address", { addressState: "IL", streetOnly: true }),
+    f(section, "agentCounty", "Illinois registered office county"),
+  ];
+}
+const illinois = [
+  filing("IL", "LLC", "Illinois Articles of Organization (LLC-5.5)", illinoisForms + "llc55.pdf", f => [
+    f("Item 1", "businessName", "Illinois limited liability company legal name"),
+    f("Item 2", "principalAddress", "Principal business address where company records are kept", "address", { streetOnly: true }),
+    f("Item 3", "effectiveDate", "Delayed effective date, if requested", "date", optional),
+    ...illinoisRegistered(f, "Item 4"),
+    f("Item 5", "purpose", "Specific purpose, if different from the general lawful purpose", "text", optional),
+    f("Item 6", "dissolutionDate", "Dissolution date if specified in the operating agreement", "date", optional),
+    f("Item 7", "provisions", "Other internal affairs provisions", "text", optional),
+    f("Item 8", "hasMember", "The company has or will have at least one member on the effective date", "authorization"),
+    f("Item 9", "managers", "Managers and members with manager authority, with business addresses", "people", { min: 1, personAddress: true }),
+    f("Item 10", "organizers", "Organizers' names and addresses", "people", { min: 1, personAddress: true }),
+  ], ["Obtain organizer execution. The registered agent must be an Illinois resident or business authorized to serve. The delayed effective date may not exceed 60 days after filing."]),
+  filing("IL", "Corporation", "Illinois Articles of Incorporation (BCA 2.10, rev. March 2026)", illinoisForms + "bca210.pdf", f => [
+    f("Item 1", "businessName", "Illinois business corporation legal name"),
+    ...illinoisRegistered(f, "Item 2"),
+    f("Item 3", "purpose", "Specific corporate purposes, if applicable", "text", optional),
+    f("Item 4", "stockTerms", "Each share class, authorized shares, proposed issued shares, and consideration"),
+    f("Item 4", "considerationTotal", "Total consideration to be received", "number", { min: 0 }),
+    f("Item 4", "stockRights", "Share class preferences, qualifications, limitations, restrictions and rights", "text", optional),
+    f("Item 5", "directors", "Initial directors and addresses, if designated", "people", { ...optional, personAddress: true }),
+    f("Item 6a", "totalProperty", "Estimated value of next year's property wherever located", "number", { ...optional, min: 0 }),
+    f("Item 6b", "illinoisProperty", "Estimated value of next year's Illinois property", "number", { ...optional, min: 0 }),
+    f("Item 6c", "totalBusiness", "Estimated gross business for next year everywhere", "number", { ...optional, min: 0 }),
+    f("Item 6d", "illinoisBusiness", "Estimated gross business from Illinois places of business for next year", "number", { ...optional, min: 0 }),
+    f("Item 7", "provisions", "Other provisions", "text", optional),
+    f("Item 8", "incorporators", "Each incorporator's name and address", "people", { min: 1, personAddress: true }),
+  ], ["Determine initial franchise tax using current law and confirm the case-specific figures with filing staff. If a corporation is an incorporator, identify its state of incorporation and obtain an authorized officer's execution."]),
+  filing("IL", "Nonprofit", "Illinois Not-for-Profit Articles of Incorporation (NFP 102.10)", illinoisForms + "nfp10210.pdf", f => [
+    f("Article 1", "businessName", "Illinois not-for-profit corporate name"),
+    ...illinoisRegistered(f, "Article 2"),
+    f("Article 3", "directors", "First board members with street addresses (at least three)", "people", { min: 3, personAddress: true }),
+    f("Article 4", "purpose", "Corporate purpose or purposes"),
+    f("Article 5", "provisions", "Other provisions", "text", optional),
+    f("Article 6", "condominium", "Is this a condominium association?", "boolean"),
+    f("Article 6", "cooperativeHousing", "Is this a cooperative housing corporation?", "boolean"),
+    f("Article 6", "homeownersAssociation", "Is this a homeowners association administering a common-interest community?", "boolean"),
+    f("Article 7", "incorporators", "Each incorporator's name and address", "people", { min: 1, personAddress: true }),
+  ], ["Obtain incorporator execution. If a corporation is an incorporator, confirm its state of incorporation and the signing officer's name and title. Check any required specialized housing or tax-exemption language."]),
+];
+
+const iowaOfficialIndex = "https://sos.iowa.gov/businesses/business-entity-forms-and-fees";
+const iowa = [
+  { entity: "LLC", section: "489.201" },
+  { entity: "Corporation", section: "490.202" },
+  { entity: "Nonprofit", section: "504.202" },
+] as const;
+const iowaConfigs = iowa.map(({ entity, section }) => {
+  const llc = entity === "LLC";
+  const stock = entity === "Corporation";
+  return filing("IA", entity, "Iowa " + (llc ? "Certificate of Organization" : "Articles of Incorporation") + " under Iowa Code § " + section, "https://www.legis.iowa.gov/docs/code/" + section + ".pdf", f => [
+    f("§ " + section, "businessName", "Iowa entity legal name"),
+    ...(llc ? [
+      f("Subsection 2(b)", "principalAddress", "Principal office street address", "address", { streetOnly: true }),
+      f("Subsection 2(b)", "principalMail", "Principal office mailing address", "address"),
+    ] : []),
+    ...(stock ? [f("Subsection 1(b)", "authorizedShares", "Authorized shares", "number", positiveInteger)] : []),
+    f("§ " + section, "agentName", "Initial registered agent's legal name"),
+    f("§ " + section, "agentAddress", "Iowa registered office street address", "address", { addressState: "IA", streetOnly: true }),
+    ...(llc || stock ? [f("§ " + section, "agentMail", "Iowa registered agent or office mailing address", "address", { addressState: "IA" })] : []),
+    ...(llc ? [
+      f("Subsection 1", "organizers", "Organizers acting to form the LLC", "people", { min: 1 }),
+    ] : [
+      f("Subsection 1", "incorporators", "Each incorporator's name and address", "people", { min: 1, personAddress: true }),
+      f("Subsection 2", "directors", "Optional initial directors and their addresses", "people", { ...optional, personAddress: true }),
+      f("Subsection 2", "purpose", "Optional corporate purpose", "text", optional),
+    ]),
+    ...(!stock && !llc ? [
+      f("Subsection 1(d)", "hasMembers", "Will the corporation have members?", "boolean"),
+      f("Subsection 1(e)", "dissolution", "Provisions distributing assets on dissolution"),
+    ] : []),
+    f("§ " + section, "provisions", "Other permitted provisions", "text", optional),
+  ], ["Draft the instrument from the cited Iowa Code requirements and obtain the applicable organizer or incorporator signature before filing. Route special entities and any tax-exemption language to filing staff."], [iowaOfficialIndex]);
+});
+
+const northDakotaNonprofitGuide = "https://www.sos.nd.gov/sites/www/files/documents/business/nonprofit-guide.pdf";
+const northDakotaIndex = "https://www.sos.nd.gov/business/";
+const northDakota = [
+  { entity: "LLC", chapter: "t10c32-1", section: "10-32.1-20", index: "business-services/business-structures/limited-liability-company-llc" },
+  { entity: "Corporation", chapter: "t10c19-1", section: "10-19.1-10", index: "business-services/business-structures/corporation" },
+  { entity: "Nonprofit", chapter: "t10c33", section: "10-33-06", index: "nonprofit-services/register-nonprofit/north-dakota-nonprofit" },
+] as const;
+const northDakotaConfigs = northDakota.map(({ entity, chapter, section, index }) => {
+  const llc = entity === "LLC";
+  const nonprofit = entity === "Nonprofit";
+  return filing("ND", entity, "North Dakota " + (llc ? "Articles of Organization" : "Articles of Incorporation") + " requirements under NDCC § " + section, "https://ndlegis.gov/cencode/" + chapter + ".pdf", f => [
+    f("§ " + section, "businessName", "North Dakota entity legal name"),
+    f("§ " + section, "agentType", "Registered agent type", "choice", { options: ["Commercial", "Noncommercial"] }),
+    f("§ " + section, "agentName", "Registered agent's legal name"),
+    f("§ " + section, "agentAddress", "Noncommercial registered agent's North Dakota address", "address", { addressState: "ND", streetOnly: true, requiredWhen: { field: "agentType", equals: "Noncommercial" } }),
+    f("§ " + section, "principalAddress", "Principal executive office address", "address"),
+    ...(entity === "Corporation" ? [f("Subsection 1(d)", "authorizedShares", "Aggregate authorized shares", "number", positiveInteger)] : []),
+    f("§ " + section, llc ? "organizers" : "incorporators", llc ? "Each organizer's name and address" : "Each incorporator's name and address", "people", { min: 1, personAddress: true }),
+    f("§ " + section, "effectiveDate", "Delayed effective date, if requested", "date", optional),
+    ...(nonprofit ? [
+      f("Nonprofit guide, p. 10 item 6", "purpose", "Nonprofit purpose", "text", { sourceUrl: northDakotaNonprofitGuide }),
+      f("Nonprofit guide, p. 10 optional provisions", "dissolutionDate", "Specific date the corporation ceases to exist", "date", { ...optional, sourceUrl: northDakotaNonprofitGuide }),
+      f("Nonprofit guide, p. 10 optional provisions", "taxExemptionProvisions", "Additional tax exemption provisions if applicable", "text", { ...optional, sourceUrl: northDakotaNonprofitGuide }),
+    ] : []),
+  ], nonprofit
+    ? ["Include the statement that the corporation is incorporated under N.D.C.C. Chapter 10-33. Obtain a dated signature from every incorporator listed and confirm any delayed effective date within the 90-day window."]
+    : ["Check current FirstStop portal prompts and required supporting documents before enabling this intake. Delayed effective dates cannot exceed the applicable 90-day period."],
+  [northDakotaIndex + index, ...(nonprofit ? [northDakotaNonprofitGuide] : [])]);
+});
+
+const michigan = [
+  { entity: "LLC", code: "450.4203", section: "203(1)" },
+  { entity: "Corporation", code: "450.1202", section: "202" },
+  { entity: "Nonprofit", code: "450.2202", section: "202" },
+] as const;
+const michiganConfigs = michigan.map(({ entity, code, section }) => {
+  const llc = entity === "LLC";
+  const nonprofit = entity === "Nonprofit";
+  const nonprofitStock = { requiredWhen: { field: "nonprofitBasis", equals: "Stock" } };
+  const isClassed = { requiredWhen: { field: "multipleClasses", equals: true } };
+  return filing("MI", entity, "Michigan " + (llc ? "Articles of Organization" : "Articles of Incorporation") + " requirements under MCL " + code, "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-" + code, f => [
+    f("§ " + section + "(a)", "businessName", "Michigan entity legal name"),
+    f("§ " + section + "(b)", "purpose", nonprofit ? "Specific nonprofit purpose or purposes" : "Entity purpose, including general lawful purpose if applicable"),
+    f("§ " + section, "agentName", "Initial resident agent's legal name"),
+    f("§ " + section, "agentAddress", "Michigan initial registered office street address", "address", { addressState: "MI", streetOnly: true }),
+    f("§ " + section, "agentMail", "Michigan initial registered office mailing address if different", "address", { addressState: "MI", ...optional }),
+    f("§ " + section, "duration", "Duration, if other than perpetual", "text", optional),
+    ...(llc ? [
+      f("§ 203(1)(d)", "management", "Will the company be managed by managers?", "boolean"),
+    ] : [
+      f("§ 202", "incorporators", "Each incorporator's name and address", "people", { min: 1, personAddress: true }),
+    ]),
+    ...(entity === "Corporation" ? [
+      f("§ 202(c)", "authorizedShares", "Aggregate authorized shares", "number", positiveInteger),
+      f("§ 202(d)", "multipleClasses", "Will the shares have multiple classes or series?", "boolean"),
+      f("§ 202(d)", "stockTerms", "Designations, number of shares, rights, preferences and limitations by class and series", "text", isClassed),
+      f("§ 202(e)", "boardShareAuthority", "Board authority to designate or issue classes or series", "text", optional),
+    ] : []),
+    ...(nonprofit ? [
+      f("§ 202(c)–(f)", "nonprofitBasis", "Basis of nonprofit formation", "choice", { options: ["Stock", "Membership", "Directorship"] }),
+      f("§ 202(c)", "authorizedShares", "Aggregate authorized shares", "number", { ...positiveInteger, ...nonprofitStock }),
+      f("§ 202(d)", "stockTerms", "Share class designations, share counts, rights, preferences and limitations if applicable", "text", { ...optional, ...nonprofitStock }),
+      f("§ 202(e)", "financing", "General scheme of financing a nonstock corporation", "text", optional),
+      f("§ 202(e)", "nonstockAssets", "Description and value of the real and personal property of a nonstock corporation", "text", optional),
+    ] : []),
+  ], ["Reconcile prescribed LARA form or online portal fields with the statutory requirements. Review specialized professional, educational, or nonprofit structures and any approval requirements before filing."]);
+});
+
+const maLaw = "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXII/";
+const massachusetts = [
+  filing("MA", "LLC", "Massachusetts Certificate of Organization under M.G.L. c. 156C § 12", maLaw + "Chapter156C/Section12", f => [
+    f("§ 12(a)(1)", "businessName", "Massachusetts LLC legal name"),
+    f("§ 12(a)(2)", "principalAddress", "Massachusetts office address", "address", { addressState: "MA" }),
+    f("§ 12(a)(3)", "agentName", "Resident agent's legal name"),
+    f("§ 12(a)(3)", "agentAddress", "Massachusetts resident agent address", "address", { addressState: "MA" }),
+    f("§ 12(a)(4)", "dissolutionDate", "Latest dissolution date if specified", "date", optional),
+    f("§ 12(a)(5)", "hasManagers", "Will there be managers at formation?", "boolean"),
+    f("§ 12(a)(5)", "managers", "Each manager's name and address", "people", { min: 1, personAddress: true, requiredWhen: { field: "hasManagers", equals: true } }),
+    f("§ 12(a)(6)", "otherAuthorizedSigner", "Person authorized to execute state filings when there is no manager", "people", { min: 1, requiredWhen: { field: "hasManagers", equals: false } }),
+    f("§ 12(a)(6)", "additionalSigners", "Other persons authorized to execute state filings in addition to managers", "people", { ...optional, requiredWhen: { field: "hasManagers", equals: true } }),
+    f("§ 12(a)(7)", "purpose", "General character of the LLC's business"),
+    f("§ 12(a)(8)", "realPropertySigners", "Persons authorized to execute recordable real property instruments", "people", optional),
+    f("§ 12(a)(9)", "provisions", "Other permitted provisions", "text", optional),
+    f("§ 12(b)", "effectiveDate", "Later effective date, if requested", "date", optional),
+  ], ["Obtain the resident agent's written consent and the certificate signature of an authorized person before filing. Reconcile the current Secretary of the Commonwealth form before enabling submission."]),
+  filing("MA", "Corporation", "Massachusetts Articles of Organization under M.G.L. c. 156D § 2.02", maLaw + "Chapter156D/Section2.02", f => [
+    f("§ 2.02(a)(1)", "businessName", "Massachusetts business corporation legal name"),
+    f("§ 2.02(a)(2)", "authorizedShares", "Total authorized shares", "number", positiveInteger),
+    f("§ 2.02(a)(2)", "multipleClasses", "Will the corporation have additional share classes or series?", "boolean"),
+    f("§ 2.02(a)(2)", "stockTerms", "Additional shares and class or series descriptions", "text", { requiredWhen: { field: "multipleClasses", equals: true } }),
+    f("§ 2.02(a)(3)", "incorporators", "Each incorporator's name and address", "people", { min: 1, personAddress: true }),
+    f("§ 2.02(b)", "otherProvisions", "Other permitted provisions, including purpose or par value if specified", "text", optional),
+    f("§ 2.02(d)(1)", "agentAddress", "Initial Massachusetts registered office street address", "address", { addressState: "MA", streetOnly: true }),
+    f("§ 2.02(d)(2)", "initialOfficers", "Initial directors, president, treasurer and secretary, with each role and address", "people", { min: 1, personTitle: true, personAddress: true }),
+    f("§ 2.02(d)(3)", "agentName", "Initial registered agent at the registered office"),
+    f("§ 2.02(d)(4)", "fiscalYear", "Initially adopted fiscal year end"),
+    f("§ 2.02(d)(5)", "businessDescription", "Business description or SIC code"),
+  ], ["Prepare the form's supplemental information separately from the articles. Verify whether a tax identifier is required or deferrable and use a secure process for it if required."]),
+  filing("MA", "Nonprofit", "Massachusetts Articles of Organization under M.G.L. c. 180 § 3", maLaw + "Chapter180/Section3", f => [
+    f("§ 3, first paragraph", "businessName", "Massachusetts nonprofit corporation legal name"),
+    f("§ 3, first paragraph", "purpose", "Specific corporate purposes"),
+    f("§ 3, first paragraph", "incorporators", "Name and address of each eligible incorporator", "people", { min: 1, personAddress: true }),
+    f("§ 3, second paragraph", "hasMembers", "Will the corporation have member classes?", "boolean"),
+    f("§ 3, second paragraph", "memberClasses", "Membership terms if supplied in the articles instead of bylaws", "text", { ...optional, requiredWhen: { field: "hasMembers", equals: true } }),
+  ], ["The corporation has no capital stock. Review related Massachusetts incorporation sections, current filing form and any required agency approval before enabling intake."]),
+];
+
+const maineAgent = "https://legislature.maine.gov/statutes/5/title5sec105.html";
+function maineAppointment(f: FieldBuilder, clerk = false): Field[] {
+  const role = clerk ? "clerk" : "registered agent";
+  const law = { sourceUrl: maineAgent };
+  const branch = (equals: string) => ({ requiredWhen: { field: "agentType", equals }, ...law });
+  return [
+    f("§ 105(1)", "agentType", "Maine appointment type", "choice", { options: ["Commercial", "Noncommercial", "Office or position"], ...law }),
+    f("§ 105(1)(A)", "commercialAgent", "Commercial " + role + " legal name", "text", branch("Commercial")),
+    f("§ 105(1)(B)(1)", "noncommercialAgent", "Noncommercial " + role + " legal name", "text", branch("Noncommercial")),
+    f("§ 105(1)(B)(1)", "agentAddress", "Noncommercial " + role + "'s Maine address", "address", { addressState: "ME", ...branch("Noncommercial") }),
+    f("§ 105(1)(B)(2)", "officeHolderTitle", "Entity office or position receiving process", "text", branch("Office or position")),
+    f("§ 105(1)(B)(2)", "officeHolderAddress", "Maine business office address of the position", "address", { addressState: "ME", ...branch("Office or position") }),
+  ];
+}
+const maine = [
+  filing("ME", "LLC", "Maine Certificate of Formation requirements under 31 M.R.S. § 1531", "https://legislature.maine.gov/statutes/31/title31sec1531.html", f => [
+    f("§ 1531(1)(A)(1)", "businessName", "Maine limited liability company legal name"),
+    ...maineAppointment(f),
+    f("§ 1531(1)(A)(3)", "provisions", "Additional permitted matters", "text", optional),
+    f("§ 1531(1)", "organizers", "Authorized persons signing the certificate", "people", { min: 1 }),
+    f("§ 1531(2)", "effectiveDate", "Later formation date if specified", "date", optional),
+  ], ["Confirm at least one member, the LLC agreement, and the actual consent of an appointed agent. Reconcile the latest Secretary of State certificate with the statutory requirements before enabling submission."], [maineAgent]),
+  filing("ME", "Corporation", "Maine Articles of Incorporation requirements under 13-C M.R.S. § 202", "https://legislature.maine.gov/statutes/13-C/title13-Csec202.html", f => [
+    f("§ 202(1)(A)", "businessName", "Maine business corporation legal name"),
+    f("§ 202(1)(B)", "authorizedShares", "Number of authorized shares", "number", positiveInteger),
+    f("§ 202(1)(B)", "multipleClasses", "Are there two or more classes of shares?", "boolean"),
+    f("§ 202(1)(B)", "stockTerms", "Number of shares and rights in each class", "text", { requiredWhen: { field: "multipleClasses", equals: true } }),
+    ...maineAppointment(f, true),
+    f("§ 202(1)(D)", "incorporators", "Names and addresses of all incorporators", "people", { min: 1, personAddress: true }),
+    f("§ 202(2)(A)", "directors", "Initial directors' names and addresses if listed", "people", { ...optional, personAddress: true }),
+  ], ["Confirm actual consent of an appointed clerk. Reconcile the latest Secretary of State articles and obtain signatures from the required parties."], [maineAgent]),
+  filing("ME", "Nonprofit", "Maine Articles of Incorporation requirements under 13-B M.R.S. § 403", "https://legislature.maine.gov/statutes/13-B/title13-Bsec403.html", f => [
+    f("§ 403(1)(A)", "businessName", "Maine nonprofit corporation legal name"),
+    f("§ 403(1)(A-1)", "corporationCategory", "Maine nonprofit category", "choice", { options: ["Public benefit", "Mutual benefit"] }),
+    f("§ 403(1)(B)", "purpose", "Corporate purpose or purposes"),
+    f("§ 403(1)(C)", "otherProvisions", "Optional internal affairs and dissolution provisions", "text", optional),
+    ...maineAppointment(f),
+    f("§ 403(1)(E)", "initialBoardSize", "Initial board size if designated or selected", "number", { ...optional, min: 3, integer: true }),
+    f("§ 403(1)(F)", "minBoardSize", "Minimum board size if different from initial board size", "number", { ...optional, min: 3, integer: true }),
+    f("§ 403(1)(F)", "maxBoardSize", "Maximum board size if different from initial board size", "number", { ...optional, min: 3, integer: true }),
+    f("§ 403(1)(G)", "incorporators", "Names and addresses of all incorporators", "people", { min: 1, personAddress: true }),
+  ], ["Confirm actual consent of an appointed agent and any tax exemption provisions. Reconcile the latest Secretary of State articles and obtain signatures from the required parties."], [maineAgent]),
+];
+
+const nebraskaForms = "https://sos.nebraska.gov/business-services/forms-and-fee-information";
+const nebraska = [
+  { entity: "LLC", section: "21-117", name: "Certificate of Organization" },
+  { entity: "Corporation", section: "21-220", name: "Business Corporation Articles of Incorporation" },
+  { entity: "Nonprofit", section: "21-1921", name: "Nonprofit Corporation Articles of Incorporation" },
+] as const;
+const nebraskaConfigs = nebraska.map(({ entity, section, name }) => {
+  const llc = entity === "LLC";
+  const stock = entity === "Corporation";
+  const nonprofit = entity === "Nonprofit";
+  return filing("NE", entity, "Nebraska " + name + " under Neb. Rev. Stat. § " + section, "https://nebraskalegislature.gov/laws/statutes.php?statute=" + section, f => [
+    f("§ " + section, "businessName", "Nebraska entity legal name"),
+    ...(llc ? [
+      f("Subsection (b)(2)", "principalAddress", "Initial designated office street address", "address", { streetOnly: true }),
+      f("Subsection (b)(2)", "principalMail", "Initial designated office mailing address", "address"),
+      f("Subsection (b)(3)", "professionalService", "Professional service authorized in Nebraska, if applicable", "text", optional),
+    ] : []),
+    ...(stock ? [
+      f("Subsection (a)(2)", "authorizedShares", "Total authorized shares", "number", positiveInteger),
+      f("Subsection (a)(2)", "stockTerms", "Par value and number of shares for each authorized class"),
+      f("Subsection (a)(5)", "investmentMeeting", "Investment-company annual-meeting provision if applicable", "text", optional),
+    ] : []),
+    ...(nonprofit ? [
+      f("Subsection (a)(2)", "corporationCategory", "Nebraska nonprofit category", "choice", { options: ["Public benefit", "Mutual benefit", "Religious"] }),
+      f("Subsection (a)(5)", "hasMembers", "Will the corporation have members?", "boolean"),
+      f("Subsection (a)(6)", "dissolution", "Asset distribution provisions on dissolution"),
+    ] : []),
+    f("§ " + section, "agentName", "Initial registered agent or agent for service of process legal name"),
+    f("§ " + section, "agentAddress", "Initial Nebraska registered office or agent street address", "address", { addressState: "NE", streetOnly: true }),
+    f("§ " + section, "agentMail", llc ? "Initial agent's mailing address" : "Initial registered office mailing address or additional post office box", "address", llc ? {} : optional),
+    f("§ " + section, llc ? "organizers" : "incorporators", llc ? "Organizers signing the certificate" : "Each incorporator's name and street address", "people", { min: 1, personAddress: !llc }),
+    ...(!llc ? [f("Subsection (b)", "directors", "Names and addresses of initial directors if listed", "people", { ...optional, personAddress: true })] : []),
+  ], ["Review Nebraska notice and proof-of-publication requirements for the formation and preserve the proof. Obtain the applicable original signatures and any professional-service approvals, and compare current state filing prompts before enabling submission."], [nebraskaForms]);
+});
+
+const missouriLaw = "https://revisor.mo.gov/main/OneSection.aspx?section=";
+function missouriAppointment(f: FieldBuilder, section: string): Field[] {
+  return [
+    f(section, "agentName", "Missouri registered agent's legal name"),
+    f(section, "agentAddress", "Missouri registered office street address", "address", { addressState: "MO", streetOnly: true }),
+  ];
+}
+const missouri = [
+  filing("MO", "LLC", "Missouri Articles of Organization requirements under RSMo § 347.039", missouriLaw + "347.039", f => [
+    f("§ 347.039.1(1)", "businessName", "Missouri LLC legal name"),
+    f("§ 347.039.1(2)", "purpose", "LLC purpose, including general lawful purpose if applicable"),
+    ...missouriAppointment(f, "§ 347.039.1(3)"),
+    f("§ 347.039.1(4)", "management", "LLC management", "choice", { options: ["Members", "Managers"] }),
+    f("§ 347.039.1(5)", "perpetual", "Will the LLC be perpetual?", "boolean"),
+    f("§ 347.039.1(5)", "dissolution", "Dissolution events or number of years the LLC will exist", "text", { requiredWhen: { field: "perpetual", equals: false } }),
+    f("§ 347.039.1(6)", "organizers", "Each organizer's legal name and physical business or residence address", "people", { min: 1, personAddress: true }),
+    f("§ 347.039.2", "separateSeries", "Will the LLC form separate series?", "boolean"),
+    f("§ 347.039.3", "otherProvisions", "Other permitted operating-agreement provisions", "text", optional),
+  ], ["Each series requires its own set of statutory articles information. Route a series LLC to filing staff. Compare the current Secretary of State form and any online prompts before enabling intake."]),
+  filing("MO", "Corporation", "Missouri Articles of Incorporation requirements under RSMo § 351.055", missouriLaw + "351.055", f => [
+    f("§ 351.055.1(1)", "businessName", "Missouri business corporation legal name"),
+    ...missouriAppointment(f, "§ 351.055.1(2)"),
+    f("§ 351.055.1(3)", "authorizedShares", "Aggregate number of authorized shares", "number", positiveInteger),
+    f("§ 351.055.1(3)", "reportedStockThreshold", "Do authorized shares or aggregate par value exceed 30,000?", "boolean"),
+    f("§ 351.055.1(3)", "stockTerms", "Shares, par and no-par terms, preferences, qualifications, limitations and relative rights by class", "text", { requiredWhen: { field: "reportedStockThreshold", equals: true } }),
+    f("§ 351.055.1(4)", "incorporators", "Each incorporator's legal name and physical business or residence address", "people", { min: 1, personAddress: true }),
+    f("§ 351.055.1(5)", "perpetual", "Will the corporation be perpetual?", "boolean"),
+    f("§ 351.055.1(5)", "durationYears", "Number of years the corporation will continue", "number", { ...positiveInteger, requiredWhen: { field: "perpetual", equals: false } }),
+    f("§ 351.055.1(6)", "purpose", "Corporate purpose"),
+    f("§ 351.055.2(1)", "directorCount", "Number of directors if specified", "number", { ...optional, ...positiveInteger }),
+    f("§ 351.055.2", "otherProvisions", "Other permitted provisions", "text", optional),
+  ], ["Confirm the applicable capital-based fee and any optional provisions. Compare the current Secretary of State articles and any online prompts before enabling intake."]),
+  filing("MO", "Nonprofit", "Missouri Articles of Incorporation requirements under RSMo § 355.096", missouriLaw + "355.096", f => [
+    f("§ 355.096.2(1)", "businessName", "Missouri nonprofit legal name"),
+    f("§ 355.096.2(2)", "corporationCategory", "Missouri nonprofit category", "choice", { options: ["Public benefit", "Mutual benefit"] }),
+    ...missouriAppointment(f, "§ 355.096.2(3)"),
+    f("§ 355.096.2(4)", "incorporators", "Names and addresses of all incorporators", "people", { min: 1, personAddress: true }),
+    f("§ 355.096.2(5)", "hasMembers", "Will the corporation have members?", "boolean"),
+    f("§ 355.096.2(6)", "dissolution", "Asset distribution provisions on dissolution"),
+    f("§ 355.096.3(1)", "purpose", "Corporate purpose if included", "text", optional),
+    f("§ 355.096.3(2)", "directors", "Names and addresses of initial directors if specified", "people", { ...optional, personAddress: true }),
+    f("§ 355.096.3(3)", "otherProvisions", "Other permitted provisions", "text", optional),
+  ], ["Verify the current Secretary of State instructions and nonprofit tax-exemption language, if applicable, before enabling intake."]),
+];
+
+const reviewedFilingDocuments = new Set([
+  "ND:Nonprofit",
+  "IL:LLC", "IL:Nonprofit",
+  "KS:LLC", "KS:Corporation", "KS:Nonprofit",
+  "MN:LLC", "MN:Corporation", "MN:Nonprofit",
+  "NY:LLC",
+  "OH:LLC", "OH:Nonprofit",
+  "RI:LLC", "RI:Corporation", "RI:Nonprofit",
+  "SD:LLC", "SD:Corporation", "SD:Nonprofit",
+  "WI:LLC", "WI:Corporation", "WI:Nonprofit",
+]);
+
+export const east: FilingConfig[] = [
+  ...connecticut, ...kansas, ...ohio, ...wisconsin, ...newYork, ...rhodeIsland,
+  ...minnesota, ...southDakotaConfigs, ...illinois, ...iowaConfigs, ...northDakotaConfigs,
+  ...michiganConfigs, ...massachusetts, ...maine, ...nebraskaConfigs, ...missouri,
+].map(config => reviewedFilingDocuments.has(`${config.jurisdiction}:${config.entity}`)
+  ? { ...config, status: "verified", additionalRequirements: ["Reviewed against the cited state filing document or instructions. Filing staff prepare the actual filing and obtain signatures.", ...config.additionalRequirements] }
+  : config);

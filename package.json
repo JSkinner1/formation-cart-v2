@@ -7,7 +7,8 @@
     "start": "next start",
     "lint": "next lint",
     "audit:fees": "node scripts/audit-formation-fees.mjs",
-    "test:fees": "node --experimental-strip-types scripts/test-formation-quotes.mjs"
+    "test:fees": "node --experimental-strip-types scripts/test-formation-quotes.mjs",
+    "test:intake": "node scripts/test-formation-intake.mjs"
   },
   "dependencies": {
     "next": "^15.0.0",

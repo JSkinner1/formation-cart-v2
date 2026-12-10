@@ -31,5 +31,7 @@ jobs:
         run: npm run audit:fees
       - name: Test quote calculations for all verified records
         run: npm run test:fees
+      - name: Test filing questionnaires and intake validation
+        run: npm run test:intake
       - name: Build Next.js application
         run: npm run build

@@ -44,3 +44,22 @@ button:disabled { opacity: .58; cursor: not-allowed; }
 .auth-callback { max-width: 640px; margin: 12vh auto; padding: 32px; background: white; border-radius: 16px; }
 .auth-callback a { color: #265c83; }
 @media (max-width: 640px) { .account-access { margin: 12px 18px -12px; flex-wrap: wrap; justify-content: space-between; } }
+
+.dashboard-nav { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 26px; }
+.dashboard a { color: #265c83; }
+.dashboard dd { overflow-wrap: anywhere; }
+.dashboard-progress { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.dashboard-progress progress { accent-color: #265c83; }
+.dashboard-steps, .dashboard-actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 18px 0; }
+.dashboard-steps button, .dashboard-actions button, .dashboard .person button { flex: 1 1 auto; width: auto; margin: 0; }
+.dashboard .secondary-action { background: #f5f8fa; color: #265c83; border: 1px solid #b8c9d6; }
+.dashboard-steps button[aria-current="step"] { background: #265c83; color: white; }
+.dashboard-fields { display: grid; gap: 18px; margin: 0; min-width: 0; }
+.dashboard-question, .dashboard .person { min-width: 0; margin: 0; padding: 16px; border: 1px solid #e4e8ec; border-radius: 10px; }
+.dashboard-question legend { margin: 0; padding: 0 4px; }
+.dashboard-question .person { display: grid; gap: 12px; margin-bottom: 12px; }
+.dashboard-question textarea { min-height: 74px; }
+.required-indicator { font-weight: 400; font-size: 13px; }
+.dashboard input[type="checkbox"] { width: auto; margin: 0; accent-color: #265c83; }
+.dashboard-confirm { display: flex; align-items: baseline; gap: 8px; margin-top: 18px; }
+.dashboard-review dd { white-space: pre-wrap; }

@@ -14,7 +14,7 @@ export default function AccountAccess() {
   return (
     <nav className="account-access" aria-label="Account access">
       {authenticated === null ? <span>Checking account…</span> : authenticated
-        ? <><span>Signed in to Form Flow</span><a href="/api/auth/logout">Sign out</a></>
+        ? <><a href="/dashboard">My dashboard</a><a href="/api/auth/logout">Sign out</a></>
         : <><span>Save your formation selections to your account.</span><a className="account-access-link" href="/api/auth/login" onClick={event => { event.preventDefault(); const returnTo = window.location.pathname + window.location.search; window.location.href = "/api/auth/login?returnTo=" + encodeURIComponent(returnTo); }}>Sign in / Create account</a></>}
     </nav>
   );
