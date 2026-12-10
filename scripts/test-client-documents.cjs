@@ -1,0 +1,71 @@
+// Fixture-only tests. No network, real credentials, or customer documents.
+const assert=require("node:assert/strict"), fs=require("node:fs"), path=require("node:path"), Module=require("node:module");
+const root=path.resolve(__dirname,".."),ts=require("typescript");
+const oldResolve=Module._resolveFilename,oldLoad=Module._load;
+Module._resolveFilename=function(name,...rest){return oldResolve.call(this,name.startsWith("@/")?path.join(root,name.slice(2)):name,...rest);};
+Module._extensions[".ts"]=function(mod,filename){mod._compile(ts.transpileModule(fs.readFileSync(filename,"utf8"),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText,filename);};
+let cookie;
+Module._load=function(name,...rest){if(name==="server-only")return {};if(name==="next/headers")return {cookies:async()=>({get:()=>cookie?{value:cookie}:undefined,set:(_n,v)=>{cookie=v;}})};if(name==="next/server")return {NextResponse:Response};return oldLoad.call(this,name,...rest);};
+Object.assign(process.env,{WIX_CMS_LOCKED:"true",FORM_FLOW_DOCUMENTS_ENABLED:"true",WIX_CMS_API_KEY:"fake-cms",WIX_DOCUMENTS_API_KEY:"fake-media",WIX_SITE_ID:"fixture-site",FORM_FLOW_SESSION_SECRET:"wholly-fake-session-secret-at-least-thirty-two-characters",FORM_FLOW_FILING_ADMIN_MEMBER_IDS:"staff"});
+const {seal}=require(path.join(root,"lib/wix-session.ts"));
+const session=id=>{cookie=id?seal({accessToken:id,refreshToken:"fake",expiresAt:Date.now()+300000}):undefined;};
+const apps=["alice","bob"].map(memberId=>({id:"app-"+memberId,data:{memberId,createdBy:"form-flow-server",intakeStatus:"SUBMITTED"}}));
+const documents=[], files=new Map();let signed=0,seq=0,clock=Date.now(),forcePublic=false;
+const json=(body,status=200)=>Response.json(body,{status});
+const matches=(row,filter)=>Object.entries(filter).every(([k,v])=>JSON.stringify(k==="_id"?row.id:row.data[k])===JSON.stringify(v));
+const stamp=data=>{data._updatedDate={$date:new Date(++clock).toISOString()};};
+global.fetch=async (url,opt)=>{
+  assert.equal(opt.cache,"no-store");
+  if(url.includes("/members/"))return json({member:{id:opt.headers.Authorization}});
+  if(url==="https://upload.example.invalid/private"){
+    assert.equal(opt.method,"PUT");assert.equal(opt.headers["Content-Type"],"application/pdf");
+    const file={id:"file-"+(++seq),private:!forcePublic,mediaType:"DOCUMENT",operationStatus:"READY",state:"OK",siteId:"fixture-site"};
+    files.set(file.id,file);return json({file});
+  }
+  assert.equal(opt.headers["wix-site-id"],"fixture-site");
+  if(url.includes("/site-media/")){
+    assert.equal(opt.headers.Authorization,"fake-media");
+    if(url.endsWith("/generate-upload-url")){const payload=JSON.parse(opt.body);assert.equal(payload.private,true);return json({uploadUrl:"https://upload.example.invalid/private"});}
+    if(url.includes("/get-file-by-id?"))return json({file:files.get(new URL(url).searchParams.get("fileId"))});
+    if(url.endsWith("/generate-file-download-url")){const payload=JSON.parse(opt.body);assert.equal(payload.expirationInMinutes,2);assert.equal(files.get(payload.fileId).private,true);signed++;return json({downloadUrls:[{assetKey:"src",url:"https://download.example.invalid/temporary"}]});}
+  }
+  assert.equal(opt.headers.Authorization,"fake-cms");const payload=JSON.parse(opt.body);
+  const rows=payload.dataCollectionId==="customerIntakeRecords"?apps:documents;
+  if(url.endsWith("/query"))return json({dataItems:rows.filter(row=>matches(row,payload.query.filter)).slice(payload.query.paging.offset,payload.query.paging.offset+payload.query.paging.limit)});
+  assert.equal(payload.dataCollectionId,"customerBusinessDocuments");
+  if(opt.method==="POST"){const row=payload.dataItem;stamp(row.data);rows.push(row);return json({dataItem:row});}
+  if(opt.method==="PATCH"){const row=rows.find(r=>r.id===payload.patch.dataItemId);if(!row||!matches(row,payload.condition.filter))return json({},428);for(const change of payload.patch.fieldModifications)row.data[change.fieldPath]=change.setFieldOptions.value;stamp(row.data);return json({dataItem:row});}
+  throw Error("Unexpected fixture request");
+};
+const client=require(path.join(root,"app/api/documents/route.ts")),admin=require(path.join(root,"app/api/admin/documents/route.ts"));
+const origin="https://formflow.invalid";
+const get=(route,query="")=>new Request(origin+route+query);
+function upload(visible=true,content="%PDF-1.7 fixture only",requestOrigin=origin){const body=new FormData();body.set("applicationId","app-alice");body.set("title","Synthetic EIN letter");body.set("category","Federal tax");body.set("file",new File([content],"fixture.pdf",{type:"application/pdf"}));if(visible)body.set("customerVisible","true");return new Request(origin+"/api/admin/documents",{method:"POST",headers:{origin:requestOrigin,"content-length":"1024"},body});}
+function patch(doc,action){return new Request(origin+"/api/admin/documents",{method:"PATCH",headers:{origin,"content-type":"application/json"},body:JSON.stringify({applicationId:"app-alice",id:doc.id,revision:doc.revision,action})});}
+let checks=0;
+async function check(response,status){assert.equal(response.status,status,await response.clone().text());assert.equal(response.headers.get("cache-control"),"private, no-store");checks++;return status===303?null:response.json();}
+(async()=>{
+ session(undefined);await check(await client.GET(get("/api/documents")),401);await check(await admin.GET(get("/api/admin/documents","?applicationId=app-alice")),401);
+ session("alice");await check(await admin.POST(upload()),403);await check(await admin.GET(get("/api/admin/documents","?applicationId=app-alice")),403);
+ session("staff");await check(await admin.POST(upload(true,"%PDF-1.7","https://other.invalid")),403);await check(await admin.POST(upload(true,"not a pdf")),422);
+ process.env.FORM_FLOW_DOCUMENTS_ENABLED="false";await check(await admin.POST(upload()),503);process.env.FORM_FLOW_DOCUMENTS_ENABLED="true";
+ forcePublic=true;await check(await admin.POST(upload()),502);forcePublic=false;assert.equal(documents.length,0);
+ const created=(await check(await admin.POST(upload()),201)).document;
+ const internal=(await check(await admin.POST(upload(false)),201)).document;
+ session("alice");let listing=await check(await client.GET(get("/api/documents")),200);assert.deepEqual(listing.documents.map(d=>d.id),[created.id]);assert(!("fileId" in listing.documents[0]));
+ await check(await client.GET(get("/api/documents","?id="+created.id+"&view=1")),303);
+ await check(await client.GET(get("/api/documents","?id="+internal.id)),404);
+ session("bob");listing=await check(await client.GET(get("/api/documents")),200);assert.equal(listing.documents.length,0);await check(await client.GET(get("/api/documents","?id="+created.id)),404);assert.equal(signed,1);
+ session("staff");let list=await check(await admin.GET(get("/api/admin/documents","?applicationId=app-alice")),200);assert.equal(list.documents.length,2);
+ const original=list.documents.find(d=>d.id===created.id);
+ const hidden=(await check(await admin.PATCH(patch(original,"hide")),200)).document;
+ await check(await admin.PATCH(patch(original,"archive")),409);
+ session("alice");await check(await client.GET(get("/api/documents","?id="+created.id)),404);
+ session("staff");const published=(await check(await admin.PATCH(patch(hidden,"publish")),200)).document;
+ const file=files.get(documents.find(d=>d.id===created.id).data.fileId);file.private=false;
+ session("alice");await check(await client.GET(get("/api/documents","?id="+created.id)),409);file.private=true;
+ file.operationStatus="PENDING";await check(await client.GET(get("/api/documents","?id="+created.id)),409);file.operationStatus="READY";
+ session("staff");const archived=(await check(await admin.PATCH(patch(published,"archive")),200)).document;assert.equal(archived.status,"ARCHIVED");await check(await admin.PATCH(patch(archived,"publish")),409);
+ session("alice");await check(await client.GET(get("/api/documents","?id="+created.id)),404);assert.equal(signed,1);
+ console.log("Client document fixture route checks passed:",checks);
+})().catch(err=>{console.error(err);process.exitCode=1;});
