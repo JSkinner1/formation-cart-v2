@@ -16,6 +16,7 @@ export type FilingField = {
   streetOnly?: boolean;
   pattern?: string;
   help?: string;
+  sameAs?: string;
   personAddress?: boolean;
   personTitle?: boolean;
 };

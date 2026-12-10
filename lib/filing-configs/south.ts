@@ -70,20 +70,27 @@ const kyFilingRequirements = [
 export const south: FilingConfig[] = [
   config("AL", "LLC", "Domestic LLC Certificate of Formation (10/2022)", "https://www.sos.alabama.gov/sites/default/files/2026-03/DomesticLLCFormation.pdf", [
     business("Item 1", "Legal name including Limited Liability Company, LLC or L.L.C.", "(?:limited liability company|l[.]?l[.]?c[.]?)$"),
-    text("reservationName", "Exact legal name on the Alabama name reservation certificate", "Item 2"),
+    text("reservationName", "Exact legal name on the Alabama name reservation certificate", "Item 2", true, {
+      sameAs: "businessName", help: "Enter the name exactly as shown in the proposed legal name and on the reservation certificate.",
+    }),
     ...alOffice("Item 3"),
-    boolean("hasMember", "Does the LLC have at least one member?", "Item 4"),
+    { ...boolean("hasMember", "Confirm the LLC has at least one member", "Item 4"), type: "authorization" },
     ...alPreparer,
     choice("llcDesignation", "LLC designation", "Item 5", ["Standard LLC", "Series LLC", "Professional LLC", "Nonprofit LLC"]),
     boolean("delayedEffect", "Request delayed effectiveness?", "Item 6"),
     when(date("effectiveDate", "Delayed effective date", "Item 6", true), "delayedEffect", true),
-    when(text("effectiveTime", "Delayed effective time with AM or PM", "Item 6"), "delayedEffect", true),
+    when(text("effectiveTime", "Delayed effective time with AM or PM", "Item 6", true, {
+      pattern: "^(?!12:00)(?:0?[1-9]|1[0-2]):[0-5][0-9] (?:AM|PM)$",
+      help: "Enter the time in h:mm AM or PM format. The form excludes noon and midnight.",
+    }), "delayedEffect", true),
     text("additionalMatters", "Additional provisions to attach", "Page 2, attachments", false),
     signer("organizers", "Organizer or attorney-in-fact, with title", "Page 2, signature block"),
-  ], ["Attach the Alabama Name Reservation Certificate and require at least one member. Refer nonstandard designations to manual review.", "Obtain organizer or attorney-in-fact signatures. Check delayed date against signing and filing and reject noon or midnight."], "unverified", [alNameReservation]),
+  ], ["Attach the Alabama Name Reservation Certificate and require at least one member. Refer nonstandard designations to manual review.", "Obtain organizer or attorney-in-fact signatures. Check delayed date against signing and filing and reject noon or midnight."], "verified", [alNameReservation]),
   config("AL", "Corporation", "Domestic Business Corporation Certificate of Incorporation (10/2022)", "https://www.sos.alabama.gov/sites/default/files/2022-09/DomesticBusinessCorporationFormation.pdf", [
     business("Item 1", "Legal name including Corporation, Incorporated, Corp. or Inc.", "(?:corporation|incorporated|corp[.]?|inc[.]?)$"),
-    text("reservationName", "Exact legal name on the Alabama name reservation certificate", "Item 2"),
+    text("reservationName", "Exact legal name on the Alabama name reservation certificate", "Item 2", true, {
+      sameAs: "businessName", help: "Enter the name exactly as shown in the proposed legal name and on the reservation certificate.",
+    }),
     address("principalAddress", "Principal office street address", "Item 3", true, { streetOnly: true }),
     address("principalMailing", "Principal office mailing address if different", "Item 3", false),
     ...alOffice("Item 4"),
@@ -92,13 +99,15 @@ export const south: FilingConfig[] = [
     number("authorizedShares", "Authorized shares", "Item 6"),
     text("parValue", "Optional par value per authorized share", "Item 6", false),
     text("duration", "Nonperpetual duration for attached exhibit", "Item 7", false),
-    people("incorporators", "Incorporator names and street addresses", "Item 8"),
+    people("incorporators", "Incorporator names and street addresses", "Item 8", true, { streetOnly: true }),
     text("incorporatorMailing", "Incorporator mailing addresses if different, identified by name", "Item 8", false),
     text("additionalProvisions", "Optional provisions to attach", "Page 2, attachments", false),
-  ], ["Attach the name reservation certificate and reconcile the exact reserved name. Retain item 9's statutory liability clauses and obtain the actual authorized signature."], "unverified", [alNameReservation]),
+  ], ["Attach the name reservation certificate and reconcile the exact reserved name. Retain item 9's statutory liability clauses and obtain the actual authorized signature."], "verified", [alNameReservation]),
   config("AL", "Nonprofit", "Domestic Nonprofit Corporation Certificate of Incorporation (1/2024)", "https://www.sos.alabama.gov/sites/default/files/2023-12/NonProfitIncorporation.pdf", [
     business("Item 1"),
-    text("reservationName", "Exact legal name on the Alabama name reservation certificate", "Item 2"),
+    text("reservationName", "Exact legal name on the Alabama name reservation certificate", "Item 2", true, {
+      sameAs: "businessName", help: "Enter the name exactly as shown in the proposed legal name and on the reservation certificate.",
+    }),
     boolean("hasMembers", "Will the nonprofit have members?", "Item 3"),
     ...alOffice("Item 4"),
     text("duration", "Nonperpetual duration for attached exhibit", "Item 6", false),
@@ -107,7 +116,7 @@ export const south: FilingConfig[] = [
     text("additionalProvisions", "Optional governance and dissolution provisions", "Page 2, attachments", false),
     people("incorporators", "Incorporator names and street addresses", "Page 2, Incorporator signatures"),
     text("incorporatorMailing", "Incorporator mailing addresses if different, identified by name", "Page 2, Incorporator signatures", false),
-  ], ["Attach the name reservation certificate. Obtain signatures of all incorporators. Review dissolution provisions for anticipated federal exemption."], "unverified", [alNameReservation]),
+  ], ["Attach the name reservation certificate. Obtain signatures of all incorporators. Review dissolution provisions for anticipated federal exemption."], "verified", [alNameReservation]),
 
   config("AR", "LLC", "Certificate of Organization (LL-01 rev. 1/25)", "https://www.sos.arkansas.gov/uploads/bcs/LL-01_1.pdf", [
     business("Item 1", "Legal name including a permitted LLC or LC designation", "(?:limited liability company|limited company|l[.]?l[.]?c[.]?|l[.]?c[.]?|ltd[.]? co[.]?)$"),

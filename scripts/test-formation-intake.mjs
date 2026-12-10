@@ -34,6 +34,7 @@ try {
       assert.ok(field.label && field.sourceSection, `${key}/${field.id}: missing labels or source section`);
       assert.ok(record.officialSources.includes(field.sourceUrl), `${key}/${field.id}: undeclared source`);
       assert.equal(new URL(field.sourceUrl).protocol, "https:", `${key}/${field.id}: invalid source`);
+      if (field.sameAs) assert.ok(field.sameAs !== field.id && byId.has(field.sameAs), `${key}/${field.id}: invalid comparison field`);
       if (field.pattern) assert.doesNotThrow(() => new RegExp(field.pattern, "i"), `${key}/${field.id}: invalid pattern`);
       if (field.type === "choice") assert.ok(field.options?.length, `${key}/${field.id}: missing options`);
       const seen = new Set([field.id]);
@@ -122,6 +123,13 @@ try {
     "",
   ].join("\n");
   if (process.argv.includes("--write-manifest")) writeFileSync(join(root, "FORMATION-PROGRESS.md"), manifest);
+
+  const al = validateFilingAnswers("AL", "LLC", {
+    businessName: "Example LLC", reservationName: "Different LLC", hasMember: false,
+    delayedEffect: true, effectiveDate: "2026-12-30", effectiveTime: "12:00 PM",
+  }, complete);
+  assert.ok(al.errors.reservationName && al.errors.hasMember && al.errors.effectiveTime);
+  assert.equal(isFilingQuestionnaireReady("AL", "LLC"), true);
 
   console.log(`Intake checks passed. ${verified.length}/153 filing questionnaires verified, ${pending.length} gated.`);
   if (process.argv.includes("--require-all")) assert.deepEqual(pending, [], "The filing registry is incomplete");

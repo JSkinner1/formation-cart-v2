@@ -129,5 +129,13 @@ export function validateFields(fields: FilingField[], input: unknown, complete: 
     else answers[field.id] = parsed.value;
   }
   fields.forEach(collect);
+  if (complete) {
+    for (const field of fields) {
+      if (field.sameAs && Object.hasOwn(answers, field.id) && Object.hasOwn(answers, field.sameAs) &&
+          answers[field.id] !== answers[field.sameAs]) {
+        errors[field.id] = field.help ?? "Enter the matching value.";
+      }
+    }
+  }
   return { answers, errors };
 }
