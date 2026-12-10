@@ -305,7 +305,7 @@ export default function Home() {
         <h2>{result.reviewReady ? "Formation quote ready" : "Quote not prepared"}</h2>
         {typeof result.error === "string" && <p>{result.error}</p>}
         {typeof result.checkoutUrl === "string" && <p>Wix test checkout URL: <a href={result.checkoutUrl} target="_blank" rel="noreferrer">Open test checkout</a></p>}
-        {result.reviewReady && <p>Review the itemized quote above, then use the account section to save your selection and continue. No payment has been initiated.</p>}
+        {result.reviewReady === true && <p>Review the itemized quote above, then use the account section to save your selection and continue. No payment has been initiated.</p>}
       </section>}
     </main>
   );
