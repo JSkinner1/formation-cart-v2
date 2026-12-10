@@ -1,0 +1,135 @@
+import "server-only";
+import { randomUUID } from "node:crypto";
+import { asRecord, IntakeError, findMemberIntake, requireIntakeMember, queryIntakeItems, stableIntakeId, wixDate } from "@/lib/formation-cms";
+
+const collection = "customerBusinessDocuments";
+const origin = "https://www.wixapis.com";
+const maxBytes = 3 * 1024 * 1024;
+export const categories = ["Federal tax", "State formation", "Governance", "Compliance", "Invoices and receipts", "Other"] as const;
+
+function configuration() {
+  const cmsKey = process.env.WIX_CMS_API_KEY;
+  const mediaKey = process.env.WIX_DOCUMENTS_API_KEY;
+  const siteId = process.env.WIX_SITE_ID;
+  if (process.env.WIX_CMS_LOCKED !== "true" || process.env.FORM_FLOW_DOCUMENTS_ENABLED !== "true" || !cmsKey || !mediaKey || !siteId) {
+    throw new IntakeError("Document delivery is not enabled yet.", 503);
+  }
+  return { cmsKey, mediaKey, siteId };
+}
+async function wix(path: string, kind: "cms" | "media", body?: unknown) {
+  const config = configuration();
+  const response = await fetch(origin + path, {
+    method: body === undefined ? "GET" : "POST",
+    headers: { Authorization: kind === "cms" ? config.cmsKey : config.mediaKey, "wix-site-id": config.siteId, "Content-Type": "application/json" },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    cache: "no-store",
+    redirect: "error",
+  });
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !data) throw new IntakeError("Document storage is temporarily unavailable.", 502);
+  return data;
+}
+export async function requireDocumentStaff() {
+  const memberId = await requireIntakeMember();
+  const ids = (process.env.FORM_FLOW_FILING_ADMIN_MEMBER_IDS ?? "").split(",").map(s => s.trim()).filter(Boolean);
+  if (!ids.includes(memberId)) throw new IntakeError("Staff access is required.", 403);
+  configuration();
+  return memberId;
+}
+type DocumentItem = { id: string; data: Record<string, unknown> };
+async function queryDocuments(filter: Record<string, unknown>, limit: number, offset = 0): Promise<DocumentItem[]> {
+  const result = await wix("/wix-data/v2/items/query", "cms", {
+    dataCollectionId: collection, query: { filter, sort: [{ fieldName: "_id", order: "ASC" }], paging: { limit, offset } }, consistentRead: true,
+  });
+  if (!Array.isArray(result.dataItems)) throw new IntakeError("Unable to read document records.", 502);
+  if (!result.dataItems.every((item: unknown) => { const r = asRecord(item); return r && typeof r.id === "string" && asRecord(r.data); })) {
+    throw new IntakeError("Invalid document record.", 502);
+  }
+  return result.dataItems as DocumentItem[];
+}
+function ownsDocument(item: DocumentItem, memberId: string, applicationId: string) {
+  return item.data.memberId === memberId && item.data.applicationId === applicationId &&
+    item.data.businessId === stableIntakeId("business", applicationId) &&
+    item.data.customerVisible === true && item.data.status === "ACTIVE" &&
+    item.data.createdBy === "form-flow-document-service";
+}
+function documentView(item: DocumentItem) {
+  return { id: item.id, title: String(item.data.title ?? "Business document"), category: String(item.data.category ?? "Other"), uploadedAt: asRecord(item.data.uploadedAt)?.$date ?? item.data.uploadedAt };
+}
+export async function listClientDocuments(offset: number) {
+  const memberId = await requireIntakeMember();
+  configuration();
+  const app = await findMemberIntake(memberId);
+  if (!app) return { documents: [], nextOffset: null };
+  const rows = await queryDocuments({ memberId, applicationId: app.id, customerVisible: true, status: "ACTIVE" }, 26, offset);
+  if (rows.some(row => !ownsDocument(row, memberId, app.id))) throw new IntakeError("Document ownership could not be verified.", 403);
+  return { documents: rows.slice(0, 25).map(documentView), nextOffset: rows.length > 25 ? offset + 25 : null };
+}
+function secureUrl(value: unknown): string {
+  if (typeof value !== "string") throw new IntakeError("Document URL is unavailable.", 502);
+  const url = new URL(value);
+  if (url.protocol !== "https:" || url.username || url.password) throw new IntakeError("Invalid document URL.", 502);
+  return url.toString();
+}
+async function verifyPrivateFile(fileId: string) {
+  const data = await wix("/site-media/v1/files/get-file-by-id?fileId=" + encodeURIComponent(fileId), "media");
+  const file = asRecord(data.file);
+  if (!file || file.id !== fileId || file.private !== true || file.mediaType !== "DOCUMENT" ||
+      file.operationStatus !== "READY" || file.state === "DELETED" ||
+      (file.siteId && file.siteId !== configuration().siteId)) {
+    throw new IntakeError("This private document is not ready for access.", 409);
+  }
+}
+export async function clientDocumentUrl(id: string, inline: boolean) {
+  const memberId = await requireIntakeMember();
+  configuration();
+  const app = await findMemberIntake(memberId);
+  if (!app || !/^[0-9a-f-]{36}$/i.test(id)) throw new IntakeError("Document not found.", 404);
+  const rows = await queryDocuments({ _id: id, memberId, applicationId: app.id, customerVisible: true, status: "ACTIVE" }, 2);
+  const item = rows[0];
+  if (rows.length !== 1 || !item || item.id !== id || !ownsDocument(item, memberId, app.id) || typeof item.data.fileId !== "string") {
+    throw new IntakeError("Document not found.", 404);
+  }
+  await verifyPrivateFile(item.data.fileId);
+  const data = await wix("/site-media/v1/files/generate-file-download-url", "media", {
+    fileId: item.data.fileId, downloadFileName: "FormFlow-document.pdf", expirationInMinutes: 2,
+    assetKeys: ["src"], contentDisposition: inline ? "INLINE" : "ATTACHMENT",
+  });
+  return secureUrl(data.downloadUrls?.find((entry: { assetKey?: string }) => entry.assetKey === "src")?.url);
+}
+export async function uploadClientDocument(staffId: string, form: FormData) {
+  const applicationId = form.get("applicationId");
+  const title = form.get("title");
+  const category = form.get("category");
+  const file = form.get("file");
+  if (typeof applicationId !== "string" || !applicationId || applicationId.length > 256 ||
+      typeof title !== "string" || !title.trim() || title.length > 150 ||
+      typeof category !== "string" || !(categories as readonly string[]).includes(category) ||
+      !(file instanceof File) || file.type !== "application/pdf" || !file.size || file.size > maxBytes) {
+    throw new IntakeError("Choose a business, title, category and PDF up to 3 MB.", 422);
+  }
+  const rows = await queryIntakeItems({ _id: applicationId, intakeStatus: "SUBMITTED" }, 2);
+  const app = rows[0];
+  if (rows.length !== 1 || !app || app.id !== applicationId || app.data.intakeStatus !== "SUBMITTED" ||
+      typeof app.data.memberId !== "string" || !app.data.memberId) throw new IntakeError("Submitted application not found.", 404);
+  const ownedApp = await findMemberIntake(app.data.memberId);
+  if (ownedApp?.id !== app.id) throw new IntakeError("Business ownership could not be verified.", 409);
+  const bytes = await file.arrayBuffer();
+  if (new TextDecoder().decode(bytes.slice(0, 5)) !== "%PDF-") throw new IntakeError("The file is not a recognized PDF.", 422);
+  const id = randomUUID();
+  const upload = await wix("/site-media/v1/files/generate-upload-url", "media", {
+    mimeType: "application/pdf", fileName: id + ".pdf", sizeInBytes: String(file.size), private: true,
+  });
+  const response = await fetch(secureUrl(upload.uploadUrl), { method: "PUT", headers: { "Content-Type": "application/pdf" }, body: bytes, redirect: "error", cache: "no-store" });
+  const uploaded = await response.json().catch(() => null);
+  const descriptor = asRecord(uploaded?.file);
+  if (!response.ok || !descriptor || descriptor.private !== true || typeof descriptor.id !== "string" || !descriptor.id) {
+    throw new IntakeError("Private upload could not be verified. No document was assigned.", 502);
+  }
+  const data = { memberId: app.data.memberId, applicationId, businessId: stableIntakeId("business", applicationId), fileId: descriptor.id, title: title.trim(), category, customerVisible: form.get("customerVisible") === "true", status: "ACTIVE", createdBy: "form-flow-document-service", uploadedBy: staffId, uploadedAt: wixDate(new Date().toISOString()) };
+  const saved = await wix("/wix-data/v2/items", "cms", { dataCollectionId: collection, dataItem: { id, data } });
+  if (saved.dataItem?.id !== id || saved.dataItem?.data?.memberId !== app.data.memberId || saved.dataItem?.data?.fileId !== descriptor.id || saved.dataItem?.data?.customerVisible !== data.customerVisible) {
+    throw new IntakeError("Document assignment could not be confirmed. Contact support before retrying.", 502);
+  }
+  return { document: documentView({ id, data }), processing: descriptor.operationStatus !== "READY" };
+}
