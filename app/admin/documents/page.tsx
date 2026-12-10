@@ -71,7 +71,7 @@ export default function AdminDocuments() {
     try {
       const r = await fetch("/api/admin/documents", { method: "POST", body }); const data = await r.json();
       if (!r.ok) throw new Error(data.error || "Upload failed.");
-      setMessage(data.processing ? "Assigned privately. Wix is still processing the PDF." : "Private document assigned successfully.");
+      setMessage(data.processing ? "Saved internally. Wix is still processing the PDF; publish it once ready." : data.customerVisible ? "Private document published to the customer account." : "Private document saved internally.");
       form.reset(); await loadDocuments(selected);
     } catch (e) { setMessage(e instanceof Error ? e.message : "Upload failed."); }
     finally { setBusy(false); }

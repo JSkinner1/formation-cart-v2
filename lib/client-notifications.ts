@@ -1,0 +1,40 @@
+import "server-only";
+import {createHash} from "node:crypto";
+import {asRecord,findMemberIntake,IntakeError,patchIntake,readIntakeAnswers,requireIntakeMember,type IntakeItem} from "@/lib/formation-cms";
+import {notificationDocuments} from "@/lib/client-documents";
+type Notice={id:string;title:string;message:string;destination:"/dashboard"|"/documents"|"/checkout";date:string|null;read:boolean};
+const key=(...parts:string[])=>createHash("sha256").update(JSON.stringify(parts)).digest("hex");
+const date=(value:unknown)=>{const d=typeof value==="string"?value:asRecord(value)?.$date;return typeof d==="string"&&Number.isFinite(Date.parse(d))?d:null;};
+function readIds(item:IntakeItem):string[]{const saved=readIntakeAnswers(item).notificationReadIds;return Array.isArray(saved)?saved.filter((s):s is string=>typeof s==="string"&&/^[a-f0-9]{64}$/.test(s)).slice(-200):[];}
+export async function buildNotifications(item:IntakeItem){
+ const data=item.data,seen=new Set(readIds(item)),notices:Notice[]=[];
+ function add(id:string,title:string,message:string,destination:Notice["destination"],when:unknown){notices.push({id,title,message,destination,date:date(when),read:seen.has(id)});}
+ if(data.intakeStatus==="SUBMITTED"){
+  add(key(item.id,"submitted",String(data.submissionConfirmationId)),"Application submitted","Your formation application has been received for review. This is not a government filing confirmation or a payment receipt.","/dashboard",data.submittedAt);
+  const review=String(data.reviewStatus??"PENDING_REVIEW");
+  if(review==="NEEDS_INFORMATION")add(key(item.id,"review",review),"Additional information needed","Contact Form Flow to resolve outstanding application details.","/dashboard",null);
+  if(review==="APPROVED")add(key(item.id,"review",review),"Application reviewed","Your application review is approved. This does not mean the government has accepted your filing.","/dashboard",null);
+  const status=String(data.formationStatus??"NOT_FILED");
+  const messages:Record<string,[string,string]>={FILED:["Filing submitted","Your formation filing has been recorded as submitted to the government."],ACCEPTED:["Formation accepted","Your formation filing has been recorded as accepted. Check your documents for official records."],REJECTED:["Filing requires attention","Your filing has been recorded as rejected. Contact Form Flow for next steps."]};
+  if(messages[status])add(key(item.id,"filing",status),...messages[status],"/dashboard",status==="ACCEPTED"?data.formationCompletedAt:status==="FILED"?data.formationStartedAt:null);
+ }
+ let documentsUnavailable=false;
+ if(data.intakeStatus==="SUBMITTED"){
+  try{for(const doc of await notificationDocuments(String(data.memberId),item.id))add(key(item.id,"document",doc.id,doc.revision),"Business document available",doc.title+" is available in your secure document portal.","/documents",doc.revision);}
+  catch{documentsUnavailable=true;}
+ }
+ notices.sort((a,b)=>(b.date??"").localeCompare(a.date??""));
+ return {notices,unreadCount:notices.filter(n=>!n.read).length,documentsUnavailable};
+}
+export async function listNotifications(){const item=await findMemberIntake(await requireIntakeMember());return item?buildNotifications(item):{notices:[],unreadCount:0,documentsUnavailable:false};}
+export async function markNotificationRead(id:unknown){
+ if(typeof id!=="string"||!/^[a-f0-9]{64}$/.test(id))throw new IntakeError("Invalid notification.",400);
+ const member=await requireIntakeMember(),item=await findMemberIntake(member);
+ if(!item)throw new IntakeError("Notification not found.",404);
+ const current=await buildNotifications(item);
+ if(!current.notices.some(n=>n.id===id))throw new IntakeError("Notification not found.",404);
+ const ids=readIds(item);
+ if(ids.includes(id))return current;
+ const saved=await patchIntake(item,{memberId:member,intakeStatus:"SUBMITTED"},{intakeAnswers:JSON.stringify({...readIntakeAnswers(item),notificationReadIds:[...ids,id].slice(-200)})});
+ return buildNotifications(saved);
+}

@@ -127,12 +127,12 @@ export async function uploadClientDocument(staffId: string, form: FormData) {
   if (!response.ok || !descriptor || descriptor.private !== true || typeof descriptor.id !== "string" || !descriptor.id) {
     throw new IntakeError("Private upload could not be verified. No document was assigned.", 502);
   }
-  const data = { memberId: app.data.memberId, applicationId, businessId: stableIntakeId("business", applicationId), fileId: descriptor.id, title: title.trim(), category, customerVisible: form.get("customerVisible") === "true", status: "ACTIVE", createdBy: "form-flow-document-service", uploadedBy: staffId, uploadedAt: wixDate(new Date().toISOString()) };
+  const data = { memberId: app.data.memberId, applicationId, businessId: stableIntakeId("business", applicationId), fileId: descriptor.id, title: title.trim(), category, customerVisible: form.get("customerVisible") === "true" && descriptor.operationStatus === "READY" && descriptor.mediaType === "DOCUMENT", status: "ACTIVE", createdBy: "form-flow-document-service", uploadedBy: staffId, uploadedAt: wixDate(new Date().toISOString()) };
   const saved = await wix("/wix-data/v2/items", "cms", { dataCollectionId: collection, dataItem: { id, data } });
   if (saved.dataItem?.id !== id || saved.dataItem?.data?.memberId !== app.data.memberId || saved.dataItem?.data?.fileId !== descriptor.id || saved.dataItem?.data?.customerVisible !== data.customerVisible) {
     throw new IntakeError("Document assignment could not be confirmed. Contact support before retrying.", 502);
   }
-  return { document: documentView({ id, data }), processing: descriptor.operationStatus !== "READY" };
+  return { document: documentView({ id, data }), processing: descriptor.operationStatus !== "READY", customerVisible: data.customerVisible };
 }
 
 function documentRevision(item: DocumentItem) {
@@ -193,4 +193,20 @@ export async function updateStaffDocument(input: unknown) {
     throw new IntakeError("Document update could not be confirmed.", 409);
   }
   return { document: staffView(updated) };
+}
+
+/** Current visible, verified-ready documents for the signed-in owner's inbox.
+ * Never issue signed download URLs or expose private file IDs here.
+ */
+export async function notificationDocuments(memberId:string, applicationId:string){
+  if(process.env.FORM_FLOW_DOCUMENTS_ENABLED!=="true")return [];
+  configuration();
+  const rows=await queryDocuments({memberId,applicationId,customerVisible:true,status:"ACTIVE"},25);
+  if(rows.some(row=>!ownsDocument(row,memberId,applicationId)))throw new IntakeError("Document ownership could not be verified.",403);
+  const ready=await Promise.all(rows.map(async row=>{
+    if(typeof row.data.fileId!=="string")return null;
+    try{await verifyPrivateFile(row.data.fileId);return {id:row.id,title:String(row.data.title??"Business document"),revision:documentRevision(row),uploadedAt:documentView(row).uploadedAt};}
+    catch(error){if(error instanceof IntakeError&&error.status===409)return null;throw error;}
+  }));
+  return ready.filter(row=>row!==null);
 }

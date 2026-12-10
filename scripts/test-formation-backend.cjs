@@ -73,12 +73,15 @@ const admin = require(path.join(root, 'app/api/admin/filings/route.ts'));
 const checkout=require(path.join(root,'app/api/checkout/route.ts'));
 const demo=require(path.join(root,'lib/demo-checkout.ts'));
 const demoRoute=require(path.join(root,'app/api/admin/demo-checkout/route.ts'));
+const notifications=require(path.join(root,'app/api/notifications/route.ts'));
+process.env.FORM_FLOW_DOCUMENTS_ENABLED='false';
 const origin = 'https://formflow.invalid';
 function make(method, resource, body, requestOrigin = origin) { return new Request(origin + resource, { method, headers: { origin: requestOrigin, 'content-type': 'application/json' }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) }); }
 async function result(response, expected) { const body = await response.json(); assert.equal(response.status, expected, JSON.stringify(body)); assert.equal(response.headers.get('cache-control'), 'private, no-store'); return body; }
 (async function () {
   await result(await app.GET(), 401);
   await result(await checkout.GET(),401);
+  await result(await notifications.GET(),401);
   newSession(member1);
   await result(await POST(make('POST', '/api/intake', {}, 'https://unrelated.invalid')), 403);
   const selection = { stateCode: 'CA', entityType: 'LLC', packageName: 'Starter', inputs: {}, totalAmountSnapshot: 1 };
@@ -169,6 +172,18 @@ async function result(response, expected) { const body = await response.json(); 
   assert.equal(filing.formationStatus, 'FILED');
   assert.equal(filing.internalNotes, 'private');
   await result(await adm({ ...update, filingConfirmation: 'duplicate' }), 409);
+  newSession(member1);
+  const inbox=await result(await notifications.GET(),200);
+  assert.equal(inbox.unreadCount,2);assert.equal(inbox.notices.some(n=>n.title==="Filing submitted"),true);
+  const notice=inbox.notices[0];
+  const marked=await result(await notifications.PATCH(make("PATCH","/api/notifications",{id:notice.id})),200);
+  assert.equal(marked.unreadCount,1);
+  assert.equal((await result(await notifications.GET(),200)).notices.find(n=>n.id===notice.id).read,true);
+  await result(await notifications.PATCH(make("PATCH","/api/notifications",{id:"a".repeat(64)})),404);
+  await result(await notifications.PATCH(make("PATCH","/api/notifications",{id:notice.id},"https://other.invalid")),403);
+  newSession(member2);assert.equal((await result(await notifications.GET(),200)).unreadCount,0);
+  await result(await notifications.PATCH(make("PATCH","/api/notifications",{id:notice.id})),404);
+  console.log("Account notification checks passed: ownership, current filing status, persisted read state and origin validation.");
   // Exercise the entire demo route against synthetic Wix responses; never call Wix.
   newSession(member1);
   Object.assign(process.env,{FORM_FLOW_FILING_ADMIN_MEMBER_IDS:member1,FORM_FLOW_DEMO_CHECKOUT_ENABLED:"true",FORM_FLOW_ISOLATED_CHECKOUT_SITE_ID:"mock-site-id",WIX_CHECKOUT_TEST_API_KEY:"fixture-commerce-key",FORM_FLOW_DEMO_CHECKOUT_HOST:"checkout.example.invalid"});

@@ -17,3 +17,5 @@ Wix remains primary site, authentication and CMS/private media storage. Vercel p
 - Final production security, accessibility, mobile and end-to-end acceptance.
 
 - Isolated staff-only demo cart and order reconciliation adapter implemented; real Wix test site, credentials and integration test pending. Live customer payment remains disabled.
+
+- Account notification center implemented for current submission/review/filing status and up to 25 visible ready documents, with persisted per-customer read state. Wix transactional email setup and delivery tests remain outstanding. No email automation activated.

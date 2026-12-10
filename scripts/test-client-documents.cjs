@@ -38,6 +38,7 @@ global.fetch=async (url,opt)=>{
   throw Error("Unexpected fixture request");
 };
 const client=require(path.join(root,"app/api/documents/route.ts")),admin=require(path.join(root,"app/api/admin/documents/route.ts"));
+const notifications=require(path.join(root,'app/api/notifications/route.ts'));
 const origin="https://formflow.invalid";
 const get=(route,query="")=>new Request(origin+route+query);
 function upload(visible=true,content="%PDF-1.7 fixture only",requestOrigin=origin){const body=new FormData();body.set("applicationId","app-alice");body.set("title","Synthetic EIN letter");body.set("category","Federal tax");body.set("file",new File([content],"fixture.pdf",{type:"application/pdf"}));if(visible)body.set("customerVisible","true");return new Request(origin+"/api/admin/documents",{method:"POST",headers:{origin:requestOrigin,"content-length":"1024"},body});}
@@ -52,10 +53,11 @@ async function check(response,status){assert.equal(response.status,status,await 
  forcePublic=true;await check(await admin.POST(upload()),502);forcePublic=false;assert.equal(documents.length,0);
  const created=(await check(await admin.POST(upload()),201)).document;
  const internal=(await check(await admin.POST(upload(false)),201)).document;
- session("alice");let listing=await check(await client.GET(get("/api/documents")),200);assert.deepEqual(listing.documents.map(d=>d.id),[created.id]);assert(!("fileId" in listing.documents[0]));
+ session("alice");const inbox=await check(await notifications.GET(get("/api/notifications")),200);assert.equal(inbox.notices.filter(n=>n.destination==="/documents").length,1);assert.equal(inbox.notices.some(n=>n.message.includes("Synthetic EIN letter")),true);
+ let listing=await check(await client.GET(get("/api/documents")),200);assert.deepEqual(listing.documents.map(d=>d.id),[created.id]);assert(!("fileId" in listing.documents[0]));
  await check(await client.GET(get("/api/documents","?id="+created.id+"&view=1")),303);
  await check(await client.GET(get("/api/documents","?id="+internal.id)),404);
- session("bob");listing=await check(await client.GET(get("/api/documents")),200);assert.equal(listing.documents.length,0);await check(await client.GET(get("/api/documents","?id="+created.id)),404);assert.equal(signed,1);
+ session("bob");assert.equal((await check(await notifications.GET(get("/api/notifications")),200)).notices.filter(n=>n.destination==="/documents").length,0);listing=await check(await client.GET(get("/api/documents")),200);assert.equal(listing.documents.length,0);await check(await client.GET(get("/api/documents","?id="+created.id)),404);assert.equal(signed,1);
  session("staff");let list=await check(await admin.GET(get("/api/admin/documents","?applicationId=app-alice")),200);assert.equal(list.documents.length,2);
  const original=list.documents.find(d=>d.id===created.id);
  const hidden=(await check(await admin.PATCH(patch(original,"hide")),200)).document;
