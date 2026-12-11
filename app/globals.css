@@ -235,3 +235,47 @@ main.ff-login-page,main.ff-register-page{--auth-bg:#e9e5df;--auth-card:#f0ede8;-
 @media(max-width:560px){.ff-auth-header{padding:18px 20px;}.ff-auth-brand{font-size:25px;}.ff-auth-return{font-size:12px;}.ff-register-section{padding:48px 24px;}.ff-register-names{grid-template-columns:1fr;gap:0;}.ff-register-next{padding:38px 24px;}.ff-register-next>div{padding:22px;}}
 
 .ff-signed-account{overflow-wrap:anywhere;max-width:100%;font-size:13px}.ff-signed-account strong{font-weight:600}.ff-signed-account small{font-size:12px;color:var(--ff-dark)}
+
+/* Original Wix customer workspace — airy canvas, left navigation, flat editorial sections. */
+.ff-workspace{max-width:1440px;margin:20px auto 0;display:grid;grid-template-columns:220px minmax(0,1fr);min-height:calc(100dvh - 180px);border-top:1px solid #d7d2c9;background:#e9e5df;color:#25241f}
+.ff-workspace-sidebar{background:#f0ede8;display:flex;flex-direction:column;gap:20px;padding:40px 25px 30px}
+.ff-workspace-label{font-size:11px!important;letter-spacing:.15em;font-weight:400;color:#626a50;margin:0 0 12px!important}
+.ff-workspace-sidebar nav{display:grid;gap:5px}
+.ff-workspace-sidebar nav a{font-size:15px;padding:9px 10px;color:#282820;text-decoration:none;border-radius:3px}
+.ff-workspace-sidebar nav a:hover,.ff-workspace-sidebar nav a[aria-current=page]{background:#e0dfd5;color:#505a3d}
+.ff-workspace-sidebar-footer{margin-top:auto;border-top:1px solid #d7d2c9;padding:18px 10px 0;display:grid;gap:12px;font-size:12px}
+.ff-workspace-content{min-width:0}
+main.ff-portal-page{max-width:1120px;width:100%;margin:0 auto;padding:46px clamp(28px,5vw,74px) 76px;background:transparent;border:0;border-radius:0;box-shadow:none;font-family:Georgia,"Times New Roman",serif}
+.ff-portal-heading{padding:0 0 26px;margin:0 0 16px;border-bottom:1px solid #c8c4ba}
+.ff-portal-page h1{font-size:clamp(32px,4.5vw,50px);font-weight:400;line-height:1.12;letter-spacing:normal;margin:0 0 14px}
+.ff-portal-heading p:not(.ff-workspace-label){font-size:15px;color:#625f56;margin:0}
+.ff-business-status{margin:26px 0 44px}.ff-business-status h2{font-size:19px;margin:0 0 6px}
+.ff-business-status p{font-size:15px;margin:5px 0}.ff-status-dot{display:inline-block;width:9px;height:9px;background:#be9075;border-radius:50%;margin-right:4px}.ff-status-dot.accepted{background:#7b8363}
+.ff-business-status progress{width:180px;height:8px;accent-color:#7b8363}
+.ff-overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px 46px}
+.ff-overview-section{min-width:0;scroll-margin-top:24px}
+.ff-overview-section h2,.ff-document-group h2{font-size:21px;font-weight:400;line-height:1.3;margin:0 0 10px;padding:0 0 12px;border-bottom:1px solid #c8c4ba}
+.ff-overview-section h3,.ff-document-row h3{font-size:15px;font-weight:400;margin:0 0 3px;line-height:1.4;overflow-wrap:anywhere}
+.ff-overview-section p,.ff-overview-section small{font-size:13px;line-height:1.55;margin:0 0 9px;color:#615f57}
+.ff-overview-item,.ff-overview-document{padding:13px 0;border-bottom:1px solid #d7d3ca}
+.ff-overview-document{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.ff-overview-document>div{min-width:0}
+.ff-portal-button{display:inline-flex;align-items:center;justify-content:center;text-decoration:none!important;background:#7b8363;color:#171b13!important;border:1px solid #7b8363;border-radius:999px;padding:10px 20px;font-size:13px;line-height:1.25;min-height:42px;text-align:center;white-space:nowrap}
+.ff-portal-button.outline{background:transparent;color:#505a3d!important}.ff-portal-button:hover{background:#505a3d;color:white!important}
+.ff-overview-section>.ff-portal-button,.ff-portal-text-link{margin-top:17px}.ff-portal-text-link{display:inline-block;font-size:13px}
+.ff-application-section{margin-top:54px;padding-top:28px;border-top:1px solid #c8c4ba;scroll-margin-top:24px}
+.ff-application-section>h2{font-size:27px;margin:0 0 8px}
+.ff-application-meta{margin:16px 0}.ff-application-meta dd{overflow-wrap:anywhere}
+.ff-application-details{background:#f0ede8;border:1px solid #d7d2c9;border-radius:14px;padding:18px 24px}.ff-application-details>summary{cursor:pointer;font-size:17px;color:#505a3d}
+.ff-portal-empty{padding:20px 0}.ff-subtle{font-size:14px;color:#615f57}
+.ff-document-center .ff-portal-heading{margin-bottom:38px}
+.ff-document-group{margin:0 0 40px}
+.ff-document-group-head,.ff-document-row{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(90px,1fr) minmax(75px,.8fr) minmax(164px,1.2fr);gap:16px;align-items:center}
+.ff-document-group-head{padding-bottom:14px;border-bottom:1px solid #bbb8b0}
+.ff-document-group-head h2{border:0;padding:0;margin:0}.ff-document-group-head>span{font-size:13px;color:#615f57}.ff-document-group-head>span:last-child{text-align:right}
+.ff-document-row{min-height:82px;padding:16px 0;border-bottom:1px solid #d8d4cc;font-size:13px}
+.ff-document-row small{color:#69734f;font-size:12px}.ff-document-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.ff-document-actions .ff-portal-button{padding:9px 16px}
+.ff-mobile-label{display:none}.ff-document-empty{font-size:14px;color:#67655d;padding:14px 0;border-bottom:1px solid #d8d4cc;margin:0}
+.ff-document-note{font-size:12px;color:#615f57;margin-top:36px}
+@media(max-width:1000px){.ff-workspace{grid-template-columns:180px minmax(0,1fr)}.ff-workspace-sidebar{padding:30px 16px}.ff-overview-grid{gap:30px}.ff-document-group-head,.ff-document-row{grid-template-columns:minmax(0,1.5fr) minmax(76px,.8fr) minmax(70px,.7fr) minmax(120px,1fr);gap:10px}}
+@media(max-width:760px){.ff-workspace{display:block;margin-top:10px}.ff-workspace-sidebar{padding:12px 16px;gap:0;border-bottom:1px solid #d7d2c9}.ff-workspace-sidebar>.ff-workspace-label,.ff-workspace-sidebar-footer{display:none}.ff-workspace-sidebar nav{display:flex;flex-wrap:wrap;gap:3px}.ff-workspace-sidebar nav a{font-size:13px;padding:8px}.ff-overview-grid{grid-template-columns:1fr;gap:30px}main.ff-portal-page{padding:26px 20px 48px}.ff-document-group-head{display:block}.ff-document-group-head>span{display:none}.ff-document-row{grid-template-columns:1fr 1fr;gap:12px}.ff-document-row>div:first-child,.ff-document-actions{grid-column:1/-1}.ff-document-actions{justify-content:flex-start}.ff-mobile-label{display:block;color:#615f57;font-size:11px;text-transform:uppercase}.ff-application-details{padding:14px}.ff-overview-document{flex-wrap:wrap}}

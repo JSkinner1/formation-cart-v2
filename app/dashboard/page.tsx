@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { isFieldVisible, type FilingField } from "@/lib/filing-schema";
 import { PACKAGE_NAMES, STATES } from "@/lib/pricing";
+import CustomerWorkspace from "@/app/customer-workspace";
 
 const businessFields = [
   ["businessName", "Proposed business name"],
@@ -161,6 +162,10 @@ function getActiveFields(fields: FilingField[], answers: FilingAnswers): FilingF
 }
 
 export default function Dashboard() {
+  const [previewDocs,setPreviewDocs]=useState<{id:string;title:string;category:string;uploadedAt?:string}[]>([]);
+  const [activity,setActivity]=useState<{id:string;title:string;message:string;date:string|null;destination:string}[]>([]);
+  const [docsState,setDocsState]=useState<"loading"|"ready"|"unavailable">("loading");
+  const [activityState,setActivityState]=useState<"loading"|"ready"|"unavailable">("loading");
   const [application, setApplication] = useState<Application | null>(null);
   const [loading, setLoading] = useState(true);
   const [signedOut, setSignedOut] = useState(false);
@@ -194,6 +199,18 @@ export default function Dashboard() {
     return () => controller.abort();
   }, []);
 
+  useEffect(()=>{
+   if(!application?.id)return;
+   const controller=new AbortController();
+   setDocsState("loading");setActivityState("loading");
+   async function load(){
+    try{const r=await fetch("/api/documents",{cache:"no-store",signal:controller.signal});const d=await r.json();if(!r.ok||!Array.isArray(d.documents))throw Error();if(!controller.signal.aborted){setPreviewDocs(d.documents.slice(0,3));setDocsState("ready");}}catch{if(!controller.signal.aborted)setDocsState("unavailable");}
+   }
+   async function updates(){
+    try{const r=await fetch("/api/notifications",{cache:"no-store",signal:controller.signal});const d=await r.json();if(!r.ok||!Array.isArray(d.notices))throw Error();if(!controller.signal.aborted){setActivity(d.notices.slice(0,3));setActivityState("ready");}}catch{if(!controller.signal.aborted)setActivityState("unavailable");}
+   }
+   void load();void updates();return()=>controller.abort();
+  },[application?.id,application?.status]);
   const state = application?.state;
   const entity = application?.entity;
   useEffect(() => {
@@ -293,41 +310,23 @@ export default function Dashboard() {
     void save(step);
   }
 
-  return <main className="dashboard">
-    <h1>My business dashboard</h1>
-
-    <p className="intro">Manage your formation application and continue where you left off.</p>
-    {loading && <p>Loading your account…</p>}
-    {signedOut && <a href="/login?returnTo=%2Fdashboard">Sign in or create an account</a>}
-    {!loading && !signedOut && !application && !error && <section className="summary"><h2>No application in this account</h2><p>If you have already created a business, check the signed-in email above. Applications and documents are attached to the Wix account that created the application.</p><p><a href="/api/auth/logout?returnTo=%2Flogin">Switch to another account</a> · <a href="/">Choose your formation package</a></p></section>}
-    {!loading && !signedOut && !error && <nav className="ff-account-grid" aria-label="Business account tools">
-      <a href="/documents"><strong>My documents</strong><span>Official business files and confirmations</span></a>
-      <a href="/notifications"><strong>Account updates</strong><span>Review and filing notifications</span></a>
-      <a href="/resources"><strong>Resource library</strong><span>Business preparation and package resources</span></a>
-      {application?.status==="SUBMITTED"&&<a href="/checkout"><strong>Order review</strong><span>Review your saved quote</span></a>}
-    </nav>}
-    {application && <>
-      <section className="summary" aria-label="Application status">
-        <h2>{application.businessName || "Your formation application"}</h2>
-        <p>{stateName} · {entity} · {packageName}</p>{application.pricingSnapshot ? <p>Saved formation quote: <strong>${application.pricingSnapshot.total.toFixed(2)}</strong> · Payment not collected</p> : <p>Final pricing has not been saved. Payment not collected. {application.status==="SUBMITTED"&&<a href="/checkout">Review and save pricing</a>}</p>}
-        <dl>
-          <div><dt>Status</dt><dd>{readOnly ? application.status === "SUBMITTED" ? "Submitted" : application.status : "Draft"}</dd></div>
-          <div><dt>Application reference</dt><dd>{application.id}</dd></div>
-          {application.formationStatus && <div><dt>Formation status</dt><dd>{application.formationStatus.replaceAll("_"," ").toLowerCase()}</dd></div>}
-          {application.reviewStatus && <div><dt>Review status</dt><dd>{application.reviewStatus.replaceAll("_"," ").toLowerCase()}</dd></div>}
-          {application.filingConfirmation && <div><dt>Official filing reference</dt><dd>{application.filingConfirmation}</dd></div>}
-          {application.status === "SUBMITTED" && <div><dt>Checkout</dt><dd><a href="/checkout">Review formation order</a></dd></div>}
-          {application.confirmation && <div><dt>Submission reference</dt><dd>{application.confirmation}</dd></div>}
-        </dl>
-        <label className="dashboard-progress">Application progress <progress max={100} value={application.progress} /> {application.progress}%</label>
-      </section>
-      <section className="ff-journey" aria-label="Formation journey">
-        <h2>Your next steps</h2>
-        <ol><li><strong>Application</strong><span>{application.status==="SUBMITTED"?"Submitted for review":"Complete your business details and filing questionnaire"}</span></li>
-        <li><strong>Order and payment</strong><span>{application.status==="SUBMITTED"?"Review pricing; payment not enabled":"Available for review after submission"}</span></li>
-        <li><strong>Government filing</strong><span>{application.formationStatus==="ACCEPTED"?"Recorded as accepted":application.formationStatus==="FILED"?"Recorded as filed":application.formationStatus==="REJECTED"?"Requires attention":"Not filed"}</span></li>
-        <li><strong>Business documents</strong><span><a href="/documents">View available documents</a></span></li></ol>
-      </section>
+  const statusLabel=application?.formationStatus==="ACCEPTED"?"Formation accepted":application?.formationStatus==="FILED"?"Filing submitted":application?.formationStatus==="REJECTED"?"Filing requires attention":application?.status==="SUBMITTED"?"Application submitted — not yet filed":"Application in progress";
+  const nextAction=application?.status==="DRAFT"?"Complete your formation application":application?.reviewStatus==="NEEDS_INFORMATION"?"Additional information requested":application?.formationStatus==="ACCEPTED"?"Review your official formation documents":application?.formationStatus==="FILED"?"Await government confirmation":application?.formationStatus==="REJECTED"?"Review filing updates":"Review your order and application status";
+  return <CustomerWorkspace section="dashboard"><main className="dashboard ff-portal-page">
+    <div className="ff-portal-heading"><p className="ff-workspace-label">YOUR BUSINESS</p><h1>{application?.businessName||"My business dashboard"}</h1>{application?<p>{entity} · {stateName} · {packageName}</p>:<p>Manage your business formation and records.</p>}</div>
+    {loading&&<p role="status">Loading your account…</p>}
+    {signedOut&&<a href="/login?returnTo=%2Fdashboard">Sign in or create an account</a>}
+    {!loading&&!signedOut&&!application&&!error&&<section className="ff-portal-empty"><h2>No application in this account</h2><p>Check the signed-in email above if you have already created an application.</p><a className="ff-portal-button" href="/">Choose your formation package</a> <a href="/api/auth/logout?returnTo=%2Flogin">Switch account</a></section>}
+    {application&&<>
+     <section className="ff-business-status"><h2>Business Status</h2><p><span className={"ff-status-dot "+(application.formationStatus==="ACCEPTED"?"accepted":"")} aria-hidden="true"/> {statusLabel}</p><p className="ff-subtle">Application progress: {application.progress}%</p><progress max={100} value={application.progress} aria-label="Application progress"/></section>
+     <div className="ff-overview-grid">
+      <section id="compliance" className="ff-overview-section"><h2>Next Requirement</h2><div className="ff-overview-item"><h3>{nextAction}</h3><p>{application.status==="DRAFT"?"Continue where you left off.":application.formationStatus==="ACCEPTED"?"Official compliance dates are not yet recorded in this portal.":application.formationStatus==="REJECTED"||application.reviewStatus==="NEEDS_INFORMATION"?"Check account updates for the current status.":"Your application is saved. Payment processing is not yet enabled."}</p></div><a className="ff-portal-button" href={application.status==="DRAFT"?"#application":application.formationStatus==="ACCEPTED"?"/documents":application.formationStatus==="FILED"||application.formationStatus==="REJECTED"||application.reviewStatus==="NEEDS_INFORMATION"?"/notifications":"/checkout"}>{application.status==="DRAFT"?"Continue Application":application.formationStatus==="ACCEPTED"?"View Documents":application.formationStatus==="FILED"||application.formationStatus==="REJECTED"||application.reviewStatus==="NEEDS_INFORMATION"?"View Updates":"Review Order"}</a></section>
+      <section className="ff-overview-section"><h2>Important Documents</h2>{docsState==="loading"?<p role="status">Loading documents…</p>:docsState==="unavailable"?<p>Documents temporarily unavailable.</p>:!previewDocs.length?<p>No documents delivered yet.</p>:previewDocs.map(doc=><div className="ff-overview-document" key={doc.id}><div><h3>{doc.title}</h3><p>{doc.category}{doc.uploadedAt&&Number.isFinite(Date.parse(doc.uploadedAt))?" · "+new Date(doc.uploadedAt).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}):""}</p></div><a className="ff-portal-button outline" href={"/api/documents?id="+encodeURIComponent(doc.id)}>Download</a></div>)}<a className="ff-portal-text-link" href="/documents">View all documents</a></section>
+      <section id="services" className="ff-overview-section"><h2>Your Services</h2><div className="ff-overview-item"><h3>{packageName} business formation</h3><p>{application.status==="DRAFT"?"Package selected":"Application submitted"} · Payment not collected</p></div>{application.pricingSnapshot&&<div className="ff-overview-document"><div><h3>Saved formation quote</h3><p>Estimated total</p></div><strong>${application.pricingSnapshot.total.toFixed(2)}</strong></div>}<a className="ff-portal-button outline" href="/resources">View Resource Library</a>{application.status==="SUBMITTED"&&<p><a href="/checkout">Review formation order</a></p>}</section>
+      <section className="ff-overview-section"><h2>Recent Activity</h2>{activityState==="loading"?<p role="status">Loading updates…</p>:activityState==="unavailable"?<p>Account updates temporarily unavailable.</p>:!activity.length?<p>No account updates yet.</p>:activity.map(event=><div className="ff-overview-item" key={event.id}><h3>{event.title}</h3><p>{event.message}</p>{event.date&&<small>{new Date(event.date).toLocaleDateString("en-US")}</small>}</div>)}<a className="ff-portal-text-link" href="/notifications">View all account updates</a></section>
+     </div>
+     <section className="ff-application-section" id="application"><h2>My Business</h2><p className="ff-subtle">Application information and filing details</p><dl className="ff-application-meta"><div><dt>Application status</dt><dd>{application.status==="SUBMITTED"?"Submitted":application.status}</dd></div>{application.confirmation&&<div><dt>Submission reference</dt><dd>{application.confirmation}</dd></div>}{application.filingConfirmation&&<div><dt>Filing reference</dt><dd>{application.filingConfirmation}</dd></div>}</dl>
+     <details className="ff-application-details" open={application.status==="DRAFT"||undefined}><summary>{readOnly?"View submitted application":"Complete your business application"}</summary>
       <form onSubmit={saveDraft} noValidate>
         <nav className="dashboard-steps" aria-label="Application steps">
           {steps.map(([key, label]) => <button type="button" key={key} aria-current={step === key ? "step" : undefined} className="secondary-action"
@@ -394,7 +393,7 @@ export default function Dashboard() {
           {step === "BUSINESS_DETAILS" && <button type="button" disabled={saving} onClick={() => void save("FILING_DETAILS")}>Save and continue</button>}
           {step === "FILING_DETAILS" && questionnaire?.ready && <button type="button" disabled={saving} onClick={() => void save("REVIEW")}>Save and review</button>}
         </div>}
-      </form>
+      </form></details></section>
     </>}
     {error && <div className="notice" role="alert">
       <p>{error}</p>
@@ -403,5 +402,5 @@ export default function Dashboard() {
       )}</ul>}
     </div>}
     {notice && <p role="status">{notice}</p>}
-  </main>;
+  </main></CustomerWorkspace>;
 }

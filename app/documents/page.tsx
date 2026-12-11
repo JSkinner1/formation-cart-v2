@@ -1,28 +1,16 @@
 "use client";
-import { useEffect, useState } from "react";
-type Doc = { id: string; title: string; category: string };
-export default function DocumentsPage() {
-  const [docs, setDocs] = useState<Doc[]>([]);
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [next, setNext] = useState<number | null>(null);
-  async function load(offset = 0) {
-    setLoading(true); setError("");
-    try {
-      const response = await fetch("/api/documents?offset=" + offset, { cache: "no-store" });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Documents unavailable.");
-      setDocs(previous => offset ? [...previous, ...data.documents] : data.documents);
-      setNext(data.nextOffset);
-    } catch (e) { setError(e instanceof Error ? e.message : "Documents unavailable."); }
-    finally { setLoading(false); }
-  }
-  useEffect(() => { void load(); }, []);
-  return <main><a href="/dashboard">Back to my business</a><h1>My documents</h1><p>Your official business documents, available securely through your account.</p>
-    {error && <p role="alert">{error}</p>}
-    {loading && <p role="status">Loading documents…</p>}
-    {!loading && !error && !docs.length && <section className="summary"><h2>No documents available in this account</h2><p>Only documents published to your own business appear here. If you expected a document, check the signed-in email above.</p><p><a href="/api/auth/logout?returnTo=%2Flogin">Switch account</a> · <a href="/dashboard">Check my business</a></p></section>}
-    {docs.map(doc => <section className="summary" key={doc.id}><h2>{doc.title}</h2><p>{doc.category} · PDF</p><a href={"/api/documents?id=" + encodeURIComponent(doc.id) + "&view=1"} target="_blank" rel="noreferrer">View PDF</a>{" · "}<a href={"/api/documents?id=" + encodeURIComponent(doc.id)}>Download PDF</a></section>)}
-    {next !== null && <button disabled={loading} onClick={() => void load(next)}>Load more</button>}
-  </main>;
+import {useEffect,useState} from "react";
+import CustomerWorkspace from "@/app/customer-workspace";
+type Doc={id:string;title:string;category:string;uploadedAt?:string};
+const groups=[{title:"Formation Documents",categories:["State formation","Governance"]},{title:"Tax & Federal Documents",categories:["Federal tax"]},{title:"Other Documents",categories:["Compliance","Invoices and receipts","Other"]}];
+function dateLabel(value?:string){return value&&Number.isFinite(Date.parse(value))?new Date(value).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}):"Not recorded";}
+export default function DocumentsPage(){
+ const [docs,setDocs]=useState<Doc[]>([]),[error,setError]=useState(""),[loading,setLoading]=useState(true),[next,setNext]=useState<number|null>(null),[signedOut,setSignedOut]=useState(false);
+ async function load(offset=0){setLoading(true);setError("");try{const response=await fetch("/api/documents?offset="+offset,{cache:"no-store"});const data=await response.json();if(!response.ok){if(response.status===401)setSignedOut(true);throw Error(data.error||"Documents unavailable.");}setDocs(previous=>offset?[...previous,...data.documents]:data.documents);setNext(data.nextOffset);}catch(e){setError(e instanceof Error?e.message:"Documents unavailable.");}finally{setLoading(false);}}
+ useEffect(()=>{void load();},[]);
+ return <CustomerWorkspace section="documents"><main className="ff-portal-page ff-document-center"><div className="ff-portal-heading"><p className="ff-workspace-label">YOUR BUSINESS RECORDS</p><h1>My Documents</h1><p>View and download the official documents delivered to your business.</p></div>
+ {error&&<p role="alert">{error}</p>}{signedOut&&<a href="/login?returnTo=%2Fdocuments">Sign in to view documents</a>}{loading&&!docs.length&&<p role="status">Loading your documents…</p>}
+ {!error&&(!loading||docs.length>0)&&<>{groups.map((group,i)=>{const rows=docs.filter(doc=>group.categories.includes(doc.category)||(i===2&&!groups.some(g=>g.categories.includes(doc.category))));return <section className="ff-document-group" key={group.title}><div className="ff-document-group-head"><h2>{group.title}</h2><span>DATE</span><span>STATUS</span><span>ACTIONS</span></div>{rows.length?rows.map(doc=><div className="ff-document-row" key={doc.id}><div><h3>{doc.title}</h3><small>{doc.category} · PDF</small></div><div><span className="ff-mobile-label">Date</span>{dateLabel(doc.uploadedAt)}</div><div><span className="ff-mobile-label">Status</span>Available</div><div className="ff-document-actions"><a className="ff-portal-button outline" href={"/api/documents?id="+encodeURIComponent(doc.id)+"&view=1"} target="_blank" rel="noreferrer">View</a><a className="ff-portal-button" href={"/api/documents?id="+encodeURIComponent(doc.id)}>Download</a></div></div>):<p className="ff-document-empty">No {group.title.toLowerCase()} delivered yet.</p>}</section>;})}{!docs.length&&<p className="ff-subtle">Expected a document? Check the signed-in email above or <a href="/api/auth/logout?returnTo=%2Flogin">switch accounts</a>.</p>}</>}
+ {next!==null&&<button disabled={loading} onClick={()=>void load(next)}>Load more documents</button>}
+ <p className="ff-document-note">Only documents published to your business account are shown. For your privacy, download links are temporary.</p></main></CustomerWorkspace>;
 }

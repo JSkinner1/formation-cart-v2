@@ -1,0 +1,6 @@
+import type {ReactNode} from "react";
+type Section="dashboard"|"documents"|"notifications"|"resources";
+export default function CustomerWorkspace({section,children}:{section:Section;children:ReactNode}){
+ const links=[{name:"Dashboard",href:"/dashboard",key:"dashboard"},{name:"My Business",href:"/dashboard#application",key:"business"},{name:"Documents",href:"/documents",key:"documents"},{name:"Compliance",href:"/dashboard#compliance",key:"compliance"},{name:"Services",href:"/dashboard#services",key:"services"},{name:"Account Updates",href:"/notifications",key:"notifications"},{name:"Resource Library",href:"/resources",key:"resources"}];
+ return <div className="ff-workspace"><aside className="ff-workspace-sidebar"><p className="ff-workspace-label">MY ACCOUNT</p><nav aria-label="Customer account">{links.map(link=><a key={link.key} href={link.href} aria-current={link.key===section?"page":undefined}>{link.name}</a>)}</nav><div className="ff-workspace-sidebar-footer"><a href="https://theskinnerenterpri.wixsite.com/form-flow">Return to website</a><a href="/api/auth/logout?returnTo=%2Flogin">Switch account / Sign out</a></div></aside><div className="ff-workspace-content">{children}</div></div>;
+}
