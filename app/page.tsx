@@ -71,7 +71,7 @@ export default function Home() {
   }
 
   return (
-    <main>
+    <main className="ff-formation">
       <header>
         <p className="eyebrow">FORMATION SERVICES</p>
         <h1>Build your formation package</h1>
@@ -102,11 +102,14 @@ export default function Home() {
           {PACKAGE_NAMES.map(name => (
             <label className={`package-card ${packageName === name ? "selected" : ""}`} key={name}>
               <input type="radio" name="package" value={name} checked={packageName === name} onChange={() => setPackageName(name)} />
+              {name === "Pro" && <span className="ff-popular">MOST POPULAR</span>}
               <span className="package-title">{name}</span>
               <strong className="package-price">${PACKAGE_DETAILS[name].price}</strong>
               <span className="package-description">{PACKAGE_DETAILS[name].tagline}</span>
               <ul>{resourceCopy[name].map(item => <li key={item}>{item}</li>)}</ul>
               <span className="package-description">{PACKAGE_DETAILS[name].supportDescription}</span>
+              <span className="ff-coverage">State Filing Fees Included: Up to ${name === "Starter" ? 50 : name === "Pro" ? 100 : 150}<br/>Your package includes this amount toward required state filing fees. Any remaining amount is displayed separately before checkout.</span>
+              <span className="ff-choice" aria-hidden="true">{packageName === name ? "Selected" : "Choose " + name}</span>
             </label>
           ))}
         </div>
