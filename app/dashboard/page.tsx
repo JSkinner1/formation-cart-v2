@@ -299,7 +299,7 @@ export default function Dashboard() {
     <p className="intro">Manage your formation application and continue where you left off.</p>
     {loading && <p>Loading your account…</p>}
     {signedOut && <a href="/login?returnTo=%2Fdashboard">Sign in or create an account</a>}
-    {!loading && !signedOut && !application && !error && <p>No application yet. <a href="/">Choose your formation package</a>.</p>}
+    {!loading && !signedOut && !application && !error && <section className="summary"><h2>No application in this account</h2><p>If you have already created a business, check the signed-in email above. Applications and documents are attached to the Wix account that created the application.</p><p><a href="/api/auth/logout?returnTo=%2Flogin">Switch to another account</a> · <a href="/">Choose your formation package</a></p></section>}
     {!loading && !signedOut && !error && <nav className="ff-account-grid" aria-label="Business account tools">
       <a href="/documents"><strong>My documents</strong><span>Official business files and confirmations</span></a>
       <a href="/notifications"><strong>Account updates</strong><span>Review and filing notifications</span></a>

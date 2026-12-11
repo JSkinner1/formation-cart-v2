@@ -35,3 +35,5 @@ Wix remains primary site, authentication and CMS/private media storage. Vercel p
 - Staff authorization denial now has authenticated self-account diagnostics (own email/member ID, allowlist match and presence only), switch-account link and retry. No permission bypass; live browser identity remains to be confirmed.
 
 - User confirmed staff sign-in, application retrieval and administrative workflow worked in browser. Saved $189 legacy quote independently verified in Wix. Scoped document preview test guard added; restricted Media Manager credential still required, delivery flag remains disabled. No production document activation.
+
+- Customer session clarity: display authenticated Wix login email in shared header, label staff accounts, add switch-account link and explicit no-application/no-document guidance. Test application and both synthetic document ownerships independently matched to original Wix member; one visible, one internal. Old Wix member pages still contain mock content; route navigation to integrated preview portal and hide obsolete member pages in Wix editor before production. Actual customer view/download and cross-member denial remain to be tested.

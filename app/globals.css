@@ -233,3 +233,5 @@ main.ff-login-page,main.ff-register-page{--auth-bg:#e9e5df;--auth-card:#f0ede8;-
 .ff-auth-error{color:#842922;border-color:#b87972;}
 @media(max-width:850px){.ff-login-layout{grid-template-columns:1fr;min-height:0;}.ff-login-editorial{min-height:230px;padding:32px 24px;}.ff-editorial-copy h2{font-size:clamp(32px,6vw,48px);margin-bottom:12px;}.ff-editorial-copy>p:not(.ff-editorial-eyebrow):not(.ff-editorial-foot){font-size:14px;margin:0;}.ff-editorial-rule,.ff-editorial-foot{display:none;}.ff-editorial-eyebrow{margin-bottom:12px;}.ff-login-dialog{padding:42px 24px 56px;}.ff-login-content{width:min(100%,430px);}.ff-login-dialog h1{font-size:38px;}}
 @media(max-width:560px){.ff-auth-header{padding:18px 20px;}.ff-auth-brand{font-size:25px;}.ff-auth-return{font-size:12px;}.ff-register-section{padding:48px 24px;}.ff-register-names{grid-template-columns:1fr;gap:0;}.ff-register-next{padding:38px 24px;}.ff-register-next>div{padding:22px;}}
+
+.ff-signed-account{overflow-wrap:anywhere;max-width:100%;font-size:13px}.ff-signed-account strong{font-weight:600}.ff-signed-account small{font-size:12px;color:var(--ff-dark)}
