@@ -16,8 +16,10 @@ export default function AuthScreen({initial,policies}:{initial:"login"|"register
   }catch(e){setError(e instanceof Error?e.message:"Unable to complete sign-in.");}finally{setBusy(false);}
  }
  const register=mode==="register";
+ const feedback=<>{message&&<p className="ff-auth-feedback" role="status">{message}</p>}{error&&<p className="ff-auth-feedback ff-auth-error" role="alert">{error}</p>}</>;
  return <main className={register?"ff-register-page":"ff-login-page"}>
- {register?<section className="ff-register-panel">
+ <header className="ff-auth-header"><a className="ff-auth-brand" href="https://theskinnerenterpri.wixsite.com/form-flow">Form Flow</a><a className="ff-auth-return" href="https://theskinnerenterpri.wixsite.com/form-flow">Back to website <span aria-hidden="true">↗</span></a></header>
+ {register?<><section className="ff-register-section"><div className="ff-register-panel">
   <h1>Create Your Form Flow<br/>Account</h1><p className="ff-register-intro">Register with your name, email and password to start your business formation application. Your selected state, entity type and package will be saved to your account when you continue.</p>
   <form onSubmit={submit}>
    <div className="ff-register-names"><label>First name *<input required autoComplete="given-name" placeholder="Enter your first name" value={firstName} onChange={e=>setFirstName(e.target.value)} maxLength={100}/></label><label>Last name *<input required autoComplete="family-name" placeholder="Enter your last name" value={lastName} onChange={e=>setLastName(e.target.value)} maxLength={100}/></label></div>
@@ -27,9 +29,9 @@ export default function AuthScreen({initial,policies}:{initial:"login"|"register
    {policies.registrationEnabled?<label className="ff-consent"><input type="checkbox" required checked={accepted} onChange={e=>setAccepted(e.target.checked)}/> <span>I agree to the <a href={policies.terms!} target="_blank" rel="noreferrer">Terms</a> and <a href={policies.privacy!} target="_blank" rel="noreferrer">Privacy Policy</a></span></label>:<p className="ff-auth-note">Custom registration is pending policy configuration. Use Wix's secure sign-up below to create your account.</p>}
    <button disabled={busy||!policies.registrationEnabled}>{busy?"Submitting…":"Submit"}</button>
   </form><p className="ff-auth-center">Already have an account? <a href={other("/login")}>Log in</a></p><a className="ff-hosted" href={hosted}>Continue to Wix sign-up</a>
-  </section>:<section className="ff-login-dialog" aria-labelledby="ff-login-title">
-  <a href="https://theskinnerenterpri.wixsite.com/form-flow" className="ff-login-close" aria-label="Return to website">×</a>
+  {feedback}</div></section><section className="ff-register-next"><div><h2>Business Formation Details</h2><p>Tell us about your business, owners, management structure, and registered agent. Answer only the questions that apply to your selected entity type and formation state, then review your information carefully before submitting.</p><p className="ff-next-caption">Continue to your business application after creating your account and signing in.</p></div></section></>:<div className="ff-login-layout"><aside className="ff-login-editorial"><div className="ff-login-art" aria-hidden="true"><span/><span/><span/></div><div className="ff-editorial-copy"><p className="ff-editorial-eyebrow">YOUR BUSINESS. YOUR FUTURE.</p><h2>A strong foundation.<br/><em>A new beginning.</em></h2><p>Build with intention. Manage your formation, access your official documents, and keep your business moving forward.</p><div className="ff-editorial-rule"/><p className="ff-editorial-foot">Form Flow · Business formation services</p></div></aside><section className="ff-login-dialog" aria-labelledby="ff-login-title"><div className="ff-login-content"><p className="ff-login-kicker">YOUR FORM FLOW ACCOUNT</p>
   <h1 id="ff-login-title">{mode==="recover"?"Forgot Password":mode==="verify"?"Verify your email":"Log In"}</h1>
+  {mode==="login"&&<p className="ff-login-intro">Welcome back. Sign in to manage your business.</p>}
   {mode==="login"&&<p className="ff-auth-center">Don’t have an account? <a href={other("/signup")}>Sign up</a></p>}
   <form onSubmit={submit}>
    {mode==="verify"?<label>Verification code<input autoComplete="one-time-code" inputMode="numeric" required value={code} onChange={e=>setCode(e.target.value)}/></label>:<label>Email<input required type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)}/></label>}
@@ -38,7 +40,7 @@ export default function AuthScreen({initial,policies}:{initial:"login"|"register
   </form>
   {mode==="login"?<><div className="ff-auth-or"><span/>or<span/></div><a className="ff-social" href={hosted+"&provider=google"}><span className="ff-google" aria-hidden="true">G</span> Continue with Google</a><a className="ff-social" href={hosted+"&provider=facebook"}><span className="ff-facebook" aria-hidden="true">f</span> Continue with Facebook</a></>:<button className="ff-forgot" type="button" onClick={()=>{setMode("login");setMessage("");setError("");}}>Back to Log In</button>}
   <a className="ff-hosted" href={hosted}>Use secure Wix sign-in</a>
-  </section>}
- {message&&<p className="ff-auth-feedback" role="status">{message}</p>}{error&&<p className="ff-auth-feedback ff-auth-error" role="alert">{error}</p>}
+  {feedback}</div></section></div>}
+ <footer className="ff-auth-footer"><span>Form Flow</span><span>Secure account access</span></footer>
  </main>;
 }
