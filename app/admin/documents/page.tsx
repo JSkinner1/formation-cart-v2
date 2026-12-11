@@ -86,6 +86,7 @@ export default function AdminDocuments() {
   }
   return <main className="document-admin"><p><a href="/admin/filings">Back to filing management</a></p><h1>Business document delivery</h1><p>Upload an official PDF to a submitted business application.</p>
     {message && <p role="status">{message}</p>}
+    {!authorized && message && <p><a href="/admin/login">Staff sign-in</a></p>}
     {authorized && <><label>Search loaded businesses<input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Name or application reference" /></label><form onSubmit={upload}><label>Business<select name="applicationId" required value={selected} disabled={busy} onChange={e => void chooseBusiness(e.target.value)}><option value="">Select business</option>{filings.filter(f => f.applicationId===selected || ((f.businessName||"")+" "+(f.submissionReference||"")+" "+f.applicationId).toLowerCase().includes(search.toLowerCase())).map(f => <option key={f.applicationId} value={f.applicationId}>{f.businessName || "Unnamed business"} — {f.submissionReference || f.applicationId}</option>)}</select></label>
       {next !== null && <button type="button" onClick={() => void load(next)}>Load more businesses</button>}
       <label>Document title<input name="title" required maxLength={150} placeholder="EIN confirmation letter" /></label>

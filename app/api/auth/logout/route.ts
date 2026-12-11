@@ -7,12 +7,14 @@ export const runtime = "nodejs";
 type StoredSession = { accessToken: string; refreshToken: string; expiresAt: number };
 
 export async function GET(request: Request) {
+  const requestUrl = new URL(request.url);
+  const returnUrl = new URL(requestUrl.searchParams.get("returnTo") === "/admin/login" ? "/admin/login" : "/", requestUrl);
   const cookieStore = await cookies();
   const value = cookieStore.get(sessionCookieName())?.value;
   const clientId = process.env.NEXT_PUBLIC_WIX_CLIENT_ID;
   if (!value || !clientId) {
     cookieStore.delete(sessionCookieName());
-    return NextResponse.redirect(new URL("/", request.url));
+    return NextResponse.redirect(returnUrl);
   }
 
   try {
@@ -22,7 +24,7 @@ export async function GET(request: Request) {
       headers: { Authorization: session.accessToken, "Content-Type": "application/json" },
       body: JSON.stringify({
         logout: { clientId },
-        callbacks: { postFlowUrl: new URL("/", request.url).toString() },
+        callbacks: { postFlowUrl: returnUrl.toString() },
       }),
       cache: "no-store",
     });
@@ -35,5 +37,5 @@ export async function GET(request: Request) {
     cookieStore.delete(sessionCookieName());
     cookieStore.delete(stateCookieName());
   }
-  return NextResponse.redirect(new URL("/", request.url));
+  return NextResponse.redirect(returnUrl);
 }

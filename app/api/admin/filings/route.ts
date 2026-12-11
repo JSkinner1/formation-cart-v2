@@ -1,3 +1,4 @@
+import { staffAccess } from "@/lib/staff-access";
 import { randomUUID } from "node:crypto";
 import { readJsonBody } from "@/lib/api-request";
 import { getFormationRequirements } from "@/lib/formation-requirements";
@@ -14,8 +15,7 @@ const filingStatuses = ["NOT_FILED", "FILED", "ACCEPTED", "REJECTED"];
 
 async function requireFilingStaff() {
   const memberId = await requireIntakeMember();
-  const allowed = (process.env.FORM_FLOW_FILING_ADMIN_MEMBER_IDS ?? "").split(",").map(id => id.trim());
-  if (!allowed.includes(memberId)) throw new IntakeError("Filing staff access is required.", 403);
+  if (staffAccess(memberId).role !== "administrator") throw new IntakeError("Filing staff access is required.", 403);
   return memberId;
 }
 

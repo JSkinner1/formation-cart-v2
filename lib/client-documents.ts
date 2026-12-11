@@ -1,4 +1,5 @@
 import "server-only";
+import { staffAccess } from "@/lib/staff-access";
 import { randomUUID } from "node:crypto";
 import { asRecord, IntakeError, findMemberIntake, requireIntakeMember, queryIntakeItems, stableIntakeId, wixDate } from "@/lib/formation-cms";
 
@@ -32,8 +33,7 @@ async function wix(path: string, kind: "cms" | "media", body?: unknown, method?:
 }
 export async function requireDocumentStaff() {
   const memberId = await requireIntakeMember();
-  const ids = (process.env.FORM_FLOW_FILING_ADMIN_MEMBER_IDS ?? "").split(",").map(s => s.trim()).filter(Boolean);
-  if (!ids.includes(memberId)) throw new IntakeError("Staff access is required.", 403);
+  if (staffAccess(memberId).role !== "administrator") throw new IntakeError("Staff access is required.", 403);
   configuration();
   return memberId;
 }

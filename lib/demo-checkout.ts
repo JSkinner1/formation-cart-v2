@@ -1,4 +1,5 @@
 import "server-only";
+import { staffAccess } from "@/lib/staff-access";
 import { randomUUID } from "node:crypto";
 import { asRecord, findMemberIntake, IntakeError, patchIntake, readIntakeAnswers, requireIntakeMember, type IntakeItem } from "@/lib/formation-cms";
 import { reviewStoredQuote } from "@/lib/checkout-review";
@@ -13,7 +14,7 @@ function configuration(){
 }
 async function staffApplication(){
  const memberId=await requireIntakeMember();
- if(!(process.env.FORM_FLOW_FILING_ADMIN_MEMBER_IDS??"").split(",").map(x=>x.trim()).includes(memberId))throw new IntakeError("Staff-only checkout testing.",403);
+ if(staffAccess(memberId).role !== "administrator")throw new IntakeError("Staff-only checkout testing.",403);
  const config=configuration();
  const item=await findMemberIntake(memberId);
  if(!item)throw new IntakeError("Create a synthetic staff test application first.",404);

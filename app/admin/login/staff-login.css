@@ -1,0 +1,137 @@
+body:has(.ff-staff-login) { background: #e7e3dc; }
+body:has(.ff-staff-login) > .ff-header { display: none; }
+
+main.ff-staff-login {
+  --staff-ink: #292d23;
+  --staff-olive: #505a3d;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-height: 100svh;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: #e7e3dc;
+  color: var(--staff-ink);
+  font: 16px/1.55 Georgia, "Times New Roman", serif;
+}
+
+.ff-staff-editorial {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 48px;
+  padding: clamp(40px, 6vw, 96px);
+  background: #39432f;
+  color: #efece7;
+}
+
+.ff-staff-identity .ff-wordmark { color: inherit; font-size: clamp(26px, 2.55vw, 40px); }
+.ff-staff-kicker {
+  font: 600 10px/1.5 Arial, sans-serif;
+  letter-spacing: .23em;
+  text-transform: uppercase;
+}
+.ff-staff-identity .ff-staff-kicker { margin: 18px 0 0; color: #e0c1af; }
+
+.ff-staff-story { margin-top: auto; }
+.ff-staff-story h2 {
+  margin: 0;
+  font-size: clamp(34px, 4.15vw, 72px);
+  line-height: 1.06;
+  letter-spacing: -.047em;
+  font-weight: 400;
+}
+.ff-staff-story h2 em { color: #e1c3af; font-weight: 400; }
+.ff-staff-story p { max-width: 30ch; margin: 23px 0 0; color: #e4dfd4; font-size: clamp(15px, 1.4vw, 20px); }
+.ff-staff-functions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  list-style: none;
+  margin: 0;
+  padding: 20px 0 0;
+  border-top: 1px solid #7d8665;
+  font: 11px/1.4 Arial, sans-serif;
+  color: #e0ded3;
+}
+.ff-staff-functions li + li::before { content: "·"; margin-right: 12px; color: #e1b39a; }
+
+.ff-staff-art { position: absolute; z-index: -1; top: 8%; right: -15%; width: 80%; aspect-ratio: 1; opacity: .65; }
+.ff-staff-arch {
+  position: absolute;
+  inset: 4% 10%;
+  border: 1px solid #7d8665;
+  border-radius: 50% 50% 0 0;
+  transform: rotate(31deg);
+}
+.ff-staff-arch:nth-child(2) { inset: 13% 18%; }
+.ff-staff-arch:nth-child(3) { inset: 22% 26%; border-color: #be9075; }
+.ff-staff-diagonal { position: absolute; top: 39%; left: 4%; width: 96%; border-top: 1px solid #7d8665; transform: rotate(-48deg); }
+.ff-staff-diagonal:nth-of-type(5) { top: 65%; transform: rotate(31deg); }
+.ff-staff-medallion { position: absolute; top: 37%; left: 35%; width: 24%; aspect-ratio: 1; display: grid; place-items: center; border: 1px solid #be9075; border-radius: 50%; background: #39432f; }
+.ff-staff-shield { position: relative; display: grid; place-items: center; width: 39%; height: 47%; border: 1px solid #e0b197; border-radius: 9% 9% 50% 50%; }
+.ff-staff-shield i { width: 35%; height: 19%; border: solid #e0b197; border-width: 0 0 1px 1px; transform: translateY(-18%) rotate(-45deg); }
+
+.ff-staff-auth { display: grid; place-items: center; padding: clamp(34px, 7vw, 100px); background: #efece7; }
+.ff-staff-content { width: min(100%, 412px); min-width: 0; }
+.ff-staff-content header { margin-bottom: 33px; }
+.ff-staff-content header .ff-staff-kicker { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; color: #505a3d; }
+.ff-staff-content header .ff-staff-kicker span { width: 20px; height: 1px; background: #be9075; }
+.ff-staff-content h1 { margin: 0; font-size: clamp(43px, 5vw, 69px); line-height: 1; letter-spacing: -.055em; font-weight: 400; }
+.ff-staff-content header > p:last-child { margin: 14px 0 0; color: #515548; }
+.ff-staff-content form { display: grid; gap: 10px; }
+.ff-staff-content label { display: block; font: 600 14px/1.4 Georgia, serif; }
+.ff-staff-content label input { margin-top: 8px; }
+.ff-staff-content input:not([type="radio"]) {
+  min-height: 52px;
+  margin-bottom: 0;
+  border: 1px solid #9a9c8d;
+  border-radius: 2px;
+  background: #f8f6f2;
+  color: var(--staff-ink);
+  font: 16px/1.3 Georgia, serif;
+}
+.ff-staff-content input::placeholder { color: #626556; opacity: 1; }
+.ff-staff-password-label { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; }
+.ff-staff-password { position: relative; }
+.ff-staff-password input:not([type="radio"]) { padding-inline-end: 64px; }
+.ff-staff-content a, .ff-staff-content .ff-staff-text-button { color: #434e34; text-underline-offset: 3px; }
+.ff-staff-content .ff-staff-text-button {
+  width: auto; min-height: 32px; margin: 0; padding: 0;
+  border: 0; background: transparent; font: 14px Georgia, serif; text-decoration: underline;
+}
+.ff-staff-password .ff-staff-text-button { position: absolute; inset: 0 0 0 auto; min-width: 58px; }
+.ff-staff-content .ff-staff-back { margin-top: 12px; }
+.ff-staff-content .ff-staff-action {
+  display: block; width: 100%; min-height: 52px; margin: 13px 0 0; padding: 13px 18px;
+  border: 1px solid transparent; border-radius: 2px; background: var(--staff-olive); color: #fff;
+  text-align: center; text-decoration: none; font: 16px/1.5 Georgia, serif;
+}
+.ff-staff-content .ff-staff-action:hover:not(:disabled) { background: #39432f; }
+.ff-staff-content :is(a,button,input,summary):focus-visible { outline: 2px solid #505a3d; outline-offset: 3px; }
+.ff-staff-content footer { font-size: 13px; color: #4e5146; }
+.ff-staff-content footer p { margin: 15px 0 22px; }
+.ff-staff-content footer a { display: block; padding-top: 19px; border-top: 1px solid #ccc9be; font-size: 14px; }
+.ff-staff-content footer a span { margin-right: 4px; }
+.ff-staff-feedback { padding: 12px 14px; margin: 14px 0 0; border-left: 2px solid #be9075; background: #e7e3dc; overflow-wrap: anywhere; font-size: 14px; }
+.ff-staff-feedback p { margin: 0 0 8px; }
+.ff-staff-feedback summary { cursor: pointer; }
+
+@media (max-width: 800px) {
+  main.ff-staff-login { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .ff-staff-editorial { padding: 23px clamp(24px, 6vw, 44px); gap: 0; }
+  .ff-staff-identity .ff-staff-kicker { margin: 6px 0 0; }
+  .ff-staff-story, .ff-staff-functions { display: none; }
+  .ff-staff-art { width: 170px; top: -40px; right: 0; opacity: .55; }
+  .ff-staff-auth { align-items: start; padding: 32px clamp(24px, 6vw, 44px); }
+  .ff-staff-content header { margin-bottom: 22px; }
+  .ff-staff-content header .ff-staff-kicker { margin-bottom: 10px; }
+  .ff-staff-content h1 { font-size: clamp(38px, 8vw, 52px); }
+  .ff-staff-content header > p:last-child { margin-top: 9px; }
+}

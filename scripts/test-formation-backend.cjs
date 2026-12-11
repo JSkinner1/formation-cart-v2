@@ -13,7 +13,7 @@ Module._extensions['.ts'] = function (mod, filename) {
   const source = ts.transpileModule(fs.readFileSync(filename, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true } }).outputText;
   mod._compile(source, filename);
 };
-let cookie;
+const cookies = new Map();
 const rows = [];
 const member1 = 'member-one';
 const member2 = 'member-two';
@@ -23,15 +23,18 @@ let forceConflict = false;
 const actualLoad = Module._load;
 Module._load = function (request, ...rest) {
   if (request === 'server-only') return {};
-  if (request === 'next/headers') return { cookies: async () => ({ get: () => cookie ? { value: cookie } : undefined, set: (_n, v) => { cookie = v; } }) };
+  if (request === 'next/headers') return { cookies: async () => ({ get: name => cookies.has(name) ? { value: cookies.get(name) } : undefined, set: (name, value) => cookies.set(name, value), delete: name => cookies.delete(name) }) };
   if (request === 'next/server') return { NextResponse: Response };
   return actualLoad.call(this, request, ...rest);
 };
 Object.assign(process.env, {
   WIX_CMS_LOCKED: 'true', WIX_CMS_API_KEY: 'mock-api-key', WIX_SITE_ID: 'mock-site-id', FORM_FLOW_SESSION_SECRET: 'wholly-fake-session-secret-at-least-thirty-two-characters', FORM_FLOW_FILING_ADMIN_MEMBER_IDS: member2,
 });
-const seal = require(path.join(root, 'lib/wix-session.ts')).seal;
-const newSession = member => { cookie = member && seal({ accessToken: member, refreshToken: 'mock-refresh', expiresAt: Date.now() + 3e5 }); };
+const { seal, sessionCookieName, stateCookieName } = require(path.join(root, 'lib/wix-session.ts'));
+function newSession(member) {
+  if (!member) cookies.delete(sessionCookieName());
+  else cookies.set(sessionCookieName(), seal({ accessToken: member, refreshToken: 'mock-refresh', expiresAt: Date.now() + 3e5 }));
+}
 function equal(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
 function match(row, filter = {}) {
   return Object.entries(filter).every(([key, value]) => {
@@ -82,7 +85,75 @@ process.env.FORM_FLOW_DOCUMENTS_ENABLED='false';
 const origin = 'https://formflow.invalid';
 function make(method, resource, body, requestOrigin = origin) { return new Request(origin + resource, { method, headers: { origin: requestOrigin, 'content-type': 'application/json' }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) }); }
 async function result(response, expected) { const body = await response.json(); assert.equal(response.status, expected, JSON.stringify(body)); assert.equal(response.headers.get('cache-control'), 'private, no-store'); return body; }
+async function testStaffAuthentication() {
+  const staff = require(path.join(root, 'app/api/auth/staff/route.ts'));
+  const callback = require(path.join(root, 'app/api/auth/callback/route.ts'));
+  const customerAuth = require(path.join(root, 'app/api/auth/member/route.ts'));
+  const initialFetch = global.fetch;
+  process.env.NEXT_PUBLIC_WIX_CLIENT_ID = 'fixture-client';
+  let oauthState;
+  let loginState = 'SUCCESS';
+  const signIn = payload => staff.POST(make('POST', '/api/auth/staff', payload));
+  global.fetch = async (url, options) => {
+    if (url.endsWith('/oauth2/token')) {
+      const payload = JSON.parse(options.body);
+      if (payload.grantType === 'anonymous') return json({ access_token: 'visitor' });
+      assert.equal(payload.grantType, 'authorization_code');
+      assert.equal(payload.redirectUri, origin + '/auth/callback');
+      assert.ok(payload.codeVerifier);
+      return json({ access_token: payload.code, refresh_token: 'fixture-refresh', expires_in: 3600 });
+    }
+    if (url.endsWith('/authentication/v2/login')) {
+      assert.deepEqual(JSON.parse(options.body), { loginId: { email: 'operator@example.invalid' }, password: 'fixture' });
+      return json({ state: loginState, sessionToken: 'operator-session', stateToken: 'verification-fixture' });
+    }
+    if (url.endsWith('/auth/verify')) return json({ state: 'SUCCESS', sessionToken: 'verified-session' });
+    if (url.endsWith('/send-email')) return json({});
+    if (url.endsWith('/redirect-session')) {
+      const { authRequest } = JSON.parse(options.body).auth;
+      oauthState = authRequest.state;
+      assert.equal(authRequest.codeChallengeMethod, 'S256');
+      return json({ redirectSession: { fullUrl: 'https://example.invalid/wix-login' } });
+    }
+    return initialFetch(url, options);
+  };
+  try {
+    const password = { action: 'login', email: 'operator@example.invalid', password: 'fixture' };
+    const finish = (member, state = oauthState) => callback.POST(make('POST', '/api/auth/callback', { code: member, state }));
+    await result(await staff.POST(make('POST', '/api/auth/staff', password, 'https://unrelated.invalid')), 403);
+    await result(await signIn({ action: 'register' }), 400);
+    assert.equal((await result(await signIn({ ...password, returnTo: '//unrelated.invalid' }), 200)).redirectUrl, 'https://example.invalid/wix-login');
+    assert.equal((await finish(member2, 'invalid-state')).status, 400);
+    assert.equal((await result(await finish(member2), 200)).returnTo, '/admin/filings');
+    assert.equal((await finish(member2)).status, 400);
+    await result(await signIn({ ...password, returnTo: '/admin/documents' }), 200);
+    assert.equal((await result(await finish(member1), 200)).returnTo, '/admin/login?status=denied');
+    const diagnostics = await result(await account.GET(), 200);
+    assert.equal(diagnostics.memberId, member1);
+    assert.equal(diagnostics.filingStaff, false);
+    await result(await admin.GET(make('GET', '/api/admin/filings')), 403);
+    assert.ok((await result(await signIn({ action: 'recover', email: password.email }), 200)).message);
+    loginState = 'REQUIRE_EMAIL_VERIFICATION';
+    assert.equal((await result(await signIn(password), 200)).verify, true);
+    await result(await customerAuth.POST(make('POST', '/api/auth/member', { action: 'verify', code: '123456' })), 400);
+    await result(await signIn({ action: 'verify', code: '123456' }), 200);
+    assert.equal((await result(await finish(member2), 200)).returnTo, '/admin/filings');
+    loginState = 'REQUIRE_CAPTCHA';
+    await result(await signIn(password), 409);
+    const { safeReturnTo } = require(path.join(root, 'lib/auth-return.ts'));
+    assert.equal(safeReturnTo('/admin/login', origin), '/admin/login');
+    assert.equal(safeReturnTo('/admin/login#bad', origin), '/dashboard');
+    assert.equal(safeReturnTo('//evil.invalid/admin/login', origin), '/dashboard');
+    assert.equal(safeReturnTo('/admin/future-role', origin), '/dashboard');
+    assert.ok(!cookies.has(stateCookieName()));
+    console.log('Wix staff login, recovery, challenge, administrator authorization and safe redirects passed.');
+  } finally {
+    global.fetch = initialFetch;
+    cookies.clear();
+  }
+}
 (async function () {
+  await testStaffAuthentication();
   await result(await app.GET(), 401);
   await result(await account.GET(),401);
   await result(await checkout.GET(),401);

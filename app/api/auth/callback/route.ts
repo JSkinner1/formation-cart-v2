@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
 import { safeReturnTo } from "@/lib/auth-return";
+import { requireIntakeMemberProfile, intakeJson } from "@/lib/formation-cms";
+import { staffAccess } from "@/lib/staff-access";
 import { cookies } from "next/headers";
 import { seal, sessionCookieName, stateCookieName, unseal } from "@/lib/wix-session";
 
 export const runtime = "nodejs";
 
-type OAuthState = { state: string; verifier: string; redirectUri: string; returnTo?: string };
+type OAuthState = { state: string; verifier: string; redirectUri: string; returnTo?: string; expiresAt: number };
 type WixTokens = { access_token: string; refresh_token: string; expires_in: number; token_type?: string };
 
 export async function POST(request: Request) {
@@ -25,7 +27,7 @@ export async function POST(request: Request) {
   try { saved = unseal<OAuthState>(stateCookie); }
   catch { return NextResponse.json({ error: "Your sign-in session could not be verified." }, { status: 400 }); }
 
-  if (saved.state !== body.state) {
+  if (saved.state !== body.state || !Number.isFinite(saved.expiresAt) || saved.expiresAt <= Date.now()) {
     return NextResponse.json({ error: "The sign-in security check failed. Please try again." }, { status: 400 });
   }
 
@@ -59,5 +61,17 @@ export async function POST(request: Request) {
   });
   cookieStore.delete(stateCookieName());
   const returnTo = safeReturnTo(saved.returnTo, new URL(request.url).origin);
-  return NextResponse.json({ ok: true, returnTo });
+  if (returnTo.startsWith("/admin/")) {
+    const path = new URL(returnTo, request.url).pathname;
+    try {
+      const member = await requireIntakeMemberProfile();
+      if (staffAccess(member.id).role === "administrator") {
+        return intakeJson({ ok: true, returnTo: path === "/admin/login" ? "/admin/filings" : returnTo });
+      }
+      return intakeJson({ ok: true, returnTo: "/admin/login?status=denied" });
+    } catch {
+      return intakeJson({ ok: true, returnTo: "/admin/login?status=unavailable" });
+    }
+  }
+  return intakeJson({ ok: true, returnTo });
 }

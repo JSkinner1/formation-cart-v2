@@ -43,17 +43,17 @@ export function policies(){
  return {terms,privacy,registrationEnabled:!!terms&&!!privacy&&process.env.FORM_FLOW_CUSTOM_REGISTRATION_ENABLED==="true"};
 }
 export function customEnabled(){return process.env.VERCEL_ENV!=="production"||process.env.FORM_FLOW_CUSTOM_AUTH_ENABLED==="true";}
-export async function memberAction(origin:string,body:Record<string,unknown>){
+export async function memberAction(origin:string,body:Record<string,unknown>,scope:"staff"|"customer"="customer"){
  if(!customEnabled())throw new IntakeError("Use the secure Wix sign-in option.",503);
  const action=body.action,returnTo=safeReturnTo(body.returnTo,origin);
  const store=await cookies();
  if(action==="verify"){
-  let saved:{stateToken:string;returnTo:string;expiresAt:number},visitor:{token:string};
-  try{saved=unseal(store.get(challengeCookie)?.value??"");visitor=unseal(store.get(visitorCookie)?.value??"");if(saved.expiresAt<Date.now()||!saved.stateToken||!visitor.token)throw Error();}catch{throw new IntakeError("Verification expired. Please sign in again.",400);}
+  let saved:{stateToken:string;returnTo:string;expiresAt:number;scope?:"staff"|"customer"},visitor:{token:string};
+  try{saved=unseal(store.get(challengeCookie)?.value??"");visitor=unseal(store.get(visitorCookie)?.value??"");if(saved.expiresAt<Date.now()||!saved.stateToken||!visitor.token||(saved.scope??"customer")!==scope)throw Error();}catch{throw new IntakeError("Verification expired. Please sign in again.",400);}
   if(typeof body.code!=="string"||!/^\d{4,10}$/.test(body.code))throw new IntakeError("Enter the code from your email.",400);
   const {response,data}=await post("/_api/iam/verification/v1/auth/verify",{code:body.code,stateToken:saved.stateToken},visitor.token);
   if(!response.ok)throw new IntakeError("The verification code could not be confirmed. Try again or use Wix sign-in.",400);
-  return finish(origin,saved.returnTo,visitor.token,data);
+  return finish(origin,saved.returnTo,visitor.token,data,scope);
  }
  if(!["login","register","recover"].includes(String(action)))throw new IntakeError("Unknown account action.",400);
  const email=typeof body.email==="string"?body.email.trim():"";
@@ -79,9 +79,9 @@ export async function memberAction(origin:string,body:Record<string,unknown>){
   if(response.status===429)throw new IntakeError("Too many attempts. Try again later.",429);
   throw new IntakeError("Wix could not complete authentication. Check your details or use the Wix sign-in option for additional security verification.",400);
  }
- return finish(origin,returnTo,visitor,data);
+ return finish(origin,returnTo,visitor,data,scope);
 }
-async function finish(origin:string,returnTo:string,visitor:string,data:any){
+async function finish(origin:string,returnTo:string,visitor:string,data:any,scope:"staff"|"customer"){
  const store=await cookies();
  if(data?.state==="SUCCESS"&&typeof data.sessionToken==="string"){
   store.delete(challengeCookie);store.delete(visitorCookie);
@@ -89,7 +89,7 @@ async function finish(origin:string,returnTo:string,visitor:string,data:any){
  }
  if(data?.state==="REQUIRE_OWNER_APPROVAL")return {message:"Your membership is pending owner approval. Sign in after your account is approved."};
  if(data?.state==="REQUIRE_EMAIL_VERIFICATION"&&typeof data.stateToken==="string"){
-  const challenge=seal({stateToken:data.stateToken,returnTo,expiresAt:Date.now()+600000}),token=seal({token:visitor});
+  const challenge=seal({stateToken:data.stateToken,returnTo,scope,expiresAt:Date.now()+600000}),token=seal({token:visitor});
   if(challenge.length>3700||token.length>3700)throw new IntakeError("Continue through Wix to complete email verification.",409);
   store.set(challengeCookie,challenge,cookieOptions);store.set(visitorCookie,token,cookieOptions);
   return {verify:true,message:"Enter the verification code Wix sent to your email."};
