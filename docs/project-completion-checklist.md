@@ -21,3 +21,5 @@ Wix remains primary site, authentication and CMS/private media storage. Vercel p
 - Account notification center implemented for current submission/review/filing status and up to 25 visible ready documents, with persisted per-customer read state. Wix transactional email setup and delivery tests remain outstanding. No email automation activated.
 
 - Staged document replacement and staff activity history implemented in development. Two additive Wix document fields provisioned with existing CMS-editor restrictions intact. Prior private file versions retained. Document history capped at 100 events and filing history at 200 events, with further writes blocked rather than silently discarding history. Live integration and retention/export workflow remain required.
+
+- Pricing API now checks all 153 combinations across 51 jurisdictions and reports intersection of verified fees and filing questionnaire readiness; no live cart eligible records while payment disabled. Fee audit and arithmetic checks added to prebuild. Puerto Rico base charges reconfirmed; full totals remain gated pending registry and waiver reconciliation.

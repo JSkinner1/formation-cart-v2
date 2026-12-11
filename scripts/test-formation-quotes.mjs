@@ -63,7 +63,10 @@ function fixture(record) {
   return inputs;
 }
 
-assert.equal(verified.length, 140, "Expected 140 verified records before quote checks");
+assert.equal(register.records.length,153,"Expected 153 jurisdiction/entity fee records");
+assert.equal(new Set(register.records.map(r=>r.stateCode+"/"+r.entityType)).size,153);
+assert.equal(verified.length,register.coverage.verifiedRecords,"Verified count must match register coverage");
+for(const record of register.records.filter(r=>r.status==="needs_review")){assert.equal(quoteFormation(record,"Starter",{}).ready,false,record.stateCode+"/"+record.entityType+" needs review must remain blocked");}
 let checked = 0;
 for (const record of verified) {
   const structuralErrors = validateFeeRecord(record);

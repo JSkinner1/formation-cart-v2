@@ -4843,7 +4843,7 @@
       "state": "Puerto Rico",
       "entityType": "LLC",
       "status": "needs_review",
-      "lastReviewedOn": "2026-12-09",
+      "lastReviewedOn": "2026-12-10",
       "components": [
         {
           "id": "formation-filing",
@@ -4852,12 +4852,20 @@
           "required": true,
           "timing": "formation",
           "sourceUrl": "https://www.estado.pr.gov/formularios-para-corporaciones",
-          "verifiedOn": "2026-12-09",
+          "verifiedOn": "2026-12-10",
           "officialSourceConfirmed": true
         }
       ],
       "blockers": [
-        "Reconcile the current fee schedule with the older formation PDF and confirm any mandatory filing-time or initial-period charges. The $150 annual fee is recurring."
+        "Reconcile the current fee schedule with the older formation PDF and confirm any mandatory filing-time or initial-period charges. The $150 annual fee is recurring.",
+        "Department of State legal-person registry page requires registration for entities created since June 2, 2022; simultaneous registration available since June 25, 2024. Official registration guide step 15 mentions payment receipt if applicable. Confirm fee applicability and current simultaneous route before final quote. Senate Bill 1025 passed Senate May 26, 2026; enactment not established, so do not assume registration repealed."
+      ],
+      "researchSources": [
+        "https://www.estado.pr.gov/formularios-para-corporaciones",
+        "https://estado.pr.gov/personas-juridicas",
+        "https://www.estado.pr.gov/noticias/departamento-de-estado-facilita-la-inscripcion-simultanea-en-el-registro-de-corporaciones-y-de-personas-juridicas",
+        "https://docs.pr.gov/files/Estado/Formulario%20Personas%20Juridicas/Formularios/PJ04-Nueva-Creacion-RPJ.pdf",
+        "https://senado.pr.gov/senado-aprueba-medidas-de-rivera-schatz-sobre-retiro-de-alguaciles-y-simplificacin-de-procesos-jurdicos"
       ]
     },
     {
@@ -4865,7 +4873,7 @@
       "state": "Puerto Rico",
       "entityType": "Corporation",
       "status": "needs_review",
-      "lastReviewedOn": "2026-12-09",
+      "lastReviewedOn": "2026-12-10",
       "components": [
         {
           "id": "formation-filing",
@@ -4874,12 +4882,20 @@
           "required": true,
           "timing": "formation",
           "sourceUrl": "https://www.estado.pr.gov/formularios-para-corporaciones",
-          "verifiedOn": "2026-12-09",
+          "verifiedOn": "2026-12-10",
           "officialSourceConfirmed": true
         }
       ],
       "blockers": [
-        "Confirm that the current fee applies to the supported domestic filing route and reconcile any mandatory initial-period charges."
+        "Confirm that the current fee applies to the supported domestic filing route and reconcile any mandatory initial-period charges.",
+        "Department of State legal-person registry page requires registration for entities created since June 2, 2022; simultaneous registration available since June 25, 2024. Official registration guide step 15 mentions payment receipt if applicable. Confirm fee applicability and current simultaneous route before final quote. Senate Bill 1025 passed Senate May 26, 2026; enactment not established, so do not assume registration repealed."
+      ],
+      "researchSources": [
+        "https://www.estado.pr.gov/formularios-para-corporaciones",
+        "https://estado.pr.gov/personas-juridicas",
+        "https://www.estado.pr.gov/noticias/departamento-de-estado-facilita-la-inscripcion-simultanea-en-el-registro-de-corporaciones-y-de-personas-juridicas",
+        "https://docs.pr.gov/files/Estado/Formulario%20Personas%20Juridicas/Formularios/PJ04-Nueva-Creacion-RPJ.pdf",
+        "https://senado.pr.gov/senado-aprueba-medidas-de-rivera-schatz-sobre-retiro-de-alguaciles-y-simplificacin-de-procesos-jurdicos"
       ]
     },
     {
@@ -4887,7 +4903,7 @@
       "state": "Puerto Rico",
       "entityType": "Nonprofit",
       "status": "needs_review",
-      "lastReviewedOn": "2026-12-09",
+      "lastReviewedOn": "2026-12-10",
       "components": [
         {
           "id": "formation-filing",
@@ -4896,12 +4912,20 @@
           "required": true,
           "timing": "formation",
           "sourceUrl": "https://www.estado.pr.gov/formularios-para-corporaciones",
-          "verifiedOn": "2026-12-09",
+          "verifiedOn": "2026-12-10",
           "officialSourceConfirmed": true
         }
       ],
       "blockers": [
-        "Confirm which applicants qualify for the formation form’s Article 17(c)(15) fee waiver and whether other mandatory initial charges apply."
+        "Confirm which applicants qualify for the formation form’s Article 17(c)(15) fee waiver and whether other mandatory initial charges apply.",
+        "Department of State legal-person registry page requires registration for entities created since June 2, 2022; simultaneous registration available since June 25, 2024. Official registration guide step 15 mentions payment receipt if applicable. Confirm fee applicability and current simultaneous route before final quote. Senate Bill 1025 passed Senate May 26, 2026; enactment not established, so do not assume registration repealed."
+      ],
+      "researchSources": [
+        "https://www.estado.pr.gov/formularios-para-corporaciones",
+        "https://estado.pr.gov/personas-juridicas",
+        "https://www.estado.pr.gov/noticias/departamento-de-estado-facilita-la-inscripcion-simultanea-en-el-registro-de-corporaciones-y-de-personas-juridicas",
+        "https://docs.pr.gov/files/Estado/Formulario%20Personas%20Juridicas/Formularios/PJ04-Nueva-Creacion-RPJ.pdf",
+        "https://senado.pr.gov/senado-aprueba-medidas-de-rivera-schatz-sobre-retiro-de-alguaciles-y-simplificacin-de-procesos-jurdicos"
       ]
     }
   ]
