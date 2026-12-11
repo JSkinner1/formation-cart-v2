@@ -247,6 +247,19 @@ async function testStaffAuthentication() {
   forceConflict=true;await result(await confirm({fingerprint:proposal.fingerprint,confirm:true}),409);forceConflict=false;
   const recovered=await result(await confirm({fingerprint:proposal.fingerprint,confirm:true,total:1}),200);assert.equal(recovered.quote.total,189);assert.equal(row.data.packagePriceSnapshot,149);assert.equal(recovered.reference,receipt.confirmation);assert.equal(recovered.checkoutEnabled,false);assert.deepEqual(JSON.parse(row.data.intakeAnswers).filingAnswers,beforeRecovery.filingAnswers);assert.equal(row.data.intakeStatus,'SUBMITTED');assert.equal(row.data.internalNotes,'private');
   await result(await restore.GET(),409);await result(await confirm({fingerprint:proposal.fingerprint,confirm:true}),409);
+  // Simulate a previously valid fixed-fee quote after a government fee change.
+  const current=JSON.parse(row.data.intakeAnswers);const stale=JSON.parse(row.data.intakeAnswers);
+  stale.pricingSnapshot.quote.lineItems[0].amount+=10;stale.pricingSnapshot.quote.governmentFee+=10;stale.pricingSnapshot.quote.remainingGovernmentFee+=10;stale.pricingSnapshot.quote.total+=10;
+  row.data.intakeAnswers=JSON.stringify(stale);row.data.stateFilingFeeSnapshot=100;row.data.totalAmountSnapshot=199;
+  await result(await checkout.GET(),409);
+  const revised=await result(await restore.GET(),200);assert.equal(revised.revisionRequired,true);assert.equal(revised.previousTotal,199);assert.equal(revised.quote.total,189);
+  row.data.intakeAnswers=JSON.stringify({...stale,checkoutAttempt:{id:"prior"}});await result(await restore.GET(),409);row.data.intakeAnswers=JSON.stringify(stale);
+  row.data.totalAmountSnapshot=1;await result(await restore.GET(),409);row.data.totalAmountSnapshot=199;
+  await result(await confirm({fingerprint:"stale",confirm:true}),409);
+  const acceptedRevision=await result(await confirm({fingerprint:revised.fingerprint,confirm:true,total:1}),200);assert.equal(acceptedRevision.quote.total,189);assert.equal(acceptedRevision.checkoutEnabled,false);
+  const revisedAnswers=JSON.parse(row.data.intakeAnswers);assert.equal(revisedAnswers.pricingRevisionHistory[0].previousSnapshot.quote.total,199);assert.deepEqual(revisedAnswers.filingAnswers,current.filingAnswers);assert.equal(row.data.submissionConfirmationId,receipt.confirmation);
+  await result(await restore.GET(),409);
+  console.log("Fixed-fee revision checks passed: historical total, explicit acceptance, preserved snapshot, blocked checkout attempts and inconsistent amounts.");
   console.log('Legacy quote recovery checks passed: confirmation, ownership, stale revision, preservation and no payment.');
   await result(await write(changes), 409);
   await result(await admin.GET(make('GET', '/api/admin/filings')), 403);
