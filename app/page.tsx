@@ -244,7 +244,7 @@ export default function Home() {
                   const condition = field.requiredWhen?.split("=");
                   const conditionValue = condition ? detailInputs[condition[0]] : undefined;
                   const matchesCondition = Boolean(condition && (conditionValue === condition[1] || (condition[1] === "false" && conditionValue === "no") || (condition[1] === "true" && conditionValue === "yes")));
-                  const visible = !condition || matchesCondition || (field.id === "newspaper-publication-quote" && stateCode === "AZ" && entityType === "LLC" && quoteInputs.county && !["Maricopa", "Pima"].includes(quoteInputs.county));
+                  const visible = !condition || matchesCondition || (field.id === "newspaper-publication-quote" && stateCode === "AZ" && quoteInputs.county && !["Maricopa", "Pima"].includes(quoteInputs.county));
                   if (!visible || (stateCode === "AZ" && field.id === "acc-approval-notice-route")) return null;
                   const label = field.label ?? field.id.replace(/-/g, " ");
                   const inputId = "detail-" + field.id;
