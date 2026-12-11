@@ -82,5 +82,18 @@ async function check(response,status){assert.equal(response.status,status,await 
  assert.ok(replaced.history.some(e=>e.action==="replaced"));assert.ok(!("fileId" in replaced.history[0]));
  const archived=(await check(await admin.PATCH(patch(replaced,"archive")),200)).document;assert.equal(archived.status,"ARCHIVED");await check(await admin.PATCH(patch(archived,"publish")),409);
  session("alice");await check(await client.GET(get("/api/documents","?id="+created.id)),404);assert.equal(signed,1);
+ // Preview must have an explicit scope, and scope applies to both staff and customers.
+ process.env.VERCEL_ENV="preview";
+ session("staff");await check(await admin.GET(get("/api/admin/documents","?applicationId=app-alice")),503);
+ process.env.FORM_FLOW_DOCUMENT_TEST_APPLICATION_IDS="app-alice";
+ await check(await admin.GET(get("/api/admin/documents","?applicationId=app-alice")),200);
+ await check(await admin.GET(get("/api/admin/documents","?applicationId=app-bob")),403);
+ process.env.FORM_FLOW_DOCUMENT_TEST_APPLICATION_IDS="app-bob";
+ const before=files.size;
+ await check(await admin.POST(upload()),403);assert.equal(files.size,before);
+ session("alice");await check(await client.GET(get("/api/documents")),403);
+ await check(await client.GET(get("/api/documents","?id="+created.id)),403);
+ session("bob");await check(await client.GET(get("/api/documents")),200);
+ delete process.env.VERCEL_ENV;delete process.env.FORM_FLOW_DOCUMENT_TEST_APPLICATION_IDS;
  console.log("Client document fixture route checks passed:",checks);
 })().catch(err=>{console.error(err);process.exitCode=1;});

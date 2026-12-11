@@ -84,7 +84,7 @@ export default function AdminDocuments() {
     } catch (e) { setMessage(e instanceof Error ? e.message : "Upload failed."); }
     finally { setBusy(false); }
   }
-  return <main className="document-admin"><p><a href="/admin/filings">Back to filing management</a></p><h1>Business document delivery</h1><p>Upload an official PDF to a submitted business application.</p>
+  return <main className="document-admin"><p><a href="/admin/filings">Back to filing management</a></p><h1>Business document delivery</h1><p>Upload a private PDF to a submitted business application. In preview, use synthetic test PDFs only; do not upload actual tax or identity records.</p>
     {message && <p role="status">{message}</p>}
     {!authorized && message && <p><a href="/admin/login">Staff sign-in</a></p>}
     {authorized && <><label>Search loaded businesses<input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Name or application reference" /></label><form onSubmit={upload}><label>Business<select name="applicationId" required value={selected} disabled={busy} onChange={e => void chooseBusiness(e.target.value)}><option value="">Select business</option>{filings.filter(f => f.applicationId===selected || ((f.businessName||"")+" "+(f.submissionReference||"")+" "+f.applicationId).toLowerCase().includes(search.toLowerCase())).map(f => <option key={f.applicationId} value={f.applicationId}>{f.businessName || "Unnamed business"} — {f.submissionReference || f.applicationId}</option>)}</select></label>
@@ -93,7 +93,7 @@ export default function AdminDocuments() {
       <label>Category<select name="category" required>{["Federal tax","State formation","Governance","Compliance","Invoices and receipts","Other"].map(c => <option key={c}>{c}</option>)}</select></label>
       <label>PDF (up to 3 MB)<input type="file" name="file" accept="application/pdf" required /></label>
       <label><input type="checkbox" name="customerVisible" value="true" /> Make available in this customer's account</label>
-      <button disabled={busy || !selected}>{busy ? "Uploading…" : "Upload private document"}</button>
+      <button disabled={busy || !selected || !!documentError}>{busy ? "Uploading…" : "Upload private document"}</button>
     </form>{selected && <section className="summary"><h2>Assigned documents</h2>{documentError && <p role="alert">{documentError}</p>}{!documentError && !documents.length && <p>No assigned documents.</p>}
       {documents.map(doc => <article key={doc.id} style={{marginBottom:20}}><h3>{doc.title}</h3><p>{doc.category} · {doc.status==="ARCHIVED"?"Archived":doc.customerVisible?"Customer visible":"Internal only"}</p>
       {doc.status==="ACTIVE" && (doc.replacementPending?<div><p>A replacement is staged privately.</p><button disabled={busy} onClick={()=>void changeDocument(doc,"activate-replacement")}>Activate replacement</button><button disabled={busy} onClick={()=>void changeDocument(doc,"discard-replacement")}>Discard replacement</button></div>:<form onSubmit={e=>void replaceDocument(e,doc)}><label>Stage replacement PDF<input type="file" name="file" accept="application/pdf" required disabled={busy}/></label><button disabled={busy}>Upload replacement</button></form>)}

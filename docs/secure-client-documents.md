@@ -20,3 +20,6 @@ Test with synthetic PDFs and two separate members plus staff: unauthorized staff
 - https://dev.wix.com/docs/api-reference/assets/media/media-manager/files/upload-api
 - https://dev.wix.com/docs/api-reference/assets/media/media-manager/files/get-file-descriptor
 - https://dev.wix.com/docs/api-reference/assets/media/media-manager/files/generate-file-download-url
+
+## Scoped preview integration test
+Preview deployments require FORM_FLOW_DOCUMENT_TEST_APPLICATION_IDS (comma-separated synthetic application IDs). All upload/list/view/publish/replace/archive operations are blocked outside the scope, even for authorized staff; notification document lookup returns nothing outside scope. Configure the existing synthetic record only. The feature stays disabled until a restricted media key is entered and the operator enables the preview flag. This is a scoped test against the existing CMS, not a separate Wix sandbox. Never upload real sensitive records. Do not remove the preview scope or activate production before real two-account and private-file verification.

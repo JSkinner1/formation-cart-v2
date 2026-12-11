@@ -33,3 +33,5 @@ Wix remains primary site, authentication and CMS/private media storage. Vercel p
 - Owner-selected active, approved Wix member matched by exact login email and authorized by immutable member ID in branch-specific preview settings. Email verification is not yet confirmed; verify ownership/email before production staff access. Actual staff sign-in and customer denial tests pending. Document delivery and payment flags unchanged.
 
 - Staff authorization denial now has authenticated self-account diagnostics (own email/member ID, allowlist match and presence only), switch-account link and retry. No permission bypass; live browser identity remains to be confirmed.
+
+- User confirmed staff sign-in, application retrieval and administrative workflow worked in browser. Saved $189 legacy quote independently verified in Wix. Scoped document preview test guard added; restricted Media Manager credential still required, delivery flag remains disabled. No production document activation.
