@@ -44,7 +44,13 @@ export function missingQuoteProposal(item:IntakeItem){
  if(!packageName||!isFilingQuestionnaireReady(stateCode,entityType)||record?.status!=="verified"||record.requiredInputs?.length||!record.components.every(c=>"amount" in c && !("conditionInput" in c)&&!("resolution" in c)&&!("calculation" in c)&&!("units" in c)&&!("amountByCounty" in c)))throw new IntakeError("This application requires staff review of state-specific pricing.",409);
  const quote=quoteFormation(record,packageName,{});
  if(!quote.ready||quote.provisional)throw new IntakeError("Pricing cannot be verified.",409);
- for(const [key,expected] of [["packagePriceSnapshot",quote.packagePrice],["stateFilingFeeSnapshot",quote.governmentFee],["totalAmountSnapshot",quote.total]] as const){if(d[key]!=null&&d[key]!==expected)throw new IntakeError("Older saved amounts require staff review.",409);}
+ for(const [key,expected] of [["packagePriceSnapshot",quote.packagePrice],["stateFilingFeeSnapshot",quote.governmentFee],["totalAmountSnapshot",quote.total]] as const){{
+   const saved=d[key];
+   // Older Wix CMS records can contain decimal strings. Accept only an exact
+   // nonnegative monetary equivalent, not arbitrary coercion or rounding.
+   const amount=typeof saved==="string"&&/^\d+(?:\.\d{1,2})?$/.test(saved)?Number(saved):saved;
+   if(saved!=null&&(typeof amount!=="number"||!Number.isFinite(amount)||amount!==expected))throw new IntakeError("Older saved amounts require staff review.",409);
+ }}
  const snapshot={version:1,stateCode,entityType,packageName,inputs:{},quote};
  const fingerprint=createHash("sha256").update(canonical({applicationId:item.id,memberId:d.memberId,revision:intakeRevision(item),snapshot})).digest("hex");
  return {applicationId:item.id,reference:d.submissionConfirmationId,stateCode,entityType,packageName,quote,fingerprint,snapshot,currency:"USD",paymentStatus:"NOT_COLLECTED",checkoutEnabled:false,recoveryRequired:true};

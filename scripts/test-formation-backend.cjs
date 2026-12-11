@@ -162,6 +162,9 @@ async function result(response, expected) { const body = await response.json(); 
   // Simulate the legacy submitted application with no saved pricing.
   const beforeRecovery=JSON.parse(row.data.intakeAnswers);const legacy={...beforeRecovery};delete legacy.pricingSnapshot;row.data.intakeAnswers=JSON.stringify(legacy);delete row.data.totalAmountSnapshot;delete row.data.stateFilingFeeSnapshot;delete row.data.pricingSnapshotAt;
   await result(await checkout.GET(),409);
+  row.data.packagePriceSnapshot="148.99";await result(await restore.GET(),409);
+  row.data.packagePriceSnapshot="149junk";await result(await restore.GET(),409);
+  row.data.packagePriceSnapshot="149";
   const proposal=await result(await restore.GET(),200);assert.equal(proposal.quote.total,189);assert.equal(proposal.recoveryRequired,true);assert.equal(patches,2);
   const confirm=(body,origin)=>restore.POST(make('POST','/api/checkout/restore',body,origin));
   await result(await confirm({fingerprint:proposal.fingerprint,confirm:true},'https://evil.invalid'),403);
@@ -169,7 +172,7 @@ async function result(response, expected) { const body = await response.json(); 
   await result(await confirm({fingerprint:proposal.fingerprint}),400);
   newSession(member2);await result(await restore.GET(),404);newSession(member1);
   forceConflict=true;await result(await confirm({fingerprint:proposal.fingerprint,confirm:true}),409);forceConflict=false;
-  const recovered=await result(await confirm({fingerprint:proposal.fingerprint,confirm:true,total:1}),200);assert.equal(recovered.quote.total,189);assert.equal(recovered.reference,receipt.confirmation);assert.equal(recovered.checkoutEnabled,false);assert.deepEqual(JSON.parse(row.data.intakeAnswers).filingAnswers,beforeRecovery.filingAnswers);assert.equal(row.data.intakeStatus,'SUBMITTED');assert.equal(row.data.internalNotes,'private');
+  const recovered=await result(await confirm({fingerprint:proposal.fingerprint,confirm:true,total:1}),200);assert.equal(recovered.quote.total,189);assert.equal(row.data.packagePriceSnapshot,149);assert.equal(recovered.reference,receipt.confirmation);assert.equal(recovered.checkoutEnabled,false);assert.deepEqual(JSON.parse(row.data.intakeAnswers).filingAnswers,beforeRecovery.filingAnswers);assert.equal(row.data.intakeStatus,'SUBMITTED');assert.equal(row.data.internalNotes,'private');
   await result(await restore.GET(),409);await result(await confirm({fingerprint:proposal.fingerprint,confirm:true}),409);
   console.log('Legacy quote recovery checks passed: confirmation, ownership, stale revision, preservation and no payment.');
   await result(await write(changes), 409);
