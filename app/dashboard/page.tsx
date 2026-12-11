@@ -294,11 +294,17 @@ export default function Dashboard() {
 
   return <main className="dashboard">
     <h1>My business dashboard</h1>
-    {!signedOut && <p><a href="/documents">My business documents</a> · <a href="/notifications">Account updates</a></p>}
+
     <p className="intro">Manage your formation application and continue where you left off.</p>
     {loading && <p>Loading your account…</p>}
     {signedOut && <a href="/api/auth/login?returnTo=%2Fdashboard">Sign in or create an account</a>}
     {!loading && !signedOut && !application && !error && <p>No application yet. <a href="/">Choose your formation package</a>.</p>}
+    {!loading && !signedOut && !error && <nav className="ff-account-grid" aria-label="Business account tools">
+      <a href="/documents"><strong>My documents</strong><span>Official business files and confirmations</span></a>
+      <a href="/notifications"><strong>Account updates</strong><span>Review and filing notifications</span></a>
+      <a href="/resources"><strong>Resource library</strong><span>Business preparation and package resources</span></a>
+      {application?.status==="SUBMITTED"&&<a href="/checkout"><strong>Order review</strong><span>Review your saved quote</span></a>}
+    </nav>}
     {application && <>
       <section className="summary" aria-label="Application status">
         <h2>{application.businessName || "Your formation application"}</h2>
@@ -313,6 +319,13 @@ export default function Dashboard() {
           {application.confirmation && <div><dt>Submission reference</dt><dd>{application.confirmation}</dd></div>}
         </dl>
         <label className="dashboard-progress">Application progress <progress max={100} value={application.progress} /> {application.progress}%</label>
+      </section>
+      <section className="ff-journey" aria-label="Formation journey">
+        <h2>Your next steps</h2>
+        <ol><li><strong>Application</strong><span>{application.status==="SUBMITTED"?"Submitted for review":"Complete your business details and filing questionnaire"}</span></li>
+        <li><strong>Order and payment</strong><span>{application.status==="SUBMITTED"?"Review pricing; payment not enabled":"Available for review after submission"}</span></li>
+        <li><strong>Government filing</strong><span>{application.formationStatus==="ACCEPTED"?"Recorded as accepted":application.formationStatus==="FILED"?"Recorded as filed":application.formationStatus==="REJECTED"?"Requires attention":"Not filed"}</span></li>
+        <li><strong>Business documents</strong><span><a href="/documents">View available documents</a></span></li></ol>
       </section>
       <form onSubmit={saveDraft} noValidate>
         <nav className="dashboard-steps" aria-label="Application steps">

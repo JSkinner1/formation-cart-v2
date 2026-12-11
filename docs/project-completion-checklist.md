@@ -25,3 +25,5 @@ Wix remains primary site, authentication and CMS/private media storage. Vercel p
 - Pricing API now checks all 153 combinations across 51 jurisdictions and reports intersection of verified fees and filing questionnaire readiness; no live cart eligible records while payment disabled. Fee audit and arithmetic checks added to prebuild. Puerto Rico base charges reconfirmed; full totals remain gated pending registry and waiver reconciliation.
 
 - Arizona statutory county distinction corrected; server derives publication route and validates manual quote amounts for AZ, DE, LA, NY and PA. Illinois allocation rejects individual in-state amounts greater than worldwide values. No unresolved record promoted; publisher, recorder and official calculator evidence still required.
+
+- Customer workspace navigation and resource library built: 12 original Markdown worksheets, three signed-in preparation downloads, nine package-specific resources locked pending real payment entitlement. No selection or demo payment grants paid access. Full legal agreement library and verified paid entitlement activation remain outstanding.
