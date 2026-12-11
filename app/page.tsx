@@ -307,7 +307,7 @@ export default function Home() {
             ? savedIntake
               ? <><p className="pricing-ready">Your draft selection has been saved to your account.</p><p className="pricing-status">Record reference: {savedIntake.recordId}</p><p><a className="ff-primary-link" href="/dashboard">Continue to your formation application</a></p></>
               : <><p>Save your selected state, business type, and package to your signed-in account before continuing.</p><button onClick={saveSelection} disabled={savingIntake}>{savingIntake ? "Saving to your account…" : "Save selection to my account"}</button></>
-            : <><p>Sign in or create your Form Flow account to save this selection and continue your formation application.</p><a className="ff-primary-link" id="formation-sign-in" onClick={rememberQuote} href={"/api/auth/login?returnTo=" + encodeURIComponent("/?" + new URLSearchParams({state: stateCode, entityType, package: packageName,resumeQuote:"1"}).toString())}>Sign in / Create account</a></>}
+            : <><p>Sign in or create your Form Flow account to save this selection and continue your formation application.</p><a className="ff-primary-link" id="formation-sign-in" onClick={rememberQuote} href={"/login?returnTo=" + encodeURIComponent("/?" + new URLSearchParams({state: stateCode, entityType, package: packageName,resumeQuote:"1"}).toString())}>Sign in / Create account</a></>}
         {intakeSaveError && <p className="pricing-warning" role="alert">{intakeSaveError}</p>}
       </section>
 

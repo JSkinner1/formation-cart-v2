@@ -179,6 +179,7 @@ export default function Dashboard() {
       .then(async response => {
         if (response.status === 401) {
           setSignedOut(true);
+          window.location.replace("/login?returnTo=%2Fdashboard");
           return;
         }
         const data = await response.json();
@@ -297,7 +298,7 @@ export default function Dashboard() {
 
     <p className="intro">Manage your formation application and continue where you left off.</p>
     {loading && <p>Loading your account…</p>}
-    {signedOut && <a href="/api/auth/login?returnTo=%2Fdashboard">Sign in or create an account</a>}
+    {signedOut && <a href="/login?returnTo=%2Fdashboard">Sign in or create an account</a>}
     {!loading && !signedOut && !application && !error && <p>No application yet. <a href="/">Choose your formation package</a>.</p>}
     {!loading && !signedOut && !error && <nav className="ff-account-grid" aria-label="Business account tools">
       <a href="/documents"><strong>My documents</strong><span>Official business files and confirmations</span></a>

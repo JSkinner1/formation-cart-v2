@@ -34,5 +34,5 @@ export default function AuthCallbackPage() {
     return () => { active = false; };
   }, []);
 
-  return <main className="auth-callback"><h1>Form Flow</h1><p>{message}</p><a href="/">Return to Form Flow</a></main>;
+  return <main className="auth-callback"><h1>Form Flow</h1><p>{message}</p><a href="/login">Return to Log In</a></main>;
 }
