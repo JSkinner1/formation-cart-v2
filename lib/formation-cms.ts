@@ -36,7 +36,7 @@ export function verifyIntakeOrigin(request: Request) {
   }
 }
 
-export async function requireIntakeMember() {
+export async function requireIntakeMemberProfile() {
   const store = await cookies();
   const value = store.get(sessionCookieName())?.value;
   let session: Session;
@@ -78,8 +78,10 @@ export async function requireIntakeMember() {
   if (!response.ok || typeof data?.member?.id !== "string" || !data.member.id) {
     throw new IntakeError("Your Wix member session could not be confirmed. Please sign in again.", 401);
   }
-  return data.member.id as string;
+  return {id:data.member.id as string,loginEmail:typeof data.member.loginEmail==='string'?data.member.loginEmail:null};
 }
+
+export async function requireIntakeMember(){return (await requireIntakeMemberProfile()).id;}
 
 async function cms(path: string, method: "POST" | "PATCH", body: unknown) {
   const key = process.env.WIX_CMS_API_KEY;

@@ -70,6 +70,7 @@ global.fetch = async (url, options) => {
 const { POST } = require(path.join(root, 'app/api/intake/route.ts'));
 const app = require(path.join(root, 'app/api/application/route.ts'));
 const admin = require(path.join(root, 'app/api/admin/filings/route.ts'));
+const account=require(path.join(root,'app/api/auth/account/route.ts'));
 const checkout=require(path.join(root,'app/api/checkout/route.ts'));
 const restore=require(path.join(root,'app/api/checkout/restore/route.ts'));
 const demo=require(path.join(root,'lib/demo-checkout.ts'));
@@ -83,6 +84,7 @@ function make(method, resource, body, requestOrigin = origin) { return new Reque
 async function result(response, expected) { const body = await response.json(); assert.equal(response.status, expected, JSON.stringify(body)); assert.equal(response.headers.get('cache-control'), 'private, no-store'); return body; }
 (async function () {
   await result(await app.GET(), 401);
+  await result(await account.GET(),401);
   await result(await checkout.GET(),401);
   await result(await restore.GET(),401);
   await result(await notifications.GET(),401);
@@ -177,7 +179,10 @@ async function result(response, expected) { const body = await response.json(); 
   console.log('Legacy quote recovery checks passed: confirmation, ownership, stale revision, preservation and no payment.');
   await result(await write(changes), 409);
   await result(await admin.GET(make('GET', '/api/admin/filings')), 403);
+  const ordinary=await result(await account.GET(),200);assert.equal(ordinary.memberId,member1);assert.equal(ordinary.filingStaff,false);assert.equal(ordinary.staffConfigured,true);assert.ok(!JSON.stringify(ordinary).includes(member2));
   newSession(member2);
+  assert.equal((await result(await account.GET(),200)).filingStaff,true);
+  console.log("Staff account diagnostics checks passed: authenticated identity only and exact allowlist match.");
   await result(await demoRoute.POST(make('POST','/api/admin/demo-checkout',{action:'start',fingerprint:reviewed.fingerprint})),503);
   await result(await checkout.GET(),404);
   assert.equal((await result(await app.GET(), 200)).application, null);

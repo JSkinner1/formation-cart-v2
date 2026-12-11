@@ -31,3 +31,5 @@ Wix remains primary site, authentication and CMS/private media storage. Vercel p
 - Customer-facing /login and /signup screens recreated from Wix screenshots. Client Login should link to preview /login, signed-out dashboard redirects there. Custom Wix member login, social OAuth and password recovery implemented; registration requires verified Terms/Privacy URLs and explicit enable flag, with Wix-hosted fallback. Live authentication and abuse protection testing still needed. Never store passwords in CMS.
 
 - Owner-selected active, approved Wix member matched by exact login email and authorized by immutable member ID in branch-specific preview settings. Email verification is not yet confirmed; verify ownership/email before production staff access. Actual staff sign-in and customer denial tests pending. Document delivery and payment flags unchanged.
+
+- Staff authorization denial now has authenticated self-account diagnostics (own email/member ID, allowlist match and presence only), switch-account link and retry. No permission bypass; live browser identity remains to be confirmed.
