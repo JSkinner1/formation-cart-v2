@@ -68,6 +68,57 @@ export function classifyDemoOrder(cart:any,order:any,memberId:string,cartId:stri
  if(!statuses.includes(order.paymentStatus))throw new IntakeError("Unknown demo payment status.",409);
  return {orderId:order.id,orderNumber:typeof order.number==="string"?order.number:null,demoPaymentStatus:order.paymentStatus,demo:true,realPaymentVerified:false};
 }
+/** Transaction evidence only: never grants fulfillment or proves bank settlement. */
+export function inspectDemoTransactions(data:unknown,orderId:string,expectedTotal:number,orderStatus:string){
+ const record=asRecord(asRecord(data)?.orderTransactions);
+ if(!record||record.orderId!==orderId||!Array.isArray(record.payments)||!Array.isArray(record.refunds)||!Number.isSafeInteger(Math.round(expectedTotal*100))||expectedTotal<=0)throw new IntakeError("Order transaction evidence could not be verified.",409);
+ const payments=new Map<string,{amount:number;status:string;refunded:number}>();
+ let captured=0,refunded=0,pending=false,chargeback=false,review=false;
+ const statuses=["APPROVED","PENDING","PENDING_MERCHANT","CANCELED","DECLINED","REFUNDED","PARTIALLY_REFUNDED","AUTHORIZED","VOIDED"];
+ for(const raw of record.payments){
+  const p=asRecord(raw),id=p?.id,status=p?.status,amount=cents(asRecord(p?.amount)?.amount);
+  if(!guid(id)||payments.has(id)||typeof status!=="string"||!statuses.includes(status)||amount<=0)throw new IntakeError("Invalid or duplicate payment evidence.",409);
+  payments.set(id,{amount,status,refunded:0});
+  if(["APPROVED","REFUNDED","PARTIALLY_REFUNDED"].includes(status))captured+=amount;
+  if(["PENDING","PENDING_MERCHANT","AUTHORIZED"].includes(status))pending=true;
+  const regular=asRecord(p?.regularPaymentDetails);
+  if(Array.isArray(regular?.chargebacks)&&regular.chargebacks.length)chargeback=true;
+  if(!regular||regular.offlinePayment!==false||(!regular.gatewayTransactionId&&!regular.providerTransactionId))review=true;
+ }
+ const refunds=new Set<string>(),refundReferences=new Set<string>();
+ for(const raw of record.refunds){
+  const r=asRecord(raw);
+  if(!r||!guid(r.id)||refunds.has(r.id)||!Array.isArray(r.transactions))throw new IntakeError("Invalid or duplicate refund evidence.",409);
+  refunds.add(r.id);
+  for(const rawTx of r.transactions){
+   const t=asRecord(rawTx),paymentId=t?.paymentId,status=t?.refundStatus,amount=cents(asRecord(t?.amount)?.amount);
+   const payment=typeof paymentId==="string"?payments.get(paymentId):undefined;
+   if(!payment||amount<=0||typeof status!=="string"||!["PENDING","SUCCEEDED","FAILED","SCHEDULED","STARTED"].includes(status))throw new IntakeError("Refund could not be matched to a payment.",409);
+   const reference=typeof t?.gatewayRefundId==="string"&&t.gatewayRefundId?t.gatewayRefundId:typeof t?.providerRefundId==="string"&&t.providerRefundId?t.providerRefundId:null;
+   if(reference){if(refundReferences.has(reference))throw new IntakeError("Duplicate refund transaction evidence.",409);refundReferences.add(reference);}
+   if(status==="SUCCEEDED"){
+    if(!["APPROVED","REFUNDED","PARTIALLY_REFUNDED"].includes(payment.status))throw new IntakeError("Refund refers to an uncaptured payment.",409);
+    payment.refunded+=amount;refunded+=amount;
+    if(payment.refunded>payment.amount)throw new IntakeError("Refund exceeds its recorded payment.",409);
+    if(!reference||t?.externalRefund!==false)review=true;
+   }else if(status!=="FAILED")pending=true;
+  }
+ }
+ for(const p of payments.values()){
+  if((p.status==="REFUNDED"&&p.refunded!==p.amount)||(p.status==="PARTIALLY_REFUNDED"&&(p.refunded<=0||p.refunded>=p.amount))||(p.status==="APPROVED"&&p.refunded!==0))review=true;
+ }
+ if(!Number.isSafeInteger(captured)||!Number.isSafeInteger(refunded)||refunded>captured)throw new IntakeError("Transaction totals require reconciliation.",409);
+ const net=captured-refunded,target=Math.round(expectedTotal*100);
+ let evidence="REVIEW_REQUIRED";
+ if(!chargeback&&!review&&!pending){
+  if(captured===target&&refunded===0&&orderStatus==="PAID")evidence="MATCHED_RECORDED_PAYMENT";
+  else if(captured===target&&refunded===captured&&orderStatus==="FULLY_REFUNDED")evidence="MATCHED_RECORDED_REFUND";
+  else if(captured===target&&refunded>0&&refunded<captured&&orderStatus==="PARTIALLY_REFUNDED")evidence="MATCHED_PARTIAL_REFUND";
+  else if(net>0&&net<target&&refunded===0&&orderStatus==="PARTIALLY_PAID")evidence="MATCHED_PARTIAL_PAYMENT";
+  else if(captured===0&&refunded===0&&["NOT_PAID","CANCELED","DECLINED"].includes(orderStatus))evidence="NO_RECORDED_PAYMENT";
+ }
+ return {evidence,capturedAmount:captured/100,refundedAmount:refunded/100,netAmount:net/100,transactionCount:payments.size,refundCount:refunds.size,pending,chargeback,currency:"USD",realPaymentVerified:false};
+}
 async function saveAttempt(item:IntakeItem,attempt:Record<string,unknown>){
  return patchIntake(item,{memberId:item.data.memberId,intakeStatus:"SUBMITTED"},{intakeAnswers:JSON.stringify({...readIntakeAnswers(item),demoCheckoutAttempt:attempt})});
 }
@@ -110,7 +161,10 @@ export async function reconcileDemoCheckout(){
  if(cart.orderPlaced!==true)return {demo:true,demoPaymentStatus:"NOT_PLACED",realPaymentVerified:false};
  if(!guid(cart.orderId))throw new IntakeError("Demo order reference is unavailable.",409);
  const {order}=await call("/ecom/v1/orders/"+cart.orderId,"GET");
- const result=classifyDemoOrder(cart,order,memberId,attempt.cartId,attempt.total);
+ const orderResult=classifyDemoOrder(cart,order,memberId,attempt.cartId,attempt.total);
+ const transactions=await call("/ecom/v1/payments/orders/"+orderResult.orderId,"GET");
+ const evidence=inspectDemoTransactions(transactions,orderResult.orderId,attempt.total,orderResult.demoPaymentStatus);
+ const result={...orderResult,transactions:evidence};
  // This is a test result only. Never set production payment status or authorize filing.
  await saveAttempt(item,{...attempt,status:"ORDER_OBSERVED",result,checkedAt:new Date().toISOString()});
  return result;

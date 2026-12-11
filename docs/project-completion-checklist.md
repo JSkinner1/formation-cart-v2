@@ -43,3 +43,5 @@ Wix remains primary site, authentication and CMS/private media storage. Vercel p
 - Filing management redesigned as a full-width staff workspace with dark olive navigation, loaded-record metrics, filterable application table, exact-reference search, tabbed case details and separate filing status editor. Existing API, access controls and payment restrictions preserved. Unsaved changes prompt on case switch/reload. Browser visual and live staff acceptance pending.
 
 - Added explicit customer acceptance of changed fixed-fee quotes for unfiled, pending-review applications; preserves previous quote, submission and filing answers. Real checkout is still disabled. Future tutorial library planned: short educational videos and illustrated lessons with topic categories, captions/transcripts and progress tracking; visual redesign deferred until functionality complete.
+
+- Added demo order transaction reconciliation against Wix documented payment/refund API, with conservative evidence checks and fixture tests. No real payment or order activation. Existing isolated test site ID could not be resolved; must obtain accessible test site and credentials.

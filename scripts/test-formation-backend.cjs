@@ -304,6 +304,24 @@ async function testStaffAuthentication() {
   // Exercise the entire demo route against synthetic Wix responses; never call Wix.
   newSession(member1);
   Object.assign(process.env,{FORM_FLOW_FILING_ADMIN_MEMBER_IDS:member1,FORM_FLOW_DEMO_CHECKOUT_ENABLED:"true",FORM_FLOW_ISOLATED_CHECKOUT_SITE_ID:"mock-site-id",WIX_CHECKOUT_TEST_API_KEY:"fixture-commerce-key",FORM_FLOW_DEMO_CHECKOUT_HOST:"checkout.example.invalid"});
+  const paymentId="44444444-4444-4444-a444-444444444444",refundId="55555555-5555-4555-a555-555555555555";
+  const payment={id:paymentId,status:"APPROVED",amount:{amount:"189.00"},regularPaymentDetails:{offlinePayment:false,providerTransactionId:"fixture-provider"}};
+  const transactionData={orderTransactions:{orderId,payments:[payment],refunds:[]}};
+  const inspect=(data,status="PAID")=>demo.inspectDemoTransactions(data,orderId,189,status);
+  assert.equal(inspect(transactionData).evidence,"MATCHED_RECORDED_PAYMENT");
+  assert.equal(inspect(transactionData).realPaymentVerified,false);
+  assert.equal(inspect({orderTransactions:{orderId,payments:[],refunds:[]}}).evidence,"REVIEW_REQUIRED");
+  assert.equal(inspect({orderTransactions:{orderId,payments:[{...payment,status:"AUTHORIZED"}],refunds:[]}}).evidence,"REVIEW_REQUIRED");
+  assert.equal(inspect({orderTransactions:{orderId,payments:[{...payment,regularPaymentDetails:{offlinePayment:true}}],refunds:[]}}).evidence,"REVIEW_REQUIRED");
+  assert.equal(inspect({orderTransactions:{orderId,payments:[{...payment,regularPaymentDetails:{...payment.regularPaymentDetails,chargebacks:[{}]}}],refunds:[]}}).chargeback,true);
+  const partial={orderTransactions:{orderId,payments:[{...payment,status:"PARTIALLY_REFUNDED"}],refunds:[{id:refundId,transactions:[{paymentId,amount:{amount:"50.00"},refundStatus:"SUCCEEDED",externalRefund:false,providerRefundId:"refund-fixture"}]}]}};
+  assert.equal(inspect(partial,"PARTIALLY_REFUNDED").netAmount,139);
+  assert.equal(inspect(partial,"PARTIALLY_REFUNDED").evidence,"MATCHED_PARTIAL_REFUND");
+  assert.equal(inspect(partial).evidence,"REVIEW_REQUIRED");
+  assert.throws(()=>inspect({orderTransactions:{...transactionData.orderTransactions,payments:[payment,payment]}}));
+  assert.throws(()=>inspect({orderTransactions:{...transactionData.orderTransactions,orderId:cartId}}));
+  assert.throws(()=>inspect({orderTransactions:{...partial.orderTransactions,refunds:[...partial.orderTransactions.refunds,...partial.orderTransactions.refunds]}}));
+  console.log("Transaction reconciliation fixtures passed: recorded payment, missing evidence, authorization, offline payment, chargeback, partial refund, duplicate and wrong order.");
   const cmsFetch=global.fetch;let creates=0,placedOrder=false,failCreate=false;
   global.fetch=async (url,opt)=>{
     if(!url.includes("/ecom/"))return cmsFetch(url,opt);
@@ -317,6 +335,7 @@ async function testStaffAuthentication() {
     if(url.endsWith("/calculate"))return json(calculation);
     if(url.endsWith("/get-checkout-url"))return json({checkoutUrl:"https://checkout.example.invalid/demo"});
     if(url.endsWith("/carts/"+cartId))return json({cart:placedOrder?placed:cart});
+    if(url.endsWith("/payments/orders/"+orderId))return json(transactionData);
     if(url.endsWith("/orders/"+orderId))return json({order});
     throw Error("Unexpected fixture commerce request");
   };
@@ -324,7 +343,7 @@ async function testStaffAuthentication() {
   const started=await result(await runDemo("start"),200);assert.equal(started.cartId,cartId);assert.equal(creates,1);
   assert.equal((await result(await runDemo("start"),200)).checkoutUrl,started.checkoutUrl);assert.equal(creates,1);
   assert.equal((await result(await runDemo("reconcile"),200)).demoPaymentStatus,"NOT_PLACED");
-  placedOrder=true;assert.equal((await result(await runDemo("reconcile"),200)).realPaymentVerified,false);
+  placedOrder=true;const reconciled=await result(await runDemo("reconcile"),200);assert.equal(reconciled.realPaymentVerified,false);assert.equal(reconciled.transactions.evidence,"MATCHED_RECORDED_PAYMENT");
   assert.equal((await result(await checkout.GET(),200)).paymentStatus,"NOT_COLLECTED");
   await result(await runDemo("start"),409);assert.equal(creates,1);
   // Simulate a separate fixture scenario with an ambiguous creation response.
