@@ -7,6 +7,8 @@ Module._extensions[".ts"]=function(mod,filename){mod._compile(ts.transpileModule
 let cookie;
 Module._load=function(name,...rest){if(name==="server-only")return {};if(name==="next/headers")return {cookies:async()=>({get:()=>cookie?{value:cookie}:undefined,set:(_n,v)=>{cookie=v;}})};if(name==="next/server")return {NextResponse:Response};return oldLoad.call(this,name,...rest);};
 Object.assign(process.env,{WIX_CMS_LOCKED:"true",FORM_FLOW_DOCUMENTS_ENABLED:"true",WIX_CMS_API_KEY:"fake-cms",WIX_DOCUMENTS_API_KEY:"fake-media",WIX_SITE_ID:"fixture-site",FORM_FLOW_SESSION_SECRET:"wholly-fake-session-secret-at-least-thirty-two-characters",FORM_FLOW_FILING_ADMIN_MEMBER_IDS:"staff"});
+// Do not inherit real deployment scope into fixtures.
+delete process.env.VERCEL_ENV;delete process.env.FORM_FLOW_DOCUMENT_TEST_APPLICATION_IDS;
 const {seal}=require(path.join(root,"lib/wix-session.ts"));
 const session=id=>{cookie=id?seal({accessToken:id,refreshToken:"fake",expiresAt:Date.now()+300000}):undefined;};
 const apps=["alice","bob"].map(memberId=>({id:"app-"+memberId,data:{memberId,createdBy:"form-flow-server",intakeStatus:"SUBMITTED"}}));
