@@ -193,7 +193,7 @@ export default function Home() {
   }
 
   return (
-    <main>
+    <main className="ff-formation">
       <header>
         <p className="eyebrow">FORMATION SERVICES</p>
         <h1>Build your formation package</h1>
@@ -224,11 +224,14 @@ export default function Home() {
           {PACKAGE_NAMES.map(name => (
             <label className={`package-card ${packageName === name ? "selected" : ""}`} key={name}>
               <input type="radio" name="package" value={name} checked={packageName === name} disabled={savingIntake || !!savedIntake} onChange={() => {setResult(null);setPackageName(name);}} />
+              {name === "Pro" && <span className="ff-popular">MOST POPULAR</span>}
               <span className="package-title">{name}</span>
               <strong className="package-price">${PACKAGE_DETAILS[name].price}</strong>
               <span className="package-description">{PACKAGE_DETAILS[name].tagline}</span>
               <ul>{resourceCopy[name].map(item => <li key={item}>{item}</li>)}</ul>
               <span className="package-description">{PACKAGE_DETAILS[name].supportDescription}</span>
+              <span className="ff-coverage">State Filing Fees Included: Up to ${name === "Starter" ? 50 : name === "Pro" ? 100 : 150}<br/>Your package includes this amount toward required state filing fees. Any remaining amount is displayed separately before checkout.</span>
+              <span className="ff-choice" aria-hidden="true">{packageName === name ? "Selected" : "Choose " + name}</span>
             </label>
           ))}
         </div>
@@ -302,9 +305,9 @@ export default function Home() {
           ? <p className="pricing-status">Checking your Form Flow account…</p>
           : authenticated
             ? savedIntake
-              ? <><p className="pricing-ready">Your draft selection has been saved to your account.</p><p className="pricing-status">Record reference: {savedIntake.recordId}</p><p><a href="/dashboard">Continue to your formation application</a></p></>
+              ? <><p className="pricing-ready">Your draft selection has been saved to your account.</p><p className="pricing-status">Record reference: {savedIntake.recordId}</p><p><a className="ff-primary-link" href="/dashboard">Continue to your formation application</a></p></>
               : <><p>Save your selected state, business type, and package to your signed-in account before continuing.</p><button onClick={saveSelection} disabled={savingIntake}>{savingIntake ? "Saving to your account…" : "Save selection to my account"}</button></>
-            : <><p>Sign in or create your Form Flow account to save this selection and continue your formation application.</p><a id="formation-sign-in" onClick={rememberQuote} href={"/api/auth/login?returnTo=" + encodeURIComponent("/?" + new URLSearchParams({state: stateCode, entityType, package: packageName,resumeQuote:"1"}).toString())}>Sign in / Create account</a></>}
+            : <><p>Sign in or create your Form Flow account to save this selection and continue your formation application.</p><a className="ff-primary-link" id="formation-sign-in" onClick={rememberQuote} href={"/api/auth/login?returnTo=" + encodeURIComponent("/?" + new URLSearchParams({state: stateCode, entityType, package: packageName,resumeQuote:"1"}).toString())}>Sign in / Create account</a></>}
         {intakeSaveError && <p className="pricing-warning" role="alert">{intakeSaveError}</p>}
       </section>
 
