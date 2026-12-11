@@ -309,7 +309,7 @@ export default function Dashboard() {
     {application && <>
       <section className="summary" aria-label="Application status">
         <h2>{application.businessName || "Your formation application"}</h2>
-        <p>{stateName} · {entity} · {packageName}</p>{application.pricingSnapshot ? <p>Saved formation quote: <strong>${application.pricingSnapshot.total.toFixed(2)}</strong> · Payment not collected</p> : <p>Final pricing has not been saved. Payment not collected.</p>}
+        <p>{stateName} · {entity} · {packageName}</p>{application.pricingSnapshot ? <p>Saved formation quote: <strong>${application.pricingSnapshot.total.toFixed(2)}</strong> · Payment not collected</p> : <p>Final pricing has not been saved. Payment not collected. {application.status==="SUBMITTED"&&<a href="/checkout">Review and save pricing</a>}</p>}
         <dl>
           <div><dt>Status</dt><dd>{readOnly ? application.status === "SUBMITTED" ? "Submitted" : application.status : "Draft"}</dd></div>
           <div><dt>Application reference</dt><dd>{application.id}</dd></div>
