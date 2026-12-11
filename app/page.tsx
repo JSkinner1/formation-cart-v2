@@ -18,7 +18,7 @@ function buildQuoteInputs(values: Record<string, string>, manualQuotes: Record<s
     if (field.type === "boolean") return [[field.id, value === "yes"]];
     return [[field.id, value]];
   })) as Record<string, string | number | boolean>;
-  if (stateCode === "AZ" && entityType === "LLC" && parsed.county) details["acc-approval-notice-route"] = ["Maricopa", "Pima"].includes(String(parsed.county)) ? "online-database" : "newspaper";
+  if (stateCode === "AZ" && parsed.county) details["acc-approval-notice-route"] = ["Maricopa", "Pima"].includes(String(parsed.county)) ? "online-database" : "newspaper";
   const quotes: Record<string, number> = Object.fromEntries(Object.entries(manualQuotes).filter(([, value]) => value.trim() !== "").map(([key, value]) => [key, Number(value)]));
   const mapped = (componentId: string, detailId: string) => { const amount = details[detailId]; if (typeof amount === "number") quotes[componentId] = amount; };
   mapped("public-notice-publication", "newspaper-publication-quote");
@@ -27,8 +27,8 @@ function buildQuoteInputs(values: Record<string, string>, manualQuotes: Record<s
   const weekly = details["weekly-newspaper-quote"], daily = details["daily-newspaper-quote"];
   if (typeof weekly === "number" && typeof daily === "number") quotes["county-newspaper-publication"] = weekly + daily;
   const general = details["general-circulation-newspaper-quote"], legal = details["legal-journal-quote"];
-  if (typeof general === "number") quotes["statutory-publication"] = general + (typeof legal === "number" ? legal : 0);
-  if (details["acc-approval-notice-route"] === "online-database" || (stateCode === "AZ" && entityType === "LLC" && parsed.county && ["Maricopa", "Pima"].includes(String(parsed.county)))) quotes["public-notice-publication"] = 0;
+  if (typeof general === "number") quotes["statutory-publication"] = general + (details["single-newspaper-county-confirmation"] === true ? 0 : typeof legal === "number" ? legal : 0);
+  if (details["acc-approval-notice-route"] === "online-database" || (stateCode === "AZ" && parsed.county && ["Maricopa", "Pima"].includes(String(parsed.county)))) quotes["public-notice-publication"] = 0;
   return { ...parsed, ...(Object.keys(quotes).length ? { manualQuotes: quotes } : {}), ...(Object.keys(details).length ? { details } : {}) };
 }
 
@@ -245,7 +245,7 @@ export default function Home() {
                   const conditionValue = condition ? detailInputs[condition[0]] : undefined;
                   const matchesCondition = Boolean(condition && (conditionValue === condition[1] || (condition[1] === "false" && conditionValue === "no") || (condition[1] === "true" && conditionValue === "yes")));
                   const visible = !condition || matchesCondition || (field.id === "newspaper-publication-quote" && stateCode === "AZ" && entityType === "LLC" && quoteInputs.county && !["Maricopa", "Pima"].includes(quoteInputs.county));
-                  if (!visible || (stateCode === "AZ" && entityType === "LLC" && field.id === "acc-approval-notice-route")) return null;
+                  if (!visible || (stateCode === "AZ" && field.id === "acc-approval-notice-route")) return null;
                   const label = field.label ?? field.id.replace(/-/g, " ");
                   const inputId = "detail-" + field.id;
                   return <div key={field.id}><label htmlFor={inputId}>{label}{field.required || field.requiredWhen ? " *" : ""}</label>

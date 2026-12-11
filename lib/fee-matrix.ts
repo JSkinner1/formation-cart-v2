@@ -314,16 +314,26 @@ export function quoteFormation(
 
   const lineItems: Array<{ id: string; label: string; amount: number; sourceUrl: string; timing: "formation" | "initial-formation-period" }> = [];
   const missingInputs: string[] = [];
-  const details = inputs.details ?? {};
+  const details = {...(inputs.details ?? {})};
+  const validMoney=(v:unknown):v is number=>typeof v==="number"&&Number.isFinite(v)&&v>=0&&v<=MAX_FEE;
+  // Apply county and notice rules on the server, not just in the browser.
+  if(record.stateCode==="AZ"){
+    const countyId=record.entityType==="LLC"?"registered-office-county":"known-place-of-business-county";
+    const county=details[countyId]??inputs.county;
+    const allowed=record.requiredInputs?.find(f=>f.id===countyId)?.options??[];
+    if(typeof county!=="string"||!allowed.includes(county)||(inputs.county!==undefined&&details[countyId]!==undefined&&inputs.county!==county))missingInputs.push(countyId);
+    else{
+      const route=["Maricopa","Pima"].includes(county)?"online-database":"newspaper";
+      if(details["acc-approval-notice-route"]!==undefined&&details["acc-approval-notice-route"]!==route)missingInputs.push("acc-approval-notice-route");
+      details[countyId]=county;details["acc-approval-notice-route"]=route;
+    }
+  }
   for (const field of record.requiredInputs ?? []) {
     let required = field.required === true;
     if (field.requiredWhen) {
       const [conditionId, conditionValue] = field.requiredWhen.split("=");
       if (String(details[conditionId] ?? "") === conditionValue) required = true;
       else if (field.required !== true) required = false;
-    }
-    if (record.stateCode === "AZ" && record.entityType === "LLC" && field.id === "newspaper-publication-quote") {
-      required = !["Maricopa", "Pima"].includes((inputs.county ?? "").trim());
     }
     if (!required) continue;
     const value = field.type === "county" || field.type === "parish" ? (details[field.id] ?? inputs.county) : details[field.id];
@@ -430,15 +440,33 @@ export function quoteFormation(
       const allNumbers = [paidInCapital, illinoisProperty, totalProperty, illinoisBusiness, totalBusiness].every(value => typeof value === "number" && Number.isFinite(value) && value >= 0);
       const denominator = Number(totalProperty) + Number(totalBusiness);
       const numerator = Number(illinoisProperty) + Number(illinoisBusiness);
-      if (!allNumbers || denominator <= 0 || numerator > denominator) { missingInputs.push(component.id); continue; }
+      if (!allNumbers || denominator <= 0 || Number(illinoisProperty)>Number(totalProperty) || Number(illinoisBusiness)>Number(totalBusiness) || numerator > denominator) { missingInputs.push(component.id); continue; }
       const representedCapital = Number(paidInCapital) * numerator / denominator;
       const rawTax = representedCapital * component.rate;
       const cappedTax = Math.min(rawTax, component.maximumBase + representedCapital * component.surchargeRate);
       const amount = cappedTax <= component.exemption ? 0 : Math.max(component.minimum, cappedTax - component.exemption);
       lineItems.push({ id: component.id, label: component.label, amount: Number(amount.toFixed(2)), sourceUrl: component.sourceUrl, timing: component.timing });
     } else if ("resolution" in component && component.resolution === "manual_quote") {
-      const amount = inputs.manualQuotes?.[component.id];
-      if (typeof amount !== "number" || !Number.isFinite(amount) || amount < 0 || amount > MAX_FEE) {
+      let amount:unknown;
+      if(record.stateCode==="AZ"&&component.id==="public-notice-publication"){
+        amount=details["acc-approval-notice-route"]==="online-database"?0:details["newspaper-publication-quote"];
+      }else if(record.stateCode==="DE"&&component.id==="formation-filing"){
+        amount=details["official-calculator-result"];
+        // The value is the full calculator-confirmed total, including all extra pages.
+        const pages=details["certificate-page-count"];
+        if(typeof pages!=="number"||!validMoney(amount)||amount<109+9*(pages-1))missingInputs.push("official-calculator-result");
+      }else if(record.stateCode==="LA"&&component.id==="parish-mortgage-recording"){
+        amount=details["parish-recorder-fee-quote"];
+      }else if(record.stateCode==="NY"&&component.id==="county-newspaper-publication"){
+        const weekly=details["weekly-newspaper-quote"],daily=details["daily-newspaper-quote"];
+        amount=validMoney(weekly)&&validMoney(daily)?Number((weekly+daily).toFixed(2)):undefined;
+      }else if(record.stateCode==="PA"&&component.id==="statutory-publication"){
+        const first=details["general-circulation-newspaper-quote"],second=details["legal-journal-quote"];
+        amount=validMoney(first)&&(details["single-newspaper-county-confirmation"]===true||validMoney(second))?Number((first+(details["single-newspaper-county-confirmation"]===true?0:Number(second))).toFixed(2)):undefined;
+      }else amount=inputs.manualQuotes?.[component.id];
+      const supplied=inputs.manualQuotes?.[component.id];
+      if(supplied!==undefined&&validMoney(amount)&&Math.round(supplied*100)!==Math.round(amount*100))missingInputs.push("manualQuotes."+component.id+" mismatch");
+      if (!validMoney(amount)) {
         missingInputs.push(`manualQuotes.${component.id}`);
         continue;
       }

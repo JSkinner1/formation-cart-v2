@@ -41,9 +41,9 @@ function fixture(record) {
     if ("resolution" in component && component.resolution === "manual_quote") inputs.manualQuotes[component.id] = 0;
   }
 
-  if (record.stateCode === "AZ" && record.entityType === "LLC") {
+  if (record.stateCode === "AZ") {
     inputs.county = "Maricopa";
-    inputs.details["registered-office-county"] = "Maricopa";
+    inputs.details[record.entityType==="LLC"?"registered-office-county":"known-place-of-business-county"] = "Maricopa";
     inputs.details["acc-approval-notice-route"] = "online-database";
   }
   if (record.stateCode === "IL" && record.entityType === "Corporation") {
@@ -60,6 +60,9 @@ function fixture(record) {
   if (typeof inputs.details["parish-recorder-fee-quote"] === "number") inputs.manualQuotes["parish-mortgage-recording"] = inputs.details["parish-recorder-fee-quote"];
   if (typeof inputs.details["weekly-newspaper-quote"] === "number" && typeof inputs.details["daily-newspaper-quote"] === "number") inputs.manualQuotes["county-newspaper-publication"] = inputs.details["weekly-newspaper-quote"] + inputs.details["daily-newspaper-quote"];
   if (typeof inputs.details["general-circulation-newspaper-quote"] === "number") inputs.manualQuotes["statutory-publication"] = inputs.details["general-circulation-newspaper-quote"] + (typeof inputs.details["legal-journal-quote"] === "number" ? inputs.details["legal-journal-quote"] : 0);
+  if(record.stateCode==="AZ")inputs.manualQuotes["public-notice-publication"]=0;
+  if(record.stateCode==="DE"&&record.entityType==="Corporation"){inputs.details["official-calculator-result"]=109;inputs.manualQuotes["formation-filing"]=109;}
+  if(record.stateCode==="PA"&&inputs.details["single-newspaper-county-confirmation"]===true)inputs.manualQuotes["statutory-publication"]=inputs.details["general-circulation-newspaper-quote"];
   return inputs;
 }
 
@@ -98,6 +101,8 @@ for (const record of incomplete) {
 }
 const arizonaCorporation = incomplete.find(record => record.stateCode === "AZ" && record.entityType === "Corporation");
 const arizonaNewspaper = fixture(arizonaCorporation);
+arizonaNewspaper.county="Pinal";
+arizonaNewspaper.details["known-place-of-business-county"]="Pinal";
 arizonaNewspaper.details["acc-approval-notice-route"] = "newspaper";
 arizonaNewspaper.details["newspaper-publication-quote"] = 250;
 arizonaNewspaper.manualQuotes["public-notice-publication"] = 250;
@@ -115,3 +120,17 @@ const paQuote = quoteFormation(pennsylvania, "Starter", paCrop);
 assert.equal(paQuote.ready, true, "Pennsylvania CROP and multiple-newspaper path should quote provisionally");
 assert.ok(paQuote.lineItems.some(item => item.id === "statutory-publication" && item.amount === 76), "Pennsylvania newspaper quote should sum the general-circulation and legal-journal amounts");
 console.log(`Verified quote arithmetic checks passed for ${checked} verified state/entity/package combinations, plus input validation and incomplete-record guards.`);
+
+assert.equal(quoteFormation(arizonaCorporation,"Starter",{...arizonaNewspaper,manualQuotes:{"public-notice-publication":0}}).ready,false,"Reject conflicting amount");
+const azFakeRoute={...arizonaNewspaper,details:{...arizonaNewspaper.details,"acc-approval-notice-route":"online-database"},manualQuotes:{"public-notice-publication":0}};
+assert.equal(quoteFormation(arizonaCorporation,"Starter",azFakeRoute).ready,false,"Cannot bypass publication by changing route");
+const azLLC=incomplete.find(r=>r.stateCode==="AZ"&&r.entityType==="LLC");
+const freeQuote=quoteFormation(azLLC,"Starter",{county:"Pima"});
+assert.equal(freeQuote.ready,true);assert.equal(freeQuote.governmentFee,50);assert.equal(freeQuote.provisional,true);
+const azCorpFree=quoteFormation(arizonaCorporation,"Starter",{details:{"known-place-of-business-county":"Maricopa"}});
+assert.equal(azCorpFree.ready,true);assert.equal(azCorpFree.governmentFee,60);
+const ny=incomplete.find(r=>r.stateCode==="NY"&&r.entityType==="LLC");const nyFixture=fixture(ny);
+assert.equal(quoteFormation(ny,"Starter",{...nyFixture,manualQuotes:{"county-newspaper-publication":0}}).ready,false);
+const de=incomplete.find(r=>r.stateCode==="DE"&&r.entityType==="Corporation");const deFixture=fixture(de);
+assert.equal(quoteFormation(de,"Starter",{...deFixture,details:{...deFixture.details,"certificate-page-count":2}}).ready,false,"Extra pages require confirmed full fee");
+console.log("Variable fee integrity checks passed: Arizona address-based publication, inconsistent manual totals and Delaware minimum.");

@@ -204,7 +204,7 @@
       "state": "Arizona",
       "entityType": "LLC",
       "status": "incomplete",
-      "lastReviewedOn": "2026-12-02",
+      "lastReviewedOn": "2026-12-10",
       "components": [
         {
           "id": "formation-filing",
@@ -222,21 +222,21 @@
           "required": true,
           "timing": "initial-formation-period",
           "resolution": "manual_quote",
-          "explanation": "After ACC approval, follow the approval letter. If it directs online posting, no newspaper charge is included. If it directs newspaper publication, obtain the applicable newspaper quote for the relevant county before completing the estimate.",
-          "sourceUrl": "https://azcc.gov/faqs/BusinessServicesFAQs",
-          "verifiedOn": "2026-12-02",
+          "explanation": "The statutory database rule applies to the statutory agent street-address county. Maricopa and Pima qualify for no-charge ACC database posting; otherwise obtain the actual publisher quote and follow the ACC approval notice.",
+          "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm",
+          "verifiedOn": "2026-12-10",
           "officialSourceConfirmed": true
         }
       ],
       "blockers": [
-        "The statutory agent's physical street-address county determines the notice route under A.R.S. §29-3201(G). Maricopa and Pima counties qualify for ACC database posting (no newspaper fee); the other 13 counties require three consecutive publications in a newspaper of general circulation in the agent's county within 60 days. For the newspaper route, obtain the actual publisher price. The record remains incomplete until that quote is entered; a Maricopa/Pima record can resolve this publication component to $0 once the county is supplied."
+        "Arizona law distinguishes the corporation's known place of business from the LLC statutory agent's street address. County determines database eligibility; ACC cannot charge for database posting. Newspaper routes require a publisher quote. All estimates remain provisional pending staff verification of the address, approval route and any publisher charge."
       ],
       "requiredInputs": [
         {
           "id": "registered-office-county",
           "type": "county",
           "required": true,
-          "reason": "County of the Arizona statutory agent's physical street address; the agent must maintain an Arizona physical address.",
+          "reason": "Arizona statutory agent's physical street-address county.",
           "options": [
             "Apache",
             "Cochise",
@@ -253,7 +253,8 @@
             "Santa Cruz",
             "Yavapai",
             "Yuma"
-          ]
+          ],
+          "label": "County of statutory agent's street address"
         },
         {
           "id": "acc-approval-notice-route",
@@ -263,7 +264,7 @@
             "newspaper"
           ],
           "required": false,
-          "reason": "For Arizona LLCs, A.R.S. §29-3201(G) makes county determinative: counties with population over 800,000 use ACC database posting; all other counties require three consecutive newspaper publications within 60 days.",
+          "reason": "Calculated from the legally applicable county, subject to ACC approval notice confirmation.",
           "derivedFrom": "registered-office-county",
           "derivedRules": [
             {
@@ -272,9 +273,8 @@
               "publicationFee": 0
             },
             {
-              "when": "registered-office-county in [Apache,Cochise,Coconino,Gila,Graham,Greenlee,La Paz,Mohave,Navajo,Pinal,Santa Cruz,Yavapai,Yuma]",
+              "when": "Other Arizona counties",
               "value": "newspaper",
-              "publicationCount": 3,
               "deadlineDays": 60
             }
           ]
@@ -285,6 +285,11 @@
           "requiredWhen": "acc-approval-notice-route=newspaper",
           "reason": "Actual newspaper quote for the required county."
         }
+      ],
+      "researchSources": [
+        "https://www.azleg.gov/ars/29/03201.htm",
+        "https://www.azleg.gov/ars/10/00130.htm",
+        "https://azcc.gov/faqs/BusinessServicesFAQs"
       ]
     },
     {
@@ -292,7 +297,7 @@
       "state": "Arizona",
       "entityType": "Corporation",
       "status": "incomplete",
-      "lastReviewedOn": "2026-12-02",
+      "lastReviewedOn": "2026-12-10",
       "components": [
         {
           "id": "formation-filing",
@@ -320,21 +325,21 @@
           "required": true,
           "timing": "initial-formation-period",
           "resolution": "manual_quote",
-          "explanation": "After ACC approval, follow the approval letter. If it directs online posting, no newspaper charge is included. If it directs newspaper publication, obtain the applicable newspaper quote for the relevant county before completing the estimate.",
-          "sourceUrl": "https://azcc.gov/faqs/BusinessServicesFAQs",
-          "verifiedOn": "2026-12-02",
+          "explanation": "The statutory database rule applies to the corporation's known place of business county. Maricopa and Pima qualify for no-charge ACC database posting; otherwise obtain the actual publisher quote and follow the ACC approval notice.",
+          "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm",
+          "verifiedOn": "2026-12-10",
           "officialSourceConfirmed": true
         }
       ],
       "blockers": [
-        "The Arizona Corporation Commission determines after approval whether this filing's public notice is posted to the ACC database or must be published in a newspaper; the county of the business or statutory agent generally determines the route. Do not price newspaper publication as universal. If the approval letter requires newspaper publication, obtain the newspaper's actual quote before providing a complete formation total. The record remains incomplete until the notice route and any applicable publication charge are known."
+        "Arizona law distinguishes the corporation's known place of business from the LLC statutory agent's street address. County determines database eligibility; ACC cannot charge for database posting. Newspaper routes require a publisher quote. All estimates remain provisional pending staff verification of the address, approval route and any publisher charge."
       ],
       "requiredInputs": [
         {
-          "id": "registered-office-county",
+          "id": "known-place-of-business-county",
           "type": "county",
           "required": true,
-          "reason": "County of the Arizona statutory agent's physical street address; the agent must maintain an Arizona physical address.",
+          "reason": "Arizona known place of business street-address county; may differ from statutory agent's county.",
           "options": [
             "Apache",
             "Cochise",
@@ -351,7 +356,8 @@
             "Santa Cruz",
             "Yavapai",
             "Yuma"
-          ]
+          ],
+          "label": "County of corporation's known place of business"
         },
         {
           "id": "acc-approval-notice-route",
@@ -360,8 +366,21 @@
             "online-database",
             "newspaper"
           ],
-          "required": true,
-          "reason": "For corporations and nonprofits, use the ACC approval letter to determine online database posting versus newspaper publication; do not apply the LLC county rule automatically."
+          "required": false,
+          "reason": "Calculated from the legally applicable county, subject to ACC approval notice confirmation.",
+          "derivedFrom": "known-place-of-business-county",
+          "derivedRules": [
+            {
+              "when": "known-place-of-business-county in [Maricopa,Pima]",
+              "value": "online-database",
+              "publicationFee": 0
+            },
+            {
+              "when": "Other Arizona counties",
+              "value": "newspaper",
+              "deadlineDays": 60
+            }
+          ]
         },
         {
           "id": "newspaper-publication-quote",
@@ -369,6 +388,11 @@
           "requiredWhen": "acc-approval-notice-route=newspaper",
           "reason": "Actual newspaper quote for the required county."
         }
+      ],
+      "researchSources": [
+        "https://www.azleg.gov/ars/10/00203.htm",
+        "https://www.azleg.gov/ars/10/00130.htm",
+        "https://azcc.gov/faqs/BusinessServicesFAQs"
       ]
     },
     {
@@ -376,7 +400,7 @@
       "state": "Arizona",
       "entityType": "Nonprofit",
       "status": "incomplete",
-      "lastReviewedOn": "2026-12-02",
+      "lastReviewedOn": "2026-12-10",
       "components": [
         {
           "id": "formation-filing",
@@ -404,21 +428,21 @@
           "required": true,
           "timing": "initial-formation-period",
           "resolution": "manual_quote",
-          "explanation": "After ACC approval, follow the approval letter. If it directs online posting, no newspaper charge is included. If it directs newspaper publication, obtain the applicable newspaper quote for the relevant county before completing the estimate.",
-          "sourceUrl": "https://azcc.gov/faqs/BusinessServicesFAQs",
-          "verifiedOn": "2026-12-02",
+          "explanation": "The statutory database rule applies to the corporation's known place of business county. Maricopa and Pima qualify for no-charge ACC database posting; otherwise obtain the actual publisher quote and follow the ACC approval notice.",
+          "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm",
+          "verifiedOn": "2026-12-10",
           "officialSourceConfirmed": true
         }
       ],
       "blockers": [
-        "The Arizona Corporation Commission determines after approval whether this filing's public notice is posted to the ACC database or must be published in a newspaper; the county of the business or statutory agent generally determines the route. Do not price newspaper publication as universal. If the approval letter requires newspaper publication, obtain the newspaper's actual quote before providing a complete formation total. The record remains incomplete until the notice route and any applicable publication charge are known."
+        "Arizona law distinguishes the corporation's known place of business from the LLC statutory agent's street address. County determines database eligibility; ACC cannot charge for database posting. Newspaper routes require a publisher quote. All estimates remain provisional pending staff verification of the address, approval route and any publisher charge."
       ],
       "requiredInputs": [
         {
-          "id": "registered-office-county",
+          "id": "known-place-of-business-county",
           "type": "county",
           "required": true,
-          "reason": "County of the Arizona statutory agent's physical street address; the agent must maintain an Arizona physical address.",
+          "reason": "Arizona known place of business street-address county; may differ from statutory agent's county.",
           "options": [
             "Apache",
             "Cochise",
@@ -435,7 +459,8 @@
             "Santa Cruz",
             "Yavapai",
             "Yuma"
-          ]
+          ],
+          "label": "County of corporation's known place of business"
         },
         {
           "id": "acc-approval-notice-route",
@@ -444,8 +469,21 @@
             "online-database",
             "newspaper"
           ],
-          "required": true,
-          "reason": "For corporations and nonprofits, use the ACC approval letter to determine online database posting versus newspaper publication; do not apply the LLC county rule automatically."
+          "required": false,
+          "reason": "Calculated from the legally applicable county, subject to ACC approval notice confirmation.",
+          "derivedFrom": "known-place-of-business-county",
+          "derivedRules": [
+            {
+              "when": "known-place-of-business-county in [Maricopa,Pima]",
+              "value": "online-database",
+              "publicationFee": 0
+            },
+            {
+              "when": "Other Arizona counties",
+              "value": "newspaper",
+              "deadlineDays": 60
+            }
+          ]
         },
         {
           "id": "newspaper-publication-quote",
@@ -453,6 +491,11 @@
           "requiredWhen": "acc-approval-notice-route=newspaper",
           "reason": "Actual newspaper quote for the required county."
         }
+      ],
+      "researchSources": [
+        "https://www.azleg.gov/ars/10/03203.htm",
+        "https://www.azleg.gov/ars/10/00130.htm",
+        "https://azcc.gov/faqs/BusinessServicesFAQs"
       ]
     },
     {
