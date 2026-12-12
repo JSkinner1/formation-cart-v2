@@ -42,6 +42,8 @@ const emptyQuoteInputs = { members: "", authorizedShares: "", authorizedCapital:
 const quoteHandoffKey = "form-flow:quote-handoff:v1";
 
 export default function Home() {
+  const [step, setStep] = useState(0);
+  const [simulation, setSimulation] = useState<"success" | "declined" | null>(null);
   const [stateCode, setStateCode] = useState("CA");
   const [entityType, setEntityType] = useState<string>(ENTITY_TYPES[0]);
   const [packageName, setPackageName] = useState<PackageName>(PACKAGE_NAMES[0]);
@@ -62,6 +64,7 @@ export default function Home() {
   const [intakeSaveError, setIntakeSaveError] = useState("");
 
   function resetQuoteFields() {
+    setSimulation(null);
     setQuoteInputs(emptyQuoteInputs);
     setManualQuotes({});
     setDetailInputs({});
@@ -80,6 +83,7 @@ export default function Home() {
 
     // Restore only a short-lived, explicitly requested same-tab sign-in handoff.
     if (params.get("resumeQuote") === "1") {
+      setStep(3);
       try {
         const raw = sessionStorage.getItem(quoteHandoffKey);
         if (raw) {
@@ -185,6 +189,7 @@ export default function Home() {
       });
       const data = await response.json();
       setResult(response.ok && data.quote?.ready && !data.quote?.provisional ? { reviewReady: true, quote: data.quote } : { error: data.error || data.quote?.reason || "Quote unavailable." });
+      setSimulation(null);
     } catch (error) {
       setResult({ error: error instanceof Error ? error.message : "Request failed" });
     } finally {
@@ -193,17 +198,18 @@ export default function Home() {
   }
 
   return (
-    <main className="ff-formation">
+    <main className="ff-formation premium-journey">
       <header>
         <p className="eyebrow">FORMATION SERVICES</p>
-        <h1>Build your formation package</h1>
-        <p className="intro">Choose your formation state, entity type and the level of support and resources that fits your business.</p>
+        <h1>{["Make your next move official.", "Choose your formation experience.", "Know exactly what you’ll pay.", "Your checkout preview."][step]}</h1>
+        <p className="intro">{["Start with the essentials. We’ll guide you from here.", "Choose the support that fits the business you’re building.", "Review your state-specific requirements and transparent pricing.", "Explore the payment experience without providing card details or moving money."][step]}</p>
       </header>
       <div className="notice" role="note">
-        <strong>Preview only.</strong> Review your formation quote, then sign in to save your application. Payment is not enabled.
+        <strong>Development preview.</strong> No real orders, payments or account entitlements are created by the checkout simulation.
       </div>
 
-      <section className="form-grid" aria-label="Formation selections">
+      <ol className="journey-steps" aria-label="Formation progress">{["Business", "Package", "Review", "Checkout"].map((label, i) => <li key={label} aria-current={step === i ? "step" : undefined} className={i === step ? "current" : i < step ? "complete" : ""}><span>{String(i + 1).padStart(2, "0")}</span>{label}</li>)}</ol>
+      {step === 0 && <section className="form-grid journey-panel" aria-label="Formation selections">
         <div>
           <label htmlFor="state">Formation jurisdiction</label>
           <select id="state" value={stateCode} disabled={savingIntake || !!savedIntake} onChange={event => {resetQuoteFields();setStateCode(event.target.value);}}>
@@ -216,9 +222,9 @@ export default function Home() {
             {ENTITY_TYPES.map(type => <option key={type} value={type}>{type}</option>)}
           </select>
         </div>
-      </section>
+      </section>}
 
-      <fieldset>
+      {step === 1 && <fieldset>
         <legend>Choose your package</legend>
         <div className="packages">
           {PACKAGE_NAMES.map(name => (
@@ -235,8 +241,9 @@ export default function Home() {
             </label>
           ))}
         </div>
-      </fieldset>
+      </fieldset>}
 
+      {step === 2 && <>
       {selectedRecord && selectedRecord.status !== "needs_review" && Array.isArray(selectedRecord.components) && ((selectedRecord.requiredInputs?.length ?? 0) > 0 || selectedRecord.components.some((component: any) => component.units || component.amountByCounty || component.conditionInput || component.resolution === "manual_quote" || component.calculation)) && <section className="form-grid" aria-label="Required filing inputs">
         {selectedRecord.components.some((component: any) => component.units === "members") && <div><label htmlFor="members">Number of members</label><input id="members" type="number" min="1" value={quoteInputs.members} onChange={e => setQuoteInputs(v => ({ ...v, members: e.target.value }))} /></div>}
         {selectedRecord.components.some((component: any) => component.units === "authorized_shares") && <div><label htmlFor="shares">Authorized shares</label><input id="shares" type="number" min="1" value={quoteInputs.authorizedShares} onChange={e => setQuoteInputs(v => ({ ...v, authorizedShares: e.target.value }))} /></div>}
@@ -293,12 +300,26 @@ export default function Home() {
           <div><dt>Package service price</dt><dd>${packageInfo.price}.00</dd></div>
 
         </dl>
-        {!selectedRecord && <p className="pricing-warning">A fee quote is currently unavailable for this selection. You can still save your formation selection.</p>}
+        {!selectedRecord && <p className="pricing-warning">A fee quote is currently unavailable for this selection. Checkout is unavailable until fees are verified.</p>}
         {selectedRecord && (selectedRecord.status !== "verified"
           ? <p className="pricing-warning">This fee record needs verification. Where estimate fields are available, enter the actual publisher, recorder or official calculator amounts above. A cart remains disabled until all mandatory charges are independently verified.</p>
           : <p className="pricing-ready">This fee record is verified. Quote details will be shown after any required inputs are collected.</p>)}
       </section>
 
+      </>}
+      {step === 3 && <section className="summary journey-checkout" aria-live="polite">
+        <p className="eyebrow">SANDBOX CHECKOUT</p>
+        <h2>Review and simulate payment</h2>
+        {quoteReadyForSelection ? <>
+          <dl><div><dt>Formation</dt><dd>{entityType} · {stateCode}</dd></div><div><dt>Package</dt><dd>{packageName}</dd></div><div className="total"><dt>Simulated total</dt><dd>${Number(quoteData?.quote?.total).toFixed(2)}</dd></div></dl>
+          <p>No payment processor is connected. Do not enter any card or banking details.</p>
+          <button type="button" onClick={() => setSimulation("success")}>Simulate successful payment</button>
+          <button type="button" className="journey-secondary" onClick={() => setSimulation("declined")}>Simulate declined payment</button>
+          {simulation === "success" && <div className="journey-feedback" role="status"><h3>Payment simulation successful</h3><p>In production, verified payment will trigger a receipt and account activation. No order, receipt, email or portal access has been created by this simulation.</p></div>}
+          {simulation === "declined" && <div className="journey-feedback" role="alert"><h3>Payment simulation declined</h3><p>No charge or account access. Your selection is retained so you can retry.</p></div>}
+        </> : <p className="pricing-warning">A verified quote is required. Return to Review to resolve the filing details.</p>}
+      </section>}
+      {step === 3 && <details className="journey-legacy"><summary>Existing internal portal testing (not a purchase)</summary>
       <section className="summary" aria-live="polite">
         <h2>Save your formation selection</h2>
         {authenticated === null
@@ -311,7 +332,8 @@ export default function Home() {
         {intakeSaveError && <p className="pricing-warning" role="alert">{intakeSaveError}</p>}
       </section>
 
-      <button onClick={createCart} disabled={loading || !quoteReadyForSelection}>
+      </details>}
+      {step === 2 && <button onClick={createCart} disabled={loading || !quoteReadyForSelection}>
         {loading
           ? "Preparing quote review…"
           : selectedRecord?.status !== "verified"
@@ -319,13 +341,14 @@ export default function Home() {
             : !quoteReadyForSelection
               ? "Complete required details to review quote"
               : "Review formation quote"}
-      </button>
-      {result && <section className="result" aria-live="polite">
+      </button>}
+      {step === 2 && result && <section className="result" aria-live="polite">
         <h2>{result.reviewReady ? "Formation quote ready" : "Quote not prepared"}</h2>
         {typeof result.error === "string" && <p>{result.error}</p>}
         {typeof result.checkoutUrl === "string" && <p>Wix test checkout URL: <a href={result.checkoutUrl} target="_blank" rel="noreferrer">Open test checkout</a></p>}
-        {result.reviewReady === true && <p>Review the itemized quote above, then use the account section to save your selection and continue. No payment has been initiated.</p>}
+        {result.reviewReady === true && <p>Review the itemized quote above and continue to the sandbox checkout. No payment has been initiated.</p>}
       </section>}
+      <nav className="journey-controls" aria-label="Step navigation">{step > 0 && <button type="button" className="journey-secondary" onClick={() => {setSimulation(null);setStep(v => v - 1);}}>Back</button>}{step < 3 && <button type="button" disabled={step === 2 && !quoteReadyForSelection} onClick={() => {setSimulation(null);setStep(v => v + 1);}}>{["Continue to packages", "Continue to review", "Continue to checkout"][step]}</button>}</nav>
     </main>
   );
 }
