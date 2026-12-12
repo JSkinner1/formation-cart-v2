@@ -53,12 +53,10 @@ export default function Home() {
   const [feeRecords, setFeeRecords] = useState<Array<{ stateCode: string; entityType: string; status: "verified" | "needs_review" | "incomplete"; lastReviewedOn: string | null; components: any[]; requiredInputs?: any[] }>>([]);
   const [pricingConfigured, setPricingConfigured] = useState(false);
   const [pricingMessage, setPricingMessage] = useState("Checking verified state-fee configuration…");
-  const [loading, setLoading] = useState(false);
   const [quoteData, setQuoteData] = useState<Record<string, any> | null>(null);
   const [quoteLoading, setQuoteLoading] = useState(false);
   const [quoteError, setQuoteError] = useState("");
   const [quoteInputs, setQuoteInputs] = useState(emptyQuoteInputs);
-  const [result, setResult] = useState<Record<string, unknown> | null>(null);
   const [manualQuotes, setManualQuotes] = useState<Record<string, string>>({});
   const [detailInputs, setDetailInputs] = useState<Record<string, string>>({});
   const [authenticated, setAuthenticated] = useState<boolean | null>(null);
@@ -71,7 +69,6 @@ export default function Home() {
     setQuoteInputs(emptyQuoteInputs);
     setManualQuotes({});
     setDetailInputs({});
-    setResult(null);
   }
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -135,6 +132,7 @@ export default function Home() {
     quoteData?.quote?.ready === true &&
     quoteData?.quote?.provisional !== true
   );
+  const checkoutReadyForSelection = quoteReadyForSelection && quoteData?.questionnaireReady === true;
 
   useEffect(() => {
     let active = true;
@@ -180,28 +178,8 @@ export default function Home() {
     }
   }
 
-  async function createCart() {
-    if (!quoteReadyForSelection) return;
-    setLoading(true);
-    setResult(null);
-    try {
-      const response = await fetch("/api/quote", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ stateCode, entityType, packageName, inputs: currentQuoteInputs }),
-      });
-      const data = await response.json();
-      setResult(response.ok && data.quote?.ready && !data.quote?.provisional ? { reviewReady: true, quote: data.quote } : { error: data.error || data.quote?.reason || "Quote unavailable." });
-      setSimulation(null);
-    } catch (error) {
-      setResult({ error: error instanceof Error ? error.message : "Request failed" });
-    } finally {
-      setLoading(false);
-    }
-  }
-
   async function simulatePayment(outcome: "success" | "declined") {
-    if (!quoteReadyForSelection || simulationBusy) return;
+    if (!checkoutReadyForSelection || simulationBusy) return;
     setSimulation(null);
     setSimulationError("");
     setTestReference("");
@@ -248,7 +226,7 @@ export default function Home() {
         <div className="packages">
           {PACKAGE_NAMES.map(name => (
             <label className={`package-card ${packageName === name ? "selected" : ""}`} key={name}>
-              <input type="radio" name="package" value={name} checked={packageName === name} disabled={savingIntake || !!savedIntake} onChange={() => {setResult(null);setPackageName(name);}} />
+              <input type="radio" name="package" value={name} checked={packageName === name} disabled={savingIntake || !!savedIntake} onChange={() => {setSimulation(null);setPackageName(name);}} />
               {name === "Pro" && <span className="ff-popular">MOST POPULAR</span>}
               <span className="package-title">{name}</span>
               <strong className="package-price">${PACKAGE_DETAILS[name].price}</strong>
@@ -309,27 +287,28 @@ export default function Home() {
         <div><dt>Government fees remaining</dt><dd>${Number(quoteData.quote.remainingGovernmentFee).toFixed(2)}</dd></div>
         <div><dt>Package service price</dt><dd>${Number(quoteData.quote.packagePrice).toFixed(2)}</dd></div>
         <div className="total"><dt>Estimated total</dt><dd>${Number(quoteData.quote.total).toFixed(2)}</dd></div>
-      </dl><p>Official fee sources are linked for each line item.</p>{quoteData.quote.lineItems.map((item: any) => <p key={item.id}><a href={item.sourceUrl} target="_blank" rel="noreferrer">Source: {item.label}</a></p>)}</section>}
+      </dl><details className="journey-legacy"><summary>Official government fee sources</summary>{quoteData.quote.lineItems.map((item: any) => <p key={item.id}><a href={item.sourceUrl} target="_blank" rel="noreferrer">{item.label}</a></p>)}</details></section>}
       <section className="summary" aria-live="polite">
         <h2>Your selection</h2>
         <dl>
           <div><dt>Formation location</dt><dd>{STATES.find(([code]) => code === stateCode)?.[1]}</dd></div>
           <div><dt>Entity type</dt><dd>{entityType}</dd></div>
           <div><dt>Package</dt><dd>{packageName}</dd></div>
-          <div><dt>Package service price</dt><dd>${packageInfo.price}.00</dd></div>
+          {!quoteData?.quote?.ready && <div><dt>Package service price</dt><dd>${packageInfo.price}.00</dd></div>}
 
         </dl>
         {!selectedRecord && <p className="pricing-warning">A fee quote is currently unavailable for this selection. Checkout is unavailable until fees are verified.</p>}
         {selectedRecord && (selectedRecord.status !== "verified"
           ? <p className="pricing-warning">This fee record needs verification. Where estimate fields are available, enter the actual publisher, recorder or official calculator amounts above. A cart remains disabled until all mandatory charges are independently verified.</p>
           : <p className="pricing-ready">This fee record is verified. Quote details will be shown after any required inputs are collected.</p>)}
+        {quoteReadyForSelection && quoteData?.questionnaireReady !== true && <p className="pricing-warning" role="status">The filing requirements for this selection are under review. Checkout is unavailable until they are verified.</p>}
       </section>
 
       </>}
       {step === 3 && <section className="summary journey-checkout" aria-live="polite">
         <p className="eyebrow">SANDBOX CHECKOUT</p>
         <h2>Review and simulate payment</h2>
-        {quoteReadyForSelection ? <>
+        {checkoutReadyForSelection ? <>
           <dl><div><dt>Formation</dt><dd>{entityType} · {stateCode}</dd></div><div><dt>Package</dt><dd>{packageName}</dd></div><div className="total"><dt>Simulated total</dt><dd>${Number(quoteData?.quote?.total).toFixed(2)}</dd></div></dl>
           <p>No payment processor is connected. Do not enter any card or banking details.</p>
           <button type="button" disabled={simulationBusy} onClick={() => void simulatePayment("success")}>{simulationBusy ? "Checking test outcome…" : "Simulate successful payment"}</button>
@@ -338,7 +317,7 @@ export default function Home() {
           {simulation && testReference && <p className="pricing-status">Test reference: {testReference}</p>}
           {simulation === "success" && <div className="journey-feedback" role="status"><h3>Payment simulation successful</h3><p>In production, verified payment will trigger a receipt and account activation. No order, receipt, email or portal access has been created by this simulation.</p></div>}
           {simulation === "declined" && <div className="journey-feedback" role="alert"><h3>Payment simulation declined</h3><p>No charge or account access. Your selection is retained so you can retry.</p></div>}
-        </> : <p className="pricing-warning">A verified quote is required. Return to Review to resolve the filing details.</p>}
+        </> : <p className="pricing-warning">A verified quote and filing questionnaire are required. Return to Review to check the filing details.</p>}
       </section>}
       {step === 3 && <details className="journey-legacy"><summary>Existing internal portal testing (not a purchase)</summary>
       <section className="summary" aria-live="polite">
@@ -354,22 +333,7 @@ export default function Home() {
       </section>
 
       </details>}
-      {step === 2 && <button onClick={createCart} disabled={loading || !quoteReadyForSelection}>
-        {loading
-          ? "Preparing quote review…"
-          : selectedRecord?.status !== "verified"
-            ? "Cart unavailable until fees are verified"
-            : !quoteReadyForSelection
-              ? "Complete required details to review quote"
-              : "Review formation quote"}
-      </button>}
-      {step === 2 && result && <section className="result" aria-live="polite">
-        <h2>{result.reviewReady ? "Formation quote ready" : "Quote not prepared"}</h2>
-        {typeof result.error === "string" && <p>{result.error}</p>}
-        {typeof result.checkoutUrl === "string" && <p>Wix test checkout URL: <a href={result.checkoutUrl} target="_blank" rel="noreferrer">Open test checkout</a></p>}
-        {result.reviewReady === true && <p>Review the itemized quote above and continue to the sandbox checkout. No payment has been initiated.</p>}
-      </section>}
-      <nav className="journey-controls" aria-label="Step navigation">{step > 0 && <button type="button" className="journey-secondary" disabled={simulationBusy} onClick={() => {setSimulation(null);setSimulationError("");setTestReference("");setStep(v => v - 1);}}>Back</button>}{step < 3 && <button type="button" disabled={step === 2 && !quoteReadyForSelection} onClick={() => {setSimulation(null);setStep(v => v + 1);}}>{["Continue to packages", "Continue to review", "Continue to checkout"][step]}</button>}</nav>
+      <nav className="journey-controls" aria-label="Step navigation">{step > 0 && <button type="button" className="journey-secondary" disabled={simulationBusy} onClick={() => {setSimulation(null);setSimulationError("");setTestReference("");setStep(v => v - 1);window.scrollTo({top:0,behavior:"auto"});}}>Back</button>}{step < 3 && <button type="button" disabled={step === 2 && !checkoutReadyForSelection} onClick={() => {setSimulation(null);setStep(v => v + 1);window.scrollTo({top:0,behavior:"auto"});}}>{["Continue to packages", "Continue to review", "Continue to checkout"][step]}</button>}</nav>
     </main>
   );
 }
