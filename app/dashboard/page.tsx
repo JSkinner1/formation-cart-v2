@@ -5,6 +5,7 @@ import { isFieldVisible, type FilingField } from "@/lib/filing-schema";
 import { PACKAGE_NAMES, STATES } from "@/lib/pricing";
 import CustomerWorkspace from "@/app/customer-workspace";
 import FormationExample from "@/app/formation-example";
+import RecoverTestOrder from "@/app/recover-test-order";
 
 const businessFields = [
   ["businessName", "Proposed business name"],
@@ -319,7 +320,7 @@ export default function Dashboard() {
     <div className="ff-portal-heading"><p className="ff-workspace-label">YOUR BUSINESS</p><h1>{application?.businessName||"My business dashboard"}</h1>{application?<p>{entity} · {stateName} · {packageName}</p>:<p>Manage your business formation and records.</p>}</div>
     {loading&&<p role="status">Loading your account…</p>}
     {signedOut&&<a href="/login?returnTo=%2Fdashboard">Sign in or create an account</a>}
-    {!loading&&!signedOut&&!application&&!error&&<section className="ff-portal-empty"><h2>No application in this account</h2><p>Check the signed-in email above if you have already created an application.</p><a className="ff-portal-button" href="/">Choose your formation package</a> <a href="/api/auth/logout?returnTo=%2Flogin">Switch account</a></section>}
+    {!loading&&!signedOut&&!application&&!error&&<section className="ff-portal-empty"><h2>No application in this account</h2><p>Check the signed-in email above if you have already created an application.</p><a className="ff-portal-button" href="/">Choose your formation package</a> <a href="/api/auth/logout?returnTo=%2Flogin">Switch account</a><RecoverTestOrder/></section>}
     {application&&<>
      {simulated&&<p className="notice" role="status"><strong>Development preview:</strong> Your test checkout is linked. No real payment was collected or receipt emailed.</p>}
      <section className="ff-business-status"><h2>Business Status</h2><p><span className={"ff-status-dot "+(application.formationStatus==="ACCEPTED"?"accepted":"")} aria-hidden="true"/> {statusLabel}</p><p className="ff-subtle">Application progress: {application.progress}%</p><progress max={100} value={application.progress} aria-label="Application progress"/></section>
