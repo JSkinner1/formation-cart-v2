@@ -46,7 +46,7 @@ function addDate(data) { data._updatedDate = { $date: new Date().toISOString() }
 const json = Response.json.bind(Response);
 global.fetch = async (url, options) => {
   assert.equal(options.cache, 'no-store');
-  if (url.includes('/members/')) return json({ member: { id: options.headers.Authorization } });
+  if (url.includes('/members/')) return json({ member: { id: options.headers.Authorization, loginEmail: options.headers.Authorization+'@example.invalid' } });
   assert.equal(options.headers.Authorization, 'mock-api-key');
   assert.equal(options.headers['wix-site-id'], 'mock-site-id');
   const payload = JSON.parse(options.body);
@@ -171,7 +171,7 @@ async function testStaffAuthentication() {
     await result(await resourceRequest(),403);
     await result(await POST(make("POST","/api/intake",{stateCode:"CA",entityType:"LLC",packageName:"Starter"})),403);
     const simulation = require(path.join(root,"app/api/checkout/simulate/route.ts"));
-    const fixture = {stateCode:"CA",entityType:"LLC",packageName:"Starter",inputs:{},outcome:"success",totalCents:1};
+    const fixture = {stateCode:"CA",entityType:"LLC",packageName:"Starter",inputs:{},outcome:"success",email:member1+"@example.invalid",totalCents:1};
     const priorNodeEnv = process.env.NODE_ENV;
     process.env.NODE_ENV = "production";
     try {
@@ -181,8 +181,21 @@ async function testStaffAuthentication() {
       const before = rows.length;
       const simulated = await result(await simulation.POST(make("POST","/api/checkout/simulate",fixture)),200);
       assert.equal(simulated.totalCents,18900);assert.equal(simulated.realPayment,false);assert.equal(simulated.accountEntitlement,false);assert.equal(rows.length,before);
+      assert.equal(simulated.receiptEmail,member1+"@example.invalid");assert.equal(simulated.handoffReady,true);assert.equal(simulated.receiptDelivery,"simulated");
+      const handoff=require(path.join(root,"lib/checkout-handoff.ts"));
+      assert.equal((await handoff.readCheckoutHandoff()).totalCents,18900);
+      newSession(member2);
+      await result(await POST(make("POST","/api/intake",{claimSimulation:true})),403);assert.equal(rows.length,before);
+      newSession(member1);
+      const linked=await result(await POST(make("POST","/api/intake",{claimSimulation:true,stateCode:"NY",packageName:"Pro"})),200);
+      assert.equal(linked.simulationLinked,true);assert.equal(linked.stateCode,"CA");assert.equal(linked.packageName,"Starter");
+      assert.equal(rows[0].data.customerEmail,member1+"@example.invalid");
+      assert.equal(JSON.parse(rows[0].data.intakeAnswers).checkoutSimulation.realPayment,false);
+      assert.equal(await handoff.readCheckoutHandoff(),null);
+      await result(await POST(make("POST","/api/intake",{claimSimulation:true})),409);
+      rows.splice(0,rows.length);insertions=0;
       const declined=await result(await simulation.POST(make("POST","/api/checkout/simulate",{...fixture,outcome:"declined"})),200);
-      assert.equal(declined.outcome,"declined");assert.equal(declined.orderCreated,false);
+      assert.equal(declined.outcome,"declined");assert.equal(declined.orderCreated,false);assert.equal(await handoff.readCheckoutHandoff(),null);
       await result(await simulation.POST(make("POST","/api/checkout/simulate",{...fixture,stateCode:"NY"})),409);
     } finally { if(priorNodeEnv===undefined)delete process.env.NODE_ENV;else process.env.NODE_ENV=priorNodeEnv; }
     process.env.VERCEL_ENV = "production";
