@@ -2,9 +2,9 @@
 import {useEffect,useState,type FormEvent} from "react";
 import {safeReturnTo} from "@/lib/auth-return";
 type Policies={terms:string|null;privacy:string|null;registrationEnabled:boolean};
-export default function AuthScreen({initial,policies}:{initial:"login"|"register";policies:Policies}){
- const [mode,setMode]=useState<"login"|"register"|"recover"|"verify">(initial),[returnTo,setReturnTo]=useState("/dashboard"),[email,setEmail]=useState(""),[confirmEmail,setConfirmEmail]=useState(""),[password,setPassword]=useState(""),[firstName,setFirstName]=useState(""),[lastName,setLastName]=useState(""),[accepted,setAccepted]=useState(false),[show,setShow]=useState(false),[code,setCode]=useState(""),[busy,setBusy]=useState(false),[message,setMessage]=useState(""),[error,setError]=useState("");
- useEffect(()=>{const u=new URL(window.location.href);setReturnTo(safeReturnTo(u.searchParams.get("returnTo"),u.origin));},[]);
+export default function AuthScreen({initial,policies,checkoutEmail}:{initial:"login"|"register";policies:Policies;checkoutEmail?:string}){
+ const [mode,setMode]=useState<"login"|"register"|"recover"|"verify">(initial),[returnTo,setReturnTo]=useState(checkoutEmail?"/checkout/complete":"/dashboard"),[email,setEmail]=useState(checkoutEmail??""),[confirmEmail,setConfirmEmail]=useState(checkoutEmail??""),[password,setPassword]=useState(""),[firstName,setFirstName]=useState(""),[lastName,setLastName]=useState(""),[accepted,setAccepted]=useState(false),[show,setShow]=useState(false),[code,setCode]=useState(""),[busy,setBusy]=useState(false),[message,setMessage]=useState(""),[error,setError]=useState("");
+ useEffect(()=>{const u=new URL(window.location.href);setReturnTo(safeReturnTo(u.searchParams.get("returnTo")??(checkoutEmail?"/checkout/complete":"/dashboard"),u.origin));},[checkoutEmail]);
  const hosted="/api/auth/login?returnTo="+encodeURIComponent(returnTo);
  const other=(path:string)=>path+"?returnTo="+encodeURIComponent(returnTo);
  async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();if(busy)return;setBusy(true);setError("");setMessage("");
@@ -20,11 +20,11 @@ export default function AuthScreen({initial,policies}:{initial:"login"|"register
  return <main className={register?"ff-register-page":"ff-login-page"}>
  <header className="ff-auth-header"><a className="ff-auth-brand" href="https://theskinnerenterpri.wixsite.com/form-flow">Form Flow</a><a className="ff-auth-return" href="https://theskinnerenterpri.wixsite.com/form-flow">Back to website <span aria-hidden="true">↗</span></a></header>
  {register?<><section className="ff-register-section"><div className="ff-register-panel">
-  <h1>Create Your Form Flow<br/>Account</h1><p className="ff-register-intro">Register with your name, email and password to start your business formation application. Your selected state, entity type and package will be saved to your account when you continue.</p>
+  <h1>Create Your Form Flow<br/>Account</h1>{checkoutEmail&&<p className="ff-auth-note">Checkout email: <strong>{checkoutEmail}</strong>. Use this same email if continuing through Wix.</p>}<p className="ff-register-intro">{checkoutEmail ? "Your checkout details are ready. Register using your checkout email to link your selections automatically." : "Register with your name, email and password to start your business formation application."}</p>
   <form onSubmit={submit}>
    <div className="ff-register-names"><label>First name *<input required autoComplete="given-name" placeholder="Enter your first name" value={firstName} onChange={e=>setFirstName(e.target.value)} maxLength={100}/></label><label>Last name *<input required autoComplete="family-name" placeholder="Enter your last name" value={lastName} onChange={e=>setLastName(e.target.value)} maxLength={100}/></label></div>
-   <label>Email *<input required type="email" autoComplete="email" placeholder="Enter your email address" value={email} onChange={e=>setEmail(e.target.value)}/></label>
-   <label>Confirm email *<input required type="email" autoComplete="off" placeholder="Re-enter your email address" value={confirmEmail} onChange={e=>setConfirmEmail(e.target.value)}/></label>
+   <label>Email *<input required type="email" autoComplete="email" placeholder="Enter your email address" value={email} readOnly={!!checkoutEmail} onChange={e=>setEmail(e.target.value)}/></label>
+   <label>Confirm email *<input required type="email" autoComplete="off" placeholder="Re-enter your email address" value={confirmEmail} readOnly={!!checkoutEmail} onChange={e=>setConfirmEmail(e.target.value)}/></label>
    <label>Password *<input required type="password" autoComplete="new-password" placeholder="Create your password" minLength={8} maxLength={256} value={password} onChange={e=>setPassword(e.target.value)}/></label>
    {policies.registrationEnabled?<label className="ff-consent"><input type="checkbox" required checked={accepted} onChange={e=>setAccepted(e.target.checked)}/> <span>I agree to the <a href={policies.terms!} target="_blank" rel="noreferrer">Terms</a> and <a href={policies.privacy!} target="_blank" rel="noreferrer">Privacy Policy</a></span></label>:<p className="ff-auth-note">Custom registration is pending policy configuration. Use Wix's secure sign-up below to create your account.</p>}
    <button disabled={busy||!policies.registrationEnabled}>{busy?"Submitting…":"Submit"}</button>
