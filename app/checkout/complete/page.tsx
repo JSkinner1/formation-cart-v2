@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import RecoverTestOrder from "@/app/recover-test-order";
 
 export default function CheckoutComplete(){
   const [status,setStatus]=useState<"linking"|"error">("linking");
@@ -21,6 +22,7 @@ export default function CheckoutComplete(){
     {status==="linking"?<p role="status">Securely connecting your checkout selections to your formation application.</p>:<>
       <p role="alert">{message}</p>
       <button type="button" onClick={()=>void link()}>Retry linking</button>
+      <RecoverTestOrder onRecovered={()=>void link()}/>
       <p><a href="/api/auth/logout?returnTo=%2Flogin%3FreturnTo%3D%252Fcheckout%252Fcomplete">Sign in with the checkout email</a></p>
       <p><a href="/dashboard">Open existing dashboard</a> · <a href="/">Return to formation selection</a></p>
     </>}
