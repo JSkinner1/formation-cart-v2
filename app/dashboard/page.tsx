@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { isFieldVisible, type FilingField } from "@/lib/filing-schema";
 import { PACKAGE_NAMES, STATES } from "@/lib/pricing";
 import CustomerWorkspace from "@/app/customer-workspace";
+import FormationExample from "@/app/formation-example";
 
 const businessFields = [
   ["businessName", "Proposed business name"],
@@ -330,6 +331,7 @@ export default function Dashboard() {
      </div>
      <section className="ff-application-section" id="application"><h2>My Business</h2><p className="ff-subtle">Application information and filing details</p><dl className="ff-application-meta"><div><dt>Application status</dt><dd>{application.status==="SUBMITTED"?"Submitted":application.status}</dd></div>{application.confirmation&&<div><dt>Submission reference</dt><dd>{application.confirmation}</dd></div>}{application.filingConfirmation&&<div><dt>Filing reference</dt><dd>{application.filingConfirmation}</dd></div>}</dl>
      <details className="ff-application-details" open={application.status==="DRAFT"||undefined}><summary>{readOnly?"View submitted application":"Complete your business application"}</summary>
+      {!readOnly&&<FormationExample/>}
       <form onSubmit={saveDraft} noValidate>
         <nav className="dashboard-steps" aria-label="Application steps">
           {steps.map(([key, label]) => <button type="button" key={key} aria-current={step === key ? "step" : undefined} className="secondary-action"
