@@ -44,6 +44,9 @@ const quoteHandoffKey = "form-flow:quote-handoff:v1";
 export default function Home() {
   const [step, setStep] = useState(0);
   const [simulation, setSimulation] = useState<"success" | "declined" | null>(null);
+  const [simulationBusy, setSimulationBusy] = useState(false);
+  const [simulationError, setSimulationError] = useState("");
+  const [testReference, setTestReference] = useState("");
   const [stateCode, setStateCode] = useState("CA");
   const [entityType, setEntityType] = useState<string>(ENTITY_TYPES[0]);
   const [packageName, setPackageName] = useState<PackageName>(PACKAGE_NAMES[0]);
@@ -197,6 +200,22 @@ export default function Home() {
     }
   }
 
+  async function simulatePayment(outcome: "success" | "declined") {
+    if (!quoteReadyForSelection || simulationBusy) return;
+    setSimulation(null);
+    setSimulationError("");
+    setTestReference("");
+    setSimulationBusy(true);
+    try {
+      const response = await fetch("/api/checkout/simulate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ stateCode, entityType, packageName, inputs: currentQuoteInputs, outcome }) });
+      const data = await response.json();
+      if (!response.ok || data.mode !== "simulation-only" || data.realPayment !== false || data.accountEntitlement !== false || data.outcome !== outcome) throw new Error(data.error || "Unable to verify the simulation.");
+      setTestReference(String(data.testReference));
+      setSimulation(outcome);
+    } catch (error) { setSimulationError(error instanceof Error ? error.message : "Unable to simulate payment."); }
+    finally { setSimulationBusy(false); }
+  }
+
   return (
     <main className="ff-formation premium-journey">
       <header>
@@ -313,8 +332,10 @@ export default function Home() {
         {quoteReadyForSelection ? <>
           <dl><div><dt>Formation</dt><dd>{entityType} · {stateCode}</dd></div><div><dt>Package</dt><dd>{packageName}</dd></div><div className="total"><dt>Simulated total</dt><dd>${Number(quoteData?.quote?.total).toFixed(2)}</dd></div></dl>
           <p>No payment processor is connected. Do not enter any card or banking details.</p>
-          <button type="button" onClick={() => setSimulation("success")}>Simulate successful payment</button>
-          <button type="button" className="journey-secondary" onClick={() => setSimulation("declined")}>Simulate declined payment</button>
+          <button type="button" disabled={simulationBusy} onClick={() => void simulatePayment("success")}>{simulationBusy ? "Checking test outcome…" : "Simulate successful payment"}</button>
+          <button type="button" className="journey-secondary" disabled={simulationBusy} onClick={() => void simulatePayment("declined")}>Simulate declined payment</button>
+          {simulationError && <p className="pricing-warning" role="alert">{simulationError}</p>}
+          {simulation && testReference && <p className="pricing-status">Test reference: {testReference}</p>}
           {simulation === "success" && <div className="journey-feedback" role="status"><h3>Payment simulation successful</h3><p>In production, verified payment will trigger a receipt and account activation. No order, receipt, email or portal access has been created by this simulation.</p></div>}
           {simulation === "declined" && <div className="journey-feedback" role="alert"><h3>Payment simulation declined</h3><p>No charge or account access. Your selection is retained so you can retry.</p></div>}
         </> : <p className="pricing-warning">A verified quote is required. Return to Review to resolve the filing details.</p>}
@@ -348,7 +369,7 @@ export default function Home() {
         {typeof result.checkoutUrl === "string" && <p>Wix test checkout URL: <a href={result.checkoutUrl} target="_blank" rel="noreferrer">Open test checkout</a></p>}
         {result.reviewReady === true && <p>Review the itemized quote above and continue to the sandbox checkout. No payment has been initiated.</p>}
       </section>}
-      <nav className="journey-controls" aria-label="Step navigation">{step > 0 && <button type="button" className="journey-secondary" onClick={() => {setSimulation(null);setStep(v => v - 1);}}>Back</button>}{step < 3 && <button type="button" disabled={step === 2 && !quoteReadyForSelection} onClick={() => {setSimulation(null);setStep(v => v + 1);}}>{["Continue to packages", "Continue to review", "Continue to checkout"][step]}</button>}</nav>
+      <nav className="journey-controls" aria-label="Step navigation">{step > 0 && <button type="button" className="journey-secondary" disabled={simulationBusy} onClick={() => {setSimulation(null);setSimulationError("");setTestReference("");setStep(v => v - 1);}}>Back</button>}{step < 3 && <button type="button" disabled={step === 2 && !quoteReadyForSelection} onClick={() => {setSimulation(null);setStep(v => v + 1);}}>{["Continue to packages", "Continue to review", "Continue to checkout"][step]}</button>}</nav>
     </main>
   );
 }
