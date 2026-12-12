@@ -1,7 +1,7 @@
 import "server-only";
 import { staffAccess } from "@/lib/staff-access";
 import { randomUUID } from "node:crypto";
-import { asRecord, IntakeError, findMemberIntake, requireIntakeMember, queryIntakeItems, stableIntakeId, wixDate } from "@/lib/formation-cms";
+import { asRecord, IntakeError, findMemberIntake, requireIntakeMember, queryIntakeItems, stableIntakeId, wixDate, readIntakeAnswers } from "@/lib/formation-cms";
 
 const collection = "customerBusinessDocuments";
 const origin = "https://www.wixapis.com";
@@ -127,7 +127,56 @@ async function uploadPrivatePdf(file:File) {
   }
   return descriptor as Record<string,unknown> & {id:string};
 }
-type DocumentEvent={action:string;at:string;staffId:string;fileId?:string};
+type EmailStatus="TEST_ONLY"|"PENDING"|"SENDING"|"ACCEPTED_BY_WIX"|"REVIEW_REQUIRED";
+type DocumentEvent={action:string;at:string;staffId:string;fileId?:string;email?:{id:string;status:EmailStatus}};
+const emailStatuses=["TEST_ONLY","PENDING","SENDING","ACCEPTED_BY_WIX","REVIEW_REQUIRED"];
+function publicationEvent(events:DocumentEvent[],fileId:unknown){
+ return [...events].reverse().find(e=>e.fileId===fileId&&e.email&&typeof e.email.id==="string"&&emailStatuses.includes(e.email.status));
+}
+function publicationHistory(events:DocumentEvent[],fileId:string,staffId:string,action:string,test:boolean){
+ if(events.length>=100)throw new IntakeError("Document history capacity reached.",409);
+ const prior=publicationEvent(events,fileId);
+ return JSON.stringify([...events,{action,at:new Date().toISOString(),staffId,fileId,...(prior?{}:{email:{id:randomUUID(),status:test?"TEST_ONLY":"PENDING"}})}]);
+}
+function isTestPublication(app:Awaited<ReturnType<typeof findMemberIntake>>){
+ return process.env.VERCEL_ENV!=="production"||testApplicationScope().length>0||!app||staffAccess(String(app.data.memberId)).role==="administrator"||Boolean(readIntakeAnswers(app).checkoutSimulation);
+}
+function customerEmailEndpoint(){
+ if(process.env.VERCEL_ENV!=="production"||process.env.FORM_FLOW_DOCUMENT_EMAILS_ENABLED!=="true")return null;
+ try{
+ const u=new URL(process.env.FORM_FLOW_DOCUMENT_EMAIL_WEBHOOK??""),p=u.pathname.split("/");
+ return u.origin==="https://manage.wix.com"&&!u.username&&!u.password&&!u.search&&!u.hash&&p.length===6&&p[1]==="_api"&&p[2]==="webhook-trigger"&&p[3]==="report"&&p[4]===process.env.WIX_SITE_ID&&/^[0-9a-f-]{36}$/i.test(p[5])?u.toString():null;
+ }catch{return null;}
+}
+async function verifiedRecipient(memberId:string){
+ const config=configuration();
+ const headers={Authorization:process.env.WIX_DOCUMENT_EMAIL_API_KEY||config.cmsKey,"wix-site-id":config.siteId,"Content-Type":"application/json"};
+ async function get(path:string){
+  const r=await fetch(origin+path,{method:"GET",headers,cache:"no-store",redirect:"error",signal:AbortSignal.timeout(4000)});
+  if(!r.ok)throw Error("Recipient lookup unavailable");
+  return await r.json();
+ }
+ const member=(await get("/members/v1/members/"+encodeURIComponent(memberId)+"?fieldsets=FULL")).member;
+ if(member?.id!==memberId||member.status!=="APPROVED"||typeof member.contactId!=="string"||!/^[0-9a-f-]{36}$/i.test(member.contactId)||typeof member.loginEmail!=="string"||!member.loginEmail.trim())throw Error("Member contact cannot be verified");
+ const contact=(await get("/contacts/v4/contacts/"+encodeURIComponent(member.contactId))).contact;
+ if(contact?.id!==member.contactId||typeof contact.primaryInfo?.email!=="string"||contact.primaryInfo.email.trim().toLowerCase()!==member.loginEmail.trim().toLowerCase())throw Error("Contact email does not match verified member");
+ return member.contactId as string;
+}
+async function dispatchDocumentEmail(item:DocumentItem,owner:{applicationId:string;memberId:string;businessId:string},app:Awaited<ReturnType<typeof findMemberIntake>>):Promise<DocumentItem>{
+ const url=customerEmailEndpoint();
+ if(!url||isTestPublication(app)||!app||app.id!==owner.applicationId||app.data.intakeStatus!=="SUBMITTED"||!ownsDocument(item,owner.memberId,owner.applicationId)||typeof item.data.fileId!=="string")return item;
+ const events=history(item),event=publicationEvent(events,item.data.fileId);
+ if(!event?.email||event.email.status!=="PENDING")return item;
+ const emailId=event.email.id;
+ const updateStatus=(row:DocumentItem,status:EmailStatus)=>patchDocument(row,owner,{documentHistory:JSON.stringify(history(row).map(e=>e.email?.id===emailId?{...e,email:{id:emailId,status}}:e))});
+ let recipient:string;
+ try{await verifyPrivateFile(item.data.fileId);recipient=await verifiedRecipient(owner.memberId);}catch{return item;}
+ let reserved:DocumentItem;
+ try{reserved=await updateStatus(item,"SENDING");}catch{return item;}
+ let accepted=false;
+ try{const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contactId:recipient}),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(4000)});accepted=r.ok;}catch{}
+ try{return await updateStatus(reserved,accepted?"ACCEPTED_BY_WIX":"REVIEW_REQUIRED");}catch{return reserved;}
+}
 function history(item:DocumentItem):DocumentEvent[]{
  const raw=item.data.documentHistory;
  if(raw===undefined||raw===null||raw==="")return [];
@@ -159,12 +208,16 @@ export async function uploadClientDocument(staffId: string, form: FormData) {
   if (ownedApp?.id !== app.id) throw new IntakeError("Business ownership could not be verified.", 409);
   const id = randomUUID();
   const descriptor = await uploadPrivatePdf(file);
-  const data = { memberId: app.data.memberId, applicationId, businessId: stableIntakeId("business", applicationId), fileId: descriptor.id, title: title.trim(), category, customerVisible: form.get("customerVisible") === "true" && descriptor.operationStatus === "READY" && descriptor.mediaType === "DOCUMENT", status: "ACTIVE", createdBy: "form-flow-document-service", uploadedBy: staffId, uploadedAt: wixDate(new Date().toISOString()), pendingFileId:"", documentHistory:JSON.stringify([{action:"uploaded",at:new Date().toISOString(),staffId}]) };
+  const visible = form.get("customerVisible") === "true" && descriptor.operationStatus === "READY" && descriptor.mediaType === "DOCUMENT";
+  if(visible)await verifyPrivateFile(descriptor.id);
+  const data = { memberId: app.data.memberId, applicationId, businessId: stableIntakeId("business", applicationId), fileId: descriptor.id, title: title.trim(), category, customerVisible: visible, status: "ACTIVE", createdBy: "form-flow-document-service", uploadedBy: staffId, uploadedAt: wixDate(new Date().toISOString()), pendingFileId:"", documentHistory:visible?publicationHistory([],descriptor.id,staffId,"uploaded",isTestPublication(app)):JSON.stringify([{action:"uploaded",at:new Date().toISOString(),staffId}]) };
   const saved = await wix("/wix-data/v2/items", "cms", { dataCollectionId: collection, dataItem: { id, data } });
   if (saved.dataItem?.id !== id || saved.dataItem?.data?.memberId !== app.data.memberId || saved.dataItem?.data?.fileId !== descriptor.id || saved.dataItem?.data?.customerVisible !== data.customerVisible || saved.dataItem?.data?.documentHistory !== data.documentHistory) {
     throw new IntakeError("Document assignment could not be confirmed. Contact support before retrying.", 502);
   }
-  return { document: documentView({ id, data }), processing: descriptor.operationStatus !== "READY", customerVisible: data.customerVisible };
+  let published=saved.dataItem as DocumentItem;
+  if(visible){try{published=await dispatchDocumentEmail(published,{applicationId,memberId:String(app.data.memberId),businessId:data.businessId},app);}catch{}}
+  return { document: staffView(published), processing: descriptor.operationStatus !== "READY", customerVisible: data.customerVisible };
 }
 
 function documentRevision(item: DocumentItem) {
@@ -174,7 +227,7 @@ function documentRevision(item: DocumentItem) {
   return value;
 }
 function staffView(item: DocumentItem) {
-  return { ...documentView(item), status: item.data.status, customerVisible: item.data.customerVisible === true, revision: documentRevision(item), replacementPending:typeof item.data.pendingFileId==="string"&&!!item.data.pendingFileId, history:history(item).map(({action,at,staffId})=>({action,at,staffId})) };
+  return { ...documentView(item), status: item.data.status, customerVisible: item.data.customerVisible === true, revision: documentRevision(item), emailStatus:publicationEvent(history(item),item.data.fileId)?.email?.status??"NOT_TRACKED", replacementPending:typeof item.data.pendingFileId==="string"&&!!item.data.pendingFileId, history:history(item).map(({action,at,staffId})=>({action,at,staffId})) };
 }
 async function staffApplication(applicationId: string) {
   if (!applicationId || applicationId.length > 256) throw new IntakeError("Choose a submitted business.", 400);
@@ -201,7 +254,7 @@ export async function listStaffDocuments(applicationId: string, offset: number) 
 export async function updateStaffDocument(staffId:string,input: unknown) {
   const body = asRecord(input);
   if (!body || typeof body.applicationId !== "string" || typeof body.id !== "string" || !/^[0-9a-f-]{36}$/i.test(body.id) ||
-      typeof body.revision !== "string" || !["publish","hide","archive","activate-replacement","discard-replacement"].includes(String(body.action))) {
+      typeof body.revision !== "string" || !["publish","hide","archive","activate-replacement","discard-replacement","dispatch-email"].includes(String(body.action))) {
     throw new IntakeError("Invalid document update.", 400);
   }
   const owner = await staffApplication(body.applicationId);
@@ -210,6 +263,12 @@ export async function updateStaffDocument(staffId:string,input: unknown) {
   if (rows.length !== 1 || !item || item.id !== body.id || !staffRecordMatches(item, owner)) throw new IntakeError("Document not found.", 404);
   if (documentRevision(item) !== body.revision) throw new IntakeError("The document changed. Reload before trying again.", 409);
   if (item.data.status !== "ACTIVE") throw new IntakeError("Archived documents cannot be published.", 409);
+  const app=await findMemberIntake(owner.memberId);
+  if(!app||app.id!==owner.applicationId)throw new IntakeError("Business ownership could not be verified.",409);
+  if(body.action==="dispatch-email"){
+   if(item.data.customerVisible!==true||publicationEvent(history(item),item.data.fileId)?.email?.status!=="PENDING")throw new IntakeError("Only a pending visible document notification can be dispatched.",409);
+   return {document:staffView(await dispatchDocumentEmail(item,owner,app))};
+  }
   if (body.action === "publish") {
     if (typeof item.data.fileId !== "string") throw new IntakeError("Document file not found.", 409);
     await verifyPrivateFile(item.data.fileId);
@@ -220,13 +279,15 @@ export async function updateStaffDocument(staffId:string,input: unknown) {
     if(typeof pending!=="string"||!pending||pending===item.data.fileId)throw new IntakeError("No staged replacement.",409);
     if(body.action==="activate-replacement"){
       await verifyPrivateFile(pending);
-      changes={fileId:pending,pendingFileId:"",documentHistory:appendHistory(item,staffId,"replaced",String(item.data.fileId))};
+      changes={fileId:pending,pendingFileId:"",documentHistory:item.data.customerVisible===true?publicationHistory(history(item),pending,staffId,"replaced",isTestPublication(app)):appendHistory(item,staffId,"replaced",String(item.data.fileId))};
     }else changes={pendingFileId:"",documentHistory:appendHistory(item,staffId,"replacement discarded",pending)};
   }else{
-    changes={customerVisible:body.action==="publish",status:body.action==="archive"?"ARCHIVED":"ACTIVE",documentHistory:appendHistory(item,staffId,String(body.action))};
+    changes={customerVisible:body.action==="publish",status:body.action==="archive"?"ARCHIVED":"ACTIVE",documentHistory:body.action==="publish"?publicationHistory(history(item),String(item.data.fileId),staffId,"publish",isTestPublication(app)):appendHistory(item,staffId,String(body.action))};
     if(body.action==="archive"&&item.data.pendingFileId)throw new IntakeError("Activate or discard the pending replacement before archiving.",409);
   }
-  return {document:staffView(await patchDocument(item,owner,changes))};
+  let saved=await patchDocument(item,owner,changes);
+  if(body.action==="publish"||body.action==="activate-replacement"){try{saved=await dispatchDocumentEmail(saved,owner,app);}catch{}}
+  return {document:staffView(saved)};
 }
 async function patchDocument(item:DocumentItem,owner:{applicationId:string;memberId:string;businessId:string},changes:Record<string,unknown>){
  const saved=await wix("/wix-data/v2/items/"+encodeURIComponent(item.id),"cms",{
@@ -265,7 +326,7 @@ export async function notificationDocuments(memberId:string, applicationId:strin
   if(rows.some(row=>!ownsDocument(row,memberId,applicationId)))throw new IntakeError("Document ownership could not be verified.",403);
   const ready=await Promise.all(rows.map(async row=>{
     if(typeof row.data.fileId!=="string")return null;
-    try{await verifyPrivateFile(row.data.fileId);return {id:row.id,title:String(row.data.title??"Business document"),revision:documentRevision(row),uploadedAt:documentView(row).uploadedAt};}
+    try{await verifyPrivateFile(row.data.fileId);const event=publicationEvent(history(row),row.data.fileId);return {id:row.id,title:String(row.data.title??"Business document"),revision:event?.email?.id??documentRevision(row),availableAt:event?.at??documentRevision(row),uploadedAt:documentView(row).uploadedAt};}
     catch(error){if(error instanceof IntakeError&&error.status===409)return null;throw error;}
   }));
   return ready.filter(row=>row!==null);
