@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { syncSubmittedOrder } from "@/lib/formation-orders";
 import { checkoutSummary } from "@/lib/checkout-summary";
 import { newSubmissionAlert, dispatchSubmissionAlert } from "@/lib/admin-application-alert";
 import { readJsonBody } from "@/lib/api-request";
@@ -75,6 +76,7 @@ export async function PATCH(request: Request) {
 
     // A retried submission returns the same receipt without changing submitted data.
     if (submit && data.intakeStatus === "SUBMITTED" && typeof data.submissionConfirmationId === "string") {
+      try{await syncSubmittedOrder(item);}catch{/* Staff queue can reconcile current application status. */}
       return intakeJson({ application: applicationView(item) });
     }
     if (data.intakeStatus !== "DRAFT") throw new IntakeError("This application is no longer editable.", 409);
@@ -170,6 +172,7 @@ export async function PATCH(request: Request) {
       if (submit) {
         // Notification failure never changes a successfully saved submission into a customer error.
         try { await dispatchSubmissionAlert(saved); } catch { /* Staff can reconcile the stored event. */ }
+        try{await syncSubmittedOrder(saved);}catch{/* Staff queue can reconcile current application status. */}
       }
       return intakeJson({ application: applicationView(saved) });
     } catch (error) {
