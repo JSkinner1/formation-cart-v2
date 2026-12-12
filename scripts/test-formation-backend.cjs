@@ -163,6 +163,34 @@ async function testStaffAuthentication() {
   await result(await resourceRequest('formation-preparation'),401);
   newSession(member1);
   await result(await POST(make('POST', '/api/intake', {}, 'https://unrelated.invalid')), 403);
+  const priorVercelEnv = process.env.VERCEL_ENV;
+  try {
+    process.env.VERCEL_ENV = "production";
+    await result(await app.GET(),403);
+    await result(await checkout.GET(),403);
+    await result(await resourceRequest(),403);
+    await result(await POST(make("POST","/api/intake",{stateCode:"CA",entityType:"LLC",packageName:"Starter"})),403);
+    const simulation = require(path.join(root,"app/api/checkout/simulate/route.ts"));
+    const fixture = {stateCode:"CA",entityType:"LLC",packageName:"Starter",inputs:{},outcome:"success",totalCents:1};
+    const priorNodeEnv = process.env.NODE_ENV;
+    process.env.NODE_ENV = "production";
+    try {
+      await result(await simulation.POST(make("POST","/api/checkout/simulate",fixture)),404);
+      process.env.VERCEL_ENV = "preview";
+      await result(await simulation.POST(make("POST","/api/checkout/simulate",fixture,"https://other.invalid")),403);
+      const before = rows.length;
+      const simulated = await result(await simulation.POST(make("POST","/api/checkout/simulate",fixture)),200);
+      assert.equal(simulated.totalCents,18900);assert.equal(simulated.realPayment,false);assert.equal(simulated.accountEntitlement,false);assert.equal(rows.length,before);
+      const declined=await result(await simulation.POST(make("POST","/api/checkout/simulate",{...fixture,outcome:"declined"})),200);
+      assert.equal(declined.outcome,"declined");assert.equal(declined.orderCreated,false);
+      await result(await simulation.POST(make("POST","/api/checkout/simulate",{...fixture,stateCode:"NY"})),409);
+    } finally { if(priorNodeEnv===undefined)delete process.env.NODE_ENV;else process.env.NODE_ENV=priorNodeEnv; }
+    process.env.VERCEL_ENV = "production";
+    newSession(member2);
+    await result(await admin.GET(make("GET","/api/admin/filings")),200);
+    newSession(member1);
+    console.log("Launch guard and sandbox checks passed: no unpaid customer access, staff separation, quote tamper resistance, preview-only simulation, success/decline without entitlements.");
+  } finally { if(priorVercelEnv===undefined)delete process.env.VERCEL_ENV;else process.env.VERCEL_ENV=priorVercelEnv; }
   const selection = { stateCode: 'CA', entityType: 'LLC', packageName: 'Starter', inputs: {}, totalAmountSnapshot: 1 };
   const start = () => POST(make('POST', '/api/intake', selection));
   const [one, two] = await Promise.all([start(), start()]).then(xs => Promise.all(xs.map(x => result(x, 200))));
