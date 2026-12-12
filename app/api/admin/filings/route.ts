@@ -1,4 +1,5 @@
 import { staffAccess } from "@/lib/staff-access";
+import { submissionAlert, dispatchSubmissionAlert } from "@/lib/admin-application-alert";
 import { randomUUID } from "node:crypto";
 import { readJsonBody } from "@/lib/api-request";
 import { getFormationRequirements } from "@/lib/formation-requirements";
@@ -35,6 +36,7 @@ function filingSummary(item: IntakeItem) {
     reviewStatus: data.reviewStatus ?? "PENDING_REVIEW",
     formationStatus: data.formationStatus ?? "NOT_FILED",
     paymentStatus: "NOT_COLLECTED",
+    administratorAlertStatus: submissionAlert(item)?.status ?? "NOT_TRACKED",
     filingConfirmation: data.filingConfirmation ?? null,
   };
 }
@@ -137,4 +139,21 @@ export async function PATCH(request: Request) {
   } catch (error) {
     return intakeError(error);
   }
+}
+
+// A staff-only recovery action for PENDING events. Never resends a SENDING or
+// REVIEW_REQUIRED event, because Wix may already have accepted it.
+export async function POST(request: Request) {
+  try {
+    verifyIntakeOrigin(request);
+    await requireFilingStaff();
+    const parsed = await readJsonBody(request);
+    const body = parsed.ok ? asRecord(parsed.value) : null;
+    if (!body || body.action !== "dispatchApplicationAlert") throw new IntakeError("Invalid alert action.",400);
+    const item = await getSubmittedApplication(body.applicationId);
+    if (body.revision !== intakeRevision(item)) throw new IntakeError("The filing record changed. Reload before continuing.",409);
+    if (submissionAlert(item)?.status !== "PENDING") throw new IntakeError("Only pending alerts can be dispatched. Check Wix history for uncertain alerts.",409);
+    await dispatchSubmissionAlert(item);
+    return intakeJson({ filing: filingDetail(await getSubmittedApplication(item.id)) });
+  } catch (error) { return intakeError(error); }
 }
