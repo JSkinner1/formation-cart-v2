@@ -4,8 +4,8 @@ export const workflowStages={
  APPLICATION_PROGRESS:{label:"Application in progress",tone:"orange",group:"Customer onboarding"},
  READY_REVIEW:{label:"Ready for review",tone:"emerald",group:"Administrator processing"},
  FORMATION_PROCESSING:{label:"Formation processing",tone:"violet",group:"Administrator processing"},
- ACTION_REQUIRED:{label:"Action required",tone:"rose",group:"Follow-up"},
- FORMATION_COMPLETE:{label:"Formation complete",tone:"slate",group:"Completed"},
+ ACTION_REQUIRED:{label:"Action required",tone:"red",group:"Follow-up"},
+ FORMATION_COMPLETE:{label:"Formation complete",tone:"emerald",group:"Completed"},
  CHECK_REQUIRED:{label:"Status requires review",tone:"slate",group:"Follow-up"}
 } as const;
 export type WorkflowStage=keyof typeof workflowStages;
