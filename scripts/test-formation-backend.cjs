@@ -281,6 +281,7 @@ async function testStaffAuthentication() {
   // Fixture-only dispatch: intercept ALL webhook requests. No real Wix email is sent.
   const notificationFetch=global.fetch;
   const savedAlertRow=structuredClone(row.data);
+  const savedAlertPatchCount=patches;
   const notificationEnvKeys=["VERCEL_ENV","FORM_FLOW_ADMIN_EMAILS_ENABLED","FORM_FLOW_ADMIN_APPLICATION_WEBHOOK","FORM_FLOW_FILING_ADMIN_MEMBER_IDS"];
   const savedNotificationEnv=Object.fromEntries(notificationEnvKeys.map(k=>[k,process.env[k]]));
   const fixtureHook="https://manage.wix.com/_api/webhook-trigger/report/mock-site-id/11111111-1111-4111-8111-111111111111";
@@ -313,9 +314,11 @@ async function testStaffAuthentication() {
     await alertModule.dispatchSubmissionAlert(structuredClone(row));
     assert.equal(alertModule.submissionAlert(row).status,"REVIEW_REQUIRED");
     await alertModule.dispatchSubmissionAlert(structuredClone(row));assert.equal(hookCalls,2);
+    assert.equal(patches-savedAlertPatchCount,4,"Two alert attempts must each reserve and finalize exactly once");
     console.log("Administrator alert checks passed: launch gate, preview suppression, atomic duplicate prevention, minimal webhook payload and uncertain outcome reconciliation.");
   }finally{
     global.fetch=notificationFetch;row.data=savedAlertRow;
+    patches=savedAlertPatchCount; // Restore the counter alongside the isolated fixture row.
     for(const k of notificationEnvKeys){if(savedNotificationEnv[k]===undefined)delete process.env[k];else process.env[k]=savedNotificationEnv[k];}
   }
 
