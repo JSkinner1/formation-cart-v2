@@ -243,6 +243,11 @@ async function testStaffAuthentication() {
   const { application: receipt } = await result(await write(submit), 200);
   assert.match(receipt.confirmation, /^FF-\d{4}-[0-9A-F-]{36}$/);
   assert.equal(receipt.progress, 100);
+  const alertModule=require(path.join(root,"lib/admin-application-alert.ts"));
+  const firstAlert=JSON.parse(row.data.intakeAnswers).administratorSubmissionAlert;
+  assert.equal(firstAlert.eventId,receipt.confirmation);assert.equal(firstAlert.kind,"APPLICATION_SUBMITTED");
+  assert.equal(firstAlert.status,"TEST_ONLY");
+  assert.equal(alertModule.submissionAlert(row).status,"TEST_ONLY");
   await result(await resourceRequest('owner-decisions'),403);
   console.log('Resource library checks passed: authenticated downloads, metadata-only listing, unpaid package access blocked.');
   const reviewed=await result(await checkout.GET(),200);assert.equal(reviewed.quote.total,189);assert.equal(reviewed.checkoutEnabled,false);assert.equal(reviewed.paymentStatus,'NOT_COLLECTED');
@@ -272,6 +277,7 @@ async function testStaffAuthentication() {
   console.log("Demo cart fixture checks passed: owner, amount, fixed quantity, test order correlation and no real payment promotion.");
   console.log('Checkout checks passed: sign-in, draft block, server pricing, stale fingerprint, tamper rejection, origin and disabled-payment gate.');
   assert.equal(receipt.confirmation, (await result(await write(submit), 200)).application.confirmation);
+  assert.deepEqual(JSON.parse(row.data.intakeAnswers).administratorSubmissionAlert,firstAlert);
   assert.equal(patches, 2);
   // Simulate the legacy submitted application with no saved pricing.
   const beforeRecovery=JSON.parse(row.data.intakeAnswers);const legacy={...beforeRecovery};delete legacy.pricingSnapshot;row.data.intakeAnswers=JSON.stringify(legacy);delete row.data.totalAmountSnapshot;delete row.data.stateFilingFeeSnapshot;delete row.data.pricingSnapshotAt;
