@@ -1,8 +1,12 @@
+"use client";
+import {useState} from "react";
 import {businessProgress,type ProgressInput} from "@/lib/business-progress";
 export default function BusinessBuilding({input,compact=false}:{input:ProgressInput;compact?:boolean}){
  const progress=businessProgress(input);
+ const [paused,setPaused]=useState(false);
+ const animated=progress.milestones.some(m=>m.state==="current"||m.state==="attention");
  const descriptions={complete:"Completed",current:"Current step",pending:"Upcoming",attention:"Action required"};
- return <section className={"ff-building-card"+(compact?" ff-building-compact":"")} aria-label="Business formation milestones">
+ return <section className={"ff-building-card"+(compact?" ff-building-compact":"")+(paused?" ff-building-paused":"")} aria-label="Business formation milestones">
   <div className="ff-building-heading"><div><p className="ff-building-kicker">YOUR BUSINESS, BUILT STEP BY STEP</p><h2>We’re building your business.</h2></div><span className={"ff-customer-status ff-customer-"+progress.tone}>{progress.status}</span></div>
   <div className="ff-building-layout">
    <div className={"ff-building-art ff-building-"+progress.tone}>
@@ -20,6 +24,7 @@ export default function BusinessBuilding({input,compact=false}:{input:ProgressIn
      <path d="M65 59H165L190 41M65 276H165L190 260" stroke="#29372f" strokeWidth="2" strokeLinecap="round" fill="none"/>
     </svg>
     <p className="ff-building-count"><strong>{progress.completed}</strong> of 6 milestones complete</p>
+    {animated&&<button type="button" className="ff-building-motion" onClick={()=>setPaused(p=>!p)}>{paused?"Resume animation":"Pause animation"}</button>}
    </div>
    <ol className="ff-building-milestones">{progress.milestones.map((m,i)=><li key={m.label} className={"ff-milestone ff-milestone-"+m.state} aria-current={m.state==="current"?"step":undefined}><span className="ff-milestone-marker" aria-hidden="true">{m.state==="complete"?"✓":m.state==="attention"?"!":i+1}</span><div><strong>{m.label}</strong><small>{m.detail}</small><span className="ff-milestone-state">{descriptions[m.state]}</span></div></li>)}</ol>
   </div>
