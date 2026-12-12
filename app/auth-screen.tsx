@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useState,type FormEvent} from "react";
 import {safeReturnTo} from "@/lib/auth-return";
+import FormationExample from "@/app/formation-example";
 type Policies={terms:string|null;privacy:string|null;registrationEnabled:boolean};
 export default function AuthScreen({initial,policies,checkoutEmail}:{initial:"login"|"register";policies:Policies;checkoutEmail?:string}){
  const [mode,setMode]=useState<"login"|"register"|"recover"|"verify">(initial),[returnTo,setReturnTo]=useState(checkoutEmail?"/checkout/complete":"/dashboard"),[email,setEmail]=useState(checkoutEmail??""),[confirmEmail,setConfirmEmail]=useState(checkoutEmail??""),[password,setPassword]=useState(""),[firstName,setFirstName]=useState(""),[lastName,setLastName]=useState(""),[accepted,setAccepted]=useState(false),[show,setShow]=useState(false),[code,setCode]=useState(""),[busy,setBusy]=useState(false),[message,setMessage]=useState(""),[error,setError]=useState("");
@@ -21,6 +22,7 @@ export default function AuthScreen({initial,policies,checkoutEmail}:{initial:"lo
  <header className="ff-auth-header"><a className="ff-auth-brand" href="https://theskinnerenterpri.wixsite.com/form-flow">Form Flow</a><a className="ff-auth-return" href="https://theskinnerenterpri.wixsite.com/form-flow">Back to website <span aria-hidden="true">↗</span></a></header>
  {register?<><section className="ff-register-section"><div className="ff-register-panel">
   <h1>Create Your Form Flow<br/>Account</h1>{checkoutEmail&&<p className="ff-auth-note">Checkout email: <strong>{checkoutEmail}</strong>. Use this same email if continuing through Wix.</p>}<p className="ff-register-intro">{checkoutEmail ? "Your checkout details are ready. Register using your checkout email to link your selections automatically." : "Register with your name, email and password to start your business formation application."}</p>
+  <FormationExample registration/>
   <form onSubmit={submit}>
    <div className="ff-register-names"><label>First name *<input required autoComplete="given-name" placeholder="Enter your first name" value={firstName} onChange={e=>setFirstName(e.target.value)} maxLength={100}/></label><label>Last name *<input required autoComplete="family-name" placeholder="Enter your last name" value={lastName} onChange={e=>setLastName(e.target.value)} maxLength={100}/></label></div>
    <label>Email *<input required type="email" autoComplete="email" placeholder="Enter your email address" value={email} readOnly={!!checkoutEmail} onChange={e=>setEmail(e.target.value)}/></label>
