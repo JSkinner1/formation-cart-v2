@@ -1,5 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
+import { orderStage } from "@/lib/admin-workflow";
 import { asRecord, IntakeError, findMemberIntake, readIntakeAnswers, stableIntakeId, wixDate, type IntakeItem } from "@/lib/formation-cms";
 import { checkoutPreviewEnabled, normalizeCheckoutEmail, type CheckoutHandoff } from "@/lib/checkout-handoff";
 import { isEntityType, isPackageName, isStateCode } from "@/lib/pricing";
@@ -111,13 +112,13 @@ export async function listOrders(offset:number){
  const rows=await query({mode},26,offset);
  if(rows.some(row=>row.data.mode!==mode))throw new IntakeError("Order scope could not be verified.",502);
  const orders=await Promise.all(rows.slice(0,25).map(async row=>{
-  const d=row.data;let applicationStatus=d.applicationStatus,linkVerified=false;
+  const d=row.data;let applicationStatus=d.applicationStatus,linkVerified=false,reviewStatus:unknown=null,formationStatus:unknown=null;
   if(typeof d.memberId==="string"&&d.memberId&&typeof d.applicationId==="string"&&d.applicationId){
    try{const app=await findMemberIntake(d.memberId);const sim=app?asRecord(readIntakeAnswers(app).checkoutSimulation):null;
-    if(app&&sim&&app.id===d.applicationId&&app.data.memberId===d.memberId&&mode==="TEST"&&sim.reference===d.title&&sim.realPayment===false){linkVerified=true;applicationStatus=app.data.intakeStatus;}
+    if(app&&sim&&app.id===d.applicationId&&app.data.memberId===d.memberId&&mode==="TEST"&&sim.reference===d.title&&sim.realPayment===false){linkVerified=true;applicationStatus=app.data.intakeStatus;reviewStatus=app.data.reviewStatus??"PENDING_REVIEW";formationStatus=app.data.formationStatus??"NOT_FILED";}
    }catch{}
   }
-  return {id:row.id,reference:d.title,mode,paymentStatus:mode==="TEST"?"SIMULATED":"UNVERIFIED",registrationStatus:d.registrationStatus,applicationStatus,linkVerified,email:d.customerEmail,state:d.formationState,entity:d.entityType,package:d.packageName,totalCents:d.totalCents,currency:d.currency,createdAt:date(d.createdAt),applicationId:linkVerified?d.applicationId:null};
+  return {id:row.id,reference:d.title,mode,paymentStatus:mode==="TEST"?"SIMULATED":"UNVERIFIED",registrationStatus:d.registrationStatus,applicationStatus,linkVerified,workflowStage:orderStage({registrationStatus:d.registrationStatus,applicationStatus,linkVerified,reviewStatus,formationStatus}),email:d.customerEmail,state:d.formationState,entity:d.entityType,package:d.packageName,totalCents:d.totalCents,currency:d.currency,createdAt:date(d.createdAt),applicationId:linkVerified?d.applicationId:null};
  }));
  return {orders,nextOffset:rows.length>25?offset+25:null,mode};
 }
