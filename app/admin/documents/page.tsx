@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
-type Doc = {id:string; title:string; category:string; customerVisible:boolean; status:string; revision:string; replacementPending?:boolean; history?:{action:string;at:string;staffId:string}[]};
+type Doc = {id:string; title:string; category:string; customerVisible:boolean; status:string; revision:string; emailStatus?:string; replacementPending?:boolean; history?:{action:string;at:string;staffId:string}[]};
 type Filing = { applicationId: string; businessName?: string; submissionReference?: string };
 export default function AdminDocuments() {
   const [filings, setFilings] = useState<Filing[]>([]);
@@ -45,14 +45,14 @@ export default function AdminDocuments() {
       setDocumentNext(data.nextOffset);
     } catch(e) { setDocumentError(e instanceof Error ? e.message : "Unable to load documents."); }
   }
-  async function changeDocument(doc: Doc, action: "publish"|"hide"|"archive"|"activate-replacement"|"discard-replacement") {
+  async function changeDocument(doc: Doc, action: "publish"|"hide"|"archive"|"activate-replacement"|"discard-replacement"|"dispatch-email") {
     if (!window.confirm(action+" "+doc.title+" for the selected business?")) return;
     setBusy(true); setMessage("");
     try {
       const response=await fetch("/api/admin/documents",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({applicationId:selected,id:doc.id,revision:doc.revision,action})});
       const data=await response.json();
       if (!response.ok) throw new Error(data.error || "Update failed.");
-      setMessage("Document updated."); await loadDocuments(selected);
+      setMessage(action==="dispatch-email"?(data.document?.emailStatus==="ACCEPTED_BY_WIX"?"Wix accepted the notification request.": "Email has not been confirmed. Check the notification status."):"Document updated."); await loadDocuments(selected);
     } catch(e) { setMessage(e instanceof Error ? e.message : "Update failed."); }
     finally { setBusy(false); }
   }
@@ -95,7 +95,7 @@ export default function AdminDocuments() {
       <label><input type="checkbox" name="customerVisible" value="true" /> Make available in this customer's account</label>
       <button disabled={busy || !selected || !!documentError}>{busy ? "Uploading…" : "Upload private document"}</button>
     </form>{selected && <section className="summary"><h2>Assigned documents</h2>{documentError && <p role="alert">{documentError}</p>}{!documentError && !documents.length && <p>No assigned documents.</p>}
-      {documents.map(doc => <article key={doc.id} style={{marginBottom:20}}><h3>{doc.title}</h3><p>{doc.category} · {doc.status==="ARCHIVED"?"Archived":doc.customerVisible?"Customer visible":"Internal only"}</p>
+      {documents.map(doc => <article key={doc.id} style={{marginBottom:20}}><h3>{doc.title}</h3><p>{doc.category} · {doc.status==="ARCHIVED"?"Archived":doc.customerVisible?"Customer visible":"Internal only"}</p>{doc.customerVisible&&<p>Customer email: <strong>{({TEST_ONLY:"Test only — no email",PENDING:"Pending",SENDING:"Needs delivery reconciliation",ACCEPTED_BY_WIX:"Accepted by Wix",REVIEW_REQUIRED:"Review required",NOT_TRACKED:"Not tracked"} as Record<string,string>)[doc.emailStatus||"NOT_TRACKED"]||"Not tracked"}</strong></p>}{doc.status==="ACTIVE"&&doc.customerVisible&&doc.emailStatus==="PENDING"&&<button disabled={busy} onClick={()=>void changeDocument(doc,"dispatch-email")}>Check / send pending email</button>}{["SENDING","REVIEW_REQUIRED"].includes(doc.emailStatus||"")&&<p>Check Wix automation history before attempting another notification.</p>}
       {doc.status==="ACTIVE" && (doc.replacementPending?<div><p>A replacement is staged privately.</p><button disabled={busy} onClick={()=>void changeDocument(doc,"activate-replacement")}>Activate replacement</button><button disabled={busy} onClick={()=>void changeDocument(doc,"discard-replacement")}>Discard replacement</button></div>:<form onSubmit={e=>void replaceDocument(e,doc)}><label>Stage replacement PDF<input type="file" name="file" accept="application/pdf" required disabled={busy}/></label><button disabled={busy}>Upload replacement</button></form>)}
       {doc.status==="ACTIVE" && <div className="dashboard-actions"><button disabled={busy} onClick={()=>void changeDocument(doc,doc.customerVisible?"hide":"publish")}>{doc.customerVisible?"Hide from customer":"Publish to customer"}</button><button disabled={busy} onClick={()=>void changeDocument(doc,"archive")}>Archive</button></div>}
       <details><summary>Document activity history</summary>{doc.history?.length?<ul>{doc.history.map((event,i)=><li key={i}>{event.action} · {new Date(event.at).toLocaleString()} · Staff {event.staffId}</li>)}</ul>:<p>No version history recorded for this legacy document.</p>}</details></article>)}
