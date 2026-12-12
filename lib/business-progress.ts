@@ -18,6 +18,6 @@ export function businessProgress(input:ProgressInput){
  {label:"Business formed",state:state(complete,processing&&filed),detail:complete?"Government filing accepted":"Await government acceptance"}
  ];
  const status=stage==="ACCOUNT_SETUP"?"Awaiting account setup":stage==="APPLICATION_PROGRESS"?"Application in progress":ready?"Ready for review":processing?"Formation processing":complete?"Formation complete":attention?"Action required":"Status requires review";
- const tone=stage==="ACCOUNT_SETUP"?"blue":stage==="APPLICATION_PROGRESS"||processing?"orange":ready||complete?"green":attention?"red":"neutral";
+ const tone:"blue"|"orange"|"green"|"red"|"neutral"=stage==="ACCOUNT_SETUP"?"blue":stage==="APPLICATION_PROGRESS"||processing?"orange":ready||complete?"green":attention?"red":"neutral";
  return {stage,status,tone,milestones,completed:milestones.filter(m=>m.state==="complete").length,test};
 }
