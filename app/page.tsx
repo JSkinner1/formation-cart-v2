@@ -47,6 +47,9 @@ export default function Home() {
   const [simulationBusy, setSimulationBusy] = useState(false);
   const [simulationError, setSimulationError] = useState("");
   const [testReference, setTestReference] = useState("");
+  const [checkoutEmail,setCheckoutEmail]=useState("");
+  const [receiptEmail,setReceiptEmail]=useState("");
+  const [receiptTotal,setReceiptTotal]=useState<number|null>(null);
   const [stateCode, setStateCode] = useState("CA");
   const [entityType, setEntityType] = useState<string>(ENTITY_TYPES[0]);
   const [packageName, setPackageName] = useState<PackageName>(PACKAGE_NAMES[0]);
@@ -185,9 +188,12 @@ export default function Home() {
     setTestReference("");
     setSimulationBusy(true);
     try {
-      const response = await fetch("/api/checkout/simulate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ stateCode, entityType, packageName, inputs: currentQuoteInputs, outcome }) });
+      const response = await fetch("/api/checkout/simulate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ stateCode, entityType, packageName, inputs: currentQuoteInputs, outcome, email:checkoutEmail }) });
       const data = await response.json();
       if (!response.ok || data.mode !== "simulation-only" || data.realPayment !== false || data.accountEntitlement !== false || data.outcome !== outcome) throw new Error(data.error || "Unable to verify the simulation.");
+      if (outcome === "success" && (data.handoffReady !== true || data.receiptDelivery !== "simulated" || typeof data.receiptEmail !== "string" || !Number.isSafeInteger(data.totalCents))) throw new Error("The checkout handoff was not prepared.");
+      setReceiptEmail(String(data.receiptEmail));
+      setReceiptTotal(Number(data.totalCents)/100);
       setTestReference(String(data.testReference));
       setSimulation(outcome);
     } catch (error) { setSimulationError(error instanceof Error ? error.message : "Unable to simulate payment."); }
@@ -305,21 +311,31 @@ export default function Home() {
       </section>
 
       </>}
-      {step === 3 && <section className="summary journey-checkout" aria-live="polite">
+      {step === 3 && simulation === "success" && <section className="summary journey-checkout journey-confirmation" aria-live="polite">
+        <span className="journey-success-mark" aria-hidden="true">✓</span><p className="eyebrow">ORDER CONFIRMATION · TEST MODE</p>
+        <h2>Congratulations! Your business journey starts here.</h2>
+        <p>Payment simulation successful. Your receipt would be emailed to <strong>{receiptEmail}</strong> in the live experience.</p>
+        <dl><div><dt>Receipt email</dt><dd>{receiptEmail}</dd></div><div><dt>Formation</dt><dd>{entityType} · {stateCode}</dd></div><div><dt>Package</dt><dd>{packageName}</dd></div><div className="total"><dt>Test total</dt><dd>${receiptTotal?.toFixed(2)}</dd></div></dl>
+        <p className="pricing-status">Test reference: {testReference}. No real payment or email has been sent.</p>
+        <h3>Make it official.</h3><p>Create your account using the email above. Your formation selections and checkout details will be linked automatically after sign-in.</p>
+        <a className="ff-primary-link journey-signup" href={authenticated ? "/checkout/complete" : "/signup?returnTo=%2Fcheckout%2Fcomplete"}>{authenticated ? "Link to my account & continue" : "Create your account & continue"}</a>
+        {!authenticated&&<p>Already have an account? <a href="/login?returnTo=%2Fcheckout%2Fcomplete">Sign in</a></p>}
+      </section>}
+      {step === 3 && simulation !== "success" && <section className="summary journey-checkout" aria-live="polite">
         <p className="eyebrow">SANDBOX CHECKOUT</p>
         <h2>Review and simulate payment</h2>
         {checkoutReadyForSelection ? <>
           <dl><div><dt>Formation</dt><dd>{entityType} · {stateCode}</dd></div><div><dt>Package</dt><dd>{packageName}</dd></div><div className="total"><dt>Simulated total</dt><dd>${Number(quoteData?.quote?.total).toFixed(2)}</dd></div></dl>
           <p>No payment processor is connected. Do not enter any card or banking details.</p>
-          <button type="button" disabled={simulationBusy} onClick={() => void simulatePayment("success")}>{simulationBusy ? "Checking test outcome…" : "Simulate successful payment"}</button>
-          <button type="button" className="journey-secondary" disabled={simulationBusy} onClick={() => void simulatePayment("declined")}>Simulate declined payment</button>
+          <label className="journey-email" htmlFor="checkout-email">Receipt email address<input id="checkout-email" type="email" autoComplete="email" required maxLength={254} value={checkoutEmail} disabled={simulationBusy} onChange={e=>setCheckoutEmail(e.target.value)} placeholder="you@example.com"/></label>
+          <button type="button" disabled={simulationBusy||!checkoutEmail.trim()} onClick={() => void simulatePayment("success")}>{simulationBusy ? "Checking test outcome…" : "Simulate successful payment"}</button>
+          <button type="button" className="journey-secondary" disabled={simulationBusy||!checkoutEmail.trim()} onClick={() => void simulatePayment("declined")}>Simulate declined payment</button>
           {simulationError && <p className="pricing-warning" role="alert">{simulationError}</p>}
           {simulation && testReference && <p className="pricing-status">Test reference: {testReference}</p>}
-          {simulation === "success" && <div className="journey-feedback" role="status"><h3>Payment simulation successful</h3><p>In production, verified payment will trigger a receipt and account activation. No order, receipt, email or portal access has been created by this simulation.</p></div>}
           {simulation === "declined" && <div className="journey-feedback" role="alert"><h3>Payment simulation declined</h3><p>No charge or account access. Your selection is retained so you can retry.</p></div>}
         </> : <p className="pricing-warning">A verified quote and filing questionnaire are required. Return to Review to check the filing details.</p>}
       </section>}
-      {step === 3 && <details className="journey-legacy"><summary>Existing internal portal testing (not a purchase)</summary>
+      {step === 3 && simulation !== "success" && <details className="journey-legacy"><summary>Existing internal portal testing (not a purchase)</summary>
       <section className="summary" aria-live="polite">
         <h2>Save your formation selection</h2>
         {authenticated === null
@@ -333,7 +349,7 @@ export default function Home() {
       </section>
 
       </details>}
-      <nav className="journey-controls" aria-label="Step navigation">{step > 0 && <button type="button" className="journey-secondary" disabled={simulationBusy} onClick={() => {setSimulation(null);setSimulationError("");setTestReference("");setStep(v => v - 1);window.scrollTo({top:0,behavior:"auto"});}}>Back</button>}{step < 3 && <button type="button" disabled={step === 2 && !checkoutReadyForSelection} onClick={() => {setSimulation(null);setStep(v => v + 1);window.scrollTo({top:0,behavior:"auto"});}}>{["Continue to packages", "Continue to review", "Continue to checkout"][step]}</button>}</nav>
+      {simulation !== "success" && <nav className="journey-controls" aria-label="Step navigation">{step > 0 && <button type="button" className="journey-secondary" disabled={simulationBusy} onClick={() => {setSimulation(null);setSimulationError("");setTestReference("");setStep(v => v - 1);window.scrollTo({top:0,behavior:"auto"});}}>Back</button>}{step < 3 && <button type="button" disabled={step === 2 && !checkoutReadyForSelection} onClick={() => {setSimulation(null);setStep(v => v + 1);window.scrollTo({top:0,behavior:"auto"});}}>{["Continue to packages", "Continue to review", "Continue to checkout"][step]}</button>}</nav>}
     </main>
   );
 }
