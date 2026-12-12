@@ -15,6 +15,7 @@ Module._extensions['.ts'] = function (mod, filename) {
 };
 const cookies = new Map();
 const rows = [];
+const orderRows=[];
 const member1 = 'member-one';
 const member2 = 'member-two';
 let patches = 0;
@@ -50,21 +51,22 @@ global.fetch = async (url, options) => {
   assert.equal(options.headers.Authorization, 'mock-api-key');
   assert.equal(options.headers['wix-site-id'], 'mock-site-id');
   const payload = JSON.parse(options.body);
-  assert.equal(payload.dataCollectionId, 'customerIntakeRecords');
-  if (url.endsWith('/query')) return json({ dataItems: rows.filter(row => match(row, payload.query.filter)).slice(payload.query.paging.offset, payload.query.paging.offset + payload.query.paging.limit) });
+  assert.ok(['customerIntakeRecords','formationOrderRegister'].includes(payload.dataCollectionId));
+  const targetRows=payload.dataCollectionId==='formationOrderRegister'?orderRows:rows;
+  if (url.endsWith('/query')) return json({ dataItems: targetRows.filter(row => match(row, payload.query.filter)).slice(payload.query.paging.offset, payload.query.paging.offset + payload.query.paging.limit) });
   if (options.method === 'POST') {
     const row = payload.dataItem;
-    if (rows.some(item => item.id === row.id)) return json({}, { status: 409 });
-    insertions++;
-    rows.push(row);
+    if (targetRows.some(item => item.id === row.id)) return json({}, { status: 409 });
+    if(targetRows===rows)insertions++;
+    targetRows.push(row);
     addDate(row.data);
     return json({ dataItem: row });
   }
   if (options.method === 'PATCH') {
-    const row = rows.find(item => item.id === payload.patch.dataItemId);
+    const row = targetRows.find(item => item.id === payload.patch.dataItemId);
     if (forceConflict || !row || !match(row, payload.condition.filter)) return json({ details: { applicationError: { code: 'WDE0193' } } }, { status: 428 });
     for (const change of payload.patch.fieldModifications) row.data[change.fieldPath] = change.setFieldOptions.value;
-    patches++;
+    if(targetRows===rows)patches++;
     addDate(row.data);
     return json({ dataItem: row });
   }
@@ -74,6 +76,7 @@ const { POST } = require(path.join(root, 'app/api/intake/route.ts'));
 const app = require(path.join(root, 'app/api/application/route.ts'));
 const admin = require(path.join(root, 'app/api/admin/filings/route.ts'));
 const onboarding = require(path.join(root, 'app/api/admin/onboarding/route.ts'));
+const ordersRoute=require(path.join(root,"app/api/admin/orders/route.ts"));
 const account=require(path.join(root,'app/api/auth/account/route.ts'));
 const checkout=require(path.join(root,'app/api/checkout/route.ts'));
 const restore=require(path.join(root,'app/api/checkout/restore/route.ts'));
@@ -180,7 +183,12 @@ async function testStaffAuthentication() {
       process.env.VERCEL_ENV = "preview";
       await result(await simulation.POST(make("POST","/api/checkout/simulate",fixture,"https://other.invalid")),403);
       const before = rows.length;
-      const simulated = await result(await simulation.POST(make("POST","/api/checkout/simulate",fixture)),200);
+      const attemptFixture={...fixture,attemptId:"11111111-1111-4111-8111-111111111111"};
+      const simulated = await result(await simulation.POST(make("POST","/api/checkout/simulate",attemptFixture)),200);
+      assert.equal(orderRows.length,1);assert.equal(orderRows[0].data.registrationStatus,"AWAITING_REGISTRATION");assert.equal(orderRows[0].data.paymentStatus,"SIMULATED");assert.equal(simulated.trackingRecordCreated,true);
+      const again=await result(await simulation.POST(make("POST","/api/checkout/simulate",attemptFixture)),200);assert.equal(again.testReference,simulated.testReference);assert.equal(orderRows.length,1);
+      await result(await ordersRoute.GET(make("GET","/api/admin/orders")),403);newSession(member2);
+      const beforeSignup=await result(await ordersRoute.GET(make("GET","/api/admin/orders")),200);assert.equal(beforeSignup.orders[0].registrationStatus,"AWAITING_REGISTRATION");assert.equal(beforeSignup.orders[0].applicationId,null);newSession(member1);
       assert.equal(simulated.totalCents,18900);assert.equal(simulated.realPayment,false);assert.equal(simulated.accountEntitlement,false);assert.equal(rows.length,before);
       assert.equal(simulated.receiptEmail,member1+"@example.invalid");assert.equal(simulated.handoffReady,true);assert.equal(simulated.receiptDelivery,"simulated");
       const handoff=require(path.join(root,"lib/checkout-handoff.ts"));
@@ -189,6 +197,7 @@ async function testStaffAuthentication() {
       await result(await POST(make("POST","/api/intake",{claimSimulation:true})),403);assert.equal(rows.length,before);
       newSession(member1);
       const linked=await result(await POST(make("POST","/api/intake",{claimSimulation:true,stateCode:"NY",packageName:"Pro"})),200);
+      assert.equal(orderRows[0].data.registrationStatus,"REGISTERED");assert.equal(orderRows[0].data.memberId,member1);assert.equal(orderRows[0].data.applicationId,linked.recordId);
       assert.equal(linked.simulationLinked,true);assert.equal(linked.stateCode,"CA");assert.equal(linked.packageName,"Starter");
       assert.equal(rows[0].data.customerEmail,member1+"@example.invalid");
       assert.equal(JSON.parse(rows[0].data.intakeAnswers).checkoutSimulation.realPayment,false);
@@ -204,12 +213,14 @@ async function testStaffAuthentication() {
       await result(await POST(make("POST","/api/intake",{claimSimulation:true})),409);
       rows.splice(0,rows.length);insertions=0;
       const declined=await result(await simulation.POST(make("POST","/api/checkout/simulate",{...fixture,outcome:"declined"})),200);
-      assert.equal(declined.outcome,"declined");assert.equal(declined.orderCreated,false);assert.equal(await handoff.readCheckoutHandoff(),null);
+      assert.equal(declined.outcome,"declined");assert.equal(declined.orderCreated,false);assert.equal(orderRows.length,1);assert.equal(await handoff.readCheckoutHandoff(),null);
       await result(await simulation.POST(make("POST","/api/checkout/simulate",{...fixture,stateCode:"NY"})),409);
     } finally { if(priorNodeEnv===undefined)delete process.env.NODE_ENV;else process.env.NODE_ENV=priorNodeEnv; }
     process.env.VERCEL_ENV = "production";
     newSession(member2);
     await result(await admin.GET(make("GET","/api/admin/filings")),200);
+    assert.equal((await result(await ordersRoute.GET(make("GET","/api/admin/orders")),200)).orders.length,0);
+    console.log("Order register checks passed: durable pre-registration test order, idempotent checkout, authenticated linking, declined suppression and production isolation.");
     newSession(member1);
     console.log("Launch guard and sandbox checks passed: no unpaid customer access, staff separation, quote tamper resistance, preview-only simulation, success/decline without entitlements.");
   } finally { if(priorVercelEnv===undefined)delete process.env.VERCEL_ENV;else process.env.VERCEL_ENV=priorVercelEnv; }
