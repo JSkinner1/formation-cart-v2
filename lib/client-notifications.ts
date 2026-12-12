@@ -20,7 +20,7 @@ export async function buildNotifications(item:IntakeItem){
  }
  let documentsUnavailable=false;
  if(data.intakeStatus==="SUBMITTED"){
-  try{for(const doc of await notificationDocuments(String(data.memberId),item.id))add(key(item.id,"document",doc.id,doc.revision),"Business document available",doc.title+" is available in your secure document portal.","/documents",doc.revision);}
+  try{for(const doc of await notificationDocuments(String(data.memberId),item.id))add(key(item.id,"document",doc.id,doc.revision),"Business document available",doc.title+" is available in your secure document portal.","/documents",doc.availableAt);}
   catch{documentsUnavailable=true;}
  }
  notices.sort((a,b)=>(b.date??"").localeCompare(a.date??""));
