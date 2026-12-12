@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { newSubmissionAlert, dispatchSubmissionAlert } from "@/lib/admin-application-alert";
 import { readJsonBody } from "@/lib/api-request";
 import { isFieldVisible } from "@/lib/filing-schema";
 import {
@@ -141,6 +142,7 @@ export async function PATCH(request: Request) {
       const now = new Date();
       const filingId = stableIntakeId("filing", item.id);
       const confirmation = `FF-${now.getUTCFullYear()}-${randomUUID().toUpperCase()}`;
+      updatedAnswers.administratorSubmissionAlert = newSubmissionAlert(item, confirmation, now.toISOString());
       updatedAnswers.filingRecord = {
         ...links, id: filingId, confirmation,
         jurisdiction, entity, submittedAt: now.toISOString(),
@@ -163,6 +165,10 @@ export async function PATCH(request: Request) {
     changes.intakeAnswers = JSON.stringify(updatedAnswers);
     try {
       const saved = await patchIntake(item, { memberId, intakeStatus: "DRAFT" }, changes);
+      if (submit) {
+        // Notification failure never changes a successfully saved submission into a customer error.
+        try { await dispatchSubmissionAlert(saved); } catch { /* Staff can reconcile the stored event. */ }
+      }
       return intakeJson({ application: applicationView(saved) });
     } catch (error) {
       if (submit && error instanceof IntakeError && error.status === 409) {
