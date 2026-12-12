@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import "./filing-workspace.css";
 import OnboardingQueue from "./onboarding-queue";
+import OrderQueue from "./order-queue";
 type Filing = {applicationId:string; administratorAlertStatus?:string; checkout?:{status:"SIMULATED"|"NOT_COLLECTED";reference:string|null;totalCents:number|null;realPayment:false}; businessName?:string; jurisdiction:string; entity:string; submissionReference?:string; submittedAt?:string; reviewStatus:string; formationStatus:string; filingConfirmation?:string|null; revision:string; contact?:{name?:string;email?:string;phone?:string}; filingAnswers?:Record<string,unknown>; fieldLabels?:Record<string,string>; filingDocument?:{filingDocument?:string; officialSources?:string[]}; internalNotes?:string; pricing?:{total?:number;packagePrice?:number;governmentFee?:number;includedCoverage?:number};einStatus?:string;staffHistory?:{id:string;staffId:string;at:string;fields:string[];reviewStatus:string;formationStatus:string}[]};
 const reviewStates=["PENDING_REVIEW","NEEDS_INFORMATION","APPROVED"];
 const formationStates=["NOT_FILED","FILED","ACCEPTED","REJECTED"];
@@ -63,6 +64,7 @@ export default function FilingManagement(){
  {!authorized&&!signedOut&&!denied&&busy&&<p role="status">Verifying staff access…</p>}
  {!authorized&&!signedOut&&!denied&&!busy&&error&&<button className="ff-staff-btn" onClick={()=>void load()}>Retry</button>}
  {authorized&&<>
+ <OrderQueue/>
  <OnboardingQueue/>
  <div className="ff-filing-metrics" aria-label="Statistics for loaded applications">{metrics.map(metric=><button type="button" className={"ff-filing-metric "+(filter===metric.filter?"active":"")} aria-pressed={filter===metric.filter} onClick={()=>setFilter(metric.filter)} key={metric.filter}><span className="ff-metric-icon"><Icon name={metric.icon}/></span><span className="ff-metric-value">{metric.value}</span><span className="ff-metric-name">{metric.name}</span></button>)}</div>
  <section className="ff-staff-panel ff-queue" aria-labelledby="queue-title"><div className="ff-panel-heading"><div><h2 id="queue-title">Application queue</h2><p>{list.length} loaded · {visible.length} displayed{next!==null?" · More records available":""}</p></div><button className="ff-staff-btn secondary" disabled={busy} onClick={()=>{if(canLeave()){setReference("");setSearch("");void load();}}}>Show all submissions</button></div>
