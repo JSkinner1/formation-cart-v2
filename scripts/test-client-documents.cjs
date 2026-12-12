@@ -55,7 +55,9 @@ async function check(response,status){assert.equal(response.status,status,await 
  process.env.FORM_FLOW_DOCUMENTS_ENABLED="false";await check(await admin.POST(upload()),503);process.env.FORM_FLOW_DOCUMENTS_ENABLED="true";
  forcePublic=true;await check(await admin.POST(upload()),502);forcePublic=false;assert.equal(documents.length,0);
  const created=(await check(await admin.POST(upload()),201)).document;
+ assert.equal(created.emailStatus,"TEST_ONLY");
  const internal=(await check(await admin.POST(upload(false)),201)).document;
+ assert.equal(internal.emailStatus,"NOT_TRACKED");
  session("alice");const inbox=await check(await notifications.GET(get("/api/notifications")),200);assert.equal(inbox.notices.filter(n=>n.destination==="/documents").length,1);assert.equal(inbox.notices.some(n=>n.message.includes("Synthetic EIN letter")),true);
  let listing=await check(await client.GET(get("/api/documents")),200);assert.deepEqual(listing.documents.map(d=>d.id),[created.id]);assert(!("fileId" in listing.documents[0]));
  await check(await client.GET(get("/api/documents","?id="+created.id+"&view=1")),303);
@@ -67,12 +69,14 @@ async function check(response,status){assert.equal(response.status,status,await 
  await check(await admin.PATCH(patch(original,"archive")),409);
  session("alice");await check(await client.GET(get("/api/documents","?id="+created.id)),404);
  session("staff");const published=(await check(await admin.PATCH(patch(hidden,"publish")),200)).document;
+ assert.equal(published.emailStatus,"TEST_ONLY");assert.equal(JSON.parse(documents.find(d=>d.id===created.id).data.documentHistory).filter(e=>e.email).length,1);
  const file=files.get(documents.find(d=>d.id===created.id).data.fileId);file.private=false;
  session("alice");await check(await client.GET(get("/api/documents","?id="+created.id)),409);file.private=true;
  file.operationStatus="PENDING";await check(await client.GET(get("/api/documents","?id="+created.id)),409);file.operationStatus="READY";
  session("staff");
  const oldFileId=documents.find(d=>d.id===created.id).data.fileId;
  const staged=(await check(await admin.POST(replacement(published)),201)).document;
+ assert.equal(staged.emailStatus,"TEST_ONLY");assert.equal(JSON.parse(documents.find(d=>d.id===created.id).data.documentHistory).filter(e=>e.email).length,1);
  assert.equal(staged.replacementPending,true);assert.equal(documents.find(d=>d.id===created.id).data.fileId,oldFileId);
  await check(await admin.POST(replacement(published)),409);
  await check(await admin.PATCH(patch(staged,"archive")),409);
@@ -80,6 +84,7 @@ async function check(response,status){assert.equal(response.status,status,await 
  await check(await admin.PATCH(patch(staged,"activate-replacement")),409);
  files.get(pending).operationStatus="READY";
  const replaced=(await check(await admin.PATCH(patch(staged,"activate-replacement")),200)).document;
+ assert.equal(replaced.emailStatus,"TEST_ONLY");assert.equal(JSON.parse(documents.find(d=>d.id===created.id).data.documentHistory).filter(e=>e.email).length,2);
  assert.equal(replaced.replacementPending,false);assert.equal(documents.find(d=>d.id===created.id).data.fileId,pending);assert.equal(files.get(oldFileId).private,true);
  assert.ok(replaced.history.some(e=>e.action==="replaced"));assert.ok(!("fileId" in replaced.history[0]));
  const archived=(await check(await admin.PATCH(patch(replaced,"archive")),200)).document;assert.equal(archived.status,"ARCHIVED");await check(await admin.PATCH(patch(archived,"publish")),409);
@@ -97,5 +102,25 @@ async function check(response,status){assert.equal(response.status,status,await 
  await check(await client.GET(get("/api/documents","?id="+created.id)),403);
  session("bob");await check(await client.GET(get("/api/documents")),200);
  delete process.env.VERCEL_ENV;delete process.env.FORM_FLOW_DOCUMENT_TEST_APPLICATION_IDS;
+ // Exercise live-path dispatch with intercepted fixtures only.
+ process.env.VERCEL_ENV="production";process.env.FORM_FLOW_DOCUMENT_EMAILS_ENABLED="true";
+ process.env.FORM_FLOW_DOCUMENT_EMAIL_WEBHOOK="https://manage.wix.com/_api/webhook-trigger/report/fixture-site/11111111-1111-4111-8111-111111111111";
+ const priorFetch=global.fetch;let hookCalls=0;const contactId="22222222-2222-4222-8222-222222222222";let mismatch=true;let ambiguous=false;
+ global.fetch=async(url,opt)=>{
+  if(url.includes("/members/v1/members/alice?"))return json({member:{id:"alice",status:"APPROVED",contactId,loginEmail:"alice@example.invalid"}});
+  if(url.includes("/contacts/v4/contacts/"))return json({contact:{id:contactId,primaryInfo:{email:mismatch?"bob@example.invalid":"alice@example.invalid"}}});
+  if(url.startsWith("https://manage.wix.com/")){assert.equal(url,process.env.FORM_FLOW_DOCUMENT_EMAIL_WEBHOOK);assert.deepEqual(JSON.parse(opt.body),{contactId});hookCalls++;if(ambiguous)throw Error("fixture timeout");return json({accepted:true});}
+  return priorFetch(url,opt);
+ };
+ try{
+  session("staff");const ready=(await check(await admin.POST(upload()),201)).document;assert.equal(ready.emailStatus,"PENDING");assert.equal(hookCalls,0);
+  mismatch=false;const sent=(await check(await admin.PATCH(patch(ready,"dispatch-email")),200)).document;assert.equal(sent.emailStatus,"ACCEPTED_BY_WIX");assert.equal(hookCalls,1);
+  await check(await admin.PATCH(patch(sent,"dispatch-email")),409);
+  const hiddenAgain=(await check(await admin.PATCH(patch(sent,"hide")),200)).document;
+  const republished=(await check(await admin.PATCH(patch(hiddenAgain,"publish")),200)).document;assert.equal(republished.emailStatus,"ACCEPTED_BY_WIX");assert.equal(hookCalls,1);
+  ambiguous=true;const uncertain=(await check(await admin.POST(upload()),201)).document;assert.equal(uncertain.emailStatus,"REVIEW_REQUIRED");assert.equal(hookCalls,2);
+  await check(await admin.PATCH(patch(uncertain,"dispatch-email")),409);assert.equal(hookCalls,2);
+  console.log("Document email checks passed: test suppression, owner contact verification, private payload, duplicate prevention, and ambiguous delivery reconciliation.");
+ }finally{global.fetch=priorFetch;delete process.env.VERCEL_ENV;delete process.env.FORM_FLOW_DOCUMENT_EMAILS_ENABLED;delete process.env.FORM_FLOW_DOCUMENT_EMAIL_WEBHOOK;}
  console.log("Client document fixture route checks passed:",checks);
 })().catch(err=>{console.error(err);process.exitCode=1;});
