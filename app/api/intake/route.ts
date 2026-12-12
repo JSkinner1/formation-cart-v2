@@ -1,12 +1,14 @@
 import { readJsonBody } from "@/lib/api-request";
 import {
   asRecord, findMemberIntake, insertMemberIntake, IntakeError, intakeError, intakeJson,
-  requireIntakeMember, stableIntakeId, verifyIntakeOrigin, wixDate, patchIntake, readIntakeAnswers,
+  requireIntakeMember, requireIntakeMemberProfile, stableIntakeId, verifyIntakeOrigin, wixDate, patchIntake, readIntakeAnswers,
 } from "@/lib/formation-cms";
 import { ENTITY_TYPES, PACKAGE_DETAILS, PACKAGE_NAMES, STATES, type PackageName } from "@/lib/pricing";
 
 import feeRegister from "@/data/formation-fees.json";
 import { quoteFormation, validateQuoteInputs, type StateEntityFeeRecord, type QuoteInputs } from "@/lib/fee-matrix";
+import { readCheckoutHandoff, clearCheckoutHandoff, normalizeCheckoutEmail, checkoutPreviewEnabled } from "@/lib/checkout-handoff";
+import { isFilingQuestionnaireReady } from "@/lib/formation-requirements";
 const records = feeRegister.records as unknown as StateEntityFeeRecord[];
 export const runtime = "nodejs";
 
@@ -16,7 +18,15 @@ export async function POST(request: Request) {
     const memberId = await requireIntakeMember();
     const parsed = await readJsonBody(request);
     if (!parsed.ok) throw new IntakeError("Invalid formation selection.", parsed.status);
-    const body = asRecord(parsed.value);
+    let body = asRecord(parsed.value);
+    const isClaim = body?.claimSimulation === true;
+    const handoff = isClaim ? await readCheckoutHandoff() : null;
+    if (isClaim) {
+      if (!checkoutPreviewEnabled() || !handoff) throw new IntakeError("Your checkout preview expired. Return to checkout to start again.", 409);
+      const profile = await requireIntakeMemberProfile();
+      if (profile.id !== memberId || normalizeCheckoutEmail(profile.loginEmail) !== handoff.email) throw new IntakeError("Sign in using the same email address you entered at checkout.", 403);
+      body = { stateCode: handoff.stateCode, entityType: handoff.entityType, packageName: handoff.packageName, inputs: handoff.inputs };
+    }
     const state = STATES.find(([code]) => code === body?.stateCode);
     const entity = ENTITY_TYPES.find(type => type === body?.entityType);
     const packageName: PackageName | undefined = PACKAGE_NAMES.find(name => name === body?.packageName);
@@ -34,8 +44,15 @@ export async function POST(request: Request) {
       const record = records.find(r => r.stateCode === state[0] && r.entityType === entity);
       const quote = quoteFormation(record, packageName, body.inputs as QuoteInputs);
       if (!record || record.status !== "verified" || !quote.ready || quote.provisional) throw new IntakeError("Complete a verified formation quote before saving pricing.", 409);
+      if (handoff && (!isFilingQuestionnaireReady(state[0], entity) || Math.round(quote.total * 100) !== handoff.totalCents)) throw new IntakeError("The checkout quote changed. Please review your selection again.", 409);
       snapshot = {version:1, stateCode:state[0],entityType:entity,packageName,inputs:body.inputs,quote};
       pricing = {packagePriceSnapshot:quote.packagePrice,stateFilingFeeSnapshot:quote.governmentFee,totalAmountSnapshot:quote.total,pricingSnapshotAt:now};
+    }
+    const simulation = handoff ? {mode:"simulation-only",reference:handoff.testReference,email:handoff.email,totalCents:handoff.totalCents,realPayment:false,receiptDelivery:"simulated"} : undefined;
+    if (handoff && existing) {
+      const prior = readIntakeAnswers(existing);
+      const priorSimulation = asRecord(prior.checkoutSimulation);
+      if ((existing.data.customerEmail && normalizeCheckoutEmail(existing.data.customerEmail) !== handoff.email) || (priorSimulation && priorSimulation.reference !== handoff.testReference) || (existing.data.intakeStatus !== "DRAFT" && priorSimulation?.reference !== handoff.testReference) || (prior.pricingSnapshot && JSON.stringify(prior.pricingSnapshot) !== JSON.stringify(snapshot))) throw new IntakeError("This account already has a different formation record. Its information has not been changed.", 409);
     }
     const result = existing ? { item: existing, created: false } : await insertMemberIntake(memberId, {
       formationState: state[0],
@@ -44,10 +61,12 @@ export async function POST(request: Request) {
       packageIdSnapshot: packageId,
       packagePriceSnapshot: packagePrice,
       ...pricing,
+      ...(handoff ? {customerEmail:handoff.email} : {}),
       intakeAnswers: JSON.stringify({
         formationState: state[0], formationStateName: state[1], legalBusinessType: entity,
         packageName, packageId, packagePrice,
         ...(snapshot ? { pricingSnapshot:snapshot } : {}),
+        ...(simulation ? {checkoutSimulation:simulation} : {}),
         customerId: memberId,
         applicationId: stableIntakeId("application", memberId),
         businessId: stableIntakeId("business", stableIntakeId("application", memberId)),
@@ -66,11 +85,21 @@ export async function POST(request: Request) {
     // Never mutate a submitted application. A same-selection draft may receive a newly verified quote.
     if (!created && snapshot && item.data.intakeStatus === "DRAFT") {
       const prior = readIntakeAnswers(item);
-      if (JSON.stringify(prior.pricingSnapshot) !== JSON.stringify(snapshot)) {
-        item = await patchIntake(item,{memberId,intakeStatus:"DRAFT"},{...pricing,intakeAnswers:JSON.stringify({...prior,pricingSnapshot:snapshot})});
+      if (handoff) {
+        const priorSimulation = asRecord(prior.checkoutSimulation);
+        if ((item.data.customerEmail && normalizeCheckoutEmail(item.data.customerEmail) !== handoff.email) || (priorSimulation && priorSimulation.reference !== handoff.testReference) || (prior.pricingSnapshot && JSON.stringify(prior.pricingSnapshot) !== JSON.stringify(snapshot))) throw new IntakeError("An existing application differs from this checkout. Its information has not been changed.", 409);
+      }
+      if (JSON.stringify(prior.pricingSnapshot) !== JSON.stringify(snapshot) || (simulation && (!prior.checkoutSimulation || !item.data.customerEmail))) {
+        item = await patchIntake(item,{memberId,intakeStatus:"DRAFT"},{...pricing,...(handoff ? {customerEmail:handoff.email} : {}),intakeAnswers:JSON.stringify({...prior,pricingSnapshot:snapshot,...(simulation ? {checkoutSimulation:simulation} : {})})});
       }
     }
+    if (handoff) {
+      const linked = asRecord(readIntakeAnswers(item).checkoutSimulation);
+      if (linked?.reference !== handoff.testReference || linked.realPayment !== false || normalizeCheckoutEmail(item.data.customerEmail) !== handoff.email) throw new IntakeError("Checkout details could not be linked securely. Please retry.", 409);
+      await clearCheckoutHandoff();
+    }
     return intakeJson({
+      simulationLinked: Boolean(handoff),
       pricingSaved: !!readIntakeAnswers(item).pricingSnapshot,
       ok: true, recordId: item.id, memberId, stateCode: state[0], entityType: entity, packageName,
       status: item.data.intakeStatus, resumed: !created,
