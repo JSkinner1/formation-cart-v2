@@ -213,6 +213,24 @@ async function testStaffAuthentication() {
     newSession(member1);
     console.log("Launch guard and sandbox checks passed: no unpaid customer access, staff separation, quote tamper resistance, preview-only simulation, success/decline without entitlements.");
   } finally { if(priorVercelEnv===undefined)delete process.env.VERCEL_ENV;else process.env.VERCEL_ENV=priorVercelEnv; }
+  // Reminder rules use only synthetic current-order evidence, never actual payments.
+  const {reminderDecision}=require(path.join(root,"lib/reminder-policy.ts"));
+  const paid=Date.parse("2026-01-01T00:00:00Z"), h=3600000;
+  const unpaidRegistration={payment:"VERIFIED",paidAt:new Date(paid).toISOString(),registration:"INCOMPLETE",registeredAt:null,application:"NOT_STARTED",handled:{}};
+  assert.equal(reminderDecision(unpaidRegistration,"REGISTRATION",paid+24*h-1).status,"WAITING");
+  assert.equal(reminderDecision(unpaidRegistration,"REGISTRATION",paid+24*h).status,"DUE");
+  assert.equal(reminderDecision({...unpaidRegistration,payment:"SIMULATED"},"REGISTRATION",paid+25*h).status,"INELIGIBLE");
+  assert.equal(reminderDecision({...unpaidRegistration,payment:"REFUNDED"},"REGISTRATION",paid+25*h).status,"INELIGIBLE");
+  assert.equal(reminderDecision({...unpaidRegistration,payment:"DISPUTED"},"REGISTRATION",paid+25*h).status,"INELIGIBLE");
+  assert.equal(reminderDecision({...unpaidRegistration,handled:{REGISTRATION:"REVIEW_REQUIRED"}},"REGISTRATION",paid+25*h).status,"ALREADY_HANDLED");
+  const registered={...unpaidRegistration,registration:"COMPLETE",registeredAt:new Date(paid+2*h).toISOString(),application:"DRAFT"};
+  assert.equal(reminderDecision(registered,"REGISTRATION",paid+25*h).status,"COMPLETE");
+  assert.equal(reminderDecision(registered,"APPLICATION",paid+50*h-1).status,"WAITING");
+  assert.equal(reminderDecision(registered,"APPLICATION",paid+50*h).status,"DUE");
+  assert.equal(reminderDecision({...registered,application:"SUBMITTED"},"APPLICATION",paid+51*h).status,"COMPLETE");
+  assert.equal(reminderDecision({...registered,registration:"UNKNOWN"},"APPLICATION",paid+51*h).status,"INELIGIBLE");
+  assert.equal(reminderDecision({...registered,handled:{APPLICATION:"SENDING"}},"APPLICATION",paid+51*h).status,"ALREADY_HANDLED");
+  console.log("Reminder policy passed: timing boundaries, completed-step suppression, unpaid/refunded/disputed suppression and duplicate handling.");
   const selection = { stateCode: 'CA', entityType: 'LLC', packageName: 'Starter', inputs: {}, totalAmountSnapshot: 1 };
   const start = () => POST(make('POST', '/api/intake', selection));
   const [one, two] = await Promise.all([start(), start()]).then(xs => Promise.all(xs.map(x => result(x, 200))));
