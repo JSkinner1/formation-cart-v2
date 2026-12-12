@@ -188,7 +188,7 @@ async function testStaffAuthentication() {
       assert.equal(orderRows.length,1);assert.equal(orderRows[0].data.registrationStatus,"AWAITING_REGISTRATION");assert.equal(orderRows[0].data.paymentStatus,"SIMULATED");assert.equal(simulated.trackingRecordCreated,true);
       const again=await result(await simulation.POST(make("POST","/api/checkout/simulate",attemptFixture)),200);assert.equal(again.testReference,simulated.testReference);assert.equal(orderRows.length,1);
       await result(await ordersRoute.GET(make("GET","/api/admin/orders")),403);newSession(member2);
-      const beforeSignup=await result(await ordersRoute.GET(make("GET","/api/admin/orders")),200);assert.equal(beforeSignup.orders[0].registrationStatus,"AWAITING_REGISTRATION");assert.equal(beforeSignup.orders[0].applicationId,null);newSession(member1);
+      const beforeSignup=await result(await ordersRoute.GET(make("GET","/api/admin/orders")),200);assert.equal(beforeSignup.orders[0].registrationStatus,"AWAITING_REGISTRATION");assert.equal(beforeSignup.orders[0].workflowStage,"ACCOUNT_SETUP");assert.equal(beforeSignup.orders[0].applicationId,null);newSession(member1);
       assert.equal(simulated.totalCents,18900);assert.equal(simulated.realPayment,false);assert.equal(simulated.accountEntitlement,false);assert.equal(rows.length,before);
       assert.equal(simulated.receiptEmail,member1+"@example.invalid");assert.equal(simulated.handoffReady,true);assert.equal(simulated.receiptDelivery,"simulated");
       const handoff=require(path.join(root,"lib/checkout-handoff.ts"));
@@ -234,6 +234,20 @@ async function testStaffAuthentication() {
     console.log("Launch guard and sandbox checks passed: no unpaid customer access, staff separation, quote tamper resistance, preview-only simulation, success/decline without entitlements.");
   } finally { if(priorVercelEnv===undefined)delete process.env.VERCEL_ENV;else process.env.VERCEL_ENV=priorVercelEnv; }
   // Reminder rules use only synthetic current-order evidence, never actual payments.
+  const {orderStage,filingStage}=require(path.join(root,"lib/admin-workflow.ts"));
+  const baseStage={registrationStatus:"REGISTERED",applicationStatus:"SUBMITTED",linkVerified:true,reviewStatus:"PENDING_REVIEW",formationStatus:"NOT_FILED"};
+  assert.equal(orderStage({registrationStatus:"AWAITING_REGISTRATION",applicationStatus:"NOT_STARTED",linkVerified:false}),"ACCOUNT_SETUP");
+  assert.equal(orderStage({...baseStage,registrationStatus:"LINKING"}),"ACCOUNT_SETUP");
+  assert.equal(orderStage({...baseStage,applicationStatus:"DRAFT"}),"APPLICATION_PROGRESS");
+  assert.equal(orderStage(baseStage),"READY_REVIEW");
+  assert.equal(orderStage({...baseStage,reviewStatus:"APPROVED"}),"FORMATION_PROCESSING");
+  assert.equal(orderStage({...baseStage,formationStatus:"FILED"}),"FORMATION_PROCESSING");
+  assert.equal(orderStage({...baseStage,formationStatus:"ACCEPTED"}),"FORMATION_COMPLETE");
+  assert.equal(orderStage({...baseStage,reviewStatus:"NEEDS_INFORMATION"}),"ACTION_REQUIRED");
+  assert.equal(orderStage({...baseStage,formationStatus:"REJECTED"}),"ACTION_REQUIRED");
+  assert.equal(orderStage({...baseStage,linkVerified:false}),"CHECK_REQUIRED");
+  assert.equal(filingStage("UNKNOWN","NOT_FILED"),"CHECK_REQUIRED");
+  console.log("Admin workflow display checks passed: onboarding, review, processing, follow-up, completion and unknown linkage.");
   const {reminderDecision}=require(path.join(root,"lib/reminder-policy.ts"));
   const paid=Date.parse("2026-01-01T00:00:00Z"), h=3600000;
   const unpaidRegistration={payment:"VERIFIED",paidAt:new Date(paid).toISOString(),registration:"INCOMPLETE",registeredAt:null,application:"NOT_STARTED",handled:{}};
