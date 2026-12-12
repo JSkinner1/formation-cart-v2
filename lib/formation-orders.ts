@@ -114,7 +114,7 @@ export async function listOrders(offset:number){
   const d=row.data;let applicationStatus=d.applicationStatus,linkVerified=false;
   if(typeof d.memberId==="string"&&d.memberId&&typeof d.applicationId==="string"&&d.applicationId){
    try{const app=await findMemberIntake(d.memberId);const sim=app?asRecord(readIntakeAnswers(app).checkoutSimulation):null;
-    if(app?.id===d.applicationId&&app.data.memberId===d.memberId&&mode==="TEST"&&sim?.reference===d.title&&sim.realPayment===false){linkVerified=true;applicationStatus=app.data.intakeStatus;}
+    if(app&&sim&&app.id===d.applicationId&&app.data.memberId===d.memberId&&mode==="TEST"&&sim.reference===d.title&&sim.realPayment===false){linkVerified=true;applicationStatus=app.data.intakeStatus;}
    }catch{}
   }
   return {id:row.id,reference:d.title,mode,paymentStatus:mode==="TEST"?"SIMULATED":"UNVERIFIED",registrationStatus:d.registrationStatus,applicationStatus,linkVerified,email:d.customerEmail,state:d.formationState,entity:d.entityType,package:d.packageName,totalCents:d.totalCents,currency:d.currency,createdAt:date(d.createdAt),applicationId:linkVerified?d.applicationId:null};
