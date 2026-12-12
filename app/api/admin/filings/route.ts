@@ -1,4 +1,5 @@
 import { staffAccess } from "@/lib/staff-access";
+import { checkoutSummary } from "@/lib/checkout-summary";
 import { submissionAlert, dispatchSubmissionAlert } from "@/lib/admin-application-alert";
 import { randomUUID } from "node:crypto";
 import { readJsonBody } from "@/lib/api-request";
@@ -36,6 +37,7 @@ function filingSummary(item: IntakeItem) {
     reviewStatus: data.reviewStatus ?? "PENDING_REVIEW",
     formationStatus: data.formationStatus ?? "NOT_FILED",
     paymentStatus: "NOT_COLLECTED",
+    checkout: checkoutSummary(item),
     administratorAlertStatus: submissionAlert(item)?.status ?? "NOT_TRACKED",
     filingConfirmation: data.filingConfirmation ?? null,
   };
