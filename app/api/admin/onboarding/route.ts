@@ -1,5 +1,6 @@
 import { staffAccess } from "@/lib/staff-access";
 import { checkoutSummary } from "@/lib/checkout-summary";
+import { reminderDecision } from "@/lib/reminder-policy";
 import { asRecord, IntakeError, intakeError, intakeJson, queryIntakeItems, requireIntakeMember } from "@/lib/formation-cms";
 
 export const runtime = "nodejs";
@@ -21,7 +22,7 @@ export async function GET(request: Request) {
         email: typeof d.customerEmail === "string" ? d.customerEmail : null,
         state: d.formationState, entity: d.legalBusinessType, package: d.packageIdSnapshot,
         progress: typeof d.applicationProgress === "number" ? Math.min(100, Math.max(0,d.applicationProgress)) : 0,
-        checkout: payment, updatedAt: asRecord(d.updatedAt)?.$date ?? d.updatedAt ?? null };
+        checkout: payment, reminderStatus:reminderDecision({payment:payment.status==="SIMULATED"?"SIMULATED":"UNVERIFIED",paidAt:null,registration:"COMPLETE",registeredAt:null,application:"DRAFT",handled:{}},"APPLICATION",Date.now()).status, updatedAt: asRecord(d.updatedAt)?.$date ?? d.updatedAt ?? null };
     });
     return intakeJson({ applications, nextOffset: rows.length > pageSize ? offset + pageSize : null });
   } catch (error) { return intakeError(error); }
