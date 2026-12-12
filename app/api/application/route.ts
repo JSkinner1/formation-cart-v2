@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { checkoutSummary } from "@/lib/checkout-summary";
 import { newSubmissionAlert, dispatchSubmissionAlert } from "@/lib/admin-application-alert";
 import { readJsonBody } from "@/lib/api-request";
 import { isFieldVisible } from "@/lib/filing-schema";
@@ -39,6 +40,7 @@ function applicationView(item: IntakeItem) {
     reviewStatus: data.reviewStatus ?? null,
     filingConfirmation: data.filingConfirmation ?? null,
     pricingSnapshot: asRecord(prior.pricingSnapshot)?.quote ?? null,
+    checkout: checkoutSummary(item),
     filingAnswers: asRecord(prior.filingAnswers) ?? {},
     entityDetails: Object.fromEntries(["management", "owners", "address", "agent", "governance"].map(key => [
       key, typeof details?.[key] === "string" ? details[key] : "",
