@@ -6,6 +6,7 @@ import { PACKAGE_NAMES, STATES } from "@/lib/pricing";
 import CustomerWorkspace from "@/app/customer-workspace";
 import FormationExample from "@/app/formation-example";
 import RecoverTestOrder from "@/app/recover-test-order";
+import BusinessBuilding from "@/app/business-building";
 
 const businessFields = [
   ["businessName", "Proposed business name"],
@@ -313,9 +314,8 @@ export default function Dashboard() {
     void save(step);
   }
 
-  const statusLabel=application?.formationStatus==="ACCEPTED"?"Formation accepted":application?.formationStatus==="FILED"?"Filing submitted":application?.formationStatus==="REJECTED"?"Filing requires attention":application?.status==="SUBMITTED"?"Application submitted — not yet filed":"Application in progress";
   const simulated=application?.checkout?.status==="SIMULATED";
-  const nextAction=application?.status==="DRAFT"?"Complete your formation application":application?.reviewStatus==="NEEDS_INFORMATION"?"Additional information requested":application?.formationStatus==="ACCEPTED"?"Review your official formation documents":application?.formationStatus==="FILED"?"Await government confirmation":application?.formationStatus==="REJECTED"?"Review filing updates":"Await application review";
+  const nextAction=application?.status==="DRAFT"?"Complete your formation application":application?.reviewStatus==="NEEDS_INFORMATION"?"Additional information requested":application?.formationStatus==="ACCEPTED"?"Review your official formation documents":application?.formationStatus==="FILED"?"Await government confirmation":application?.formationStatus==="REJECTED"?"Review filing updates":application?.reviewStatus==="APPROVED"?"Our team is preparing your formation":"Await application review";
   return <CustomerWorkspace section="dashboard"><main className="dashboard ff-portal-page">
     <div className="ff-portal-heading"><p className="ff-workspace-label">YOUR BUSINESS</p><h1>{application?.businessName||"My business dashboard"}</h1>{application?<p>{entity} · {stateName} · {packageName}</p>:<p>Manage your business formation and records.</p>}</div>
     {loading&&<p role="status">Loading your account…</p>}
@@ -323,7 +323,7 @@ export default function Dashboard() {
     {!loading&&!signedOut&&!application&&!error&&<section className="ff-portal-empty"><h2>No application in this account</h2><p>Check the signed-in email above if you have already created an application.</p><a className="ff-portal-button" href="/">Choose your formation package</a> <a href="/api/auth/logout?returnTo=%2Flogin">Switch account</a><RecoverTestOrder/></section>}
     {application&&<>
      {simulated&&<p className="notice" role="status"><strong>Development preview:</strong> Your test checkout is linked. No real payment was collected or receipt emailed.</p>}
-     <section className="ff-business-status"><h2>Business Status</h2><p><span className={"ff-status-dot "+(application.formationStatus==="ACCEPTED"?"accepted":"")} aria-hidden="true"/> {statusLabel}</p><p className="ff-subtle">Application progress: {application.progress}%</p><progress max={100} value={application.progress} aria-label="Application progress"/></section>
+     <BusinessBuilding input={{accountReady:true,checkoutStatus:application.checkout?.status??"NOT_COLLECTED",applicationStatus:application.status,reviewStatus:application.reviewStatus,formationStatus:application.formationStatus}}/>
      <div className="ff-overview-grid">
       <section id="compliance" className="ff-overview-section"><h2>Next Requirement</h2><div className="ff-overview-item"><h3>{nextAction}</h3><p>{application.status==="DRAFT"?"Continue where you left off.":application.formationStatus==="ACCEPTED"?"Official compliance dates are not yet recorded in this portal.":application.formationStatus==="REJECTED"||application.reviewStatus==="NEEDS_INFORMATION"?"Check account updates for the current status.":"Your application has been received. We will review your information and update your account."}</p></div><a className="ff-portal-button" href={application.status==="DRAFT"?"#application":application.formationStatus==="ACCEPTED"?"/documents":"/notifications"}>{application.status==="DRAFT"?"Continue Application":application.formationStatus==="ACCEPTED"?"View Documents":"View Updates"}</a></section>
       <section className="ff-overview-section"><h2>Important Documents</h2>{docsState==="loading"?<p role="status">Loading documents…</p>:docsState==="unavailable"?<p>Documents temporarily unavailable.</p>:!previewDocs.length?<p>No documents delivered yet.</p>:previewDocs.map(doc=><div className="ff-overview-document" key={doc.id}><div><h3>{doc.title}</h3><p>{doc.category}{doc.uploadedAt&&Number.isFinite(Date.parse(doc.uploadedAt))?" · "+new Date(doc.uploadedAt).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}):""}</p></div><a className="ff-portal-button outline" href={"/api/documents?id="+encodeURIComponent(doc.id)}>Download</a></div>)}<a className="ff-portal-text-link" href="/documents">View all documents</a></section>
