@@ -40,7 +40,7 @@ export async function authRedirect(origin:string,requestedReturn:unknown,visitor
 export function policies(){
  function valid(v:string|undefined){try{const u=new URL(v??"");return u.protocol==="https:"&&!u.username&&!u.password&&!u.port?u.toString():null;}catch{return null;}}
  const terms=valid(process.env.FORM_FLOW_TERMS_URL),privacy=valid(process.env.FORM_FLOW_PRIVACY_URL);
- return {terms,privacy,registrationEnabled:!!terms&&!!privacy&&process.env.FORM_FLOW_CUSTOM_REGISTRATION_ENABLED==="true"};
+ return {terms,privacy,registrationEnabled:process.env.VERCEL_ENV!=="production"&&!!terms&&!!privacy&&process.env.FORM_FLOW_CUSTOM_REGISTRATION_ENABLED==="true"};
 }
 export function customEnabled(){return process.env.VERCEL_ENV!=="production"||process.env.FORM_FLOW_CUSTOM_AUTH_ENABLED==="true";}
 export async function memberAction(origin:string,body:Record<string,unknown>,scope:"staff"|"customer"="customer"){
@@ -58,6 +58,7 @@ export async function memberAction(origin:string,body:Record<string,unknown>,sco
  if(!["login","register","recover"].includes(String(action)))throw new IntakeError("Unknown account action.",400);
  const email=typeof body.email==="string"?body.email.trim():"";
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)throw new IntakeError("Enter a valid email address.",400);
+ if(action==="register"&&process.env.VERCEL_ENV==="production")throw new IntakeError("Customer registration opens after a verified formation purchase.",403);
  if(action==="register"&&(!policies().registrationEnabled||body.accepted!==true))throw new IntakeError("Registration through this form is not yet enabled. Continue through Wix.",409);
  if(action==="recover"){
   const {clientId}=authConfig(),visitor=await visitorToken();
