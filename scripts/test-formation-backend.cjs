@@ -73,6 +73,7 @@ global.fetch = async (url, options) => {
 const { POST } = require(path.join(root, 'app/api/intake/route.ts'));
 const app = require(path.join(root, 'app/api/application/route.ts'));
 const admin = require(path.join(root, 'app/api/admin/filings/route.ts'));
+const onboarding = require(path.join(root, 'app/api/admin/onboarding/route.ts'));
 const account=require(path.join(root,'app/api/auth/account/route.ts'));
 const checkout=require(path.join(root,'app/api/checkout/route.ts'));
 const restore=require(path.join(root,'app/api/checkout/restore/route.ts'));
@@ -191,6 +192,14 @@ async function testStaffAuthentication() {
       assert.equal(linked.simulationLinked,true);assert.equal(linked.stateCode,"CA");assert.equal(linked.packageName,"Starter");
       assert.equal(rows[0].data.customerEmail,member1+"@example.invalid");
       assert.equal(JSON.parse(rows[0].data.intakeAnswers).checkoutSimulation.realPayment,false);
+      const linkedApplication=(await result(await app.GET(),200)).application;
+      assert.equal(linkedApplication.checkout.status,"SIMULATED");assert.equal(linkedApplication.checkout.realPayment,false);
+      await result(await onboarding.GET(make("GET","/api/admin/onboarding")),403);
+      newSession(member2);
+      const queue=await result(await onboarding.GET(make("GET","/api/admin/onboarding")),200);
+      assert.equal(queue.applications.length,1);assert.equal(queue.applications[0].checkout.status,"SIMULATED");assert.equal(queue.applications[0].checkout.totalCents,18900);assert.equal(Object.hasOwn(queue.applications[0],"filingAnswers"),false);
+      await result(await onboarding.GET(make("GET","/api/admin/onboarding?offset=-1")),400);
+      newSession(member1);
       assert.equal(await handoff.readCheckoutHandoff(),null);
       await result(await POST(make("POST","/api/intake",{claimSimulation:true})),409);
       rows.splice(0,rows.length);insertions=0;
@@ -243,6 +252,7 @@ async function testStaffAuthentication() {
   const { application: receipt } = await result(await write(submit), 200);
   assert.match(receipt.confirmation, /^FF-\d{4}-[0-9A-F-]{36}$/);
   assert.equal(receipt.progress, 100);
+  assert.equal(receipt.checkout.status,"NOT_COLLECTED");assert.equal(receipt.checkout.realPayment,false);
   const alertModule=require(path.join(root,"lib/admin-application-alert.ts"));
   const firstAlert=JSON.parse(row.data.intakeAnswers).administratorSubmissionAlert;
   assert.equal(firstAlert.eventId,receipt.confirmation);assert.equal(firstAlert.kind,"APPLICATION_SUBMITTED");
@@ -362,6 +372,9 @@ async function testStaffAuthentication() {
   await result(await checkout.GET(),404);
   assert.equal((await result(await app.GET(), 200)).application, null);
   const { filings } = await result(await admin.GET(make('GET', '/api/admin/filings')), 200);
+  assert.equal((await result(await onboarding.GET(make("GET","/api/admin/onboarding")),200)).applications.length,0);
+  assert.equal(filings[0].checkout.status,"NOT_COLLECTED");
+  console.log("Onboarding checks passed: staff-only drafts, linked simulated checkout, no payment misclassification, submitted records excluded.");
   assert.equal(filings[0].businessId, receipt.businessId);
   assert.equal(filings[0].applicationId, receipt.applicationId);
   assert.equal(filings[0].customerId, member1);
