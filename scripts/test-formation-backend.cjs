@@ -278,6 +278,47 @@ async function testStaffAuthentication() {
   console.log('Checkout checks passed: sign-in, draft block, server pricing, stale fingerprint, tamper rejection, origin and disabled-payment gate.');
   assert.equal(receipt.confirmation, (await result(await write(submit), 200)).application.confirmation);
   assert.deepEqual(JSON.parse(row.data.intakeAnswers).administratorSubmissionAlert,firstAlert);
+  // Fixture-only dispatch: intercept ALL webhook requests. No real Wix email is sent.
+  const notificationFetch=global.fetch;
+  const savedAlertRow=structuredClone(row.data);
+  const notificationEnvKeys=["VERCEL_ENV","FORM_FLOW_ADMIN_EMAILS_ENABLED","FORM_FLOW_ADMIN_APPLICATION_WEBHOOK","FORM_FLOW_FILING_ADMIN_MEMBER_IDS"];
+  const savedNotificationEnv=Object.fromEntries(notificationEnvKeys.map(k=>[k,process.env[k]]));
+  const fixtureHook="https://manage.wix.com/_api/webhook-trigger/report/mock-site-id/11111111-1111-4111-8111-111111111111";
+  let hookCalls=0, failHook=false;
+  try {
+    global.fetch=async(url,options)=>{
+      if(String(url).startsWith("https://manage.wix.com/")){
+        assert.equal(String(url),fixtureHook);assert.equal(options.method,"POST");
+        assert.deepEqual(JSON.parse(options.body),{eventId:receipt.confirmation,event:"APPLICATION_SUBMITTED"});
+        hookCalls++;
+        if(failHook)throw Error("fixture timeout");
+        return json({accepted:true});
+      }
+      return notificationFetch(url,options);
+    };
+    Object.assign(process.env,{VERCEL_ENV:"production",FORM_FLOW_ADMIN_EMAILS_ENABLED:"false",FORM_FLOW_ADMIN_APPLICATION_WEBHOOK:fixtureHook,FORM_FLOW_FILING_ADMIN_MEMBER_IDS:member2});
+    const pending={...firstAlert,status:"PENDING"};
+    const putPending=()=>{row.data.intakeAnswers=JSON.stringify({...JSON.parse(savedAlertRow.intakeAnswers),administratorSubmissionAlert:pending});};
+    putPending();
+    await alertModule.dispatchSubmissionAlert(structuredClone(row));assert.equal(hookCalls,0);
+    process.env.FORM_FLOW_ADMIN_EMAILS_ENABLED="true";
+    process.env.VERCEL_ENV="preview";
+    await alertModule.dispatchSubmissionAlert(structuredClone(row));assert.equal(hookCalls,0);
+    process.env.VERCEL_ENV="production";
+    const parallel=[structuredClone(row),structuredClone(row)];
+    await Promise.all(parallel.map(item=>alertModule.dispatchSubmissionAlert(item)));
+    assert.equal(hookCalls,1);assert.equal(alertModule.submissionAlert(row).status,"ACCEPTED_BY_WIX");
+    await alertModule.dispatchSubmissionAlert(structuredClone(row));assert.equal(hookCalls,1);
+    putPending();failHook=true;
+    await alertModule.dispatchSubmissionAlert(structuredClone(row));
+    assert.equal(alertModule.submissionAlert(row).status,"REVIEW_REQUIRED");
+    await alertModule.dispatchSubmissionAlert(structuredClone(row));assert.equal(hookCalls,2);
+    console.log("Administrator alert checks passed: launch gate, preview suppression, atomic duplicate prevention, minimal webhook payload and uncertain outcome reconciliation.");
+  }finally{
+    global.fetch=notificationFetch;row.data=savedAlertRow;
+    for(const k of notificationEnvKeys){if(savedNotificationEnv[k]===undefined)delete process.env[k];else process.env[k]=savedNotificationEnv[k];}
+  }
+
   assert.equal(patches, 2);
   // Simulate the legacy submitted application with no saved pricing.
   const beforeRecovery=JSON.parse(row.data.intakeAnswers);const legacy={...beforeRecovery};delete legacy.pricingSnapshot;row.data.intakeAnswers=JSON.stringify(legacy);delete row.data.totalAmountSnapshot;delete row.data.stateFilingFeeSnapshot;delete row.data.pricingSnapshotAt;
