@@ -192,10 +192,15 @@ async function testStaffAuthentication() {
       assert.equal(simulated.totalCents,18900);assert.equal(simulated.realPayment,false);assert.equal(simulated.accountEntitlement,false);assert.equal(rows.length,before);
       assert.equal(simulated.receiptEmail,member1+"@example.invalid");assert.equal(simulated.handoffReady,true);assert.equal(simulated.receiptDelivery,"simulated");
       const handoff=require(path.join(root,"lib/checkout-handoff.ts"));
+      const recoverOrder=require(path.join(root,"app/api/checkout/recover-test/route.ts"));
+      const recovery=()=>recoverOrder.POST(make("POST","/api/checkout/recover-test",{reference:simulated.testReference}));
       assert.equal((await handoff.readCheckoutHandoff()).totalCents,18900);
       newSession(member2);
       await result(await POST(make("POST","/api/intake",{claimSimulation:true})),403);assert.equal(rows.length,before);
+      await handoff.clearCheckoutHandoff();
+      await result(await recovery(),404);assert.equal(await handoff.readCheckoutHandoff(),null);
       newSession(member1);
+      await result(await recovery(),200);assert.equal((await handoff.readCheckoutHandoff()).testReference,simulated.testReference);
       const linked=await result(await POST(make("POST","/api/intake",{claimSimulation:true,stateCode:"NY",packageName:"Pro"})),200);
       assert.equal(orderRows[0].data.registrationStatus,"REGISTERED");assert.equal(orderRows[0].data.memberId,member1);assert.equal(orderRows[0].data.applicationId,linked.recordId);
       assert.equal(linked.simulationLinked,true);assert.equal(linked.stateCode,"CA");assert.equal(linked.packageName,"Starter");
@@ -203,6 +208,9 @@ async function testStaffAuthentication() {
       assert.equal(JSON.parse(rows[0].data.intakeAnswers).checkoutSimulation.realPayment,false);
       const linkedApplication=(await result(await app.GET(),200)).application;
       assert.equal(linkedApplication.checkout.status,"SIMULATED");assert.equal(linkedApplication.checkout.realPayment,false);
+      const orderLib=require(path.join(root,"lib/formation-orders.ts"));
+      await orderLib.syncSubmittedOrder({...rows[0],data:{...rows[0].data,intakeStatus:"SUBMITTED"}});assert.equal(orderRows[0].data.applicationStatus,"SUBMITTED");
+      await orderLib.syncSubmittedOrder({...rows[0],data:{...rows[0].data,intakeStatus:"SUBMITTED"}});assert.equal(orderRows[0].data.applicationStatus,"SUBMITTED");
       await result(await onboarding.GET(make("GET","/api/admin/onboarding")),403);
       newSession(member2);
       const queue=await result(await onboarding.GET(make("GET","/api/admin/onboarding")),200);
@@ -220,6 +228,7 @@ async function testStaffAuthentication() {
     newSession(member2);
     await result(await admin.GET(make("GET","/api/admin/filings")),200);
     assert.equal((await result(await ordersRoute.GET(make("GET","/api/admin/orders")),200)).orders.length,0);
+    const recoveryRoute=require(path.join(root,"app/api/checkout/recover-test/route.ts"));await result(await recoveryRoute.POST(make("POST","/api/checkout/recover-test",{reference:"TEST-11111111-1111-4111-8111-111111111111"})),404);
     console.log("Order register checks passed: durable pre-registration test order, idempotent checkout, authenticated linking, declined suppression and production isolation.");
     newSession(member1);
     console.log("Launch guard and sandbox checks passed: no unpaid customer access, staff separation, quote tamper resistance, preview-only simulation, success/decline without entitlements.");
