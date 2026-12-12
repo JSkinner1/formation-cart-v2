@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { seal, sessionCookieName, unseal } from "@/lib/wix-session";
+import { staffAccess } from "@/lib/staff-access";
 
 const collection = "customerIntakeRecords";
 const wixOrigin = "https://www.wixapis.com";
@@ -81,7 +82,16 @@ export async function requireIntakeMemberProfile() {
   return {id:data.member.id as string,loginEmail:typeof data.member.loginEmail==='string'?data.member.loginEmail:null};
 }
 
-export async function requireIntakeMember(){return (await requireIntakeMemberProfile()).id;}
+export async function requireIntakeMember(){
+  const member = await requireIntakeMemberProfile();
+  // Launch guard: no production customer entitlement is implemented yet.
+  // Wix identity alone, a test receipt, or a demo payment is never proof of payment.
+  // Existing staff authorization remains independent of customer purchase access.
+  if (process.env.VERCEL_ENV === "production" && staffAccess(member.id).role !== "administrator") {
+    throw new IntakeError("Customer access opens after a verified formation purchase. Checkout is not yet enabled.", 403);
+  }
+  return member.id;
+}
 
 async function cms(path: string, method: "POST" | "PATCH", body: unknown) {
   const key = process.env.WIX_CMS_API_KEY;
