@@ -181,6 +181,7 @@ export default function Home() {
     }
   }
 
+  const [checkoutAttempt,setCheckoutAttempt]=useState<{fingerprint:string;id:string}|null>(null);
   async function simulatePayment(outcome: "success" | "declined") {
     if (!checkoutReadyForSelection || simulationBusy) return;
     setSimulation(null);
@@ -188,10 +189,13 @@ export default function Home() {
     setTestReference("");
     setSimulationBusy(true);
     try {
-      const response = await fetch("/api/checkout/simulate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ stateCode, entityType, packageName, inputs: currentQuoteInputs, outcome, email:checkoutEmail }) });
+      const fingerprint=JSON.stringify({stateCode,entityType,packageName,inputs:currentQuoteInputs,email:checkoutEmail.trim().toLowerCase(),outcome});
+      const attemptId=checkoutAttempt?.fingerprint===fingerprint?checkoutAttempt.id:crypto.randomUUID();
+      setCheckoutAttempt({fingerprint,id:attemptId});
+      const response = await fetch("/api/checkout/simulate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ stateCode, entityType, packageName, inputs: currentQuoteInputs, outcome, email:checkoutEmail,attemptId }) });
       const data = await response.json();
       if (!response.ok || data.mode !== "simulation-only" || data.realPayment !== false || data.accountEntitlement !== false || data.outcome !== outcome) throw new Error(data.error || "Unable to verify the simulation.");
-      if (outcome === "success" && (data.handoffReady !== true || data.receiptDelivery !== "simulated" || typeof data.receiptEmail !== "string" || !Number.isSafeInteger(data.totalCents))) throw new Error("The checkout handoff was not prepared.");
+      if (outcome === "success" && (data.handoffReady !== true || data.trackingRecordCreated !== true || data.receiptDelivery !== "simulated" || typeof data.receiptEmail !== "string" || !Number.isSafeInteger(data.totalCents))) throw new Error("The checkout handoff was not prepared.");
       setReceiptEmail(String(data.receiptEmail));
       setReceiptTotal(Number(data.totalCents)/100);
       setTestReference(String(data.testReference));
@@ -208,7 +212,7 @@ export default function Home() {
         <p className="intro">{["Start with the essentials. We’ll guide you from here.", "Choose the support that fits the business you’re building.", "Review your state-specific requirements and transparent pricing.", "Explore the payment experience without providing card details or moving money."][step]}</p>
       </header>
       <div className="notice" role="note">
-        <strong>Development preview.</strong> No real orders, payments or account entitlements are created by the checkout simulation.
+        <strong>Development preview.</strong> The simulator saves a private test order record. No real orders, payments or paid entitlements are created.
       </div>
 
       <ol className="journey-steps" aria-label="Formation progress">{["Business", "Package", "Review", "Checkout"].map((label, i) => <li key={label} aria-current={step === i ? "step" : undefined} className={i === step ? "current" : i < step ? "complete" : ""}><span>{String(i + 1).padStart(2, "0")}</span>{label}</li>)}</ol>
