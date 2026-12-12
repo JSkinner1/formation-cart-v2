@@ -1,3 +1,4 @@
+import { reserveSimulatedOrder, finishSimulatedOrder } from "@/lib/formation-orders";
 import { readJsonBody } from "@/lib/api-request";
 import {
   asRecord, findMemberIntake, insertMemberIntake, IntakeError, intakeError, intakeJson,
@@ -54,6 +55,7 @@ export async function POST(request: Request) {
       const priorSimulation = asRecord(prior.checkoutSimulation);
       if ((existing.data.customerEmail && normalizeCheckoutEmail(existing.data.customerEmail) !== handoff.email) || (priorSimulation && priorSimulation.reference !== handoff.testReference) || (existing.data.intakeStatus !== "DRAFT" && priorSimulation?.reference !== handoff.testReference) || (prior.pricingSnapshot && JSON.stringify(prior.pricingSnapshot) !== JSON.stringify(snapshot))) throw new IntakeError("This account already has a different formation record. Its information has not been changed.", 409);
     }
+    if(handoff)await reserveSimulatedOrder(handoff,memberId);
     const result = existing ? { item: existing, created: false } : await insertMemberIntake(memberId, {
       formationState: state[0],
       selectedStateSnapshot: state[0],
@@ -96,6 +98,7 @@ export async function POST(request: Request) {
     if (handoff) {
       const linked = asRecord(readIntakeAnswers(item).checkoutSimulation);
       if (linked?.reference !== handoff.testReference || linked.realPayment !== false || normalizeCheckoutEmail(item.data.customerEmail) !== handoff.email) throw new IntakeError("Checkout details could not be linked securely. Please retry.", 409);
+      await finishSimulatedOrder(handoff,memberId,item);
       await clearCheckoutHandoff();
     }
     return intakeJson({
