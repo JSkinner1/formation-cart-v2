@@ -9,7 +9,7 @@ type StoredSession = { accessToken: string; refreshToken: string; expiresAt: num
 export async function GET(request: Request) {
   const requestUrl = new URL(request.url);
   const requested = requestUrl.searchParams.get("returnTo");
-  const returnUrl = new URL(requested === "/admin/login" ? "/admin/login" : requested === "/login" ? "/login" : "/", requestUrl);
+  const returnUrl = new URL(requested === "/admin/login" ? "/admin/login" : requested === "/login" ? "/login" : requested === "/login?returnTo=%2Fcheckout%2Fcomplete" ? "/login?returnTo=%2Fcheckout%2Fcomplete" : "/", requestUrl);
   const cookieStore = await cookies();
   const value = cookieStore.get(sessionCookieName())?.value;
   const clientId = process.env.NEXT_PUBLIC_WIX_CLIENT_ID;
