@@ -1,9 +1,9 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { asRecord, IntakeError, findMemberIntake, queryIntakeItems, readIntakeAnswers, stableIntakeId, wixDate, type IntakeItem } from "@/lib/formation-cms";
-import { checkoutPreviewEnabled, type CheckoutHandoff } from "@/lib/checkout-handoff";
+import { asRecord, IntakeError, findMemberIntake, readIntakeAnswers, stableIntakeId, wixDate, type IntakeItem } from "@/lib/formation-cms";
+import { checkoutPreviewEnabled, normalizeCheckoutEmail, type CheckoutHandoff } from "@/lib/checkout-handoff";
 import { isEntityType, isPackageName, isStateCode } from "@/lib/pricing";
-import { validateQuoteInputs } from "@/lib/fee-matrix";
+import { validateQuoteInputs, type QuoteInputs } from "@/lib/fee-matrix";
 
 const collection="formationOrderRegister";
 export const orderIdPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -57,6 +57,28 @@ export async function recordSimulatedOrder(h:CheckoutHandoff,quote:unknown){
  const saved=await getOrder(id,"TEST");
  if(saved&&checkoutMatches(saved,h)&&saved.data.quoteSnapshot===values.quoteSnapshot)return saved;
  throw new IntakeError("The test order could not be saved. Retry the same checkout.",502);
+}
+export async function recoverSimulatedOrder(reference:unknown,memberId:string,loginEmail:unknown):Promise<CheckoutHandoff>{
+ if(!checkoutPreviewEnabled())throw new IntakeError("Test checkout recovery is unavailable.",404);
+ const email=normalizeCheckoutEmail(loginEmail);
+ const ref=typeof reference==="string"?reference.trim():"";
+ const unavailable=()=>new IntakeError("No matching test checkout is available for this signed-in account. Check your reference and checkout email.",404);
+ if(!email||!ref.startsWith("TEST-")||!orderIdPattern.test(ref.slice(5)))throw unavailable();
+ const row=await getOrder(ref.slice(5),"TEST");
+ if(!row||row.data.title!==ref||row.data.customerEmail!==email||row.data.paymentStatus!=="SIMULATED")throw unavailable();
+ const d=row.data,appId=stableIntakeId("application",memberId);
+ const unclaimed=d.registrationStatus==="AWAITING_REGISTRATION"&&!d.memberId&&!d.applicationId;
+ const owned=d.memberId===memberId&&d.applicationId===appId&&["LINKING","REGISTERED"].includes(String(d.registrationStatus));
+ if(!unclaimed&&!owned)throw unavailable();
+ const existing=await findMemberIntake(memberId);
+ if(existing&&asRecord(readIntakeAnswers(existing).checkoutSimulation)?.reference!==ref)throw new IntakeError("This account already has another formation application. Your existing information has not been changed.",409);
+ const state=d.formationState,entity=d.entityType,plan=d.packageName,total=d.totalCents;
+ if(typeof state!=="string"||!isStateCode(state)||typeof entity!=="string"||!isEntityType(entity)||typeof plan!=="string"||!isPackageName(plan)||typeof total!=="number"||!Number.isSafeInteger(total)||total<=0||d.currency!=="USD")throw unavailable();
+ let inputs:QuoteInputs;
+ try{inputs=JSON.parse(String(d.quoteInputs));if(validateQuoteInputs(inputs).length)throw Error("invalid inputs");}catch{throw unavailable();}
+ const h:CheckoutHandoff={mode:"simulation-only",email,stateCode:state,entityType:entity,packageName:plan,inputs,totalCents:total,testReference:ref,expiresAt:Date.now()+60*60*1000};
+ if(!checkoutMatches(row,h))throw unavailable();
+ return h;
 }
 export async function reserveSimulatedOrder(h:CheckoutHandoff,memberId:string){
  if(!checkoutPreviewEnabled())throw new IntakeError("Test order unavailable.",403);
