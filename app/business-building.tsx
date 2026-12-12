@@ -1,10 +1,13 @@
 "use client";
 import {useState} from "react";
 import GlassTower from "@/app/glass-tower";
+import ReferenceBuilding from "@/app/reference-building";
+export type BuildingDesign="reference"|"glass"|"classic";
 import ClassicBuilding from "@/app/classic-building";
 import {businessProgress,type ProgressInput} from "@/lib/business-progress";
-export default function BusinessBuilding({input,compact=false,classic=false}:{input:ProgressInput;compact?:boolean;classic?:boolean}){
+export default function BusinessBuilding({input,compact=false,classic=false,design}:{input:ProgressInput;compact?:boolean;classic?:boolean;design?:BuildingDesign}){
  const progress=businessProgress(input);
+ const selectedDesign=design??(classic||process.env.NEXT_PUBLIC_FORM_FLOW_CLASSIC_BUILDING==="true"?"classic":process.env.NEXT_PUBLIC_FORM_FLOW_BUILDING_DESIGN==="glass"?"glass":"reference");
  const [paused,setPaused]=useState(false);
  const finished=progress.completed===6&&progress.stage==="FORMATION_COMPLETE";
  const animated=progress.milestones.some(m=>m.state==="current"||m.state==="attention");
@@ -13,7 +16,7 @@ export default function BusinessBuilding({input,compact=false,classic=false}:{in
   <div className="ff-building-heading"><div><p className="ff-building-kicker">YOUR BUSINESS, BUILT STEP BY STEP</p><h2>{finished?"Congratulations! Your business is formed.":"We’re building your business."}</h2></div><span className={"ff-customer-status ff-customer-"+progress.tone}>{progress.status}</span></div>
   <div className="ff-building-layout">
    <div className={"ff-building-art ff-building-"+progress.tone}>
-    {classic||process.env.NEXT_PUBLIC_FORM_FLOW_CLASSIC_BUILDING==="true"?<ClassicBuilding progress={progress}/>:<GlassTower progress={progress}/>}
+    {selectedDesign==="classic"?<ClassicBuilding progress={progress}/>:selectedDesign==="glass"?<GlassTower progress={progress}/>:<ReferenceBuilding progress={progress}/>}
     <p className="ff-building-count"><strong>{progress.completed}</strong> of 6 milestones complete</p>
     {animated&&<button type="button" className="ff-building-motion" onClick={()=>setPaused(p=>!p)}>{paused?"Resume animation":"Pause animation"}</button>}
    </div>
