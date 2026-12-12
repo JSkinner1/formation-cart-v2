@@ -1,5 +1,6 @@
 "use client";
 
+import BusinessBuilding from "@/app/business-building";
 import { useEffect, useMemo, useState } from "react";
 import { ENTITY_TYPES, PACKAGE_NAMES, PACKAGE_DETAILS, STATES, type PackageName } from "@/lib/pricing";
 
@@ -321,6 +322,7 @@ export default function Home() {
         <p>Payment simulation successful. Your receipt would be emailed to <strong>{receiptEmail}</strong> in the live experience.</p>
         <dl><div><dt>Receipt email</dt><dd>{receiptEmail}</dd></div><div><dt>Formation</dt><dd>{entityType} · {stateCode}</dd></div><div><dt>Package</dt><dd>{packageName}</dd></div><div className="total"><dt>Test total</dt><dd>${receiptTotal?.toFixed(2)}</dd></div></dl>
         <p className="pricing-status">Test reference: {testReference}. No real payment or email has been sent.</p>
+        <BusinessBuilding compact input={{accountReady:false,checkoutStatus:"SIMULATED"}}/>
         <h3>Make it official.</h3><p>Create your account using the email above. Your formation selections and checkout details will be linked automatically after sign-in.</p>
         <a className="ff-primary-link journey-signup" href={authenticated ? "/checkout/complete" : "/signup?returnTo=%2Fcheckout%2Fcomplete"}>{authenticated ? "Link to my account & continue" : "Create your account & continue"}</a>
         {!authenticated&&<p>Already have an account? <a href="/login?returnTo=%2Fcheckout%2Fcomplete">Sign in</a></p>}
