@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
+import { orderIdPattern, recordSimulatedOrder } from "@/lib/formation-orders";
+import { IntakeError } from "@/lib/formation-cms";
 import { isEntityType, isPackageName, isStateCode } from "@/lib/pricing";
 import { quoteFormation, validateQuoteInputs, type StateEntityFeeRecord, type QuoteInputs } from "@/lib/fee-matrix";
 import { isFilingQuestionnaireReady } from "@/lib/formation-requirements";
@@ -11,8 +13,8 @@ export const runtime = "nodejs";
 const records = feeRegister.records as unknown as StateEntityFeeRecord[];
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
 
-// A simulation is never a purchase, never calls Wix payments and never writes
-// customer data, orders, entitlements, sessions, receipts or emails.
+// A simulation writes only a private TEST order record. It never calls Wix payments,
+// creates a provider order, grants paid entitlements or sends receipts or emails.
 export async function POST(request: Request) {
   if (!checkoutPreviewEnabled())
     return json({ error: "Checkout simulation is available only in development previews." }, 404);
@@ -42,12 +44,16 @@ export async function POST(request: Request) {
       return json({ error: "A complete verified quote is required." }, 409);
     const cents = Math.round(quote.total * 100);
     if (!Number.isSafeInteger(cents) || cents <= 0) return json({ error: "Invalid quote amount." }, 409);
-    const testReference = "TEST-" + randomUUID();
+    const attemptId=typeof body.attemptId==="string"?body.attemptId:randomUUID();
+    if(!orderIdPattern.test(attemptId))return json({error:"Invalid checkout attempt."},400);
+    const testReference = "TEST-" + attemptId;
     if (body.outcome === "success") {
-      await writeCheckoutHandoff({ mode: "simulation-only", email, stateCode: state, entityType: entity, packageName: plan, inputs: (body.inputs ?? {}) as QuoteInputs, totalCents: cents, testReference, expiresAt: Date.now() + 60 * 60 * 1000 });
+      const handoff={ mode: "simulation-only" as const, email, stateCode: state, entityType: entity, packageName: plan, inputs: (body.inputs ?? {}) as QuoteInputs, totalCents: cents, testReference, expiresAt: Date.now() + 60 * 60 * 1000 };
+      await recordSimulatedOrder(handoff,quote);
+      await writeCheckoutHandoff(handoff);
     }
-    return json({ mode: "simulation-only", outcome: body.outcome, testReference, totalCents: cents, currency: "USD", realPayment: false, accountEntitlement: false, orderCreated: false, receiptEmail: email, receiptDelivery: "simulated", handoffReady: body.outcome === "success" });
-  } catch {
-    return json({ error: "The checkout simulation is temporarily unavailable." }, 503);
+    return json({ mode: "simulation-only", outcome: body.outcome, testReference, totalCents: cents, currency: "USD", realPayment: false, accountEntitlement: false, orderCreated: false, trackingRecordCreated:body.outcome==="success", receiptEmail: email, receiptDelivery: "simulated", handoffReady: body.outcome === "success" });
+  } catch(error) {
+    return json({ error: error instanceof IntakeError?error.message:"The checkout simulation is temporarily unavailable." }, error instanceof IntakeError?error.status:503);
   }
 }
