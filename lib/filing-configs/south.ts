@@ -35,7 +35,7 @@ const config = (
   extraSources: string[] = [],
 ): FilingConfig => ({
   jurisdiction, entity, filingDocument, officialSources: [...new Set([officialSource, ...extraSources, ...fields.flatMap(f => f.sourceUrl ? [f.sourceUrl] : [])])],
-  reviewedAt: jurisdiction === "LA" && status === "verified" ? "2026-12-12" : "2026-12-09", status, fields: fields.map(f => ({ ...f, sourceUrl: f.sourceUrl ?? officialSource })),
+  reviewedAt: ["LA","NC"].includes(jurisdiction) && status === "verified" ? "2026-12-12" : "2026-12-09", status, fields: fields.map(f => ({ ...f, sourceUrl: f.sourceUrl ?? officialSource })),
   additionalRequirements,
 });
 
@@ -666,16 +666,26 @@ const prManual = [
 const ncLlc = "https://www.ncleg.gov/EnactedLegislation/Statutes/PDF/BySection/Chapter_57D/GS_57D-2-21.pdf";
 const ncCorp = "https://www.ncleg.gov/EnactedLegislation/Statutes/PDF/BySection/Chapter_55/GS_55-2-02.pdf";
 const ncNonprofit = "https://www.ncleg.gov/EnactedLegislation/Statutes/PDF/BySection/Chapter_55A/GS_55A-2-02.pdf";
+const ncLlcForm = "https://www.sosnc.gov/webfiles/documents/forms/Business_Registration/limited_liability_companies/articles_of_organization.pdf";
+const ncCorpForm = "https://www.sosnc.gov/webfiles/documents/forms/Business_Registration/business_Corporations/articles_of_incorporation_for_business.pdf";
+const ncNonprofitForm = "https://www.sosnc.gov/webfiles/documents/forms/Business_Registration/nonprofit_corporations/articles_of_incorporation_for_nonprofit.pdf";
+const ncExtra = (form:string, officersItem:string, emailItem:string, dateItem:string):Field[] => source(form,[
+  people("officials","Optional company officials: name, address and title",officersItem,false,{personTitle:true}),
+  email("notificationEmail","Optional business email for state filing alerts",emailItem,false),
+  date("effectiveDate","Requested delayed effective date, if applicable",dateItem),
+  text("effectiveTime","Requested effective time, if applicable",dateItem,false),
+]);
 const ncAgent = (section: string) => [
   ...agent("NC", section),
   text("agentCounty", "North Carolina registered office county", section),
   address("agentMailing", "Registered office mailing address if different", section, false),
 ];
-const ncPrincipal = (section: string, mandatory = false): Field[] => {
+const ncPrincipal = (section: string, form: string, mandatory = false): Field[] => {
   const fields = [
     address("principalAddress", "Principal office street address", section, true, { streetOnly: true }),
     text("principalCounty", "Principal office county", section),
     address("principalMailing", "Principal office mailing address if different", section, false),
+    {...text("principalPhone","Principal office telephone number","Principal office information"),sourceUrl:form},
   ];
   return mandatory ? fields : [
     boolean("hasPrincipalOffice", "Does the entity have a principal office?", section),
@@ -728,21 +738,26 @@ south.push(
     business("§ 57D-2-21(a)(1)"),
     people("executors", "Each person executing the articles, with address and capacity (member or organizer)", "§ 57D-2-21(a)(2)", true, { personTitle: true }),
     ...ncAgent("§ 57D-2-21(a)(3)"),
-    ...ncPrincipal("§ 57D-2-21(a)(4)"),
+    ...ncPrincipal("§ 57D-2-21(a)(4)",ncLlcForm),
     boolean("professionalLlc", "Is this a professional LLC subject to G.S. 57D-2-02?", "§ 57D-2-21(a)(5)"),
     when(text("professionalServices", "Licensed professional services to be rendered", "§ 57D-2-21(a)(5)"), "professionalLlc", true),
     text("otherProvisions", "Other permitted articles provisions", "§ 57D-2-21(b)", false),
-  ], ["Confirm current L-01 form and submission instructions from the Secretary of State. Registration forms were unavailable from the state’s site."], "unverified"),
+    ...ncExtra(ncLlcForm,"Item 8","Item 9","Item 10"),
+  ], ["Form L-01: obtain execution by all listed organizers/members. Confirm each signer's capacity, registered agent eligibility and any delayed effective date within 90 days. For professional services, staff must review licensing requirements under G.S. 57D-2-02 before filing."], "verified", [ncLlcForm]),
   config("NC", "Corporation", "Articles of Incorporation (G.S. 55-2-02)", ncCorp, [
     business("§ 55-2-02(a)(1)"),
     number("authorizedShares", "Authorized shares", "§ 55-2-02(a)(2)"),
-    text("shareTerms", "Other share provisions if required under G.S. 55-6-01", "§ 55-2-02(a)(2)", false),
+    ...source(ncCorpForm,[
+      choice("shareStructure","Authorized share structure","Item 3",["Single class of common stock","Multiple classes or series"]),
+      when(text("shareTerms","Class/series designations, preferences, limitations and rights for the attached schedule","Item 3(b)"),"shareStructure","Multiple classes or series"),
+    ]),
     ...ncAgent("§ 55-2-02(a)(3)"),
-    ...ncPrincipal("§ 55-2-02(a)(3a)"),
+    ...ncPrincipal("§ 55-2-02(a)(3a)",ncCorpForm),
     people("incorporators", "Every incorporator’s name and address", "§ 55-2-02(a)(4)"),
     people("directors", "Initial directors and addresses, where stated", "§ 55-2-02(b)(1)", false),
     text("articlesProvisions", "Purpose, share par value, term and other optional provisions", "§ 55-2-02(b)(2)", false),
-  ], ["Confirm current B-01 form and submission instructions from the Secretary of State. Check stock classes against G.S. 55-6-01."], "unverified"),
+    ...ncExtra(ncCorpForm,"Item 10","Item 11","Item 12"),
+  ], ["Form B-01: obtain incorporator execution and confirm any share-class schedule against G.S. 55-6-01. Verify registered agent eligibility, any professional licensing requirements and any delayed effective date within 90 days."], "verified", [ncCorpForm]),
   config("NC", "Nonprofit", "Articles of Incorporation (G.S. 55A-2-02)", ncNonprofit, [
     business("§ 55A-2-02(a)(1)"),
     boolean("charitableReligious", "Is the corporation charitable or religious?", "§ 55A-2-02(a)(2)"),
@@ -750,11 +765,12 @@ south.push(
     people("incorporators", "Every incorporator’s name and address", "§ 55A-2-02(a)(4)"),
     boolean("hasMembers", "Will the corporation have members?", "§ 55A-2-02(a)(5)"),
     text("dissolution", "Lawful distribution of assets on dissolution", "§ 55A-2-02(a)(6)"),
-    ...ncPrincipal("§ 55A-2-02(a)(7)", true),
+    ...ncPrincipal("§ 55A-2-02(a)(7)",ncNonprofitForm,true),
     text("purpose", "Nonprofit purpose, if included in articles", "§ 55A-2-02(b)(1)", false),
     people("directors", "Initial directors and addresses, if named", "§ 55A-2-02(b)(2)", false),
     text("otherProvisions", "Optional governance and membership provisions", "§ 55A-2-02(b)(3)-(4)", false),
-  ], ["Confirm current N-01 form and submission instructions from the Secretary of State. Include the required charitable or religious statement where applicable."], "unverified"),
+    ...ncExtra(ncNonprofitForm,"Item 10","Item 11","Item 12"),
+  ], ["Form N-01: obtain incorporator execution, attach dissolution provisions and include the charitable or religious statement if applicable. Staff checks tax-exempt purpose/dissolution clauses, registered agent eligibility and any delayed effective date within 90 days."], "verified", [ncNonprofitForm]),
 );
 
 const mdForms = "https://dat.maryland.gov/Documents/Accessible%20Documents/Charter%20-%20Create%20or%20Start%20a%20Business/";

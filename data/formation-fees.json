@@ -290,7 +290,16 @@
         "https://www.azleg.gov/ars/29/03201.htm",
         "https://www.azleg.gov/ars/10/00130.htm",
         "https://azcc.gov/faqs/BusinessServicesFAQs"
-      ]
+      ],
+      "ruleReview": {
+        "status": "confirmed",
+        "reviewedOn": "2026-12-12",
+        "sources": [
+          "https://www.azleg.gov/ars/29/03201.htm",
+          "https://www.azleg.gov/ars/10/00130.htm"
+        ],
+        "notes": "Verified 60-day publication/database rule. Database charge is zero where eligible. Actual newspaper charge and location must be confirmed per order; full automatic checkout remains gated."
+      }
     },
     {
       "stateCode": "AZ",
@@ -393,7 +402,16 @@
         "https://www.azleg.gov/ars/10/00203.htm",
         "https://www.azleg.gov/ars/10/00130.htm",
         "https://azcc.gov/faqs/BusinessServicesFAQs"
-      ]
+      ],
+      "ruleReview": {
+        "status": "confirmed",
+        "reviewedOn": "2026-12-12",
+        "sources": [
+          "https://www.azleg.gov/ars/10/00203.htm",
+          "https://www.azleg.gov/ars/10/00130.htm"
+        ],
+        "notes": "Verified 60-day publication/database rule. Database charge is zero where eligible. Actual newspaper charge and location must be confirmed per order; full automatic checkout remains gated."
+      }
     },
     {
       "stateCode": "AZ",
@@ -496,7 +514,16 @@
         "https://www.azleg.gov/ars/10/03203.htm",
         "https://www.azleg.gov/ars/10/00130.htm",
         "https://azcc.gov/faqs/BusinessServicesFAQs"
-      ]
+      ],
+      "ruleReview": {
+        "status": "confirmed",
+        "reviewedOn": "2026-12-12",
+        "sources": [
+          "https://www.azleg.gov/ars/10/03203.htm",
+          "https://www.azleg.gov/ars/10/00130.htm"
+        ],
+        "notes": "Verified 60-day publication/database rule. Database charge is zero where eligible. Actual newspaper charge and location must be confirmed per order; full automatic checkout remains gated."
+      }
     },
     {
       "stateCode": "AR",
@@ -2800,7 +2827,7 @@
       "state": "New York",
       "entityType": "LLC",
       "status": "incomplete",
-      "lastReviewedOn": "2026-12-02",
+      "lastReviewedOn": "2026-12-12",
       "components": [
         {
           "id": "formation-filing",
@@ -2921,7 +2948,15 @@
           "required": true,
           "reason": "County-designated daily newspaper; publication once per week for six successive weeks."
         }
-      ]
+      ],
+      "ruleReview": {
+        "status": "confirmed",
+        "reviewedOn": "2026-12-12",
+        "sources": [
+          "https://dos.ny.gov/forming-limited-liability-company-new-york"
+        ],
+        "notes": "Official DOS confirms $200 articles, $50 publication certificate and two county-designated publishers for six weeks; most LLCs, statutory arts/cultural exception requires review. Actual publisher cost remains per-order."
+      }
     },
     {
       "stateCode": "NY",
@@ -3558,7 +3593,15 @@
       "researchSources": [
         "https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/15/00.001..HTM",
         "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
-      ]
+      ],
+      "ruleReview": {
+        "status": "confirmed",
+        "reviewedOn": "2026-12-12",
+        "sources": [
+          "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+        ],
+        "notes": "Official DOS confirms two required publications, one legal journal if possible; absence of legal journal alone does not waive the second publication. Actual publisher cost remains per-order."
+      }
     },
     {
       "stateCode": "PA",
@@ -3775,7 +3818,15 @@
       "researchSources": [
         "https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/15/00.001..HTM",
         "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
-      ]
+      ],
+      "ruleReview": {
+        "status": "confirmed",
+        "reviewedOn": "2026-12-12",
+        "sources": [
+          "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+        ],
+        "notes": "Official DOS confirms two required publications, one legal journal if possible; absence of legal journal alone does not waive the second publication. Actual publisher cost remains per-order."
+      }
     },
     {
       "stateCode": "RI",
@@ -4803,7 +4854,7 @@
       "state": "Puerto Rico",
       "entityType": "LLC",
       "status": "needs_review",
-      "lastReviewedOn": "2026-12-10",
+      "lastReviewedOn": "2026-12-12",
       "components": [
         {
           "id": "formation-filing",
@@ -4826,14 +4877,23 @@
         "https://www.estado.pr.gov/noticias/departamento-de-estado-facilita-la-inscripcion-simultanea-en-el-registro-de-corporaciones-y-de-personas-juridicas",
         "https://docs.pr.gov/files/Estado/Formulario%20Personas%20Juridicas/Formularios/PJ04-Nueva-Creacion-RPJ.pdf",
         "https://senado.pr.gov/senado-aprueba-medidas-de-rivera-schatz-sobre-retiro-de-alguaciles-y-simplificacin-de-procesos-jurdicos"
-      ]
+      ],
+      "ruleReview": {
+        "status": "partial",
+        "reviewedOn": "2026-12-12",
+        "sources": [
+          "https://www.estado.pr.gov/formularios-para-corporaciones",
+          "https://www.estado.pr.gov/noticias/departamento-de-estado-facilita-la-inscripcion-simultanea-en-el-registro-de-corporaciones-y-de-personas-juridicas"
+        ],
+        "notes": "Official simultaneous legal-entity registration module confirmed; separate fee/waiver remains unresolved. Do not treat lack of published charge as zero."
+      }
     },
     {
       "stateCode": "PR",
       "state": "Puerto Rico",
       "entityType": "Corporation",
       "status": "needs_review",
-      "lastReviewedOn": "2026-12-10",
+      "lastReviewedOn": "2026-12-12",
       "components": [
         {
           "id": "formation-filing",
@@ -4856,14 +4916,23 @@
         "https://www.estado.pr.gov/noticias/departamento-de-estado-facilita-la-inscripcion-simultanea-en-el-registro-de-corporaciones-y-de-personas-juridicas",
         "https://docs.pr.gov/files/Estado/Formulario%20Personas%20Juridicas/Formularios/PJ04-Nueva-Creacion-RPJ.pdf",
         "https://senado.pr.gov/senado-aprueba-medidas-de-rivera-schatz-sobre-retiro-de-alguaciles-y-simplificacin-de-procesos-jurdicos"
-      ]
+      ],
+      "ruleReview": {
+        "status": "partial",
+        "reviewedOn": "2026-12-12",
+        "sources": [
+          "https://www.estado.pr.gov/formularios-para-corporaciones",
+          "https://www.estado.pr.gov/noticias/departamento-de-estado-facilita-la-inscripcion-simultanea-en-el-registro-de-corporaciones-y-de-personas-juridicas"
+        ],
+        "notes": "Official simultaneous legal-entity registration module confirmed; separate fee/waiver remains unresolved. Do not treat lack of published charge as zero."
+      }
     },
     {
       "stateCode": "PR",
       "state": "Puerto Rico",
       "entityType": "Nonprofit",
       "status": "needs_review",
-      "lastReviewedOn": "2026-12-10",
+      "lastReviewedOn": "2026-12-12",
       "components": [
         {
           "id": "formation-filing",
@@ -4886,7 +4955,16 @@
         "https://www.estado.pr.gov/noticias/departamento-de-estado-facilita-la-inscripcion-simultanea-en-el-registro-de-corporaciones-y-de-personas-juridicas",
         "https://docs.pr.gov/files/Estado/Formulario%20Personas%20Juridicas/Formularios/PJ04-Nueva-Creacion-RPJ.pdf",
         "https://senado.pr.gov/senado-aprueba-medidas-de-rivera-schatz-sobre-retiro-de-alguaciles-y-simplificacin-de-procesos-jurdicos"
-      ]
+      ],
+      "ruleReview": {
+        "status": "partial",
+        "reviewedOn": "2026-12-12",
+        "sources": [
+          "https://www.estado.pr.gov/formularios-para-corporaciones",
+          "https://www.estado.pr.gov/noticias/departamento-de-estado-facilita-la-inscripcion-simultanea-en-el-registro-de-corporaciones-y-de-personas-juridicas"
+        ],
+        "notes": "Official simultaneous legal-entity registration module confirmed; separate fee/waiver remains unresolved. Do not treat lack of published charge as zero."
+      }
     }
   ]
 }

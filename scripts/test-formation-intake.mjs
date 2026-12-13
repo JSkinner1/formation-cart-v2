@@ -62,6 +62,13 @@ try {
       pending.push(key);
     }
   }
+  for(const entity of ["LLC","Corporation","Nonprofit"]){
+    const nc=records.find(r=>r.jurisdiction==="NC"&&r.entity===entity);
+    assert.ok(isFilingQuestionnaireReady("NC",entity));
+    for(const id of ["principalPhone","officials","notificationEmail","effectiveDate","effectiveTime"])assert.ok(nc.fields.some(f=>f.id===id),"NC "+entity+" missing "+id);
+  }
+  const ncShares=records.find(r=>r.jurisdiction==="NC"&&r.entity==="Corporation").fields.find(f=>f.id==="shareTerms");
+  assert.equal(ncShares.required,true);assert.deepEqual(ncShares.requiredWhen,{field:"shareStructure",equals:"Multiple classes or series"});
   assert.equal(getResearchQueue().length, 153);
   assert.ok(getResearchQueue().find(record => record.jurisdiction === "AZ" && record.entity === "LLC").feeInputs.length);
 
