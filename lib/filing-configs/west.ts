@@ -541,42 +541,62 @@ const alaskaStatute = (start: string, end: string) =>
 const alaskaLLC = alaskaStatute("10.50.065", "10.50.085");
 const alaskaProfit = alaskaStatute("10.06.205", "10.06.218");
 const alaskaNonprofit = alaskaStatute("10.20.145", "10.20.156");
-const akl = field(alaskaLLC);
-const akc = field(alaskaProfit);
-const akn = field(alaskaNonprofit);
+const akGuide="https://www.commerce.alaska.gov/web/cbpl/Corporations/CreateFileNewEntity";
+const akIndex="https://www.commerce.alaska.gov/web/cbpl/Corporations/CorporationFormsFees";
+const akLlcForm="https://www.commerce.alaska.gov/web/Portals/5/pub/corp0484.pdf";
+const akCorpForm="https://www.commerce.alaska.gov/web/Portals/5/pub/corp0400.pdf";
+const akNpForm="https://www.commerce.alaska.gov/web/Portals/5/pub/corp0438.pdf";
+const akl=field(akLlcForm),akc=field(akCorpForm),akn=field(akNpForm);
+function akAgent(f:ReturnType<typeof field>,section:string){
+ return [
+  f("agentName","Alaska registered agent legal name","text",section),
+  f("agentAddress","Alaska registered agent physical street address","address",section,street("AK")),
+  f("agentMailingAddress","Alaska registered agent mailing address","address",section,{addressState:"AK"}),
+ ];
+}
+function akPurpose(f:ReturnType<typeof field>,section:string){
+ return [
+  f("purpose","Purpose or lawful activity statement","text",section),
+  f("naics","Six-digit NAICS code describing the main activity","text",section,{pattern:"^\\d{6}$",help:"Staff checks the applicable Alaska business activity code."}),
+ ];
+}
+const akCommon=["Official May 7, 2026 formation forms reviewed December 13, 2026. Verify legal name availability, registered agent eligibility (Alaska individual or eligible corporation, not LLC/LP/LLP), physical and mailing addresses, and consent. Staff prepares filing contact and return information and collects actual dated signatures; do not collect card data in intake.","File the no-fee Initial Report within six months; collect the required officials/ownership and entity addresses for that separate filing. Obtain an applicable Alaska business license before conducting business and review occupational and local licensing. Biennial reports are separate recurring obligations. Paper filing supported; live government submissions have not been tested."];
 const alaska = [
-  statutoryDraft("AK", "LLC", "Articles of Organization — statutory intake draft", alaskaLLC, [
-    akl("businessName", "Limited liability company legal name", "text", "AS 10.50.075(1)"),
-    akl("purpose", "Company purpose or lawful activity statement", "text", "AS 10.50.075(2)"),
-    akl("agentName", "Alaska registered agent legal name", "text", "AS 10.50.075(3)"),
-    akl("agentMailingAddress", "Registered office mailing address", "address", "AS 10.50.075(3)", { addressState: "AK" }),
-    akl("management", "Management structure", "choice", "AS 10.50.075(4)", { options: ["Member-managed", "Manager-managed"] }),
-    akl("additionalProvisions", "Internal affairs provisions, if any", "text", "AS 10.50.075(5)", optional),
-  ], ["Confirm the current Division filing form, registered office and business activity details, organizer execution, and no-fee Initial Report within six months."]),
-  statutoryDraft("AK", "Corporation", "Articles of Incorporation — statutory intake draft", alaskaProfit, [
-    akc("businessName", "Corporation legal name", "text", "AS 10.06.208(1)"),
-    akc("purpose", "Corporate purpose or lawful business statement", "text", "AS 10.06.208(2)"),
-    akc("agentName", "Alaska registered agent legal name", "text", "AS 10.06.208(3)"),
-    akc("agentAddress", "Initial Alaska registered office address", "address", "AS 10.06.208(3)", street("AK")),
-    akc("hasAlienAffiliates", "Does the corporation have alien affiliates under Alaska law?", "boolean", "AS 10.06.208(4)"),
-    akc("alienAffiliates", "Each alien affiliate’s name and address", "people", "AS 10.06.208(4)", { ...people, ...trueWhen("hasAlienAffiliates", true) }),
-    akc("shareStructure", "Authorized stock structure", "choice", "AS 10.06.208(5)–(6)", { options: ["Single share class", "Multiple classes or series"] }),
-    akc("authorizedShares", "Total number of authorized shares", "number", "AS 10.06.208(5)", { ...count, ...trueWhen("shareStructure", "Single share class") }),
-    akc("shareClasses", "Classes, series, counts, rights and restrictions", "text", "AS 10.06.208(6)", trueWhen("shareStructure", "Multiple classes or series")),
-    akc("incorporators", "Individual incorporators age 18 or older", "people", "AS 10.06.205"),
-    akc("directors", "Initial directors and addresses, if included", "people", "AS 10.06.210(3)", { ...optional, ...people }),
-  ], ["Confirm current Division form requirements and the six-month Initial Report. Obtain each required incorporator signature."]),
-  statutoryDraft("AK", "Nonprofit", "Nonprofit Articles of Incorporation — statutory intake draft", alaskaNonprofit, [
-    akn("businessName", "Nonprofit corporation legal name", "text", "AS 10.20.151(a)(1)"),
-    akn("duration", "Duration", "choice", "AS 10.20.151(a)(2)", { options: ["Perpetual", "Specified period"] }),
-    akn("specifiedPeriod", "Specify duration", "text", "AS 10.20.151(a)(2)", trueWhen("duration", "Specified period")),
-    akn("purpose", "Nonprofit purposes", "text", "AS 10.20.151(a)(3)"),
-    akn("dissolution", "Distribution of assets on dissolution or final liquidation", "text", "AS 10.20.151(a)(4)"),
-    akn("agentName", "Alaska registered agent legal name", "text", "AS 10.20.151(a)(5)"),
-    akn("agentAddress", "Initial Alaska registered office address", "address", "AS 10.20.151(a)(5)", street("AK")),
-    akn("directors", "Initial directors and addresses", "people", "AS 10.20.151(a)(6)", people),
-    akn("incorporators", "At least three individual incorporators age 19 or older, with addresses", "people", "AS 10.20.146 and AS 10.20.151(a)(7)", { ...people, min: 3 }),
-  ], ["Confirm current Division form requirements and the six-month Initial Report. Obtain each required incorporator signature."]),
+  {...config("AK", "LLC", "Articles of Organization 08-0484 (rev. 05/07/2026)", akLlcForm, [
+    akl("businessName","Limited liability company legal name","text","Article 1"),
+    ...akPurpose(akl,"Article 2"),
+    ...akAgent(akl,"Article 3"),
+    akl("management","Management structure","choice","Article 4",{options:["Member-managed","Manager-managed"]}),
+    akl("additionalProvisions","Optional provisions or additional articles","text","Optional provisions; Article 5 onward",optional),
+    akl("organizers","Printed legal names of signing organizers","people","Signatures",{min:1}),
+  ], [...akCommon,"Obtain at least one organizer signature; confirm LLC designator and management selection. Route nonstandard provisions to staff."],"verified"),reviewedAt:"2026-12-13",officialSources:[akLlcForm,alaskaLLC,akGuide,akIndex]},
+  {...config("AK", "Corporation", "Articles of Incorporation 08-0400 (rev. 05/07/2026)", akCorpForm, [
+    akc("businessName","Business corporation legal name","text","Article 1"),
+    ...akPurpose(akc,"Article 2"),
+    ...akAgent(akc,"Article 3"),
+    akc("hasAlienAffiliates","Are there controlling non-US persons or foreign-organized entities meeting Alaska's alien-affiliate definition?","boolean","Article 4; AS 10.06.990"),
+    akc("alienAffiliates","All applicable alien affiliate legal names and mailing addresses","people","Article 4",{...people,min:1,...trueWhen("hasAlienAffiliates",true)}),
+    akc("shareStructure","Authorized stock structure","choice","Article 5",{options:["Single share class","Multiple classes or series"]}),
+    akc("authorizedShares","Total authorized shares","number","Article 5",count),
+    akc("singleShareClass","Class of authorized shares","choice","Article 5",{options:["Common","Preferred"],...trueWhen("shareStructure","Single share class")}),
+    akc("parValue","Par value per share (zero permitted)","number","Article 5",{min:0,...trueWhen("shareStructure","Single share class")}),
+    akc("shareClasses","For each class/series: share count, common/preferred, series, par value and rights","text","Article 5",trueWhen("shareStructure","Multiple classes or series")),
+    akc("incorporators","Signing natural-person incorporators aged 18 or older","people","Signatures",{min:1}),
+    akc("directors","Initial directors and addresses, if included in articles","people","AS 10.06.210(3)",{...optional,...people,sourceUrl:alaskaProfit}),
+    akc("additionalProvisions","Optional provisions or additional articles","text","Optional provisions; Article 6 onward",optional),
+  ], [...akCommon,"Confirm at least one eligible incorporator signs, stock totals and class/series rights, and whether any alien affiliates meet the statutory definition. Do not infer status from name or nationality alone."],"verified"),reviewedAt:"2026-12-13",officialSources:[akCorpForm,alaskaProfit,akGuide,akIndex]},
+  {...config("AK", "Nonprofit", "Articles of Incorporation 08-0438 (rev. 05/07/2026)", akNpForm, [
+    akn("businessName","Nonprofit corporation legal name","text","Article 1"),
+    akn("duration","Duration","choice","Article 2",{options:["Perpetual","Specified period"]}),
+    akn("specifiedPeriod","Duration end date","date","Article 2",trueWhen("duration","Specified period")),
+    ...akPurpose(akn,"Article 3"),
+    ...akAgent(akn,"Article 4"),
+    akn("directors","All initial directors and mailing addresses (minimum three)","people","Article 5",{...people,min:3}),
+    akn("incorporators","All initial incorporators aged 19 or older and mailing addresses (minimum three)","people","Article 5 and signatures",{...people,min:3}),
+    akn("dissolution","Distribution of assets on dissolution or final liquidation","text","AS 10.20.151(a)(4)",{sourceUrl:alaskaNonprofit}),
+    akn("seeking501c3","Will the nonprofit seek federal section 501(c)(3) recognition?","boolean","Optional provisions; Article 6 onward"),
+    akn("additionalProvisions","Optional provisions or additional articles","text","Optional provisions; Article 6 onward",optional),
+  ], [...akCommon,"Use the actual director list length for the initial board count. Directors and incorporators may overlap; staff checks at least three distinct eligible individuals in each role and obtains at least three dated incorporator signatures. Include statutory dissolution and appropriate federal exemption clauses in additional articles; incorporation does not grant tax exemption."],"verified"),reviewedAt:"2026-12-13",officialSources:[akNpForm,alaskaNonprofit,akGuide,akIndex]},
 ];
 
 const montanaCode = "https://mca.legmt.gov/bills/mca/";

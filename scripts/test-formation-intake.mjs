@@ -21,6 +21,17 @@ try {
   } = require(join(output, "lib/formation-requirements.js"));
   const { validateFields } = require(join(output, "lib/filing-validation.js"));
   assert.equal(records.length, 153);
+  for(const entity of ["LLC","Corporation","Nonprofit"]){
+    for(const state of ["AK","CT"])assert.equal(isFilingQuestionnaireReady(state,entity),true,`${state}/${entity} reviewed official form`);
+    assert.equal(isFilingQuestionnaireReady("IN",entity),false,"Indiana current forms remain gated");
+    const ak=records.find(r=>r.jurisdiction==="AK"&&r.entity===entity);
+    for(const id of ["naics","agentAddress","agentMailingAddress"])assert.ok(ak.fields.some(f=>f.id===id));
+  }
+  const akNp=records.find(r=>r.jurisdiction==="AK"&&r.entity==="Nonprofit");
+  for(const id of ["directors","incorporators"])assert.equal(akNp.fields.find(f=>f.id===id).min,3);
+  const ctNp=records.find(r=>r.jurisdiction==="CT"&&r.entity==="Nonprofit");
+  assert.equal(ctNp.fields.some(f=>f.id==="agentMail"),false);
+  assert.ok(ctNp.fields.some(f=>f.id==="officers"&&f.sourceUrl.includes("Organization-and-1st-Report")));
   const verified = [];
   const pending = [];
   for (const record of records) {

@@ -39,32 +39,47 @@ const kansasForms = "https://sos.ks.gov/forms/business_services/";
 const ohioForms = "https://www.ohiosos.gov/assets/";
 const wisconsinForms = "https://dfi.wi.gov/Documents/BusinessServices/BusinessEntities/Forms/";
 
-function ctAgent(f: Parameters<Parameters<typeof filing>[4]>[0], section: string): Field[] {
+function ctAgent(f: Parameters<Parameters<typeof filing>[4]>[0], section: string, needsMail=true): Field[] {
   const individual = { requiredWhen: { field: "agentType", equals: "Individual" } };
   const business = { requiredWhen: { field: "agentType", equals: "Business" } };
   return [
     f(section, "agentType", "Registered agent type", "choice", { options: ["Individual", "Business"] }),
     f(section, "agentName", "Registered agent's full legal name"),
-    f(section, "agentBusinessAddress", "Individual agent's business street address", "address", { streetOnly: true, ...individual }),
+    f(section, "agentHasBusinessAddress", "Does the individual agent have a business address?", "boolean", individual),
+    f(section, "agentBusinessAddress", "Individual agent’s business street address", "address", { streetOnly: true, requiredWhen:{field:"agentHasBusinessAddress",equals:true} }),
     f(section, "agentResidence", "Individual agent's Connecticut residence street address", "address", { streetOnly: true, addressState: "CT", ...individual }),
     f(section, "agentOffice", "Business agent's Connecticut principal office street address", "address", { streetOnly: true, addressState: "CT", ...business }),
-    f(section, "agentMail", "Registered agent's Connecticut mailing address", "address", { addressState: "CT" }),
+    ...(needsMail?[f(section, "agentMail", "Registered agent’s Connecticut mailing address", "address", { addressState: "CT" })]:[]),
+    f(section,"agentConsent","Registered agent agrees to accept appointment","authorization"),
     f(section, "agentSigner", "Printed full name and capacity of business agent's signer", "text", business),
   ];
 }
 
+const ctReport="https://business.ct.gov/-/media/BusinessOneStop/BRS-Forms/Corporation-Forms/Organization-and-1st-Report-Stock-or-Nonstock-r5b-FILLABLE-Corrected-042020-1.pdf";
+const ctPaper="https://business.ct.gov/knowledge-base/articles/submit-paper-filings";
+function ctFirstReport(f:Parameters<Parameters<typeof filing>[4]>[0],nonprofit:boolean):Field[]{
+ return [
+  f("First Report item 4","principalAddress","Planned principal office street address","address",{streetOnly:true,sourceUrl:ctReport}),
+  f("First Report item 5","mailingAddress","Mailing address, if different from principal office","address",{...optional,sourceUrl:ctReport}),
+  f("First Report item 6","officers","Planned officers: full names, titles and residence street addresses","people",{min:1,personAddress:true,personTitle:true,streetOnly:true,sourceUrl:ctReport}),
+  f("First Report item 7","directors","Planned directors: full names, titles and residence street addresses","people",{min:nonprofit?3:1,personAddress:true,personTitle:true,streetOnly:true,sourceUrl:ctReport}),
+  f("First Report items 6–7","officialBusinessAddresses","For every listed officer/director, provide their business street address or indicate none (match by name and role)","text",{sourceUrl:ctReport}),
+ ];
+}
 const connecticut: FilingConfig[] = [
   filing("CT", "LLC", "Certificate of Organization (rev. 12/2025)", connecticutForms + "bsd_forms/llc---20211221/certificate_of_organization-fillable.pdf", f => [
     f("Item 1", "businessName", "Limited liability company legal name"),
     f("Item 2", "principalAddress", "Principal office street address", "address", { streetOnly: true }),
     f("Item 3", "mailingAddress", "Mailing address", "address"),
     ...ctAgent(f, "Item 4"),
-    f("Item 5", "principals", "Managers or members with title and residence street address", "people", { min: 1, personTitle: true, personAddress: true }),
+    f("Item 5", "principals", "Managers or members with title and residence street address", "people", { min: 1, personTitle: true, personAddress: true,streetOnly:true,help:"Use Member, Manager or Managing Member. Contact staff before supplying protected addresses." }),
     f("Item 5", "principalBusinessAddresses", "Business street address for each listed manager or member, or indicate none"),
     f("Item 6", "entityEmail", "Entity email", "email"),
     f("Item 7", "naics", "Six-digit NAICS code", "text", { pattern: "^\\d{6}$" }),
-    f("Item 8", "organizerName", "Organizer's printed full legal name"),
-  ], ["Obtain the organizer's dated signature and the registered agent's acceptance signature on the certificate. The LLC cannot act as its own organizer or registered agent. Check whether any member or manager qualifies for the separate protected-address treatment."]),
+    f("Item 8", "organizerName", "Organizer’s printed full legal name"),
+    f("Item 8 instructions","organizerEntity","Is the organizer another business entity?","boolean"),
+    f("Item 8 instructions","organizerRepresentative","Authorized representative’s name and title","text",{requiredWhen:{field:"organizerEntity",equals:true}}),
+  ], ["December 2025 official certificate reviewed December 13, 2026. Obtain actual dated organizer and agent acceptance signatures. The LLC cannot be its own organizer or agent. Review protected-address exceptions securely with staff and confirm the business addresses or none for each principal. Staff completes filing-party details; do not require a customer to supply staff contact details."],[ctPaper]),
   filing("CT", "Corporation", "Certificate of Incorporation — Stock Corporation", connecticutForms + "brs-forms/corporation-forms/cert-of-incorporation-stock-corp-2020r11afillable-430.pdf", f => [
     f("Item 1", "businessName", "Stock corporation legal name"),
     f("Item 2", "authorizedShares", "Total authorized shares", "number", positiveInteger),
@@ -75,8 +90,9 @@ const connecticut: FilingConfig[] = [
     ...ctAgent(f, "Item 6"),
     f("Item 7", "benefitCorporation", "Elect Connecticut benefit corporation status?", "boolean"),
     f("Item 8", "otherProvisions", "Other provisions, including any elected specific public benefits", "text", optional),
-    f("Item 9", "incorporators", "Every incorporator's name and complete address", "people", { min: 1, personAddress: true }),
-  ], ["Obtain each incorporator's signature and the registered agent's acceptance signature. Include the separate Organization and First Report filing in the filing workflow."]),
+    f("Item 9", "incorporators", "Every incorporator’s name and complete street address", "people", { min: 1, personAddress: true,streetOnly:true }),
+    ...ctFirstReport(f,false),
+  ], ["January 2024 official stock certificate and Organization and First Report reviewed December 13, 2026. Verify actual incorporator and agent acceptance signatures, legal name, stock terms and franchise tax against authorized shares. Staff records actual organization meeting date, confirms officers/directors and business/residence addresses and authorized report signature; file First Report within the applicable deadline and confirm any agent change. Route benefit corporations or protected-address exceptions to staff."],[ctPaper,ctReport]),
   filing("CT", "Nonprofit", "Certificate of Incorporation — Nonstock Corporation", connecticutForms + "brs-forms/corporation-forms/cert-of-incorporation-nonstock-corp-2020--final-version.pdf", f => [
     f("Item 1", "businessName", "Nonstock corporation legal name"),
     f("Item 2", "membership", "Membership structure", "choice", { options: ["No members", "Only nonvoting members", "One class of members", "Multiple classes of members"] }),
@@ -85,10 +101,13 @@ const connecticut: FilingConfig[] = [
     f("Item 4", "otherProvisions", "Other permitted certificate provisions", "text", optional),
     f("Item 5", "entityEmail", "Corporation email", "email"),
     f("Item 6", "naics", "Six-digit NAICS code", "text", { pattern: "^\\d{6}$" }),
-    ...ctAgent(f, "Item 7"),
-    f("Item 8", "incorporators", "Every incorporator's name and complete address", "people", { min: 1, personAddress: true }),
-  ], ["Obtain each incorporator's signature and the registered agent's acceptance signature. Member election, appointment, qualifications and rights may be in the bylaws. Include the separate Organization and First Report filing in the filing workflow."]),
-];
+    ...ctAgent(f, "Item 7",false),
+    f("Item 8", "incorporators", "Every incorporator’s name and complete street address", "people", { min: 1, personAddress: true,streetOnly:true }),
+    f("Items 3–4","seeking501c3","Will the nonprofit seek federal section 501(c)(3) recognition?","boolean"),
+    f("Item 4","dissolution","Proposed qualifying distribution of assets on dissolution","text",{requiredWhen:{field:"seeking501c3",equals:true}}),
+    ...ctFirstReport(f,true),
+  ], ["January 2024 official nonstock certificate and Organization and First Report reviewed December 13, 2026. Obtain actual signatures, confirm no-stock statement and member rights in articles or bylaws. Nonstock agent appointment does not require the stock/LLC mailing-address field. Staff records actual organization meeting date, confirms officers/directors, addresses and authorized report signer; file First Report within 90 days of incorporation. For federal exemption prepare compliant purpose, private-inurement and dissolution clauses. Route protected-address exceptions to staff."],[ctPaper,ctReport]),
+].map(record=>({...record,status:"verified" as const,reviewedAt:"2026-12-13"}));
 
 const kansas = [
   filing("KS", "LLC", "Articles of Organization — Domestic Limited Liability Company (DL)", kansasForms + "DL.pdf", f => [
