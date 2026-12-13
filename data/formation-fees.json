@@ -15,7 +15,7 @@
     "states": 51,
     "entityTypes": 3,
     "records": 153,
-    "verifiedRecords": 140,
+    "verifiedRecords": 141,
     "verifiedStates": 49
   },
   "records": [
@@ -204,7 +204,7 @@
       "state": "Arizona",
       "entityType": "LLC",
       "status": "incomplete",
-      "lastReviewedOn": "2026-12-10",
+      "lastReviewedOn": "2026-12-12",
       "components": [
         {
           "id": "formation-filing",
@@ -223,8 +223,8 @@
           "timing": "initial-formation-period",
           "resolution": "manual_quote",
           "explanation": "The statutory database rule applies to the statutory agent street-address county. Maricopa and Pima qualify for no-charge ACC database posting; otherwise obtain the actual publisher quote and follow the ACC approval notice.",
-          "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm",
-          "verifiedOn": "2026-12-10",
+          "sourceUrl": "https://www.azleg.gov/ars/29/03201.htm",
+          "verifiedOn": "2026-12-12",
           "officialSourceConfirmed": true
         }
       ],
@@ -297,7 +297,7 @@
       "state": "Arizona",
       "entityType": "Corporation",
       "status": "incomplete",
-      "lastReviewedOn": "2026-12-10",
+      "lastReviewedOn": "2026-12-12",
       "components": [
         {
           "id": "formation-filing",
@@ -326,8 +326,8 @@
           "timing": "initial-formation-period",
           "resolution": "manual_quote",
           "explanation": "The statutory database rule applies to the corporation's known place of business county. Maricopa and Pima qualify for no-charge ACC database posting; otherwise obtain the actual publisher quote and follow the ACC approval notice.",
-          "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm",
-          "verifiedOn": "2026-12-10",
+          "sourceUrl": "https://www.azleg.gov/ars/10/00203.htm",
+          "verifiedOn": "2026-12-12",
           "officialSourceConfirmed": true
         }
       ],
@@ -400,7 +400,7 @@
       "state": "Arizona",
       "entityType": "Nonprofit",
       "status": "incomplete",
-      "lastReviewedOn": "2026-12-10",
+      "lastReviewedOn": "2026-12-12",
       "components": [
         {
           "id": "formation-filing",
@@ -429,8 +429,8 @@
           "timing": "initial-formation-period",
           "resolution": "manual_quote",
           "explanation": "The statutory database rule applies to the corporation's known place of business county. Maricopa and Pima qualify for no-charge ACC database posting; otherwise obtain the actual publisher quote and follow the ACC approval notice.",
-          "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm",
-          "verifiedOn": "2026-12-10",
+          "sourceUrl": "https://www.azleg.gov/ars/10/03203.htm",
+          "verifiedOn": "2026-12-12",
           "officialSourceConfirmed": true
         }
       ],
@@ -1627,8 +1627,8 @@
       "stateCode": "LA",
       "state": "Louisiana",
       "entityType": "Corporation",
-      "status": "incomplete",
-      "lastReviewedOn": "2026-12-02",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-12",
       "components": [
         {
           "id": "base-filing",
@@ -1636,110 +1636,19 @@
           "amount": 95,
           "required": true,
           "timing": "formation",
-          "sourceUrl": "https://www.sos.la.gov/business-services/forms-fee-schedule",
-          "verifiedOn": "2026-12-02",
-          "officialSourceConfirmed": true
-        },
-        {
-          "id": "parish-mortgage-recording",
-          "label": "Parish recorder of mortgages recording charge for certified Articles and Certificate of Incorporation",
-          "required": true,
-          "timing": "initial-formation-period",
-          "resolution": "manual_quote",
-          "explanation": "Within 30 days after filing with the Secretary of State, a multiple original or Secretary-of-State-certified copy of the Articles, together with a copy of the Certificate of Incorporation, must be filed for record with the recorder of mortgages in the parish where the corporation's registered office is located. The statewide Secretary of State fee schedule does not state a parish recording amount; contact that parish recorder for the applicable recording charge before completing the total.",
-          "sourceUrl": "https://legis.la.gov/legis/Law.aspx?d=76391",
-          "verifiedOn": "2026-12-02",
+          "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=103670",
+          "verifiedOn": "2026-12-12",
           "officialSourceConfirmed": true
         }
       ],
-      "blockers": [
-        "The $95 Secretary of State Articles of Incorporation fee is listed on the current official fee schedule. A multiple original or Secretary-of-State-certified copy of the Articles, together with a copy of the Certificate of Incorporation, must also be recorded with the recorder of mortgages in the parish where the corporation's registered office is located within 30 days after filing. The parish recording amount is not a statewide fixed fee; obtain a quote from the relevant parish recorder before presenting a complete total."
+      "researchSources": [
+        "https://www.sos.la.gov/business-services/forms-fee-schedule",
+        "https://www.sos.la.gov/media/uupaqm3h/399-articles-of-incorporation-louisiana-business.pdf",
+        "https://www.legis.la.gov/legis/LawPrint.aspx?d=920205",
+        "https://www.legis.la.gov/legis/LawPrint.aspx?d=920215"
       ],
-      "requiredInputs": [
-        {
-          "id": "registered-office-parish",
-          "type": "parish",
-          "required": true,
-          "options": [
-            "Acadia",
-            "Allen",
-            "Ascension",
-            "Assumption",
-            "Avoyelles",
-            "Beauregard",
-            "Bienville",
-            "Bossier",
-            "Caddo",
-            "Calcasieu",
-            "Caldwell",
-            "Cameron",
-            "Catahoula",
-            "Claiborne",
-            "Concordia",
-            "DeSoto",
-            "East Baton Rouge",
-            "East Carroll",
-            "East Feliciana",
-            "Evangeline",
-            "Franklin",
-            "Grant",
-            "Iberia",
-            "Iberville",
-            "Jackson",
-            "Jefferson",
-            "Jefferson Davis",
-            "Lafayette",
-            "Lafourche",
-            "LaSalle",
-            "Lincoln",
-            "Livingston",
-            "Madison",
-            "Morehouse",
-            "Natchitoches",
-            "Orleans",
-            "Ouachita",
-            "Plaquemines",
-            "Pointe Coupee",
-            "Rapides",
-            "Red River",
-            "Richland",
-            "Sabine",
-            "St. Bernard",
-            "St. Charles",
-            "St. Helena",
-            "St. James",
-            "St. John the Baptist",
-            "St. Landry",
-            "St. Martin",
-            "St. Mary",
-            "St. Tammany",
-            "Tangipahoa",
-            "Tensas",
-            "Terrebonne",
-            "Union",
-            "Vermilion",
-            "Vernon",
-            "Washington",
-            "Webster",
-            "West Baton Rouge",
-            "West Carroll",
-            "West Feliciana",
-            "Winn"
-          ],
-          "reason": "Select the parish of the entity's Louisiana physical registered office; Louisiana requires an in-state registered agent with a physical address."
-        },
-        {
-          "id": "recorded-document-page-count",
-          "type": "integer",
-          "minimum": 1,
-          "required": true
-        },
-        {
-          "id": "parish-recorder-fee-quote",
-          "type": "currency",
-          "required": true,
-          "reason": "Obtain the current recording amount from the recorder of mortgages for the registered-office parish."
-        }
+      "verificationNotes": [
+        "Standard domestic business corporation formation: R.S. 49:222 and the current SOS schedule list $95. The current Louisiana Business Corporation Act (R.S. 12:1-202 and 12:1-203) does not impose the nonprofit parish recording requirement in R.S. 12:205. Older form copies may display $75; current law and fee schedule control. Staff confirms required online route and payment method; optional payment-method and expedited fees are excluded."
       ]
     },
     {
@@ -1747,7 +1656,7 @@
       "state": "Louisiana",
       "entityType": "Nonprofit",
       "status": "incomplete",
-      "lastReviewedOn": "2026-12-02",
+      "lastReviewedOn": "2026-12-12",
       "components": [
         {
           "id": "base-filing",
@@ -1755,8 +1664,8 @@
           "amount": 95,
           "required": true,
           "timing": "formation",
-          "sourceUrl": "https://www.sos.la.gov/business-services/forms-fee-schedule",
-          "verifiedOn": "2026-12-02",
+          "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=103670",
+          "verifiedOn": "2026-12-12",
           "officialSourceConfirmed": true
         },
         {
@@ -1765,15 +1674,15 @@
           "required": true,
           "timing": "initial-formation-period",
           "resolution": "manual_quote",
-          "explanation": "Within 30 days after filing with the Secretary of State, a multiple original or Secretary-of-State-certified copy of the Articles, together with a copy of the Certificate of Incorporation, must be filed for record with the recorder of mortgages in the parish where the corporation's registered office is located. The statewide Secretary of State fee schedule does not state a parish recording amount; contact that parish recorder for the applicable recording charge before completing the total.",
+          "explanation": "R.S. 12:205(D) requires a qualifying copy of the articles and a copy of the certificate of incorporation to be recorded with the recorder of mortgages in the registered-office parish within 30 days. Confirm the actual parish charge, applicable R.S. 13:844 brackets and any required copy costs; do not assume a flat statewide total.",
           "sourceUrl": "https://legis.la.gov/legis/Law.aspx?d=76391",
-          "verifiedOn": "2026-12-02",
+          "verifiedOn": "2026-12-12",
           "officialSourceConfirmed": true
         }
       ],
       "blockers": [
-        "The current Louisiana Secretary of State fee schedule lists $95 for domestic nonprofit Form 395. The currently linked Form 395 PDF and its instructions still show $75 (revision 01/24); the current fee schedule is the latest official published fee, but the stale form should be confirmed with the Commercial Division before filing.",
-        "Within 30 days after filing with the Secretary of State, a multiple original or certified copy of the Articles, together with a copy of the Certificate of Incorporation, must be recorded with the recorder of mortgages in the parish where the corporation's registered office is located. The parish recording amount is not a statewide fixed fee; obtain a quote from the relevant parish recorder before presenting a complete total."
+        "The $95 formation fee is established by current R.S. 49:222 and the SOS schedule, notwithstanding older form copies showing $75.",
+        "R.S. 12:205(D) requires recording within 30 days. Obtain an actual parish recorder quote, including applicable pages, names, copies, and document format charges, before a complete quote. R.S. 13:844 establishes general recording fee brackets; verify local applicability."
       ],
       "requiredInputs": [
         {
@@ -1859,13 +1768,13 @@
           "type": "currency",
           "required": true,
           "reason": "Obtain the current recording amount from the recorder of mortgages for the registered-office parish."
-        },
-        {
-          "id": "nonprofit-sos-fee-confirmation",
-          "type": "currency",
-          "required": true,
-          "reason": "Confirm $95 current fee schedule against stale $75 Form 395 instructions before filing."
         }
+      ],
+      "researchSources": [
+        "https://www.sos.la.gov/business-services/forms-fee-schedule",
+        "https://www.sos.la.gov/media/ydif2j2a/395-articles-of-incorporation-louisiana-nonprofit.pdf",
+        "https://legis.la.gov/Legis/LawPrint.aspx?d=76391",
+        "https://www.legis.la.gov/legis/Law.aspx?d=78106"
       ]
     },
     {
@@ -3439,7 +3348,7 @@
       "state": "Pennsylvania",
       "entityType": "Corporation",
       "status": "incomplete",
-      "lastReviewedOn": "2026-12-02",
+      "lastReviewedOn": "2026-12-12",
       "components": [
         {
           "id": "formation-filing",
@@ -3457,9 +3366,9 @@
           "required": true,
           "timing": "formation",
           "resolution": "manual_quote",
-          "explanation": "Publish the notice once in the newspapers required for the county of the initial registered office. One publication may be sufficient if only one newspaper of general circulation is published in that county. Obtain publisher quotes before finalizing the total.",
-          "sourceUrl": "https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/15/00.077.004.000..HTM",
-          "verifiedOn": "2026-12-02",
+          "explanation": "Publish once in two required general-circulation newspapers for the county, one being the designated legal newspaper if available. If only one general-circulation newspaper is published in the county, one is sufficient. A missing legal newspaper does not waive the second general-circulation newspaper. Obtain actual publisher quotes.",
+          "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations",
+          "verifiedOn": "2026-12-12",
           "officialSourceConfirmed": true
         }
       ],
@@ -3561,7 +3470,7 @@
           "id": "legal-journal-quote",
           "type": "currency",
           "required": false,
-          "reason": "When more than one general-circulation newspaper exists in the county, enter the designated legal journal quote; enter 0 if the county has no designated legal journal.",
+          "reason": "Enter the actual second required newspaper quote (designated legal newspaper if available; otherwise another qualifying general-circulation newspaper). If the second publication is genuinely free, route to staff review rather than entering zero.",
           "requiredWhen": "single-newspaper-county-confirmation=false"
         },
         {
@@ -3645,6 +3554,10 @@
           "requiredWhen": "registered-office-method=CROP",
           "reason": "When using a CROP, select the county that will be deemed the registered-office county for venue and official-publication purposes."
         }
+      ],
+      "researchSources": [
+        "https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/15/00.001..HTM",
+        "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
       ]
     },
     {
@@ -3652,7 +3565,7 @@
       "state": "Pennsylvania",
       "entityType": "Nonprofit",
       "status": "incomplete",
-      "lastReviewedOn": "2026-12-02",
+      "lastReviewedOn": "2026-12-12",
       "components": [
         {
           "id": "formation-filing",
@@ -3670,9 +3583,9 @@
           "required": true,
           "timing": "formation",
           "resolution": "manual_quote",
-          "explanation": "Publish the notice once in the newspapers required for the county of the initial registered office. One publication may be sufficient if only one newspaper of general circulation is published in that county. Obtain publisher quotes before finalizing the total.",
+          "explanation": "Publish once in two required general-circulation newspapers for the county, one being the designated legal newspaper if available. If only one general-circulation newspaper is published in the county, one is sufficient. A missing legal newspaper does not waive the second general-circulation newspaper. Obtain actual publisher quotes.",
           "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations",
-          "verifiedOn": "2026-12-02",
+          "verifiedOn": "2026-12-12",
           "officialSourceConfirmed": true
         }
       ],
@@ -3774,7 +3687,7 @@
           "id": "legal-journal-quote",
           "type": "currency",
           "required": false,
-          "reason": "When more than one general-circulation newspaper exists in the county, enter the designated legal journal quote; enter 0 if the county has no designated legal journal.",
+          "reason": "Enter the actual second required newspaper quote (designated legal newspaper if available; otherwise another qualifying general-circulation newspaper). If the second publication is genuinely free, route to staff review rather than entering zero.",
           "requiredWhen": "single-newspaper-county-confirmation=false"
         },
         {
@@ -3858,6 +3771,10 @@
           "requiredWhen": "registered-office-method=CROP",
           "reason": "When using a CROP, select the county that will be deemed the registered-office county for venue and official-publication purposes."
         }
+      ],
+      "researchSources": [
+        "https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/15/00.001..HTM",
+        "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
       ]
     },
     {

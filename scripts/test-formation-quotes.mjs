@@ -91,7 +91,10 @@ assert.ok(validateQuoteInputs({ manualQuotes: { "bad id": 10 } }).length > 0, "M
 assert.ok(validateQuoteInputs({ details: { "bad id": "value" } }).length > 0, "Malformed detail IDs must be rejected");
 
 const incomplete = register.records.filter(record => record.status === "incomplete");
-assert.equal(incomplete.length, 10, "Expected 10 incomplete records");
+assert.equal(incomplete.length, 9, "Expected 9 incomplete records");
+const louisianaCorp=register.records.find(r=>r.stateCode==="LA"&&r.entityType==="Corporation");
+const louisianaQuote=quoteFormation(louisianaCorp,"Starter",{});
+assert.equal(louisianaCorp.status,"verified");assert.equal(louisianaQuote.ready,true);assert.equal(louisianaQuote.governmentFee,95);assert.equal(louisianaQuote.provisional,false);
 for (const record of incomplete) {
   const blocked = quoteFormation(record, "Starter", {});
   assert.equal(blocked.ready, false, `${record.stateCode} ${record.entityType}: incomplete record must not quote without required inputs`);
@@ -113,10 +116,14 @@ const pennsylvania = incomplete.find(record => record.stateCode === "PA" && reco
 const paCrop = fixture(pennsylvania);
 paCrop.details["registered-office-method"] = "CROP";
 paCrop.details["crop-county-of-venue"] = "Allegheny";
+paCrop.details["initial-registered-office-county"] = "Allegheny";
+paCrop.county = "Allegheny";
 paCrop.details["single-newspaper-county-confirmation"] = false;
 paCrop.details["legal-journal-quote"] = 75;
 paCrop.manualQuotes["statutory-publication"] = 76;
 const paQuote = quoteFormation(pennsylvania, "Starter", paCrop);
+assert.equal(quoteFormation(pennsylvania,"Starter",{...paCrop,details:{...paCrop.details,"legal-journal-quote":0},manualQuotes:{"statutory-publication":1}}).ready,false,"Do not waive second publication because no legal journal exists");
+assert.equal(quoteFormation(pennsylvania,"Starter",{...paCrop,details:{...paCrop.details,"crop-county-of-venue":"Adams"}}).ready,false,"CROP venue must match publication county");
 assert.equal(paQuote.ready, true, "Pennsylvania CROP and multiple-newspaper path should quote provisionally");
 assert.ok(paQuote.lineItems.some(item => item.id === "statutory-publication" && item.amount === 76), "Pennsylvania newspaper quote should sum the general-circulation and legal-journal amounts");
 console.log(`Verified quote arithmetic checks passed for ${checked} verified state/entity/package combinations, plus input validation and incomplete-record guards.`);

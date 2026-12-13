@@ -35,7 +35,7 @@ const config = (
   extraSources: string[] = [],
 ): FilingConfig => ({
   jurisdiction, entity, filingDocument, officialSources: [...new Set([officialSource, ...extraSources, ...fields.flatMap(f => f.sourceUrl ? [f.sourceUrl] : [])])],
-  reviewedAt: "2026-12-09", status, fields: fields.map(f => ({ ...f, sourceUrl: f.sourceUrl ?? officialSource })),
+  reviewedAt: jurisdiction === "LA" && status === "verified" ? "2026-12-12" : "2026-12-09", status, fields: fields.map(f => ({ ...f, sourceUrl: f.sourceUrl ?? officialSource })),
   additionalRequirements,
 });
 
@@ -549,6 +549,7 @@ const laPacketContact = [
   address("filingContactAddress", "Filing contact address", "Transmittal information"),
   text("filingContactPhone", "Filing contact phone", "Transmittal information"),
   email("filingContactEmail", "Filing contact email", "Transmittal information", false),
+  text("filingContactFax", "Filing contact fax, if applicable", "Transmittal information", false),
 ];
 
 south.push(
@@ -604,14 +605,16 @@ south.push(
     number("authorizedShares", "Number of authorized shares", "Item 4"),
     people("incorporators", "Each incorporator’s name and address", "Item 5"),
     address("agentAddress", "Louisiana registered office street address", "Item 6", true, { addressState: "LA", streetOnly: true }),
-    text("registeredParish", "Parish of the Louisiana registered office", "Filing instructions, Parish recordation"),
+    text("registeredParish", "Parish of the Louisiana registered office", "Transmittal information, online filing parishes"),
     address("principalAddress", "Initial principal office street address", "Item 7", true, { streetOnly: true }),
     text("agentName", "Initial registered agent name", "Item 8"),
     address("agentStreet", "Street address of initial registered agent", "Item 8", true, { addressState: "LA", streetOnly: true }),
     people("directors", "Initial directors and street addresses", "Item 9"),
     text("liabilityTerms", "Different officer or director liability provision, if any", "Item 10", false),
     text("otherProvisions", "Other articles provisions", "Item 11", false),
-  ], laRecordation, "unverified", [laSchedule]),
+    date("effectiveDate", "Requested delayed effective date, if any", "Filing instructions: advance delivery"),
+    text("effectiveTime", "Requested effective time, if any", "Filing instructions: advance delivery", false),
+  ], [laRecordation[0], "Confirm the required online filing route for the registered-office parish. Obtain any written advance-delivery request within the statutory 90-day limit. R.S. 12:205 nonprofit parish recordation does not apply to standard business corporations."], "verified", [laSchedule, "https://www.legis.la.gov/legis/LawPrint.aspx?d=920205", "https://www.legis.la.gov/legis/LawPrint.aspx?d=920215"]),
   config("LA", "Nonprofit", "Articles of Incorporation (395A rev. 10/26)", laNonprofit, [
     ...laPacketContact,
     business("Item 1"),
@@ -624,7 +627,9 @@ south.push(
     people("directors", "Initial directors’ names and municipal street addresses", "Item 8"),
     text("directorTerms", "Term of office for each named initial director", "Item 8"),
     text("otherProvisions", "Other provisions, including any tax-exemption clauses", "Item 10", false),
-  ], [...laRecordation, "Retain the required nonprofit and non-stock statements in Articles 4 and 9."], "unverified", [laSchedule]),
+    date("effectiveDate", "Requested delayed effective date, if any", "Filing instructions: advance delivery"),
+    text("effectiveTime", "Requested effective time, if any", "Filing instructions: advance delivery", false),
+  ], [...laRecordation, "Retain the required nonprofit and non-stock statements in Articles 4 and 9. Confirm online filing requirements for the parish and any advance-delivery request within the applicable 30-day limit. Staff collects signed notarized documents, not card data."], "verified", [laSchedule, "https://legis.la.gov/Legis/LawPrint.aspx?d=76391"]),
 );
 
 const prLlc = "https://docs.pr.gov/files/Estado/Corporaciones/Formularios/34-CORPLLC02.pdf";

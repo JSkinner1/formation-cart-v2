@@ -328,6 +328,11 @@ export function quoteFormation(
       details[countyId]=county;details["acc-approval-notice-route"]=route;
     }
   }
+  if(record.stateCode==="PA" && record.entityType!=="LLC" && details["registered-office-method"]==="CROP"){
+    const venue=details["crop-county-of-venue"];
+    const office=details["initial-registered-office-county"]??inputs.county;
+    if(typeof venue!=="string" || venue!==office)missingInputs.push("crop-county-of-venue");
+  }
   for (const field of record.requiredInputs ?? []) {
     let required = field.required === true;
     if (field.requiredWhen) {
@@ -340,7 +345,6 @@ export function quoteFormation(
     if (value === undefined || value === null || value === "") { missingInputs.push(field.id); continue; }
     if ((field.type === "enum" || field.type === "county" || field.type === "parish") && field.options && !field.options.includes(String(value))) missingInputs.push(field.id);
     else if (field.type === "currency" && (typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > 1_000_000_000_000)) missingInputs.push(field.id);
-    else if (field.id === "nonprofit-sos-fee-confirmation" && value !== 95) missingInputs.push(field.id);
     else if (field.type === "integer" && (!Number.isInteger(value) || (value as number) < (field.minimum ?? 1))) missingInputs.push(field.id);
     else if (field.type === "boolean" && typeof value !== "boolean") missingInputs.push(field.id);
     else if (field.type === "object") {
@@ -462,7 +466,7 @@ export function quoteFormation(
         amount=validMoney(weekly)&&validMoney(daily)?Number((weekly+daily).toFixed(2)):undefined;
       }else if(record.stateCode==="PA"&&component.id==="statutory-publication"){
         const first=details["general-circulation-newspaper-quote"],second=details["legal-journal-quote"];
-        amount=validMoney(first)&&(details["single-newspaper-county-confirmation"]===true||validMoney(second))?Number((first+(details["single-newspaper-county-confirmation"]===true?0:Number(second))).toFixed(2)):undefined;
+        amount=validMoney(first)&&(details["single-newspaper-county-confirmation"]===true||(validMoney(second)&&second>0))?Number((first+(details["single-newspaper-county-confirmation"]===true?0:Number(second))).toFixed(2)):undefined;
       }else amount=inputs.manualQuotes?.[component.id];
       const supplied=inputs.manualQuotes?.[component.id];
       if(supplied!==undefined&&validMoney(amount)&&Math.round(supplied*100)!==Math.round(amount*100))missingInputs.push("manualQuotes."+component.id+" mismatch");
