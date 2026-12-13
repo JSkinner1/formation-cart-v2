@@ -600,28 +600,37 @@ const massachusetts = [
 ];
 
 const maineAgent = "https://legislature.maine.gov/statutes/5/title5sec105.html";
-function maineAppointment(f: FieldBuilder, clerk = false): Field[] {
-  const role = clerk ? "clerk" : "registered agent";
-  const law = { sourceUrl: maineAgent };
-  const branch = (equals: string) => ({ requiredWhen: { field: "agentType", equals }, ...law });
-  return [
-    f("§ 105(1)", "agentType", "Maine appointment type", "choice", { options: ["Commercial", "Noncommercial", "Office or position"], ...law }),
-    f("§ 105(1)(A)", "commercialAgent", "Commercial " + role + " legal name", "text", branch("Commercial")),
-    f("§ 105(1)(B)(1)", "noncommercialAgent", "Noncommercial " + role + " legal name", "text", branch("Noncommercial")),
-    f("§ 105(1)(B)(1)", "agentAddress", "Noncommercial " + role + "'s Maine address", "address", { addressState: "ME", ...branch("Noncommercial") }),
-    f("§ 105(1)(B)(2)", "officeHolderTitle", "Entity office or position receiving process", "text", branch("Office or position")),
-    f("§ 105(1)(B)(2)", "officeHolderAddress", "Maine business office address of the position", "address", { addressState: "ME", ...branch("Office or position") }),
-  ];
-}
+const maineForms = "https://www1.maine.gov/sos/sites/maine.gov.sos/files/content/assets/";
 const maine = [
-  filing("ME", "LLC", "Maine Certificate of Formation requirements under 31 M.R.S. § 1531", "https://legislature.maine.gov/statutes/31/title31sec1531.html", f => [
-    f("§ 1531(1)(A)(1)", "businessName", "Maine limited liability company legal name"),
-    ...maineAppointment(f),
-    f("§ 1531(1)(A)(3)", "provisions", "Additional permitted matters", "text", optional),
-    f("§ 1531(1)", "organizers", "Authorized persons signing the certificate", "people", { min: 1 }),
-    f("§ 1531(2)", "effectiveDate", "Later formation date if specified", "date", optional),
-  ], ["Confirm at least one member, the LLC agreement, and the actual consent of an appointed agent. Reconcile the latest Secretary of State certificate with the statutory requirements before enabling submission."], [maineAgent]),
-  filing("ME", "Corporation", "Maine Articles of Incorporation MBCA-6 (Rev. 9/19/2019)", "https://www.maine.gov/sos/", f => [
+  filing("ME", "LLC", "Maine Certificate of Formation MLLC-6 (12/2023)", maineForms+"mllc6.pdf", f => [
+    f("FIRST", "businessName", "Maine LLC legal name", "text", {help:"Use an appropriate LLC or L3C designator."}),
+    f("SECOND", "delayedEffect", "Use a later effective date instead of the filing date?", "boolean"),
+    f("SECOND", "effectiveDate", "Later effective date", "date", {requiredWhen:{field:"delayedEffect",equals:true}}),
+    f("THIRD", "lowProfit", "Is this a low-profit LLC (L3C)?", "boolean"),
+    f("THIRD", "lowProfitPurpose", "Specific charitable or educational purposes", "text", {requiredWhen:{field:"lowProfit",equals:true}}),
+    f("THIRD", "lowProfitCertification", "Confirm the L3C satisfies the stated charitable, income and political-purpose qualifications", "authorization", {requiredWhen:{field:"lowProfit",equals:true}}),
+    f("FOURTH", "professionalLLC", "Is this a professional LLC?", "boolean"),
+    f("FOURTH", "professionalServices", "Professional services provided", "text", {requiredWhen:{field:"professionalLLC",equals:true}}),
+    f("FIFTH", "agentType", "Registered agent classification", "choice", {options:["Commercial","Noncommercial"]}),
+    f("FIFTH", "commercialAgent", "Commercial registered agent name", "text", {requiredWhen:{field:"agentType",equals:"Commercial"}}),
+    f("FIFTH", "commercialAgentNumber", "CRA public number", "text", {requiredWhen:{field:"agentType",equals:"Commercial"}}),
+    f("FIFTH", "noncommercialAgent", "Noncommercial registered agent name", "text", {requiredWhen:{field:"agentType",equals:"Noncommercial"}}),
+    f("FIFTH", "agentAddress", "Noncommercial agent Maine physical address", "address", {addressState:"ME",streetOnly:true,requiredWhen:{field:"agentType",equals:"Noncommercial"}}),
+    f("FIFTH", "agentMailingAddress", "Agent mailing address if different", "address", {...optional,requiredWhen:{field:"agentType",equals:"Noncommercial"}}),
+    f("SIXTH", "agentConsent", "Confirm registered agent consent", "authorization"),
+    f("SEVENTH", "provisions", "Optional statement of authority or other member provisions for exhibit", "text", optional),
+    f("Signature", "organizers", "Authorized signer names and titles", "people", {min:1,personTitle:true}),
+    f("Customer Contact Cover Letter", "filingContactName", "Filing contact name", "text"),
+    f("Customer Contact Cover Letter", "filingContactPhone", "Daytime telephone", "text"),
+    f("Customer Contact Cover Letter", "filingContactEmail", "Filing contact email", "email"),
+    f("Customer Contact Cover Letter", "annualReportEmail", "Annual report reminder email", "email", optional),
+    f("Customer Contact Cover Letter", "returnName", "Attested copy recipient", "text"),
+    f("Customer Contact Cover Letter", "returnFirm", "Recipient firm or company, if applicable", "text", optional),
+    f("Customer Contact Cover Letter", "returnAddress", "Attested copy return mailing address", "address"),
+    f("Customer Contact Cover Letter", "holdForPickup", "Hold attested copy for pickup?", "boolean", optional),
+    f("Customer Contact Cover Letter", "specialHandling", "Expedited service, if any", "choice", {...optional,options:["None","24-hour expedite","Immediate expedite"]}),
+  ], ["Reviewed official MLLC-6 (12/2023) and cover letter (6/26/2024). Staff verifies legal name, at least one member, agent consent, effective-date limitations and any L3C or professional eligibility, exhibit and original dated signature. Optional expedite fees are not automatically charged from intake. Paper filing preparation only."], [maineAgent,"https://legislature.maine.gov/statutes/31/title31sec1531.html"]),
+  filing("ME", "Corporation", "Maine Articles of Incorporation MBCA-6 (Rev. 9/19/2019)", "https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/mbca6.pdf", f => [
     f("FIRST", "businessName", "Maine business corporation legal name"),
     f("SECOND", "professionalCorporation", "Is this a professional corporation?", "boolean"),
     f("SECOND", "professionalServices", "Professional services provided", "text", { requiredWhen: { field: "professionalCorporation", equals: true } }),
@@ -655,9 +664,10 @@ const maine = [
     f("Customer Contact Cover Letter", "returnName", "Attested copy recipient", "text"),
     f("Customer Contact Cover Letter", "returnFirm", "Recipient firm or company, if applicable", "text", optional),
     f("Customer Contact Cover Letter", "returnAddress", "Attested copy return mailing address", "address"),
-    f("Customer Contact Cover Letter", "specialHandling", "Special handling request, if any", "choice", { ...optional, options: ["None", "Hold for pickup", "24-hour expedite", "Immediate expedite"] }),
-  ], ["Source reviewed: user-supplied Maine Secretary of State MBCA-6, two articles pages (Rev. 9/19/2019) and customer contact cover letter (Rev. 6/26/2024). Agency landing page is recorded pending confirmation of exact form URL.", "Staff must verify clerk classification, Maine residency, consent, professional name suffix, benefit election, any share or additional-incorporator exhibits, director count bounds, and actual original written signature/date. Cover-letter details and optional expedited service are handled separately; do not charge based on questionnaire choices alone."], ["https://legislature.maine.gov/statutes/13-C/title13-Csec202.html", maineAgent]),
-  filing("ME", "Nonprofit", "Maine Articles of Incorporation MNPCA-6 (Rev. 9/6/2018)", "https://www.maine.gov/sos/", f => [
+    f("Customer Contact Cover Letter", "holdForPickup", "Hold attested copy for pickup?", "boolean", optional),
+    f("Customer Contact Cover Letter", "specialHandling", "Expedited service, if any", "choice", { ...optional, options: ["None", "24-hour expedite", "Immediate expedite"] }),
+  ], ["Source reviewed: user-supplied Maine Secretary of State MBCA-6, two articles pages (Rev. 9/19/2019) and customer contact cover letter (Rev. 6/26/2024). Official PDF URL recorded; paper preparation for staff review.", "Staff must verify clerk classification, Maine residency, consent, professional name suffix, benefit election, any share or additional-incorporator exhibits, director count bounds, and actual original written signature/date. Cover-letter details and optional expedited service are handled separately; do not charge based on questionnaire choices alone."], ["https://legislature.maine.gov/statutes/13-C/title13-Csec202.html", maineAgent]),
+  filing("ME", "Nonprofit", "Maine Articles of Incorporation MNPCA-6 (Rev. 9/6/2018)", maineForms+"mnpca6.pdf", f => [
     f("FIRST", "businessName", "Maine nonprofit corporation legal name"),
     f("SECOND", "corporationCategory", "Nonprofit category", "choice", { options: ["Public benefit", "Mutual benefit"] }),
     f("SECOND", "purpose", "Corporate purpose or purposes (mutual benefit may specify all Title 13-B purposes)", "text"),
@@ -686,8 +696,9 @@ const maine = [
     f("Customer Contact Cover Letter", "returnName", "Attested copy recipient", "text"),
     f("Customer Contact Cover Letter", "returnFirm", "Recipient firm or company, if applicable", "text", optional),
     f("Customer Contact Cover Letter", "returnAddress", "Attested copy return mailing address", "address"),
-    f("Customer Contact Cover Letter", "specialHandling", "Special handling request, if any", "choice", { ...optional, options: ["None", "Hold for pickup", "24-hour expedite", "Immediate expedite"] }),
-  ], ["Source reviewed: user-supplied Maine Secretary of State MNPCA-6, three articles pages (Rev. 9/6/2018) and customer contact cover letter (Rev. 6/26/2024). Agency landing page is recorded pending confirmation of exact form URL.", "Staff must check min/max and initial director count, member exhibits, at least one appropriate incorporator, corporate incorporator-officer pairing and separate officer certificate where applicable, signed and dated articles, and any tax-exemption language. Do not charge for optional special handling based on intake alone."], ["https://legislature.maine.gov/statutes/13-B/title13-Bsec403.html", maineAgent]),
+    f("Customer Contact Cover Letter", "holdForPickup", "Hold attested copy for pickup?", "boolean", optional),
+    f("Customer Contact Cover Letter", "specialHandling", "Expedited service, if any", "choice", { ...optional, options: ["None", "24-hour expedite", "Immediate expedite"] }),
+  ], ["Source reviewed: user-supplied Maine Secretary of State MNPCA-6, three articles pages (Rev. 9/6/2018) and customer contact cover letter (Rev. 6/26/2024). Official PDF URL recorded; paper preparation for staff review.", "Staff must check min/max and initial director count, member exhibits, at least one appropriate incorporator, corporate incorporator-officer pairing and separate officer certificate where applicable, signed and dated articles, and any tax-exemption language. Do not charge for optional special handling based on intake alone."], ["https://legislature.maine.gov/statutes/13-B/title13-Bsec403.html", maineAgent]),
 ];
 
 const nebraskaForms = "https://sos.nebraska.gov/business-services/forms-and-fee-information";
@@ -798,6 +809,7 @@ const missouri = [
 ];
 
 const reviewedFilingDocuments = new Set([
+  "ME:LLC", "ME:Corporation", "ME:Nonprofit",
   "ND:Nonprofit",
   "IL:LLC", "IL:Corporation", "IL:Nonprofit",
   "KS:LLC", "KS:Corporation", "KS:Nonprofit",
@@ -815,5 +827,5 @@ export const east: FilingConfig[] = [
   ...minnesota, ...southDakotaConfigs, ...illinois, ...iowaConfigs, ...northDakotaConfigs,
   ...michiganConfigs, ...massachusetts, ...maine, ...nebraskaConfigs, ...missouri,
 ].map(config => reviewedFilingDocuments.has(`${config.jurisdiction}:${config.entity}`)
-  ? { ...config, status: "verified", ...((config.jurisdiction==="IL"&&config.entity==="Corporation")||config.jurisdiction==="IA"||(config.jurisdiction==="NY"&&config.entity!=="LLC")?{reviewedAt:"2026-12-12"}:{}), additionalRequirements: ["Reviewed against the cited state filing document or instructions. Filing staff prepare the actual filing and obtain signatures.", ...config.additionalRequirements] }
+  ? { ...config, status: "verified", ...((config.jurisdiction==="IL"&&config.entity==="Corporation")||config.jurisdiction==="IA"||(config.jurisdiction==="NY"&&config.entity!=="LLC")?{reviewedAt:"2026-12-12"}:{}), ...(config.jurisdiction==="ME"?{reviewedAt:"2026-12-13"}:{}), additionalRequirements: ["Reviewed against the cited state filing document or instructions. Filing staff prepare the actual filing and obtain signatures.", ...config.additionalRequirements] }
   : config);
