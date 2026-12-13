@@ -58,8 +58,8 @@ Verified paths can accept intake for staff review. Gated paths accept selection 
 | WY | Verified | Verified | Verified |
 | PR | Verified | Verified | Verified |
 
-Fee register: 142/153 verified. Outstanding records: AZ/LLC, AZ/Corporation, AZ/Nonprofit, DE/Corporation, LA/Nonprofit, NY/LLC, PA/Corporation, PA/Nonprofit, PR/LLC, PR/Corporation, PR/Nonprofit.
-All 11 outstanding fee records now support itemized provisional estimates after order-specific inputs; none has been promoted to verified. Eight variable rules are confirmed; three Puerto Rico additional registry-charge rules still require official confirmation.
+Fee register: 153/153 modeled; 142 fully verified fee records, 8 researched conditional-pricing rules (AZ/LLC, AZ/Corporation, AZ/Nonprofit, DE/Corporation, LA/Nonprofit, NY/LLC, PA/Corporation, PA/Nonprofit), and 3 Puerto Rico routes with additional registry-charge applicability pending official confirmation.
+All 11 variable records have order-specific pricing plans. Conditional-pricing rules are complete as research items; confirm required customer facts, applicable external charges and staff-approved evidence before finalizing each order. Unknown amounts are not zero. The register's existing incomplete/provisional checkout guards remain unchanged.
 
 
 Backend: member-owned draft, revision checks, source-aware submission validation, linked identifiers, unique receipt and staff filing record implemented. Local tests used mocked Wix identity and storage. An isolated Wix test row confirmed conditional updates, stale-write rejection and cleanup. Authenticated end-to-end preview testing still needs an isolated Wix member and matching preview credentials.
