@@ -75,6 +75,19 @@ try {
   const meMembership = validateFields(meNp.fields, { minBoardSize: 2, maxBoardSize: 2, hasMembers: true, hasCorporateIncorporator: true }, true);
   assert.ok(meMembership.errors.minBoardSize && meMembership.errors.maxBoardSize && meMembership.errors.membershipProvisions && meMembership.errors.corporateAuthorization);
   assert.ok(meMembership.errors.incorporators && meMembership.errors.corporateSigners);
+  for (const state of ["AR", "MA", "MI"]) for (const entity of ["LLC", "Corporation", "Nonprofit"]) {
+    assert.ok(isFilingQuestionnaireReady(state, entity), state + "/" + entity + " paper intake verified");
+  }
+  assert.ok(isFilingQuestionnaireReady("WA", "Nonprofit"));
+  const arCorp = formRecord("AR", "Corporation");
+  assertFields(arCorp, ["authorizedShares", "classes", "taxOfficers", "taxContactName", "franchiseTaxAcknowledgment", "taxFormSigner"]);
+  assert.ok(validateFields(arCorp.fields, { franchiseTaxAcknowledgment: false }, true).errors.franchiseTaxAcknowledgment);
+  const arNp = formRecord("AR", "Nonprofit");
+  const arCustom = validateFields(arNp.fields, { useExemptForm: true, exempt_powersMode: "Other language", exempt_purposeMode: "IRS suggested language", exempt_dissolutionMode: "Other language" }, true);
+  assert.ok(arCustom.errors.exempt_powersCustom && arCustom.errors.exempt_dissolutionCustom);
+  assert.ok(!arCustom.errors.dissolution && !arCustom.errors.exempt_purposeCustom);
+  const arRegular = validateFields(arNp.fields, { useExemptForm: false }, true);
+  assert.ok(arRegular.errors.dissolution && !arRegular.errors.exempt_powersMode);
   const verified = [];
   const pending = [];
   for (const record of records) {
