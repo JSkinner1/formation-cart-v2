@@ -58,6 +58,14 @@ try {
   assert.ok(inProfessional.errors.licensedShareholder && inProfessional.errors.shareholderLicense && inProfessional.errors.shareProvisions);
   assert.ok(validateFields(formRecord("IN", "Nonprofit").fields, {}, true).errors.dissolutionProvisions);
   assert.ok(validateFields(formRecord("IN", "LLC").fields, { duration: "Fixed dissolution date" }, true).errors.dissolutionDate);
+  for (const entity of ["LLC", "Corporation", "Nonprofit"]) {
+    assert.ok(isFilingQuestionnaireReady("ME", entity), "Maine paper form verified");
+    assertFields(formRecord("ME", entity), ["agentConsent", "commercialAgentNumber", "holdForPickup", "returnAddress"]);
+  }
+  const meLLC = formRecord("ME", "LLC");
+  assertFields(meLLC, ["lowProfit", "lowProfitPurpose", "lowProfitCertification", "professionalServices", "effectiveDate", "organizers"]);
+  const meDelayed = validateFields(meLLC.fields, { delayedEffect: true, lowProfit: true, professionalLLC: true }, true);
+  assert.ok(meDelayed.errors.effectiveDate && meDelayed.errors.lowProfitPurpose && meDelayed.errors.lowProfitCertification && meDelayed.errors.professionalServices);
   const meCorp = formRecord("ME", "Corporation"), meNp = formRecord("ME", "Nonprofit");
   assertFields(meCorp, ["commercialAgentNumber", "agentConsent", "professionalServices", "benefitVote", "stockTerms", "hasDirectors", "preemptiveRights", "signers"]);
   const meShares = validateFields(meCorp.fields, { multipleClasses: true, agentType: "Commercial", hasDirectors: false }, true);
