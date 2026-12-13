@@ -344,7 +344,7 @@ export function quoteFormation(
     const value = field.type === "county" || field.type === "parish" ? (details[field.id] ?? inputs.county) : details[field.id];
     if (value === undefined || value === null || value === "") { missingInputs.push(field.id); continue; }
     if ((field.type === "enum" || field.type === "county" || field.type === "parish") && field.options && !field.options.includes(String(value))) missingInputs.push(field.id);
-    else if (field.type === "currency" && (typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > 1_000_000_000_000)) missingInputs.push(field.id);
+    else if (field.type === "currency" && (typeof value !== "number" || !Number.isFinite(value) || value < (field.minimum ?? 0) || value > MAX_FEE)) missingInputs.push(field.id);
     else if (field.type === "integer" && (!Number.isInteger(value) || (value as number) < (field.minimum ?? 1))) missingInputs.push(field.id);
     else if (field.type === "boolean" && typeof value !== "boolean") missingInputs.push(field.id);
     else if (field.type === "object") {
@@ -459,6 +459,7 @@ export function quoteFormation(
       let amount:unknown;
       if(record.stateCode==="AZ"&&component.id==="public-notice-publication"){
         amount=details["acc-approval-notice-route"]==="online-database"?0:details["newspaper-publication-quote"];
+        if(details["acc-approval-notice-route"]==="newspaper"&&(!validMoney(amount)||amount<=0))missingInputs.push("newspaper-publication-quote");
       }else if(record.stateCode==="DE"&&component.id==="formation-filing"){
         amount=details["official-calculator-result"];
         // The value is the full calculator-confirmed total, including all extra pages.
@@ -466,12 +467,21 @@ export function quoteFormation(
         if(typeof pages!=="number"||!validMoney(amount)||amount<109+9*(pages-1))missingInputs.push("official-calculator-result");
       }else if(record.stateCode==="LA"&&component.id==="parish-mortgage-recording"){
         amount=details["parish-recorder-fee-quote"];
+        const pages=details["recorded-document-page-count"];
+        if(typeof pages!=="number"||!Number.isSafeInteger(pages)||pages<1||!validMoney(amount)||amount<(pages<=5?100:pages<=25?200:pages<=50?300:300+5*(pages-50)))missingInputs.push("parish-recorder-fee-quote");
       }else if(record.stateCode==="NY"&&component.id==="county-newspaper-publication"){
         const weekly=details["weekly-newspaper-quote"],daily=details["daily-newspaper-quote"];
-        amount=validMoney(weekly)&&validMoney(daily)?Number((weekly+daily).toFixed(2)):undefined;
+        amount=validMoney(weekly)&&weekly>0&&validMoney(daily)&&daily>0?Number((weekly+daily).toFixed(2)):undefined;
       }else if(record.stateCode==="PA"&&component.id==="statutory-publication"){
         const first=details["general-circulation-newspaper-quote"],second=details["legal-journal-quote"];
-        amount=validMoney(first)&&(details["single-newspaper-county-confirmation"]===true||(validMoney(second)&&second>0))?Number((first+(details["single-newspaper-county-confirmation"]===true?0:Number(second))).toFixed(2)):undefined;
+        amount=validMoney(first)&&first>0&&(details["single-newspaper-county-confirmation"]===true||(validMoney(second)&&second>0))?Number((first+(details["single-newspaper-county-confirmation"]===true?0:Number(second))).toFixed(2)):undefined;
+      }else if(record.stateCode==="PR"&&record.entityType==="Nonprofit"&&component.id==="formation-filing"){
+        const route=details["pr-nonprofit-filing-route"];
+        amount=route==="standard-fee-confirmed"?5:route==="statutory-waiver-confirmed"?0:undefined;
+      }else if(record.stateCode==="PR"&&component.id==="legal-entity-registration"){
+        const outcome=details["pr-registry-fee-outcome"], suppliedFee=details["pr-registry-fee-quote"];
+        if(outcome==="no-additional-charge-confirmed"&&(suppliedFee===undefined||suppliedFee===0))amount=0;
+        else if(outcome==="additional-charge-confirmed"&&validMoney(suppliedFee)&&suppliedFee>0)amount=suppliedFee;
       }else amount=inputs.manualQuotes?.[component.id];
       const supplied=inputs.manualQuotes?.[component.id];
       if(supplied!==undefined&&validMoney(amount)&&Math.round(supplied*100)!==Math.round(amount*100))missingInputs.push("manualQuotes."+component.id+" mismatch");

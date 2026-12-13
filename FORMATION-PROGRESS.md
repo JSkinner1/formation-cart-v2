@@ -1,6 +1,6 @@
 # Form Flow progress
 
-Filing questionnaires: 153 combinations, 153 mapped, 82 verified, 71 mapped and gated, 0 unmapped.
+Filing questionnaires: 153 combinations, 153 mapped, 84 verified, 69 mapped and gated, 0 unmapped.
 
 Verified paths can accept intake for staff review. Gated paths accept selection and contact drafts.
 
@@ -13,7 +13,7 @@ Verified paths can accept intake for staff review. Gated paths accept selection 
 | CA | Verified | Verified | Verified |
 | CO | Verified | Verified | Verified |
 | CT | Gated | Gated | Gated |
-| DE | Verified | Gated | Gated |
+| DE | Verified | Verified | Verified |
 | FL | Gated | Gated | Gated |
 | GA | Verified | Verified | Verified |
 | HI | Verified | Verified | Verified |
@@ -59,6 +59,7 @@ Verified paths can accept intake for staff review. Gated paths accept selection 
 | PR | Verified | Verified | Verified |
 
 Fee register: 142/153 verified. Outstanding records: AZ/LLC, AZ/Corporation, AZ/Nonprofit, DE/Corporation, LA/Nonprofit, NY/LLC, PA/Corporation, PA/Nonprofit, PR/LLC, PR/Corporation, PR/Nonprofit.
+All 11 outstanding fee records now support itemized provisional estimates after order-specific inputs; none has been promoted to verified. Eight variable rules are confirmed; three Puerto Rico additional registry-charge rules still require official confirmation.
 
 
 Backend: member-owned draft, revision checks, source-aware submission validation, linked identifiers, unique receipt and staff filing record implemented. Local tests used mocked Wix identity and storage. An isolated Wix test row confirmed conditional updates, stale-write rejection and cleanup. Authenticated end-to-end preview testing still needs an isolated Wix member and matching preview credentials.

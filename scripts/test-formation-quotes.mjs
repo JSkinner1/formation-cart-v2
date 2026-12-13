@@ -27,7 +27,7 @@ function fixture(record) {
     }
     let value;
     if (["county", "parish", "enum"].includes(field.type)) value = field.options?.[0] ?? "test-option";
-    else if (field.type === "currency") value = field.id === "nonprofit-sos-fee-confirmation" ? 95 : 1;
+    else if (field.type === "currency") value = field.id === "nonprofit-sos-fee-confirmation" ? 95 : Math.max(1,field.minimum??0);
     else if (field.type === "integer") value = field.minimum ?? 1;
     else if (field.type === "boolean") value = false;
     else if (field.type === "object") value = "{}";
@@ -63,6 +63,12 @@ function fixture(record) {
   if(record.stateCode==="AZ")inputs.manualQuotes["public-notice-publication"]=0;
   if(record.stateCode==="DE"&&record.entityType==="Corporation"){inputs.details["official-calculator-result"]=109;inputs.manualQuotes["formation-filing"]=109;}
   if(record.stateCode==="PA"&&inputs.details["single-newspaper-county-confirmation"]===true)inputs.manualQuotes["statutory-publication"]=inputs.details["general-circulation-newspaper-quote"];
+  if(record.stateCode==="PR"){
+    inputs.details["pr-registry-fee-outcome"]="additional-charge-confirmed";
+    inputs.details["pr-registry-fee-quote"]=12;
+    inputs.manualQuotes["legal-entity-registration"]=12;
+    if(record.entityType==="Nonprofit"){inputs.details["pr-nonprofit-filing-route"]="standard-fee-confirmed";inputs.manualQuotes["formation-filing"]=5;}
+  }
   return inputs;
 }
 
@@ -91,7 +97,7 @@ assert.ok(validateQuoteInputs({ manualQuotes: { "bad id": 10 } }).length > 0, "M
 assert.ok(validateQuoteInputs({ details: { "bad id": "value" } }).length > 0, "Malformed detail IDs must be rejected");
 
 const incomplete = register.records.filter(record => record.status === "incomplete");
-assert.equal(incomplete.length, 8, "Expected 8 incomplete records");
+assert.equal(incomplete.length, 11, "Expected 11 provisional-quote records");
 const louisianaCorp=register.records.find(r=>r.stateCode==="LA"&&r.entityType==="Corporation");
 const louisianaQuote=quoteFormation(louisianaCorp,"Starter",{});
 assert.equal(louisianaCorp.status,"verified");assert.equal(louisianaQuote.ready,true);assert.equal(louisianaQuote.governmentFee,95);assert.equal(louisianaQuote.provisional,false);
@@ -158,3 +164,30 @@ assert.equal(simulationQuoteEligible(azLLC,quoteFormation(azLLC,"Starter",{count
 assert.equal(simulationQuoteEligible(arizonaCorporation,azCorpFree,{county:"Maricopa"}),false);
 assert.equal(freeQuote.provisional,true);
 console.log("Arizona LLC database publication: preview-only eligibility; paid newspaper routes and corporations remain gated.");
+
+// December 13: confirmed official routes remain provisional; missing fees cannot become zero.
+for(const entityType of ["LLC","Corporation","Nonprofit"]){
+  const pr=register.records.find(r=>r.stateCode==="PR"&&r.entityType===entityType);
+  const base=entityType==="LLC"?250:entityType==="Corporation"?150:5;
+  const noFee={details:{"pr-registry-fee-outcome":"no-additional-charge-confirmed",...(entityType==="Nonprofit"?{"pr-nonprofit-filing-route":"standard-fee-confirmed"}:{})}};
+  const q=quoteFormation(pr,"Starter",noFee);
+  assert.equal(q.ready,true);assert.equal(q.governmentFee,base);assert.equal(q.provisional,true);
+  assert.equal(simulationQuoteEligible(pr,q,noFee),false);
+  assert.equal(quoteFormation(pr,"Starter",{details:{...noFee.details,"pr-registry-fee-outcome":"additional-charge-confirmed"}}).ready,false);
+  assert.equal(quoteFormation(pr,"Starter",{details:{...noFee.details,"pr-registry-fee-quote":1}}).ready,false);
+  assert.equal(quoteFormation(pr,"Starter",{...noFee,manualQuotes:{"legal-entity-registration":1}}).ready,false);
+  const positive={details:{...noFee.details,"pr-registry-fee-outcome":"additional-charge-confirmed","pr-registry-fee-quote":12}};
+  assert.equal(quoteFormation(pr,"Starter",positive).governmentFee,base+12);
+  if(entityType==="Nonprofit"){
+    const waived={details:{...noFee.details,"pr-nonprofit-filing-route":"statutory-waiver-confirmed"}};
+    assert.equal(quoteFormation(pr,"Starter",waived).governmentFee,0);
+    assert.equal(simulationQuoteEligible(pr,quoteFormation(pr,"Starter",waived),waived),false);
+  }
+}
+assert.equal(quoteFormation(arizonaCorporation,"Starter",{...arizonaNewspaper,details:{...arizonaNewspaper.details,"newspaper-publication-quote":0},manualQuotes:{"public-notice-publication":0}}).ready,false);
+assert.equal(quoteFormation(ny,"Starter",{...nyFixture,details:{...nyFixture.details,"weekly-newspaper-quote":0},manualQuotes:{"county-newspaper-publication":1}}).ready,false);
+assert.equal(quoteFormation(pennsylvania,"Starter",{...paCrop,details:{...paCrop.details,"general-circulation-newspaper-quote":0},manualQuotes:{"statutory-publication":75}}).ready,false);
+const la=register.records.find(r=>r.stateCode==="LA"&&r.entityType==="Nonprofit"),laFixture=fixture(la);
+assert.equal(quoteFormation(la,"Starter",{...laFixture,details:{...laFixture.details,"recorded-document-page-count":6}}).ready,false);
+assert.equal(quoteFormation(la,"Starter",{...laFixture,details:{...laFixture.details,"parish-recorder-fee-quote":0},manualQuotes:{"parish-mortgage-recording":0}}).ready,false);
+console.log("All 11 variable routes: provisional-only, Puerto Rico waiver and registry amount, publication positivity and Louisiana recording floor checks passed.");

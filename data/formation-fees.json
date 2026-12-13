@@ -204,7 +204,7 @@
       "state": "Arizona",
       "entityType": "LLC",
       "status": "incomplete",
-      "lastReviewedOn": "2026-12-12",
+      "lastReviewedOn": "2026-12-13",
       "components": [
         {
           "id": "formation-filing",
@@ -283,7 +283,8 @@
           "id": "newspaper-publication-quote",
           "type": "currency",
           "requiredWhen": "acc-approval-notice-route=newspaper",
-          "reason": "Actual newspaper quote for the required county."
+          "reason": "Enter the full publisher-confirmed cost for all required insertions, not a per-insertion amount. A genuine free newspaper arrangement requires staff review.",
+          "minimum": 0.01
         }
       ],
       "researchSources": [
@@ -293,12 +294,13 @@
       ],
       "ruleReview": {
         "status": "confirmed",
-        "reviewedOn": "2026-12-12",
+        "reviewedOn": "2026-12-13",
         "sources": [
           "https://www.azleg.gov/ars/29/03201.htm",
-          "https://www.azleg.gov/ars/10/00130.htm"
+          "https://www.azleg.gov/ars/10/00130.htm",
+          "https://azcc.gov/corporations/fee-and-payment-info"
         ],
-        "notes": "Verified 60-day publication/database rule. Database charge is zero where eligible. Actual newspaper charge and location must be confirmed per order; full automatic checkout remains gated."
+        "notes": "Confirmed statutory county route and no-charge ACC database eligibility. The paid newspaper route requires an actual publisher quote; zero cannot be used to bypass it."
       }
     },
     {
@@ -306,7 +308,7 @@
       "state": "Arizona",
       "entityType": "Corporation",
       "status": "incomplete",
-      "lastReviewedOn": "2026-12-12",
+      "lastReviewedOn": "2026-12-13",
       "components": [
         {
           "id": "formation-filing",
@@ -395,7 +397,8 @@
           "id": "newspaper-publication-quote",
           "type": "currency",
           "requiredWhen": "acc-approval-notice-route=newspaper",
-          "reason": "Actual newspaper quote for the required county."
+          "reason": "Enter the full publisher-confirmed cost for all required insertions, not a per-insertion amount. A genuine free newspaper arrangement requires staff review.",
+          "minimum": 0.01
         }
       ],
       "researchSources": [
@@ -405,12 +408,13 @@
       ],
       "ruleReview": {
         "status": "confirmed",
-        "reviewedOn": "2026-12-12",
+        "reviewedOn": "2026-12-13",
         "sources": [
           "https://www.azleg.gov/ars/10/00203.htm",
-          "https://www.azleg.gov/ars/10/00130.htm"
+          "https://www.azleg.gov/ars/10/00130.htm",
+          "https://azcc.gov/corporations/fee-and-payment-info"
         ],
-        "notes": "Verified 60-day publication/database rule. Database charge is zero where eligible. Actual newspaper charge and location must be confirmed per order; full automatic checkout remains gated."
+        "notes": "Confirmed statutory county route and no-charge ACC database eligibility. The paid newspaper route requires an actual publisher quote; zero cannot be used to bypass it."
       }
     },
     {
@@ -418,7 +422,7 @@
       "state": "Arizona",
       "entityType": "Nonprofit",
       "status": "incomplete",
-      "lastReviewedOn": "2026-12-12",
+      "lastReviewedOn": "2026-12-13",
       "components": [
         {
           "id": "formation-filing",
@@ -507,7 +511,8 @@
           "id": "newspaper-publication-quote",
           "type": "currency",
           "requiredWhen": "acc-approval-notice-route=newspaper",
-          "reason": "Actual newspaper quote for the required county."
+          "reason": "Enter the full publisher-confirmed cost for all required insertions, not a per-insertion amount. A genuine free newspaper arrangement requires staff review.",
+          "minimum": 0.01
         }
       ],
       "researchSources": [
@@ -517,12 +522,13 @@
       ],
       "ruleReview": {
         "status": "confirmed",
-        "reviewedOn": "2026-12-12",
+        "reviewedOn": "2026-12-13",
         "sources": [
           "https://www.azleg.gov/ars/10/03203.htm",
-          "https://www.azleg.gov/ars/10/00130.htm"
+          "https://www.azleg.gov/ars/10/00130.htm",
+          "https://azcc.gov/corporations/fee-and-payment-info"
         ],
-        "notes": "Verified 60-day publication/database rule. Database charge is zero where eligible. Actual newspaper charge and location must be confirmed per order; full automatic checkout remains gated."
+        "notes": "Confirmed statutory county route and no-charge ACC database eligibility. The paid newspaper route requires an actual publisher quote; zero cannot be used to bypass it."
       }
     },
     {
@@ -840,7 +846,7 @@
       "state": "Delaware",
       "entityType": "Corporation",
       "status": "incomplete",
-      "lastReviewedOn": "2026-12-02",
+      "lastReviewedOn": "2026-12-13",
       "components": [
         {
           "id": "formation-filing",
@@ -887,7 +893,18 @@
           "required": true,
           "reason": "Record the output of the matching official calculator; do not substitute the annual franchise-tax calculator."
         }
-      ]
+      ],
+      "ruleReview": {
+        "status": "confirmed",
+        "reviewedOn": "2026-12-13",
+        "sources": [
+          "https://corpfiles.delaware.gov/Fee_Schedule/AugustFee2026.pdf",
+          "https://corp.delaware.gov/fee/",
+          "https://delcode.delaware.gov/title8/c001/sc18/",
+          "https://delcode.delaware.gov/title8/c001/sc001/"
+        ],
+        "notes": "Official August 1, 2026 schedule and 8 Del. C. §§ 391 and 103 confirm stock-dependent filing charge and $9 per extra page. The official calculator workbooks were not accessible for independent execution; retain official-calculator-confirmed total as an order-specific input. No annual franchise tax in formation quote."
+      }
     },
     {
       "stateCode": "DE",
@@ -1707,7 +1724,7 @@
       "state": "Louisiana",
       "entityType": "Nonprofit",
       "status": "incomplete",
-      "lastReviewedOn": "2026-12-12",
+      "lastReviewedOn": "2026-12-13",
       "components": [
         {
           "id": "base-filing",
@@ -1818,7 +1835,8 @@
           "id": "parish-recorder-fee-quote",
           "type": "currency",
           "required": true,
-          "reason": "Obtain the current recording amount from the recorder of mortgages for the registered-office parish."
+          "reason": "Enter the full actual parish recorder quote. The statutory document-page bracket is a minimum guard; confirm applicable extra charges and document format.",
+          "minimum": 100
         }
       ],
       "researchSources": [
@@ -1826,7 +1844,19 @@
         "https://www.sos.la.gov/media/ydif2j2a/395-articles-of-incorporation-louisiana-nonprofit.pdf",
         "https://legis.la.gov/Legis/LawPrint.aspx?d=76391",
         "https://www.legis.la.gov/legis/Law.aspx?d=78106"
-      ]
+      ],
+      "ruleReview": {
+        "status": "confirmed",
+        "reviewedOn": "2026-12-13",
+        "sources": [
+          "https://www.sos.la.gov/business-services/forms-fee-schedule",
+          "https://www.legis.la.gov/legis/Law.aspx?d=103670",
+          "https://legis.la.gov/Legis/LawPrint.aspx?d=76391",
+          "https://www.legis.la.gov/legis/Law.aspx?d=78106",
+          "https://www.legis.la.gov/Legis/Law.aspx?d=78062"
+        ],
+        "notes": "R.S. 12:205(D) requires parish recording of articles and certificate within 30 days. General recording schedule is $100 (1–5 pages), $200 (6–25), $300 (26–50), then $5 each extra page, with indexing and other local charges possible. Official parish total, including applicable portal, copy and format charges, remains necessary."
+      }
     },
     {
       "stateCode": "ME",
@@ -2851,7 +2881,7 @@
       "state": "New York",
       "entityType": "LLC",
       "status": "incomplete",
-      "lastReviewedOn": "2026-12-12",
+      "lastReviewedOn": "2026-12-13",
       "components": [
         {
           "id": "formation-filing",
@@ -2964,22 +2994,26 @@
           "id": "weekly-newspaper-quote",
           "type": "currency",
           "required": true,
-          "reason": "County-designated weekly newspaper; publication once per week for six successive weeks."
+          "reason": "Enter the publisher-confirmed total for all six insertions, including any mandatory affidavit charge; genuine free publication requires staff review.",
+          "minimum": 0.01
         },
         {
           "id": "daily-newspaper-quote",
           "type": "currency",
           "required": true,
-          "reason": "County-designated daily newspaper; publication once per week for six successive weeks."
+          "reason": "Enter the publisher-confirmed total for all six insertions, including any mandatory affidavit charge; genuine free publication requires staff review.",
+          "minimum": 0.01
         }
       ],
       "ruleReview": {
         "status": "confirmed",
-        "reviewedOn": "2026-12-12",
+        "reviewedOn": "2026-12-13",
         "sources": [
-          "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          "https://dos.ny.gov/node/35506",
+          "https://dos.ny.gov/forming-limited-liability-company-new-york",
+          "https://dos.ny.gov/faqs-corporations-business-entities"
         ],
-        "notes": "Official DOS confirms $200 articles, $50 publication certificate and two county-designated publishers for six weeks; most LLCs, statutory arts/cultural exception requires review. Actual publisher cost remains per-order."
+        "notes": "$200 filing + $50 certificate + two publisher quotes for all six insertions in each newspaper. The theatrical production exemption requires staff review; zero publisher amounts cannot bypass ordinary publication."
       }
     },
     {
@@ -3407,7 +3441,7 @@
       "state": "Pennsylvania",
       "entityType": "Corporation",
       "status": "incomplete",
-      "lastReviewedOn": "2026-12-12",
+      "lastReviewedOn": "2026-12-13",
       "components": [
         {
           "id": "formation-filing",
@@ -3523,14 +3557,16 @@
         {
           "id": "general-circulation-newspaper-quote",
           "type": "currency",
-          "required": true
+          "required": true,
+          "minimum": 0.01
         },
         {
           "id": "legal-journal-quote",
           "type": "currency",
           "required": false,
           "reason": "Enter the actual second required newspaper quote (designated legal newspaper if available; otherwise another qualifying general-circulation newspaper). If the second publication is genuinely free, route to staff review rather than entering zero.",
-          "requiredWhen": "single-newspaper-county-confirmation=false"
+          "requiredWhen": "single-newspaper-county-confirmation=false",
+          "minimum": 0.01
         },
         {
           "id": "single-newspaper-county-confirmation",
@@ -3620,11 +3656,12 @@
       ],
       "ruleReview": {
         "status": "confirmed",
-        "reviewedOn": "2026-12-12",
+        "reviewedOn": "2026-12-13",
         "sources": [
+          "https://www.pa.gov/agencies/dos/programs/business/fees-and-payments",
           "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
         ],
-        "notes": "Official DOS confirms two required publications, one legal journal if possible; absence of legal journal alone does not waive the second publication. Actual publisher cost remains per-order."
+        "notes": "$125 standard articles plus required newspaper publication. Two qualifying newspapers, one legal journal if available, unless only one general-circulation newspaper exists in the county. Veteran/reservist fee exemption and genuinely free publication require staff review; standard estimate does not apply discounts automatically."
       }
     },
     {
@@ -3632,7 +3669,7 @@
       "state": "Pennsylvania",
       "entityType": "Nonprofit",
       "status": "incomplete",
-      "lastReviewedOn": "2026-12-12",
+      "lastReviewedOn": "2026-12-13",
       "components": [
         {
           "id": "formation-filing",
@@ -3748,14 +3785,16 @@
         {
           "id": "general-circulation-newspaper-quote",
           "type": "currency",
-          "required": true
+          "required": true,
+          "minimum": 0.01
         },
         {
           "id": "legal-journal-quote",
           "type": "currency",
           "required": false,
           "reason": "Enter the actual second required newspaper quote (designated legal newspaper if available; otherwise another qualifying general-circulation newspaper). If the second publication is genuinely free, route to staff review rather than entering zero.",
-          "requiredWhen": "single-newspaper-county-confirmation=false"
+          "requiredWhen": "single-newspaper-county-confirmation=false",
+          "minimum": 0.01
         },
         {
           "id": "single-newspaper-county-confirmation",
@@ -3845,11 +3884,12 @@
       ],
       "ruleReview": {
         "status": "confirmed",
-        "reviewedOn": "2026-12-12",
+        "reviewedOn": "2026-12-13",
         "sources": [
+          "https://www.pa.gov/agencies/dos/programs/business/fees-and-payments",
           "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
         ],
-        "notes": "Official DOS confirms two required publications, one legal journal if possible; absence of legal journal alone does not waive the second publication. Actual publisher cost remains per-order."
+        "notes": "$125 standard articles plus required newspaper publication. Two qualifying newspapers, one legal journal if available, unless only one general-circulation newspaper exists in the county. Veteran/reservist fee exemption and genuinely free publication require staff review; standard estimate does not apply discounts automatically."
       }
     },
     {
@@ -4877,8 +4917,8 @@
       "stateCode": "PR",
       "state": "Puerto Rico",
       "entityType": "LLC",
-      "status": "needs_review",
-      "lastReviewedOn": "2026-12-12",
+      "status": "incomplete",
+      "lastReviewedOn": "2026-12-13",
       "components": [
         {
           "id": "formation-filing",
@@ -4889,35 +4929,74 @@
           "sourceUrl": "https://www.estado.pr.gov/formularios-para-corporaciones",
           "verifiedOn": "2026-12-10",
           "officialSourceConfirmed": true
+        },
+        {
+          "id": "legal-entity-registration",
+          "label": "Additional legal-entity registry charge, if applicable",
+          "required": true,
+          "timing": "formation",
+          "resolution": "manual_quote",
+          "explanation": "Enter only the additional charge confirmed by the Department of State for the legal-entity registry step, excluding the formation certificate already listed. A confirmed no-additional-charge route is $0; an unknown amount cannot be treated as zero.",
+          "sourceUrl": "https://www.estado.pr.gov/personas-juridicas",
+          "verifiedOn": "2026-12-13",
+          "officialSourceConfirmed": true
         }
       ],
       "blockers": [
-        "Reconcile the current fee schedule with the older formation PDF and confirm any mandatory filing-time or initial-period charges. The $150 annual fee is recurring.",
-        "Department of State legal-person registry page requires registration for entities created since June 2, 2022; simultaneous registration available since June 25, 2024. Official registration guide step 15 mentions payment receipt if applicable. Confirm fee applicability and current simultaneous route before final quote. Senate Bill 1025 passed Senate May 26, 2026; enactment not established, so do not assume registration repealed."
+        "Current fee schedule and official formation form agree on $250; recurring $150 annual fee excluded.",
+        "The Department of State requires legal-entity registration and offers simultaneous registration. Its published guide, PDF page 15, includes a $0.00 sample certificate receipt but says payment receipt is provided if applicable; that does not prove universal zero cost. The live portal could not be accessed. Obtain an official order-specific fee breakdown, including any additional registration charge or confirmation of no additional charge, and avoid double counting the combined formation amount. All estimates remain provisional."
       ],
       "researchSources": [
         "https://www.estado.pr.gov/formularios-para-corporaciones",
         "https://estado.pr.gov/personas-juridicas",
         "https://www.estado.pr.gov/noticias/departamento-de-estado-facilita-la-inscripcion-simultanea-en-el-registro-de-corporaciones-y-de-personas-juridicas",
         "https://docs.pr.gov/files/Estado/Formulario%20Personas%20Juridicas/Formularios/PJ04-Nueva-Creacion-RPJ.pdf",
-        "https://senado.pr.gov/senado-aprueba-medidas-de-rivera-schatz-sobre-retiro-de-alguaciles-y-simplificacin-de-procesos-jurdicos"
+        "https://senado.pr.gov/senado-aprueba-medidas-de-rivera-schatz-sobre-retiro-de-alguaciles-y-simplificacin-de-procesos-jurdicos",
+        "https://www.estado.pr.gov/personas-juridicas",
+        "https://docs.pr.gov/files/Estado/Corporaciones/Formularios/2-CORPREG02.pdf",
+        "https://docs.pr.gov/files/Estado/Corporaciones/Formularios/34-CORPLLC02.pdf",
+        "https://cms.estado.pr.gov/sites/default/files/2022-06/164-2009_0.pdf"
       ],
       "ruleReview": {
         "status": "partial",
-        "reviewedOn": "2026-12-12",
+        "reviewedOn": "2026-12-13",
         "sources": [
           "https://www.estado.pr.gov/formularios-para-corporaciones",
-          "https://www.estado.pr.gov/noticias/departamento-de-estado-facilita-la-inscripcion-simultanea-en-el-registro-de-corporaciones-y-de-personas-juridicas"
+          "https://www.estado.pr.gov/personas-juridicas",
+          "https://www.estado.pr.gov/noticias/departamento-de-estado-facilita-la-inscripcion-simultanea-en-el-registro-de-corporaciones-y-de-personas-juridicas",
+          "https://docs.pr.gov/files/Estado/Formulario%20Personas%20Juridicas/Formularios/PJ04-Nueva-Creacion-RPJ.pdf",
+          "https://docs.pr.gov/files/Estado/Corporaciones/Formularios/34-CORPLLC02.pdf"
         ],
-        "notes": "Official simultaneous legal-entity registration module confirmed; separate fee/waiver remains unresolved. Do not treat lack of published charge as zero."
-      }
+        "notes": "Base fee confirmed; separate registry charge not independently confirmed for all entity types. Official guide page 15 depicts a $0.00 sample (not a universal fee schedule). Order-specific official confirmation is required; this is a provisional-estimate path only, not a verified fee record."
+      },
+      "requiredInputs": [
+        {
+          "id": "pr-registry-fee-outcome",
+          "type": "enum",
+          "options": [
+            "additional-charge-confirmed",
+            "no-additional-charge-confirmed"
+          ],
+          "required": true,
+          "label": "Additional legal-entity registration charge",
+          "reason": "Select only after the official portal or Department of State confirms the amount or no additional charge. If unknown, leave blank and request staff review."
+        },
+        {
+          "id": "pr-registry-fee-quote",
+          "type": "currency",
+          "requiredWhen": "pr-registry-fee-outcome=additional-charge-confirmed",
+          "minimum": 0.01,
+          "label": "Confirmed additional registry charge ($)",
+          "reason": "Do not repeat the certificate of organization/incorporation charge. Enter only the additional official amount."
+        }
+      ]
     },
     {
       "stateCode": "PR",
       "state": "Puerto Rico",
       "entityType": "Corporation",
-      "status": "needs_review",
-      "lastReviewedOn": "2026-12-12",
+      "status": "incomplete",
+      "lastReviewedOn": "2026-12-13",
       "components": [
         {
           "id": "formation-filing",
@@ -4928,67 +5007,157 @@
           "sourceUrl": "https://www.estado.pr.gov/formularios-para-corporaciones",
           "verifiedOn": "2026-12-10",
           "officialSourceConfirmed": true
+        },
+        {
+          "id": "legal-entity-registration",
+          "label": "Additional legal-entity registry charge, if applicable",
+          "required": true,
+          "timing": "formation",
+          "resolution": "manual_quote",
+          "explanation": "Enter only the additional charge confirmed by the Department of State for the legal-entity registry step, excluding the formation certificate already listed. A confirmed no-additional-charge route is $0; an unknown amount cannot be treated as zero.",
+          "sourceUrl": "https://www.estado.pr.gov/personas-juridicas",
+          "verifiedOn": "2026-12-13",
+          "officialSourceConfirmed": true
         }
       ],
       "blockers": [
-        "Confirm that the current fee applies to the supported domestic filing route and reconcile any mandatory initial-period charges.",
-        "Department of State legal-person registry page requires registration for entities created since June 2, 2022; simultaneous registration available since June 25, 2024. Official registration guide step 15 mentions payment receipt if applicable. Confirm fee applicability and current simultaneous route before final quote. Senate Bill 1025 passed Senate May 26, 2026; enactment not established, so do not assume registration repealed."
+        "Current Department of State schedule lists $150 for standard domestic for-profit formation.",
+        "The Department of State requires legal-entity registration and offers simultaneous registration. Its published guide, PDF page 15, includes a $0.00 sample certificate receipt but says payment receipt is provided if applicable; that does not prove universal zero cost. The live portal could not be accessed. Obtain an official order-specific fee breakdown, including any additional registration charge or confirmation of no additional charge, and avoid double counting the combined formation amount. All estimates remain provisional."
       ],
       "researchSources": [
         "https://www.estado.pr.gov/formularios-para-corporaciones",
         "https://estado.pr.gov/personas-juridicas",
         "https://www.estado.pr.gov/noticias/departamento-de-estado-facilita-la-inscripcion-simultanea-en-el-registro-de-corporaciones-y-de-personas-juridicas",
         "https://docs.pr.gov/files/Estado/Formulario%20Personas%20Juridicas/Formularios/PJ04-Nueva-Creacion-RPJ.pdf",
-        "https://senado.pr.gov/senado-aprueba-medidas-de-rivera-schatz-sobre-retiro-de-alguaciles-y-simplificacin-de-procesos-jurdicos"
+        "https://senado.pr.gov/senado-aprueba-medidas-de-rivera-schatz-sobre-retiro-de-alguaciles-y-simplificacin-de-procesos-jurdicos",
+        "https://www.estado.pr.gov/personas-juridicas",
+        "https://docs.pr.gov/files/Estado/Corporaciones/Formularios/2-CORPREG02.pdf",
+        "https://docs.pr.gov/files/Estado/Corporaciones/Formularios/34-CORPLLC02.pdf",
+        "https://cms.estado.pr.gov/sites/default/files/2022-06/164-2009_0.pdf"
       ],
       "ruleReview": {
         "status": "partial",
-        "reviewedOn": "2026-12-12",
+        "reviewedOn": "2026-12-13",
         "sources": [
           "https://www.estado.pr.gov/formularios-para-corporaciones",
-          "https://www.estado.pr.gov/noticias/departamento-de-estado-facilita-la-inscripcion-simultanea-en-el-registro-de-corporaciones-y-de-personas-juridicas"
+          "https://www.estado.pr.gov/personas-juridicas",
+          "https://www.estado.pr.gov/noticias/departamento-de-estado-facilita-la-inscripcion-simultanea-en-el-registro-de-corporaciones-y-de-personas-juridicas",
+          "https://docs.pr.gov/files/Estado/Formulario%20Personas%20Juridicas/Formularios/PJ04-Nueva-Creacion-RPJ.pdf"
         ],
-        "notes": "Official simultaneous legal-entity registration module confirmed; separate fee/waiver remains unresolved. Do not treat lack of published charge as zero."
-      }
+        "notes": "Base fee confirmed; separate registry charge not independently confirmed for all entity types. Official guide page 15 depicts a $0.00 sample (not a universal fee schedule). Order-specific official confirmation is required; this is a provisional-estimate path only, not a verified fee record."
+      },
+      "requiredInputs": [
+        {
+          "id": "pr-registry-fee-outcome",
+          "type": "enum",
+          "options": [
+            "additional-charge-confirmed",
+            "no-additional-charge-confirmed"
+          ],
+          "required": true,
+          "label": "Additional legal-entity registration charge",
+          "reason": "Select only after the official portal or Department of State confirms the amount or no additional charge. If unknown, leave blank and request staff review."
+        },
+        {
+          "id": "pr-registry-fee-quote",
+          "type": "currency",
+          "requiredWhen": "pr-registry-fee-outcome=additional-charge-confirmed",
+          "minimum": 0.01,
+          "label": "Confirmed additional registry charge ($)",
+          "reason": "Do not repeat the certificate of organization/incorporation charge. Enter only the additional official amount."
+        }
+      ]
     },
     {
       "stateCode": "PR",
       "state": "Puerto Rico",
       "entityType": "Nonprofit",
-      "status": "needs_review",
-      "lastReviewedOn": "2026-12-12",
+      "status": "incomplete",
+      "lastReviewedOn": "2026-12-13",
       "components": [
         {
           "id": "formation-filing",
-          "label": "Nonprofit Certificate of Incorporation",
-          "amount": 5,
+          "label": "Nonprofit certificate of incorporation (standard $5 or qualifying statutory waiver)",
           "required": true,
           "timing": "formation",
-          "sourceUrl": "https://www.estado.pr.gov/formularios-para-corporaciones",
-          "verifiedOn": "2026-12-10",
+          "sourceUrl": "https://docs.pr.gov/files/Estado/Corporaciones/Formularios/2-CORPREG02.pdf",
+          "verifiedOn": "2026-12-13",
+          "officialSourceConfirmed": true,
+          "resolution": "manual_quote",
+          "explanation": "The standard formation fee is $5; qualifying religious, fraternal, charitable or educational nonprofits may receive a $0 filing fee under Act 164-2009. Staff verifies eligibility with the Department of State."
+        },
+        {
+          "id": "legal-entity-registration",
+          "label": "Additional legal-entity registry charge, if applicable",
+          "required": true,
+          "timing": "formation",
+          "resolution": "manual_quote",
+          "explanation": "Enter only the additional charge confirmed by the Department of State for the legal-entity registry step, excluding the formation certificate already listed. A confirmed no-additional-charge route is $0; an unknown amount cannot be treated as zero.",
+          "sourceUrl": "https://www.estado.pr.gov/personas-juridicas",
+          "verifiedOn": "2026-12-13",
           "officialSourceConfirmed": true
         }
       ],
       "blockers": [
-        "Confirm which applicants qualify for the formation form’s Article 17(c)(15) fee waiver and whether other mandatory initial charges apply.",
-        "Department of State legal-person registry page requires registration for entities created since June 2, 2022; simultaneous registration available since June 25, 2024. Official registration guide step 15 mentions payment receipt if applicable. Confirm fee applicability and current simultaneous route before final quote. Senate Bill 1025 passed Senate May 26, 2026; enactment not established, so do not assume registration repealed."
+        "Current schedule lists $5; official nonprofit form and Act 164-2009 Art. 17.01(C) exempt qualifying religious, fraternal, charitable and educational nonprofit corporations. Staff must verify eligibility.",
+        "The Department of State requires legal-entity registration and offers simultaneous registration. Its published guide, PDF page 15, includes a $0.00 sample certificate receipt but says payment receipt is provided if applicable; that does not prove universal zero cost. The live portal could not be accessed. Obtain an official order-specific fee breakdown, including any additional registration charge or confirmation of no additional charge, and avoid double counting the combined formation amount. All estimates remain provisional."
       ],
       "researchSources": [
         "https://www.estado.pr.gov/formularios-para-corporaciones",
         "https://estado.pr.gov/personas-juridicas",
         "https://www.estado.pr.gov/noticias/departamento-de-estado-facilita-la-inscripcion-simultanea-en-el-registro-de-corporaciones-y-de-personas-juridicas",
         "https://docs.pr.gov/files/Estado/Formulario%20Personas%20Juridicas/Formularios/PJ04-Nueva-Creacion-RPJ.pdf",
-        "https://senado.pr.gov/senado-aprueba-medidas-de-rivera-schatz-sobre-retiro-de-alguaciles-y-simplificacin-de-procesos-jurdicos"
+        "https://senado.pr.gov/senado-aprueba-medidas-de-rivera-schatz-sobre-retiro-de-alguaciles-y-simplificacin-de-procesos-jurdicos",
+        "https://www.estado.pr.gov/personas-juridicas",
+        "https://docs.pr.gov/files/Estado/Corporaciones/Formularios/2-CORPREG02.pdf",
+        "https://docs.pr.gov/files/Estado/Corporaciones/Formularios/34-CORPLLC02.pdf",
+        "https://cms.estado.pr.gov/sites/default/files/2022-06/164-2009_0.pdf"
       ],
       "ruleReview": {
         "status": "partial",
-        "reviewedOn": "2026-12-12",
+        "reviewedOn": "2026-12-13",
         "sources": [
           "https://www.estado.pr.gov/formularios-para-corporaciones",
-          "https://www.estado.pr.gov/noticias/departamento-de-estado-facilita-la-inscripcion-simultanea-en-el-registro-de-corporaciones-y-de-personas-juridicas"
+          "https://www.estado.pr.gov/personas-juridicas",
+          "https://www.estado.pr.gov/noticias/departamento-de-estado-facilita-la-inscripcion-simultanea-en-el-registro-de-corporaciones-y-de-personas-juridicas",
+          "https://docs.pr.gov/files/Estado/Formulario%20Personas%20Juridicas/Formularios/PJ04-Nueva-Creacion-RPJ.pdf",
+          "https://docs.pr.gov/files/Estado/Corporaciones/Formularios/2-CORPREG02.pdf",
+          "https://cms.estado.pr.gov/sites/default/files/2022-06/164-2009_0.pdf"
         ],
-        "notes": "Official simultaneous legal-entity registration module confirmed; separate fee/waiver remains unresolved. Do not treat lack of published charge as zero."
-      }
+        "notes": "Base fee confirmed; separate registry charge not independently confirmed for all entity types. Official guide page 15 depicts a $0.00 sample (not a universal fee schedule). Order-specific official confirmation is required; this is a provisional-estimate path only, not a verified fee record."
+      },
+      "requiredInputs": [
+        {
+          "id": "pr-nonprofit-filing-route",
+          "type": "enum",
+          "options": [
+            "standard-fee-confirmed",
+            "statutory-waiver-confirmed"
+          ],
+          "required": true,
+          "label": "Nonprofit formation fee confirmed by Department of State",
+          "reason": "Standard $5, or $0 only for qualifying religious, fraternal, charitable or educational nonprofits. Staff must verify any waiver."
+        },
+        {
+          "id": "pr-registry-fee-outcome",
+          "type": "enum",
+          "options": [
+            "additional-charge-confirmed",
+            "no-additional-charge-confirmed"
+          ],
+          "required": true,
+          "label": "Additional legal-entity registration charge",
+          "reason": "Select only after the official portal or Department of State confirms the amount or no additional charge. If unknown, leave blank and request staff review."
+        },
+        {
+          "id": "pr-registry-fee-quote",
+          "type": "currency",
+          "requiredWhen": "pr-registry-fee-outcome=additional-charge-confirmed",
+          "minimum": 0.01,
+          "label": "Confirmed additional registry charge ($)",
+          "reason": "Do not repeat the certificate of organization/incorporation charge. Enter only the additional official amount."
+        }
+      ]
     }
   ]
 }
