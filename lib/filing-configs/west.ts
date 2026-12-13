@@ -699,7 +699,7 @@ const nvl = field(nevadaLLC);
 const nvc = field(nevadaProfit);
 const nvn = field(nevadaNonprofit);
 const nevada = [
-  statutoryDraft("NV", "LLC", "Nevada Articles of Organization — statutory intake draft", nevadaLLC, [
+  statutoryDraft("NV", "LLC", "Nevada Articles of Organization — staff-reviewed statutory intake", nevadaLLC, [
     nvl("businessName", "Limited liability company legal name", "text", "NRS 86.161(1)(a)"),
     ...nevadaAgentFields,
     nvl("organizers", "Each signing organizer and their residence or business address", "people", "NRS 86.161(1)(c)", people),
@@ -707,24 +707,50 @@ const nevada = [
     nvl("managers", "Each initial manager and residence or business address", "people", "NRS 86.161(1)(d)(1)", { ...people, ...trueWhen("management", "Manager-managed") }),
     nvl("members", "Each initial member and residence or business address", "people", "NRS 86.161(1)(d)(2)", { ...people, ...trueWhen("management", "Member-managed") }),
     nvl("isSeriesLLC", "Will the company be authorized to have series of members?", "boolean", "NRS 86.161(1)(e)"),
+    nvl("additionalProvisions","Other permitted provisions if desired","text","NRS 86.161",optional),
     nvl("isRestrictedLLC", "Will this be a restricted limited liability company?", "boolean", "NRS 86.161(1)(f)"),
-  ], ["Confirm Secretary of State form fields, initial list, initial state business license and the signed certificate of agent acceptance before enabling."]),
-  statutoryDraft("NV", "Corporation", "Nevada Profit Articles of Incorporation — statutory intake draft", nevadaProfit, [
+  ], ["Obtain signed agent acceptance, articles and initial list; reconcile the initial state business license with the existing fee quote before filing."]),
+  statutoryDraft("NV", "Corporation", "Nevada Profit Articles of Incorporation — staff-reviewed statutory intake", nevadaProfit, [
     nvc("businessName", "Corporation legal name", "text", "NRS 78.035(1)"),
     ...nevadaAgentFields,
+    nvc("authorizedShares","Total authorized shares","number","NRS 78.035(3)",count),
     nvc("shareClasses", "Each authorized class or series, number of shares, and share terms", "text", "NRS 78.035(3)"),
     nvc("directors", "First directors or trustees and their residence or business addresses", "people", "NRS 78.035(4)", people),
+    nvc("additionalProvisions","Additional lawful provisions if desired","text","NRS 78.037",optional),
     nvc("incorporators", "Each signing incorporator and residence or business address", "people", "NRS 78.035(5)", people),
-  ], ["Confirm Secretary of State form fields, initial list, initial state business license and the signed certificate of agent acceptance before enabling."]),
-  statutoryDraft("NV", "Nonprofit", "Nevada Nonprofit Articles of Incorporation — statutory intake draft", nevadaNonprofit, [
+  ], ["Obtain signed agent acceptance, articles and initial list; reconcile the initial state business license with the existing fee quote before filing."]),
+  statutoryDraft("NV", "Nonprofit", "Nevada Nonprofit Articles of Incorporation — staff-reviewed statutory intake", nevadaNonprofit, [
     nvn("businessName", "Nonprofit corporation legal name", "text", "NRS 82.086(1)"),
     ...nevadaAgentFields,
     nvn("purpose", "Business, objectives or purposes of the nonprofit corporation", "text", "NRS 82.086(4)"),
     nvn("directors", "First directors or trustees and their mailing or street addresses", "people", "NRS 82.086(5)", people),
+    nvn("directorNumberTerms","Terms for changing the number of directors if desired","text","NRS 82.086(5)",optional),
+    nvn("additionalProvisions","Additional nonprofit provisions including dissolution if desired","text","NRS 82.091",optional),
     nvn("incorporators", "Signing incorporators and their mailing or street addresses", "people", "NRS 82.086(6)", people),
-  ], ["Confirm Secretary of State form fields, initial list, any charitable solicitation registration and signed registered agent acceptance before enabling."]),
-];
-
+  ], ["Obtain signed registered agent acceptance, articles and initial list. Verify applicable license exemption and charitable solicitation registration before filing."]),
+].map(record=>{
+ const llc=record.entity==="LLC",np=record.entity==="Nonprofit";
+ const listSource=nevadaCode+(llc?"NRS-086.html#NRS086Sec263":"NRS-078.html#NRS078Sec150");
+ const f=field(listSource);
+ const guide="https://nvsos.gov/sos/businesses/start-a-business/"+(llc?"limited-liability-company":"corporation");
+ const formsGuide="https://nvsos.gov/sos/businesses/commercial-recordings/forms-fees/all-business-forms";
+ const g=field(formsGuide);
+ const fields=[...record.fields,
+  ...(llc?[f("initialListManagers","All managers or managing members with titles and residence or business addresses","people","NRS 86.263",{min:1,personAddress:true,personTitle:true})]:[
+   f("initialPresident","President or equivalent, name and address","people","NRS 78.150",{min:1,max:1,personAddress:true}),
+   f("initialSecretary","Secretary or equivalent, name and address","people","NRS 78.150",{min:1,max:1,personAddress:true}),
+   f("initialTreasurer","Treasurer or equivalent, name and address","people","NRS 78.150",{min:1,max:1,personAddress:true}),
+   f("initialListDirectors","All initial list directors, names and addresses","people","NRS 78.150",{min:1,personAddress:true}),
+  ]),
+  f("initialListSigner","Initial list authorized signer name and title","people","Initial list certification",{min:1,max:1,personTitle:true}),
+  f("initialListCertification","Confirm initial list is true, complete and accurate for signer review","authorization","Initial list certification"),
+  g("licenseExemption","Will the entity request a state business license exemption?","boolean","Initial list and business license"),
+  g("licenseExemptionBasis","Basis of claimed exemption","text","Initial list and business license",trueWhen("licenseExemption",true)),
+  ...(np?[g("solicitsContributions","Will the nonprofit solicit charitable contributions in Nevada?","boolean","Charitable solicitation registration")]:[]),
+ ];
+ return {...record,fields,status:"verified" as const,reviewedAt:"2026-12-13",officialSources:[...new Set([...record.officialSources,...fields.map(x=>x.sourceUrl),guide,formsGuide,...(np?[nevadaCode+"NRS-082.html#NRS082Sec193"]:[])])],additionalRequirements:[...record.additionalRequirements,"Verified statutory intake for staff review from the April 2026 NRS compilation and the Secretary of State form index. Current official downloadable packets and Orion authenticated prompts could not be opened in this review. Staff reconciles every required field, signatures, initial list roles, effective date, licensing or exemption evidence, and restricted names before actual filing. Never treat an unchecked exemption as approved. Specialized entities require separate review."]};
+});
+ 
 const utahGuide = "https://commerce.utah.gov/corporations/business-entities/";
 const utahCode = "https://le.utah.gov/xcode/Title16/";
 const utahAgent = utahCode + "Chapter1A/16-1a-S404.html?v=C16-1a-S404_2026050620261001";
