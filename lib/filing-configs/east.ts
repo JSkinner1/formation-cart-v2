@@ -652,48 +652,75 @@ const nebraskaConfigs = nebraska.map(({ entity, section, name }) => {
 });
 
 const missouriLaw = "https://revisor.mo.gov/main/OneSection.aspx?section=";
+const moIndex="https://www.sos.mo.gov/business/corporations/forms";
+const moLlcForm="https://www.sos.mo.gov/CMSImages/Business/llc1.pdf?v=2025";
+const moCorpForm="https://www.sos.mo.gov/CMSImages/Business/corp41.pdf?v=2025";
+const moNpForm="https://www.sos.mo.gov/CMSImages/Business/corp52.pdf?v=2025";
+const moLlcGuide="https://www.sos.mo.gov/CMSImages/Business/BRSGuides/RegisteringaLLC.pdf";
+const moCorpGuide="https://www.sos.mo.gov/CMSImages/Business/BRSGuides/RegisteringaForProfit.pdf";
 function missouriAppointment(f: FieldBuilder, section: string): Field[] {
   return [
     f(section, "agentName", "Missouri registered agent's legal name"),
     f(section, "agentAddress", "Missouri registered office street address", "address", { addressState: "MO", streetOnly: true }),
   ];
 }
+const moReturn=(f:FieldBuilder)=>[
+ f("Return document block","returnName","Recipient name for filed documents","text",optional),
+ f("Return document block","returnAddress","Recipient mailing address","address",optional),
+];
+const moReservation=(f:FieldBuilder,url:string)=>[
+ f("Name screen","reservationNumber","Existing Missouri name reservation number, if any","text",{...optional,sourceUrl:url}),
+];
 const missouri = [
-  filing("MO", "LLC", "Missouri Articles of Organization requirements under RSMo § 347.039", missouriLaw + "347.039", f => [
-    f("§ 347.039.1(1)", "businessName", "Missouri LLC legal name"),
-    f("§ 347.039.1(2)", "purpose", "LLC purpose, including general lawful purpose if applicable"),
-    ...missouriAppointment(f, "§ 347.039.1(3)"),
-    f("§ 347.039.1(4)", "management", "LLC management", "choice", { options: ["Members", "Managers"] }),
-    f("§ 347.039.1(5)", "perpetual", "Will the LLC be perpetual?", "boolean"),
-    f("§ 347.039.1(5)", "dissolution", "Dissolution events or number of years the LLC will exist", "text", { requiredWhen: { field: "perpetual", equals: false } }),
-    f("§ 347.039.1(6)", "organizers", "Each organizer's legal name and physical business or residence address", "people", { min: 1, personAddress: true }),
-    f("§ 347.039.2", "separateSeries", "Will the LLC form separate series?", "boolean"),
-    f("§ 347.039.3", "otherProvisions", "Other permitted operating-agreement provisions", "text", optional),
-  ], ["Each series requires its own set of statutory articles information. Route a series LLC to filing staff. Compare the current Secretary of State form and any online prompts before enabling intake."]),
-  filing("MO", "Corporation", "Missouri Articles of Incorporation requirements under RSMo § 351.055", missouriLaw + "351.055", f => [
-    f("§ 351.055.1(1)", "businessName", "Missouri business corporation legal name"),
-    ...missouriAppointment(f, "§ 351.055.1(2)"),
-    f("§ 351.055.1(3)", "authorizedShares", "Aggregate number of authorized shares", "number", positiveInteger),
-    f("§ 351.055.1(3)", "reportedStockThreshold", "Do authorized shares or aggregate par value exceed 30,000?", "boolean"),
-    f("§ 351.055.1(3)", "stockTerms", "Shares, par and no-par terms, preferences, qualifications, limitations and relative rights by class", "text", { requiredWhen: { field: "reportedStockThreshold", equals: true } }),
-    f("§ 351.055.1(4)", "incorporators", "Each incorporator's legal name and physical business or residence address", "people", { min: 1, personAddress: true }),
-    f("§ 351.055.1(5)", "perpetual", "Will the corporation be perpetual?", "boolean"),
-    f("§ 351.055.1(5)", "durationYears", "Number of years the corporation will continue", "number", { ...positiveInteger, requiredWhen: { field: "perpetual", equals: false } }),
-    f("§ 351.055.1(6)", "purpose", "Corporate purpose"),
-    f("§ 351.055.2(1)", "directorCount", "Number of directors if specified", "number", { ...optional, ...positiveInteger }),
-    f("§ 351.055.2", "otherProvisions", "Other permitted provisions", "text", optional),
-  ], ["Confirm the applicable capital-based fee and any optional provisions. Compare the current Secretary of State articles and any online prompts before enabling intake."]),
-  filing("MO", "Nonprofit", "Missouri Articles of Incorporation requirements under RSMo § 355.096", missouriLaw + "355.096", f => [
-    f("§ 355.096.2(1)", "businessName", "Missouri nonprofit legal name"),
-    f("§ 355.096.2(2)", "corporationCategory", "Missouri nonprofit category", "choice", { options: ["Public benefit", "Mutual benefit"] }),
-    ...missouriAppointment(f, "§ 355.096.2(3)"),
-    f("§ 355.096.2(4)", "incorporators", "Names and addresses of all incorporators", "people", { min: 1, personAddress: true }),
-    f("§ 355.096.2(5)", "hasMembers", "Will the corporation have members?", "boolean"),
-    f("§ 355.096.2(6)", "dissolution", "Asset distribution provisions on dissolution"),
-    f("§ 355.096.3(1)", "purpose", "Corporate purpose if included", "text", optional),
-    f("§ 355.096.3(2)", "directors", "Names and addresses of initial directors if specified", "people", { ...optional, personAddress: true }),
-    f("§ 355.096.3(3)", "otherProvisions", "Other permitted provisions", "text", optional),
-  ], ["Verify the current Secretary of State instructions and nonprofit tax-exemption language, if applicable, before enabling intake."]),
+  {...filing("MO", "LLC", "Missouri Articles of Organization (LLC-1, rev. 01/2025) and online filing guide", moLlcForm, f => [
+    f("Item 1", "businessName", "Missouri LLC legal name", "text",{help:"Use a permitted LLC designator; staff checks name availability and restrictions."}),
+    ...moReservation(f,moLlcGuide),
+    f("Item 2", "purpose", "LLC purpose, including general lawful purpose if applicable"),
+    ...missouriAppointment(f, "Item 3"),
+    f("Registered agent screen","agentType","Registered agent type","choice",{options:["Individual","Organization"],sourceUrl:moLlcGuide}),
+    f("Item 4", "management", "LLC management", "choice", { options: ["Members", "Managers"] }),
+    f("Item 5", "perpetual", "Will the LLC be perpetual?", "boolean"),
+    f("Item 5", "dissolution", "Dissolution events or number of years the LLC will exist", "text", { requiredWhen: { field: "perpetual", equals: false } }),
+    f("Item 6", "organizers", "Each organizer's legal name and physical business or residence address", "people", { min: 1, personAddress: true,streetOnly:true,help:"Identify all organizers; online filing supports up to five. Six or more require paper filing and a different fee." }),
+    f("Item 7", "separateSeries", "Will the LLC form separate series?", "boolean"),
+    f("Item 7", "seriesDetails", "Each series name and whether limited-liability notice is elected","text",{requiredWhen:{field:"separateSeries",equals:true}}),
+    f("Item 8; online Address screen","principalAddress","Principal office physical address","address",{streetOnly:true}),
+    f("Item 9","effectiveDate","Future effective date, if requested","date",{...optional,help:"Staff confirms date is no more than 90 days after filing."}),
+    f("Item 7 / attachments", "otherProvisions", "Other permitted provisions, if any", "text", optional),
+    ...moReturn(f),
+  ], ["Official January 2025 LLC-1 and published online guide reconciled December 13, 2026 for standard domestic LLC intake. Staff confirms agent eligibility and consent, legal name and all organizer signatures; verify any organization signer authority.","The portal requires a principal office address. Standard online route supports up to five organizers; six or more require paper filing. Series LLCs require LLC-1A per series and specialized fee review; route these nonstandard cases to staff before payment/filing. Paper fee differs from online fee; do not use standard online pricing for paper filings.","Obtain actual dated signatures and affirmation; staff completes correspondence, filing payment and final effective-date review. No authenticated government filing has been performed."], [moIndex,moLlcGuide,missouriLaw+"347.039"]),status:"verified" as const,reviewedAt:"2026-12-13"},
+  {...filing("MO", "Corporation", "Missouri Articles of Incorporation (Corp. 41, rev. 01/2025) and online filing guide", moCorpForm, f => [
+    f("Article One", "businessName", "Missouri business corporation legal name"),
+    ...moReservation(f,moCorpGuide),
+    ...missouriAppointment(f, "Article Two"),
+    f("Article Three", "authorizedShares", "Aggregate number of authorized shares", "number", positiveInteger),
+    f("Article Three", "reportedStockThreshold", "Do authorized shares or aggregate par value exceed 30,000?", "boolean"),
+    f("Article Three", "stockTerms", "Shares, par and no-par terms, preferences, qualifications, limitations and relative rights by class", "text", { requiredWhen: { field: "reportedStockThreshold", equals: true } }),
+    f("Article Four", "incorporators", "Each incorporator's legal name and physical business or residence address", "people", { min: 1, personAddress: true,streetOnly:true }),
+    f("Article Five", "perpetual", "Will the corporation be perpetual?", "boolean"),
+    f("Article Five", "durationYears", "Number of years the corporation will continue", "number", { ...positiveInteger, requiredWhen: { field: "perpetual", equals: false } }),
+    f("Article Six", "purpose", "Corporate purpose"),
+    f("Article Seven", "directorCount", "Number of directors if specified", "number", { ...optional, ...positiveInteger }),
+    f("Effective date block","effectiveDate","Future effective date, if requested","date",{...optional,help:"No more than 90 days after filing; staff verifies."}),
+    f("§ 351.055.2", "otherProvisions", "Other permitted provisions", "text",{...optional,sourceUrl:missouriLaw+"351.055"}),
+    ...moReturn(f),
+  ], ["Current Corp. 41 and public online guide reviewed December 13, 2026 for ordinary domestic stock corporations. Check corporate name designator, agent eligibility and agreement, and actual authorized share classes and capital against fee snapshot. Confirm the threshold from stock terms rather than relying solely on the yes/no answer.","Obtain actual dated signatures from all incorporators, confirm effective date and complete staff correspondence. Specialized close, professional or other nonstandard corporations require separate review.","The public online guide confirms the filing steps but does not expose every authenticated prompt; staff reconciles final filing before delivery."], [moIndex,moCorpGuide,missouriLaw+"351.055"]),status:"verified" as const,reviewedAt:"2026-12-13"},
+  {...filing("MO", "Nonprofit", "Missouri Articles of Incorporation (Corp. 52, rev. 01/2025) and domestic nonprofit instructions", moNpForm, f => [
+    f("Item 1", "businessName", "Missouri nonprofit legal name"),
+    f("Item 2", "corporationCategory", "Missouri nonprofit category", "choice", { options: ["Public benefit", "Mutual benefit"] }),
+    f("Item 3","perpetual","Will the nonprofit be perpetual?","boolean"),
+    f("Item 3","durationYears","Number of years the nonprofit will continue","number",{...positiveInteger,requiredWhen:{field:"perpetual",equals:false}}),
+    ...missouriAppointment(f, "Item 4"),
+    f("Item 5", "incorporators", "Names and addresses of all incorporators aged 18 or older", "people", { min: 1, personAddress: true }),
+    f("Item 6", "hasMembers", "Will the corporation have members?", "boolean"),
+    f("Item 7", "dissolution", "Asset distribution provisions on dissolution"),
+    f("Item 8", "purpose", "Corporate purpose"),
+    f("Domestic nonprofit instructions","seeking501c3","Will the nonprofit seek federal 501(c)(3) recognition?","boolean"),
+    f("Domestic nonprofit instructions", "directors", "Initial directors' names and addresses for organizational records", "people", { min:3,personAddress: true }),
+    f("§ 355.096.3(3)", "otherProvisions", "Other permitted provisions", "text",{...optional,sourceUrl:missouriLaw+"355.096"}),
+    f("Item 9","effectiveDate","Future effective date, if requested","date",{...optional,help:"No more than 90 days after filing; staff verifies."}),
+    ...moReturn(f),
+  ], ["Current January 2025 Corp. 52 and its official instructions reviewed December 13, 2026. Standard Chapter 355 nonprofit paper intake: staff checks public/mutual benefit classification, agent consent, natural-person incorporators aged at least 18, at least three directors and original dated incorporator signatures.","For federal exemption, reconcile purpose, private inurement, political/legislative restrictions and dissolution with current IRS requirements. Formation alone does not establish exemption. Initial directors collected for organizational records; include in articles only if elected.","Staff handles return details and confirms effective date. Official paper channel is documented; authenticated electronic nonprofit prompts have not been inspected. Track annual report separately."], [moIndex,missouriLaw+"355.096"]),status:"verified" as const,reviewedAt:"2026-12-13"},
 ];
 
 const reviewedFilingDocuments = new Set([
