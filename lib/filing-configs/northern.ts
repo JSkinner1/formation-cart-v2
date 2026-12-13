@@ -145,10 +145,12 @@ export const northern: FilingConfig[] = [
     vtLLC("11 V.S.A. § 4023(a)(5)", "hasMembers", "Will the company have members at the time of filing?", "boolean"),
     vtLLC("11 V.S.A. § 4023(a)(6)", "lowProfitLLC", "Will the company be a low-profit limited liability company (L3C)?", "boolean"),
     vtLLCSigning("11 V.S.A. § 4025(a)–(b)", "organizerSigner", "Authorized signer name and capacity"),
+    vtLLC("11 V.S.A. § 4023(b)(2)", "initialPrincipals", "Owners, officers or other principals to list in articles, if any (names, roles, addresses)", "people", {...optional,personAddress:true,personTitle:true}),
+    vtLLC("11 V.S.A. § 4023(b)(2)", "principalEmails", "Email addresses of any listed principals, identified by name", "text", optional),
     vtLLC("11 V.S.A. § 4023(b)", "additionalArticles", "Other permitted provisions for the articles of organization", "text", optional),
   ], [
     "Include a statement if the company will have no members at filing. If L3C status is elected, review the separate low-profit requirements and naming rules.",
-    "Obtain execution by a qualified signer. Confirm the Secretary of State's current online fields and filing instructions before enabling submission.",
+    "Obtain execution by a qualified signer. The current statutes include the July 2025 amendments. Reconcile the authenticated portal fields or use the permitted paper submission route before actual filing.",
   ]),
   statutoryIntake("VT", "Corporation", "Articles of Incorporation — 11A V.S.A. § 2.02", [
     vtCorp("11A V.S.A. § 2.02(a)(1)", "businessName", "Vermont business corporation legal name"),
@@ -163,7 +165,7 @@ export const northern: FilingConfig[] = [
     vtCorp("11A V.S.A. § 2.02(b)", "additionalArticles", "Other elected lawful articles, including specific corporate purposes if desired", "text", optional),
   ], [
     "Confirm that the share totals and voting and liquidation rights match the final articles.",
-    "Confirm the Secretary of State's current online fields and required signer execution before enabling submission.",
+    "Obtain the required signer execution and reconcile the authenticated portal fields or permitted paper submission route before actual filing.",
   ]),
   statutoryIntake("VT", "Nonprofit", "Articles of Incorporation — 11B V.S.A. § 2.02", [
     vtNonprofit("11B V.S.A. § 2.02(a)(1)", "businessName", "Vermont nonprofit corporation legal name"),
@@ -179,6 +181,10 @@ export const northern: FilingConfig[] = [
     vtNonprofit("11B V.S.A. § 2.02(b)(3)–(4)", "additionalArticles", "Other elected lawful articles", "text", optional),
   ], [
     "Obtain signatures from every incorporator and every director named in the articles under 11B V.S.A. § 2.02(c).",
-    "Review any federal tax-exemption clauses and confirm the Secretary of State's current online fields before enabling submission.",
+    "Review any federal tax-exemption clauses and reconcile the authenticated portal or permitted paper submission route before actual filing.",
   ]),
-];
+].map(record=>{
+ if(record.jurisdiction!=="VT")return record;
+ const guide="https://sos.vermont.gov/business-services/business-filings/domestic-formation/"+(record.entity==="LLC"?"llc":record.entity==="Corporation"?"profit-corporation":"nonprofit-corporation");
+ return {...record,status:"verified" as const,reviewedAt:"2026-12-13",officialSources:[...new Set([...record.officialSources,guide,"https://sos.vermont.gov/business-services/business-filings/domestic-formation"])],additionalRequirements:[...record.additionalRequirements,"Statutory contents reviewed against Vermont legislature's current 2026 session compilation and official domestic formation guidance. Verified for staff-reviewed statutory intake only; entity-specific authenticated portal screens and requested paper form have not been inspected. Staff confirms all required portal fields before filing."]};
+});
