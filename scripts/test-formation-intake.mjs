@@ -141,6 +141,40 @@ try {
   assert.ok(validateFields(utNp.fields,{issuesShares:true,multipleClasses:true,boardSize:2},true).errors.shareClasses);
   assert.ok(validateFields(utNp.fields,{boardSize:2},true).errors.boardSize);
   assert.ok(!validateFields(utNp.fields,{issuesShares:false,multipleClasses:true},true).errors.shareClasses);
+  // December 13 final research batch: statutory intake and conditional supplemental safeguards.
+  for (const jurisdiction of ["NH","VT","MT","NV","NM","MS"]) {
+    for (const entity of ["LLC","Corporation","Nonprofit"]) {
+      assert.ok(isFilingQuestionnaireReady(jurisdiction,entity), `${jurisdiction}/${entity}: reviewed intake`);
+    }
+  }
+  assert.equal(formRecord("NH","Nonprofit").fields.find(f=>f.id==="associates").min,5);
+  assert.ok(validateFields(formRecord("NH","Corporation").fields,{benefitElection:true},true).errors.benefitVote);
+  assertFields(formRecord("VT","LLC"),["agentConsent","agentEmail"]);
+  const mtFields=formRecord("MT","LLC").fields;
+  assert.ok(validateFields(mtFields,{professionalLLC:true,seriesLLC:true},true).errors.professionalServices);
+  assert.ok(validateFields(mtFields,{professionalLLC:true,seriesLLC:true},true).errors.seriesTerms);
+  assert.ok(!validateFields(mtFields,{professionalLLC:false,seriesLLC:false},true).errors.seriesTerms);
+  assertFields(formRecord("NV","LLC"),["initialListManagers","initialListSigner","initialListCertification"]);
+  assert.ok(validateFields(formRecord("NV","Corporation").fields,{licenseExemption:true},true).errors.licenseExemptionBasis);
+  assertFields(formRecord("NM","Nonprofit"),["agentConsent","acceptanceSigner","directorConsent"]);
+  const msFields=formRecord("MS","LLC").fields;
+  assert.ok(validateFields(msFields,{agentType:"Noncommercial registered agent",fixedDissolution:true},true).errors.agentEmail);
+  assert.ok(validateFields(msFields,{fixedDissolution:true},true).errors.dissolutionDate);
+  assert.ok(validateFields(formRecord("MS","Nonprofit").fields,{perpetual:false},true).errors.duration);
+  for (const entity of ["Corporation","Nonprofit"]) {
+    assertFields(formRecord("AZ",entity),["disclosureAcknowledged"]);
+    assert.equal(isFilingQuestionnaireReady("AZ",entity),false);
+    assert.ok(validateFields(formRecord("AZ",entity).fields,{},true).errors.disclosureAcknowledged);
+    assertFields(formRecord("SC",entity),["separateCL1Acknowledged"]);
+    assert.equal(isFilingQuestionnaireReady("SC",entity),false);
+  }
+  assert.ok(validateFields(formRecord("SC","Nonprofit").fields,{politicalAssociation:true},true).errors.separateCL1Acknowledged);
+  assert.ok(!validateFields(formRecord("SC","Nonprofit").fields,{politicalAssociation:false},true).errors.separateCL1Acknowledged);
+  for (const entity of ["LLC","Corporation","Nonprofit"]) {
+    assert.ok(validateFields(formRecord("IN",entity).fields,{fullyRemote:true},true).errors.remoteDisclosureAcknowledged);
+    assert.ok(!validateFields(formRecord("IN",entity).fields,{fullyRemote:false},true).errors.remoteDisclosureAcknowledged);
+  }
+  assert.ok(validateFields(formRecord("IN","Corporation").fields,{usesCmra:true},true).errors.cmraDisclosureAcknowledged);
   const verified = [];
   const pending = [];
   for (const record of records) {
