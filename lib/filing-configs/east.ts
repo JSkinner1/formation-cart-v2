@@ -523,80 +523,132 @@ const northDakotaConfigs = northDakota.map(({ entity, chapter, section, index })
 });
 
 const michigan = [
-  { entity: "LLC", code: "450.4203", section: "203(1)" },
-  { entity: "Corporation", code: "450.1202", section: "202" },
-  { entity: "Nonprofit", code: "450.2202", section: "202" },
+ {entity:"LLC",file:"llc/700-0725.pdf",number:"700"},
+ {entity:"Corporation",file:"corporation/500-0725.pdf",number:"500"},
+ {entity:"Nonprofit",file:"corporation/502-0725.pdf",number:"502"},
 ] as const;
-const michiganConfigs = michigan.map(({ entity, code, section }) => {
-  const llc = entity === "LLC";
-  const nonprofit = entity === "Nonprofit";
-  const nonprofitStock = { requiredWhen: { field: "nonprofitBasis", equals: "Stock" } };
-  const isClassed = { requiredWhen: { field: "multipleClasses", equals: true } };
-  return filing("MI", entity, "Michigan " + (llc ? "Articles of Organization" : "Articles of Incorporation") + " requirements under MCL " + code, "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-" + code, f => [
-    f("§ " + section + "(a)", "businessName", "Michigan entity legal name"),
-    f("§ " + section + "(b)", "purpose", nonprofit ? "Specific nonprofit purpose or purposes" : "Entity purpose, including general lawful purpose if applicable"),
-    f("§ " + section, "agentName", "Initial resident agent's legal name"),
-    f("§ " + section, "agentAddress", "Michigan initial registered office street address", "address", { addressState: "MI", streetOnly: true }),
-    f("§ " + section, "agentMail", "Michigan initial registered office mailing address if different", "address", { addressState: "MI", ...optional }),
-    f("§ " + section, "duration", "Duration, if other than perpetual", "text", optional),
-    ...(llc ? [
-      f("§ 203(1)(d)", "management", "Will the company be managed by managers?", "boolean"),
-    ] : [
-      f("§ 202", "incorporators", "Each incorporator's name and address", "people", { min: 1, personAddress: true }),
-    ]),
-    ...(entity === "Corporation" ? [
-      f("§ 202(c)", "authorizedShares", "Aggregate authorized shares", "number", positiveInteger),
-      f("§ 202(d)", "multipleClasses", "Will the shares have multiple classes or series?", "boolean"),
-      f("§ 202(d)", "stockTerms", "Designations, number of shares, rights, preferences and limitations by class and series", "text", isClassed),
-      f("§ 202(e)", "boardShareAuthority", "Board authority to designate or issue classes or series", "text", optional),
-    ] : []),
-    ...(nonprofit ? [
-      f("§ 202(c)–(f)", "nonprofitBasis", "Basis of nonprofit formation", "choice", { options: ["Stock", "Membership", "Directorship"] }),
-      f("§ 202(c)", "authorizedShares", "Aggregate authorized shares", "number", { ...positiveInteger, ...nonprofitStock }),
-      f("§ 202(d)", "stockTerms", "Share class designations, share counts, rights, preferences and limitations if applicable", "text", { ...optional, ...nonprofitStock }),
-      f("§ 202(e)", "financing", "General scheme of financing a nonstock corporation", "text", optional),
-      f("§ 202(e)", "nonstockAssets", "Description and value of the real and personal property of a nonstock corporation", "text", optional),
-    ] : []),
-  ], ["Reconcile prescribed LARA form or online portal fields with the statutory requirements. Review specialized professional, educational, or nonprofit structures and any approval requirements before filing."]);
+const michiganConfigs = michigan.map(({entity,file,number}) => {
+ const llc=entity==="LLC",np=entity==="Nonprofit";
+ const source="https://www.michigan.gov/lara/-/media/Project/Websites/lara/cscl/NonImages_new/Corps/forms/"+file;
+ const stock={requiredWhen:{field:"nonprofitBasis",equals:"Stock"}};
+ const nonstock={requiredWhen:{field:"nonprofitBasis",equals:"Nonstock"}};
+ return {...filing("MI",entity,"Michigan CSCL/CD "+number+" (Rev. 07/25)",source,f=>[
+ f("Article I","businessName","Michigan legal entity name"),
+ f("Article II","purpose",np?"Specific nonprofit purpose":"Business purpose (general lawful purpose permitted)"),
+ ...(llc?[
+ f("Article III","duration","Duration if not perpetual","text",optional),
+ f("Article V","management","Will the LLC be manager-managed?","boolean"),
+ f("Article V","otherProvisions","Other authorized provisions","text",optional),
+ f("Signature","organizers","Organizer names","people",{min:1}),
+ ]:np?[
+ f("Article III","nonprofitBasis","Stock or nonstock nonprofit?","choice",{options:["Stock","Nonstock"]}),
+ f("Article III(2)","authorizedShares","Total authorized shares","number",{...positiveInteger,...stock}),
+ f("Article III(2)","stockTerms","Share classes, counts and relative rights if applicable","text",{...optional,...stock}),
+ f("Article III(3)(a)","realPropertyAssets","Description and value of real property, or none","text",nonstock),
+ f("Article III(3)(b)","personalPropertyAssets","Description and value of personal property, or none","text",nonstock),
+ f("Article III(3)(c)","financing","General financing plan","text",nonstock),
+ f("Article III(3)(d)","nonstockGovernance","Nonstock governance basis","choice",{options:["Membership","Directorship"],...nonstock}),
+ ]:[
+ f("Article III","authorizedShares","Total authorized shares","number",positiveInteger),
+ f("Article III(1)","commonShares","Number of common shares (0 if none)","number",{min:0,integer:true}),
+ f("Article III(1)","preferredShares","Number of preferred shares (0 if none)","number",{min:0,integer:true}),
+ f("Article III(2)","multipleClasses","More than one class or series?","boolean"),
+ f("Article III(2)","stockTerms","Share class rights, preferences and limitations","text",{requiredWhen:{field:"multipleClasses",equals:true}}),
+ f("Article VI","reorganizationClause","Include optional reorganization provision?","boolean"),
+ f("Article VII","writtenConsentClause","Include optional shareholder written-consent provision?","boolean"),
+ f("Instructions","duration","Duration if not perpetual","text",optional),
+ ]),
+ f("Article IV","agentName","Resident agent name"),
+ f("Article IV","agentAddress","Michigan registered office street address","address",{addressState:"MI",streetOnly:true}),
+ f("Article IV","agentMail","Registered office mailing address if different","address",{...optional,addressState:"MI"}),
+ ...(!llc?[
+ f("Article V","incorporators","Incorporator names and addresses","people",{min:1,personAddress:true}),
+ f("Additional articles","otherProvisions","Additional provisions, if any","text",optional),
+ ]:[]),
+ ...(np?[f("Signature instructions","delegatedSignature","Will three or more incorporators designate one to sign by certified resolution?","boolean"),f("Signature instructions","delegatedSigner","Designated incorporator and resolution details","text",{requiredWhen:{field:"delegatedSignature",equals:true}})]:[]),
+ f("Effective date instructions","effectiveDate","Later effective date, if requested (within 90 days)","date",optional),
+ f("Return block","returnName","Return recipient if different from registered office","text",optional),
+ f("Return block","returnAddress","Return mailing address if different","address",optional),
+ f("Instructions","filingContactName","Preparer name","text"),
+ f("Instructions","filingContactPhone","Business telephone","text"),
+ ],["Official July 2025 form and instructions reviewed. Staff reconcile actual signature/date, optional exhibits, name designator, return details and delayed date. Ordinary domestic entities only; professional, educational and ecclesiastical variants require separate review. For profit corporations reconcile share counts to total and fee calculation. For nonprofit stock/nonstock options, review applicable IRS clauses separately and certified delegation if used. No automatic state filing."],[llc?"https://www.michigan.gov/lara/bureau-list/cscl/corps/forms/limited-liability-company-forms":"https://www.michigan.gov/en/lara/bureau-list/cscl/corps/forms/corporation-forms"]),status:"verified" as const,reviewedAt:"2026-12-13"};
 });
 
 const maLaw = "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXII/";
+const maForms="https://www.sec.state.ma.us/divisions/corporations/filing-by-subject/";
+const maMonth=["January","February","March","April","May","June","July","August","September","October","November","December"];
 const massachusetts = [
-  filing("MA", "LLC", "Massachusetts Certificate of Organization under M.G.L. c. 156C § 12", maLaw + "Chapter156C/Section12", f => [
-    f("§ 12(a)(1)", "businessName", "Massachusetts LLC legal name"),
-    f("§ 12(a)(2)", "principalAddress", "Massachusetts office address", "address", { addressState: "MA" }),
-    f("§ 12(a)(3)", "agentName", "Resident agent's legal name"),
-    f("§ 12(a)(3)", "agentAddress", "Massachusetts resident agent address", "address", { addressState: "MA" }),
-    f("§ 12(a)(4)", "dissolutionDate", "Latest dissolution date if specified", "date", optional),
-    f("§ 12(a)(5)", "hasManagers", "Will there be managers at formation?", "boolean"),
-    f("§ 12(a)(5)", "managers", "Each manager's name and address", "people", { min: 1, personAddress: true, requiredWhen: { field: "hasManagers", equals: true } }),
-    f("§ 12(a)(6)", "otherAuthorizedSigner", "Person authorized to execute state filings when there is no manager", "people", { min: 1, requiredWhen: { field: "hasManagers", equals: false } }),
-    f("§ 12(a)(6)", "additionalSigners", "Other persons authorized to execute state filings in addition to managers", "people", { ...optional, requiredWhen: { field: "hasManagers", equals: true } }),
-    f("§ 12(a)(7)", "purpose", "General character of the LLC's business"),
-    f("§ 12(a)(8)", "realPropertySigners", "Persons authorized to execute recordable real property instruments", "people", optional),
-    f("§ 12(a)(9)", "provisions", "Other permitted provisions", "text", optional),
-    f("§ 12(b)", "effectiveDate", "Later effective date, if requested", "date", optional),
-  ], ["Obtain the resident agent's written consent and the certificate signature of an authorized person before filing. Reconcile the current Secretary of the Commonwealth form before enabling submission."]),
-  filing("MA", "Corporation", "Massachusetts Articles of Organization under M.G.L. c. 156D § 2.02", maLaw + "Chapter156D/Section2.02", f => [
-    f("§ 2.02(a)(1)", "businessName", "Massachusetts business corporation legal name"),
-    f("§ 2.02(a)(2)", "authorizedShares", "Total authorized shares", "number", positiveInteger),
-    f("§ 2.02(a)(2)", "multipleClasses", "Will the corporation have additional share classes or series?", "boolean"),
-    f("§ 2.02(a)(2)", "stockTerms", "Additional shares and class or series descriptions", "text", { requiredWhen: { field: "multipleClasses", equals: true } }),
-    f("§ 2.02(a)(3)", "incorporators", "Each incorporator's name and address", "people", { min: 1, personAddress: true }),
-    f("§ 2.02(b)", "otherProvisions", "Other permitted provisions, including purpose or par value if specified", "text", optional),
-    f("§ 2.02(d)(1)", "agentAddress", "Initial Massachusetts registered office street address", "address", { addressState: "MA", streetOnly: true }),
-    f("§ 2.02(d)(2)", "initialOfficers", "Initial directors, president, treasurer and secretary, with each role and address", "people", { min: 1, personTitle: true, personAddress: true }),
-    f("§ 2.02(d)(3)", "agentName", "Initial registered agent at the registered office"),
-    f("§ 2.02(d)(4)", "fiscalYear", "Initially adopted fiscal year end"),
-    f("§ 2.02(d)(5)", "businessDescription", "Business description or SIC code"),
-  ], ["Prepare the form's supplemental information separately from the articles. Verify whether a tax identifier is required or deferrable and use a secure process for it if required."]),
-  filing("MA", "Nonprofit", "Massachusetts Articles of Organization under M.G.L. c. 180 § 3", maLaw + "Chapter180/Section3", f => [
-    f("§ 3, first paragraph", "businessName", "Massachusetts nonprofit corporation legal name"),
-    f("§ 3, first paragraph", "purpose", "Specific corporate purposes"),
-    f("§ 3, first paragraph", "incorporators", "Name and address of each eligible incorporator", "people", { min: 1, personAddress: true }),
-    f("§ 3, second paragraph", "hasMembers", "Will the corporation have member classes?", "boolean"),
-    f("§ 3, second paragraph", "memberClasses", "Membership terms if supplied in the articles instead of bylaws", "text", { ...optional, requiredWhen: { field: "hasMembers", equals: true } }),
-  ], ["The corporation has no capital stock. Review related Massachusetts incorporation sections, current filing form and any required agency approval before enabling intake."]),
+ {...filing("MA","LLC","Massachusetts Certificate of Organization: official formation instructions",maForms+"limited-liability/corporations-limited-liability-company.htm",f=>[
+ f("Certificate requirements","businessName","Massachusetts LLC legal name"),
+ f("Certificate requirements","principalAddress","Massachusetts office address","address",{addressState:"MA",streetOnly:true}),
+ f("Certificate requirements","purpose","General character of business"),
+ f("Certificate requirements","professionalService","Will the LLC render a licensed professional service?","boolean"),
+ f("Certificate requirements","professionalDescription","Professional service to be rendered","text",{requiredWhen:{field:"professionalService",equals:true}}),
+ f("Certificate requirements","licensedPeople","Members/managers rendering services in Massachusetts","people",{min:1,personAddress:true,requiredWhen:{field:"professionalService",equals:true}}),
+ f("Certificate requirements","insuranceConfirmation","Confirm required professional liability insurance provisions","authorization",{requiredWhen:{field:"professionalService",equals:true}}),
+ f("Certificate requirements","agentName","Resident agent name"),
+ f("Certificate requirements","agentAddress","Resident agent business address","address",{addressState:"MA",streetOnly:true}),
+ f("Certificate requirements","agentConsent","Confirm written resident agent consent","authorization"),
+ f("Certificate requirements","dissolutionDate","Latest dissolution date if specified","date",optional),
+ f("Certificate requirements","hasManagers","Will there be managers at formation?","boolean"),
+ f("Certificate requirements","managers","Manager names and business addresses","people",{min:1,personAddress:true,requiredWhen:{field:"hasManagers",equals:true}}),
+ f("Certificate requirements","otherAuthorizedSigner","At least one authorized state-filing signer if no managers","people",{min:1,personAddress:true,requiredWhen:{field:"hasManagers",equals:false}}),
+ f("Certificate requirements","additionalSigners","Additional authorized filing signers","people",{...optional,personAddress:true,requiredWhen:{field:"hasManagers",equals:true}}),
+ f("Certificate requirements","realPropertySigners","Authorized real property instrument signers, if any","people",{...optional,personAddress:true}),
+ f("Certificate requirements","provisions","Other permitted provisions","text",optional),
+ f("Certificate requirements","effectiveDate","Later effective date if requested","date",optional),
+ f("Signature","organizers","Person forming the LLC","people",{min:1}),
+ ],["Reviewed official Secretary of Commonwealth detailed certificate instructions; staff confirms current certificate format, professional board certification, signatures, addresses and effective date before filing."],[maLaw+"Chapter156C/Section12"]),status:"verified" as const,reviewedAt:"2026-12-13"},
+ {...filing("MA","Corporation","Massachusetts Articles of Organization c156D s2.02", "https://www.sec.state.ma.us/divisions/corporations/download/c156ds202950c11316.pdf",f=>[
+ f("Article I","businessName","Massachusetts corporation legal name"),
+ f("Article II","purpose","Limited purpose if not general lawful business","text",optional),
+ f("Article III","authorizedShares","Total authorized shares","number",positiveInteger),
+ f("Article III","stockDetails","Share counts by class, with or without par value and par value if specified"),
+ f("Article IV","stockTerms","Preferences, limitations, rights and consideration terms if applicable","text",optional),
+ f("Article V","shareTransferRestrictions","Share transfer restrictions if any","text",optional),
+ f("Article VI","otherProvisions","Other lawful provisions","text",optional),
+ f("Article VII","effectiveDate","Later effective date within 90 days","date",optional),
+ f("Article VIII(a)","agentAddress","Massachusetts registered office street address","address",{addressState:"MA",streetOnly:true}),
+ f("Article VIII(b)","agentName","Registered agent name"),
+ f("Article VIII(c)","president","President name and business address","people",{min:1,max:1,personAddress:true}),
+ f("Article VIII(c)","treasurer","Treasurer name and business address","people",{min:1,max:1,personAddress:true}),
+ f("Article VIII(c)","secretary","Secretary name and business address","people",{min:1,max:1,personAddress:true}),
+ f("Article VIII(c)","directors","Initial directors and business addresses","people",{min:1,personAddress:true}),
+ f("Article VIII(d)","fiscalYear","Fiscal year end"),
+ f("Article VIII(e)","businessDescription","Brief description of business"),
+ f("Article VIII(f)","principalAddress","Principal office street address","address",{streetOnly:true}),
+ f("Article VIII(g)","recordsAddress","Massachusetts records street address","address",{addressState:"MA",streetOnly:true}),
+ f("Article VIII(g)","recordsLocationType","Records office type","choice",{options:["Principal office","Transfer agent","Secretary or assistant secretary","Registered office"]}),
+ f("Signature","incorporators","Incorporator names and addresses","people",{min:1,personAddress:true}),
+ f("Contact information","filingContactName","Filing contact name"),
+ f("Contact information","filingContactPhone","Telephone"),
+ f("Contact information","filingContactEmail","Email","email"),
+ ],["Official ordinary domestic profit form reviewed. Staff verifies stock terms and fee, actual incorporator signature, effective date and supplemental information. Specialized corporations require review."],[maForms+"corporations/corporations-domestic.htm"]),status:"verified" as const,reviewedAt:"2026-12-13"},
+ {...filing("MA","Nonprofit","Massachusetts Articles of Organization Chapter 180","https://www.sec.state.ma.us/divisions/corporations/download/180art.pdf",f=>[
+ f("Article I","businessName","Nonprofit legal name"),
+ f("Article II","purpose","Specific nonprofit activities"),
+ f("Article III","hasMembers","Will the corporation have classes of members?","boolean"),
+ f("Article III","memberClasses","Membership terms if included in articles rather than bylaws","text",{...optional,requiredWhen:{field:"hasMembers",equals:true}}),
+ f("Article IV","otherProvisions","Other lawful provisions including dissolution, if applicable","text",optional),
+ f("Article V","bylawsAdopted","Confirm bylaws adopted and initial officers/directors elected","authorization"),
+ f("Article VI","effectiveDate","Later effective date within 30 days","date",optional),
+ f("Article VII(a)","principalAddress","Massachusetts principal street address","address",{addressState:"MA",streetOnly:true}),
+ f("Article VII(b)","president","President name and residential address","people",{min:1,max:1,personAddress:true}),
+ f("Article VII(b)","treasurer","Treasurer name and residential address","people",{min:1,max:1,personAddress:true}),
+ f("Article VII(b)","clerk","Clerk name and residential address","people",{min:1,max:1,personAddress:true}),
+ f("Article VII(b)","directors","Directors or equivalent officers and residential addresses","people",{min:1,personAddress:true}),
+ f("Article VII(b)","officerMail","Names and postal addresses of each director and officer","people",{min:1,personAddress:true}),
+ f("Article VII(c)","fiscalYear","Fiscal year ends on last day of which month?","choice",{options:maMonth}),
+ f("Article VII(d)","hasAgent","Appoint a resident agent?","boolean"),
+ f("Article VII(d)","agentName","Resident agent name","text",{requiredWhen:{field:"hasAgent",equals:true}}),
+ f("Article VII(d)","agentAddress","Massachusetts resident agent business address","address",{addressState:"MA",requiredWhen:{field:"hasAgent",equals:true}}),
+ f("Signature","incorporators","Incorporator names and addresses","people",{min:1,personAddress:true}),
+ f("Signature","hasCorporateIncorporator","Is any incorporator an existing corporation?","boolean"),
+ f("Signature","corporateIncorporatorDetails","Corporate incorporator jurisdiction, authorized signer and title","text",{requiredWhen:{field:"hasCorporateIncorporator",equals:true}}),
+ f("Contact information","filingContactName","Filing contact name"),
+ f("Contact information","filingContactPhone","Telephone"),
+ f("Contact information","filingContactEmail","Email","email"),
+ ],["Official Chapter 180 paper form reviewed. Staff must obtain the form's actual signed alcohol/gaming conviction certification or explanation directly from incorporators through secure review, rather than collecting sensitive history in generic intake. Reconcile officer postal addresses and board roles, tax-exemption clauses and actual signatures before filing. Formation does not grant tax exemption."],[maForms+"corporations/corporations-domestic-non-profit.htm"]),status:"verified" as const,reviewedAt:"2026-12-13"},
 ];
 
 const maineAgent = "https://legislature.maine.gov/statutes/5/title5sec105.html";
