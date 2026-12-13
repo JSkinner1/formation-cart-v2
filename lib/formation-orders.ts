@@ -5,6 +5,7 @@ import { asRecord, IntakeError, findMemberIntake, readIntakeAnswers, stableIntak
 import { checkoutPreviewEnabled, normalizeCheckoutEmail, type CheckoutHandoff } from "@/lib/checkout-handoff";
 import { isEntityType, isPackageName, isStateCode } from "@/lib/pricing";
 import { validateQuoteInputs, type QuoteInputs } from "@/lib/fee-matrix";
+import {verifyBoundCart,verifyLivePayment,validateBoundCheckout,type BoundCheckout} from "@/lib/live-payment-policy";
 
 const collection="formationOrderRegister";
 export const orderIdPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -105,6 +106,49 @@ export async function syncSubmittedOrder(item:IntakeItem){
  if(!row||row.data.title!==sim.reference||row.data.memberId!==item.data.memberId||row.data.applicationId!==item.id||row.data.registrationStatus!=="REGISTERED"||row.data.paymentStatus!=="SIMULATED")return;
  if(row.data.applicationStatus!=="SUBMITTED")await patch(row,{applicationStatus:"SUBMITTED",submittedAt:wixDate(new Date().toISOString())});
 }
+// Only a server-created, previously priced checkout can supply a binding.
+function readBinding(row:Order):BoundCheckout{
+ const d=row.data;
+ let evidence:Record<string,unknown>|null=null;
+ try{evidence=asRecord(JSON.parse(String(d.providerEvidence)));}catch{}
+ const binding=asRecord(evidence?.binding);
+ if(d.mode!=="LIVE"||evidence?.source!=="SERVER_CART_V1"||!binding||binding.email!==d.customerEmail||binding.totalCents!==d.totalCents||binding.currency!==d.currency||!orderIdPattern.test(String(binding.cartId)))throw new IntakeError("This order has no trusted checkout binding.",409);
+ const checked={...binding,providerOrderId:d.providerOrderId||undefined} as BoundCheckout;
+ validateBoundCheckout(checked);return checked;
+}
+function reconciliationConfig(){
+ const site=process.env.WIX_SITE_ID,key=process.env.WIX_ORDER_READ_API_KEY;
+ if(process.env.VERCEL_ENV!=="production"||process.env.FORM_FLOW_LIVE_RECONCILIATION_ENABLED!=="true"||site!=="234363f8-e614-4be8-bace-d44acccb3a8d"||!key)throw new IntakeError("Live reconciliation is not enabled.",503);
+ return {site,key};
+}
+async function providerGet(config:ReturnType<typeof reconciliationConfig>,path:string){
+ const r=await fetch("https://www.wixapis.com"+path,{method:"GET",headers:{Authorization:config.key,"wix-site-id":config.site,"Content-Type":"application/json"},cache:"no-store",redirect:"error",signal:AbortSignal.timeout(8000)});
+ const body=await r.json().catch(()=>null);
+ if(!r.ok||!body)throw new IntakeError("Provider evidence is unavailable; no payment has been confirmed.",502);
+ return body;
+}
+export async function reconcileLiveOrder(id:string){
+ const config=reconciliationConfig(),row=await getOrder(id,"LIVE");
+ if(!row)throw new IntakeError("Live order not found.",404);
+ const binding=readBinding(row),checkedAt=new Date().toISOString();
+ const cart=(await providerGet(config,"/ecom/v2/carts/"+binding.cartId)).cart;
+ const linked=verifyBoundCart(binding,cart);
+ if(!linked)return {status:"UNVERIFIED",orderId:null,bankSettlementVerified:false};
+ const other=await query({mode:"LIVE",providerOrderId:linked.orderId},2);
+ if(other.some(o=>o.id!==row.id))throw new IntakeError("Provider order is already associated with another checkout.",409);
+ const order=(await providerGet(config,"/ecom/v1/orders/"+linked.orderId)).order;
+ const transactions=await providerGet(config,"/ecom/v1/payments/orders/"+linked.orderId);
+ const current=(await providerGet(config,"/ecom/v1/orders/"+linked.orderId)).order;
+ if(!same(order,current))throw new IntakeError("Provider order changed during reconciliation. Refresh and try again.",409);
+ const result=verifyLivePayment(binding,cart,current,transactions);
+ const {providerOrderId:ignored,...stableBinding}=binding;
+ // Record observations, not bank settlement or authorization to send mail.
+ const prior=asRecord(JSON.parse(String(row.data.providerEvidence)));
+ const paidAt=result.status==="VERIFIED"?(row.data.paidAt||wixDate(checkedAt)):row.data.paidAt;
+ const changes={providerOrderId:result.orderId,paymentStatus:result.status,providerEvidence:JSON.stringify({source:"SERVER_CART_V1",binding:stableBinding,observation:{...result,checkedAt}}),...(paidAt?{paidAt}:{})};
+ await patch(row,changes);
+ return {status:result.status,orderId:result.orderId,bankSettlementVerified:false};
+}
 export async function listOrders(offset:number){
  // Preview and production always use disjoint scopes. Production order creation
  // must be wired to verified provider orders later; no simulator promotes a record.
@@ -118,7 +162,7 @@ export async function listOrders(offset:number){
     if(app&&sim&&app.id===d.applicationId&&app.data.memberId===d.memberId&&mode==="TEST"&&sim.reference===d.title&&sim.realPayment===false){linkVerified=true;applicationStatus=app.data.intakeStatus;reviewStatus=app.data.reviewStatus??"PENDING_REVIEW";formationStatus=app.data.formationStatus??"NOT_FILED";}
    }catch{}
   }
-  return {id:row.id,reference:d.title,mode,paymentStatus:mode==="TEST"?"SIMULATED":"UNVERIFIED",registrationStatus:d.registrationStatus,applicationStatus,linkVerified,workflowStage:orderStage({registrationStatus:d.registrationStatus,applicationStatus,linkVerified,reviewStatus,formationStatus}),email:d.customerEmail,state:d.formationState,entity:d.entityType,package:d.packageName,totalCents:d.totalCents,currency:d.currency,createdAt:date(d.createdAt),applicationId:linkVerified?d.applicationId:null};
+  return {id:row.id,reference:d.title,mode,paymentStatus:mode==="TEST"?"SIMULATED":(["VERIFIED","REFUNDED","DISPUTED","REVIEW_REQUIRED"].includes(String(d.paymentStatus))?d.paymentStatus:"UNVERIFIED"),reconciliationAvailable:mode==="LIVE"&&process.env.FORM_FLOW_LIVE_RECONCILIATION_ENABLED==="true",registrationStatus:d.registrationStatus,applicationStatus,linkVerified,workflowStage:mode==="LIVE"&&d.paymentStatus!=="VERIFIED"?"CHECK_REQUIRED":orderStage({registrationStatus:d.registrationStatus,applicationStatus,linkVerified,reviewStatus,formationStatus}),email:d.customerEmail,state:d.formationState,entity:d.entityType,package:d.packageName,totalCents:d.totalCents,currency:d.currency,createdAt:date(d.createdAt),applicationId:linkVerified?d.applicationId:null};
  }));
  return {orders,nextOffset:rows.length>25?offset+25:null,mode};
 }
