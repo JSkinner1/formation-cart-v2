@@ -20,6 +20,7 @@ export const indiana:FilingConfig[]=forms.map(([entity,filingDocument,current])=
  ]:[]),
  field("fullyRemote","Is all business conducted remotely from a governing person's residence, using a contact address for the principal office?","boolean","Article I",{help:"If yes, State Form 9900382 is required. The principal office line on the articles is left blank; staff must review the separate disclosure."}),
  field("principalAddress","Principal office address","address","Article I",{requiredWhen:{field:"fullyRemote",equals:false}}),
+ field("remoteDisclosureAcknowledged","I understand the nonpublic contact address and entity email must be supplied separately to the Secretary of State","authorization","HB 1593; IC 23-0.5-8-4",{sourceUrl:newRules,requiredWhen:{field:"fullyRemote",equals:true},help:"Do not enter the private residence address in a public articles field. This is not State Form 9900382."}),
  field("agentType","Registered agent classification","choice",agentSection,{options:["Commercial","Noncommercial"]}),
  field("agentName","Registered agent name","text",agentSection),
  field("agentAddress","Indiana noncommercial agent street address","address",agentSection,{addressState:"IN",streetOnly:true,requiredWhen:{field:"agentType",equals:"Noncommercial"}}),
@@ -43,7 +44,8 @@ export const indiana:FilingConfig[]=forms.map(([entity,filingDocument,current])=
  ...(!llc?[
  field("incorporators","Incorporator names and addresses (cannot be amended)","people",incSection,{personAddress:true,min:1}),
  field("usesCmra","Does any incorporator use a commercial mail receiving agency address?","boolean",incSection),
- field("cmraDetails","Identify each affected incorporator and their PMB number","text",incSection,{requiredWhen:{field:"usesCmra",equals:true},help:"State Form 9900382 is required for these addresses; staff must review the separate disclosure."})
+ field("cmraDetails","Identify each affected incorporator and their PMB number","text",incSection,{requiredWhen:{field:"usesCmra",equals:true},help:"State Form 9900382 is required for these addresses; staff must review the separate disclosure."}),
+ field("cmraDisclosureAcknowledged","I understand the required customer name, address and contact disclosures must be supplied through the separate nonpublic process","authorization","HB 1593; IC 23-0.5-2.5-3",{sourceUrl:newRules,requiredWhen:{field:"usesCmra",equals:true},help:"Do not enter nonpublic customer address or identification data here."})
  ]:[]),
  field("signers","Filing signer name and title","people","Signature",{personTitle:true,min:1,max:1}),
  field("signerCertification","Confirm information is true and ready for signer review","authorization","Signature",{help:"Intake confirmation is not a signature or state filing."}),
@@ -54,6 +56,7 @@ export const indiana:FilingConfig[]=forms.map(([entity,filingDocument,current])=
  field("returnEmail","Return contact email if different","email","Private cover page",{required:false})
  ],additionalRequirements:[
  "Base form reviewed against user-supplied official January 2026 PDF on December 13, 2026. Keep gated until separate State Form 9900382 is inspected and private/public field handling is validated.",
+ "HB 1593 guidance checked December 13, 2026: the contact address and associated entity email for a qualifying remote entity are nonpublic. CMRA filings require contact email and nonpublic customer information. Acknowledge these requirements in intake; staff must verify the actual supplemental form, disclosures and privacy workflow before release.",
  "The cover page is not part of the public record. Staff must keep private filing contact and professional licensing data out of the public articles. Do not collect undisclosed residential-address details in public fields. Staff must obtain the actual filing signature and date.",
  ...(nonprofit?["Article VII must be completed. Review any applicable IRS and Indiana Department of Revenue qualification requirements; formation alone does not establish tax exemption."]:[]),
  ...(llc?[]:["CMRA and PMB disclosures must be associated with each affected incorporator, and State Form 9900382 supplied as applicable."])
