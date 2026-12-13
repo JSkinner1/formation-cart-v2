@@ -763,12 +763,20 @@ const nebraskaConfigs = nebraska.map(({ entity, section, name }) => {
   const llc = entity === "LLC";
   const stock = entity === "Corporation";
   const nonprofit = entity === "Nonprofit";
-  return filing("NE", entity, "Nebraska " + name + " under Neb. Rev. Stat. § " + section, "https://nebraskalegislature.gov/laws/statutes.php?statute=" + section, f => [
+  const guide="https://sos.nebraska.gov/business-services/new-business-information";
+  const delivery="https://sos.nebraska.gov/business-services/corporate-business-document-edelivery";
+  const llcLaw="https://nebraskalegislature.gov/laws/display_html.php?begin_section=21-113&end_section=21-121";
+  const publication=llc?"https://nebraskalegislature.gov/laws/statutes.php?print=true&statute=21-193":stock?"https://www.nebraskalegislature.gov/laws/statutes.php?statute=21-2%2C229":"https://nebraskalegislature.gov/laws/statutes.php?statute=21-19%2C173";
+  return {...filing("NE", entity, "Nebraska " + name + " — self-prepared document under Neb. Rev. Stat. § " + section, llc?llcLaw:"https://nebraskalegislature.gov/laws/statutes.php?statute=" + section, f => [
     f("§ " + section, "businessName", "Nebraska entity legal name"),
     ...(llc ? [
-      f("Subsection (b)(2)", "principalAddress", "Initial designated office street address", "address", { streetOnly: true }),
+      f("Subsection (b)(2)", "principalAddress", "Initial Nebraska designated office street address", "address", { streetOnly: true, addressState:"NE" }),
       f("Subsection (b)(2)", "principalMail", "Initial designated office mailing address", "address"),
-      f("Subsection (b)(3)", "professionalService", "Professional service authorized in Nebraska, if applicable", "text", optional),
+      f("Subsection (b)(3)", "isProfessional", "Will the LLC render a licensed professional service?", "boolean"),
+      f("Subsection (b)(3)", "professionalService", "Professional service authorized in Nebraska", "text", {requiredWhen:{field:"isProfessional",equals:true}}),
+      f("Subsection (d)(1)", "hasMember", "Confirm at least one member at formation", "authorization"),
+      f("§ 21-121(c)", "effectiveDate", "Later effective date if requested", "date", optional),
+      f("§ 21-121(c)", "effectiveTime", "Effective time if specified (include AM or PM)", "text", optional),
     ] : []),
     ...(stock ? [
       f("Subsection (a)(2)", "authorizedShares", "Total authorized shares", "number", positiveInteger),
@@ -783,9 +791,18 @@ const nebraskaConfigs = nebraska.map(({ entity, section, name }) => {
     f("§ " + section, "agentName", "Initial registered agent or agent for service of process legal name"),
     f("§ " + section, "agentAddress", "Initial Nebraska registered office or agent street address", "address", { addressState: "NE", streetOnly: true }),
     f("§ " + section, "agentMail", llc ? "Initial agent's mailing address" : "Initial registered office mailing address or additional post office box", "address", llc ? {} : optional),
+    f("§ " + section, "agentPOBox", "Agent post office box number, if any", "text", optional),
+    f("Registered Agent", "agentConsent", "Confirm the registered agent is willing and eligible to serve", "authorization", {sourceUrl:guide}),
     f("§ " + section, llc ? "organizers" : "incorporators", llc ? "Organizers signing the certificate" : "Each incorporator's name and street address", "people", { min: 1, personAddress: !llc }),
-    ...(!llc ? [f("Subsection (b)", "directors", "Names and addresses of initial directors if listed", "people", { ...optional, personAddress: true })] : []),
-  ], ["Review Nebraska notice and proof-of-publication requirements for the formation and preserve the proof. Obtain the applicable original signatures and any professional-service approvals, and compare current state filing prompts before enabling submission."], [nebraskaForms]);
+    ...(!llc ? [f("Subsection (b)", "directors", "Names and addresses of initial directors if listed", "people", { ...optional, personAddress: true }),
+      f("Subsection (b)", "purpose", "Corporate purpose if included", "text", optional),
+      f("Publication location", "principalAddress", "Principal office address for publication routing", "address", {streetOnly:true,sourceUrl:publication}),
+    ] : []),
+    f("Permitted additional provisions", "otherProvisions", "Additional provisions if any", "text", optional),
+    f("Filing Tips", "filingContactName", "Private filing contact name (not in public articles)", "text", {sourceUrl:guide}),
+    f("Filing Tips", "filingContactPhone", "Private filing contact telephone", "text", {sourceUrl:guide}),
+    f("Publication", "publicationAcknowledgment", "Acknowledge the required publication and proof-of-publication step", "authorization", {sourceUrl:publication}),
+  ], ["Reviewed Nebraska statutes and Secretary of State self-prepared document submission guidance on December 13, 2026. Staff prepare statutory document, check applicable publication and proof, name and registered agent eligibility, obtain actual signatures, and reconcile new online portal prompts before filing. For nonprofits, each named incorporator and director must sign. For professional LLCs obtain any required registration certificate; do not automatically file. Keep private filing contact off public documents."], [nebraskaForms,guide,delivery,publication]),status:"verified" as const,reviewedAt:"2026-12-13"};
 });
 
 const missouriLaw = "https://revisor.mo.gov/main/OneSection.aspx?section=";
