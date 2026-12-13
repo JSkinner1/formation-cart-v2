@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - fee-matrix-accurate-model
+      - premium-journey-phase-1-2
   pull_request:
     branches:
       - main
