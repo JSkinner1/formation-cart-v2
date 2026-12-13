@@ -336,6 +336,7 @@ south.push(
     text("attorney", "South Carolina licensed attorney who will certify formation", "Item 7"),
     address("attorneyAddress", "Certifying attorney office street address", "Item 7", true, { streetOnly: true }),
     text("attorneyPhone", "Certifying attorney telephone", "Item 7"),
+    { ...boolean("separateCL1Acknowledged", "I understand that CL-1 must be completed and signed separately, including required identification numbers through a restricted process", "CL-1 Sections A, D and E"), type: "authorization", sourceUrl: "https://dor.sc.gov/sites/dor/files/forms/CL1.pdf" },
     { ...people("initialDirectors", "Initial directors named in the articles, if any", "§ 33-2-102(b)(1)", false), sourceUrl: "https://www.scstatehouse.gov/code/t33c002" },
     { ...date("cl1StartDate", "Actual or expected start of business in South Carolina", "CL-1 Section A", true), sourceUrl: "https://dor.sc.gov/sites/dor/files/forms/CL1.pdf" },
     { ...choice("cl1FiscalMonth", "Month the corporation closes its books", "CL-1 Section A", ["January","February","March","April","May","June","July","August","September","October","November","December","Not known"]), sourceUrl: "https://dor.sc.gov/sites/dor/files/forms/CL1.pdf" },
@@ -362,6 +363,7 @@ south.push(
   config("SC", "Nonprofit", "Articles of Incorporation (F0014)", scNonprofit, [
     business("Item 1"),
     boolean("politicalAssociation", "Is the nonprofit being formed as a political association?", "Filing checklist"),
+    { ...when(boolean("separateCL1Acknowledged", "I understand that political-association CL-1 must be completed and signed separately through a restricted process", "CL-1 Sections A, D and E"), "politicalAssociation", true), type: "authorization", sourceUrl: "https://dor.sc.gov/sites/dor/files/forms/CL1.pdf" },
     ...agent("SC", "Item 2"),
     choice("nonprofitType", "Classification of nonprofit", "Item 3", ["Public benefit", "Religious", "Mutual benefit"]),
     boolean("hasMembers", "Will the nonprofit have members?", "Item 4"),
