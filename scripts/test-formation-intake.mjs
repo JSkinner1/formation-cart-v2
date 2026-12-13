@@ -88,6 +88,20 @@ try {
   assert.ok(!arCustom.errors.dissolution && !arCustom.errors.exempt_purposeCustom);
   const arRegular = validateFields(arNp.fields, { useExemptForm: false }, true);
   assert.ok(arRegular.errors.dissolution && !arRegular.errors.exempt_powersMode);
+  for (const state of ["FL", "NE"]) for (const entity of ["LLC", "Corporation", "Nonprofit"]) {
+    assert.ok(isFilingQuestionnaireReady(state, entity), state + "/" + entity + " reviewed intake");
+    assertFields(formRecord(state, entity), ["agentConsent", "agentAddress", "businessName"]);
+  }
+  const flLLC = formRecord("FL", "LLC");
+  assert.ok(!flLLC.fields.some(f => f.id === "members"));
+  assert.ok(validateFields(flLLC.fields, {professionalEntity:true}, true).errors.professionalPurpose);
+  const flNp = formRecord("FL", "Nonprofit");
+  assert.ok(validateFields(flNp.fields, {directors:[{name:"Example"}],directorSelection:"Bylaws"}, true).errors.directors);
+  assert.ok(validateFields(flNp.fields, {directorSelection:"Bylaws"}, true).errors.directorMethod);
+  const neLLC = formRecord("NE", "LLC");
+  const neRequired = validateFields(neLLC.fields, {isProfessional:true,hasMember:false,publicationAcknowledgment:false}, true);
+  assert.ok(neRequired.errors.professionalService && neRequired.errors.hasMember && neRequired.errors.publicationAcknowledgment);
+  assert.ok(validateFields(formRecord("NE", "Nonprofit").fields, {}, true).errors.dissolution);
   const verified = [];
   const pending = [];
   for (const record of records) {
