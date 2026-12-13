@@ -4,6 +4,8 @@ const guidance = "https://www.pa.gov/agencies/dos/programs/business/types-of-fil
 const forms = "https://www.pa.gov/agencies/dos/resources/business-resources/forms-and-documents1";
 const docket = "https://www.pa.gov/content/dam/copapwp-pagov/en/dos/programs/business/forms/offsite-forms/15-134A_Docketing_statement_creation.pdf";
 const llcCertificate = "https://www.pa.gov/content/dam/copapwp-pagov/en/dos/programs/business/forms/offsite-forms/15-8821-Cert-of-Org-Dom-LLC.pdf";
+const corpForm = "https://www.pa.gov/content/dam/copapwp-pagov/en/dos/programs/business/forms/offsite-forms/15-1306-Art-of-Incorp-For-Profit.pdf";
+const nonprofitForm = "https://www.pa.gov/content/dam/copapwp-pagov/en/dos/programs/business/forms/offsite-forms/15-5306_7102-Art-of-Inc-Dom-Nonprofit.pdf";
 const llcStatute = "https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/15/00.088.021.000..HTM";
 const llcSignatures = "https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/15/00.088.023.000..HTM";
 const llcGuide = "https://hub.business.pa.gov/Home/HelpCenterDetail/registerapadomesticllc";
@@ -24,12 +26,14 @@ export const pennsylvania: FilingConfig[] = ([
     field(law, section, id, label, type, options);
   const certificate = (id: string, label: string, type: FilingField["type"], item: string, options?: Partial<FilingField>) =>
     field(llcCertificate, item, id, label, type, options);
+  const currentForm = entity === "LLC" ? llcCertificate : entity === "Corporation" ? corpForm : nonprofitForm;
+  const paper = (id: string, label: string, type: FilingField["type"], item: string, options?: Partial<FilingField>) => field(currentForm, item, id, label, type, options);
   return {
-    jurisdiction: "PA", entity, reviewedAt: entity === "LLC" ? "2026-12-13" : "2026-12-09", status: "unverified",
+    jurisdiction: "PA", entity, reviewedAt: "2026-12-13", status: "verified",
     filingDocument: `${document} and New Entity Docketing Statement (DSCB:15-134A)`,
-    officialSources: [officialGuidance, forms, docket, law, ...(entity === "LLC" ? [llcCertificate, llcStatute, llcSignatures, llcGuide, "https://hub.business.pa.gov/Home/HelpCenterDetail/StartaNewBusinessinBFS"] : [])],
+    officialSources: [officialGuidance, forms, docket, law, currentForm, ...(entity === "LLC" ? [llcCertificate, llcStatute, llcSignatures, llcGuide, "https://hub.business.pa.gov/Home/HelpCenterDetail/StartaNewBusinessinBFS"] : [])],
     fields: [
-      entity === "LLC" ? certificate("businessName", "Proposed legal LLC name", "text", "Item 1", { help: "Include a permitted LLC designator; staff checks name availability, restrictions and approvals." }) : field(docket, "Item 1", "businessName", "Proposed legal entity name", "text"),
+      entity === "LLC" ? certificate("businessName", "Proposed legal LLC name", "text", "Item 1", { help: "Include a permitted LLC designator; staff checks name availability, restrictions and approvals." }) : paper("businessName", "Proposed legal entity name", "text", "Item 1"),
       article("registeredOfficeMethod", "How will you supply the Pennsylvania registered office?", "choice", {
         options: ["Pennsylvania street address", "Commercial registered office provider"],
       }),
@@ -62,37 +66,55 @@ export const pennsylvania: FilingConfig[] = ([
         certificate("returnName", "Filing correspondence recipient", "text", "Page 1 return details", { requiredWhen: { field: "returnMethod", equals: "Mail" } }),
         certificate("returnAddress", "Filing correspondence mailing address", "address", "Page 1 return details", { requiredWhen: { field: "returnMethod", equals: "Mail" } }),
       ] : [
-        article("incorporators", "Each incorporator’s legal name and address", "people", { personAddress: true }),
-        article("effectiveDate", "Alternate effective date, if requested", "date", { required: false }),
+        paper("registeredOfficeCounty", "Pennsylvania county of registered office or CROP venue", "text", "Item 2"),
+        paper("incorporators", "Names of all incorporators", "people", entity === "Corporation" ? "Item 5" : "Item 9", { min: 1 }),
+        paper("effectiveDate", "Future effective date, if requested", "date", entity === "Corporation" ? "Item 6" : "Item 10", { required: false }),
+        paper("effectiveTime", "Future effective time, if requested (HH:MM Eastern time)", "text", entity === "Corporation" ? "Item 6" : "Item 10", { required: false, pattern: "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$" }),
+        paper("additionalProvisions", "Additional articles provisions, if any", "text", entity === "Corporation" ? "Item 7" : "Item 11", { required: false }),
+        paper("veteranFeeExemption", "Do you intend to request the veteran/reservist-owned business fee exemption?", "boolean", "Page 1", { help: "Staff confirms eligibility and proof before any fee adjustment." }),
+        paper("returnMethod", "Preferred filing correspondence method", "choice", "Page 1", { options: ["Email", "Mail"] }),
+        paper("returnEmail", "Filing correspondence email (public record)", "email", "Page 1", { requiredWhen: { field: "returnMethod", equals: "Email" } }),
+        paper("returnName", "Filing correspondence recipient", "text", "Page 1", { requiredWhen: { field: "returnMethod", equals: "Mail" } }),
+        paper("returnAddress", "Filing correspondence mailing address (public record)", "address", "Page 1", { requiredWhen: { field: "returnMethod", equals: "Mail" } }),
       ]),
       ...(entity === "Corporation" ? [
-        article("authorizedShares", "Total authorized shares", "number", { integer: true, min: 1 }),
-        article("shareClassTerms", "Class or series terms, if applicable", "text", { required: false }),
+        paper("corporationType", "Corporation classification", "choice", "Page 1", { options: ["Business", "Statutory close", "Professional", "Management", "Insurance", "Benefit", "Cooperative"] }),
+        paper("capitalStock", "Organized on a stock share basis?", "boolean", "Item 4"),
+        paper("authorizedShares", "Total authorized shares", "number", "Item 4", { integer: true, min: 1, requiredWhen: { field: "capitalStock", equals: true } }),
+        paper("shareClassTerms", "Class or series terms, if applicable", "text", "Item 7", { required: false, requiredWhen: { field: "capitalStock", equals: true } }),
+        paper("closeCorporationRestriction", "Confirm statutory close corporation public-offering restriction", "authorization", "Item 8", { requiredWhen: { field: "corporationType", equals: "Statutory close" } }),
+        paper("cooperativeBasis", "Cooperative basis", "choice", "Item 9", { options: ["Members", "Shareholders"], requiredWhen: { field: "corporationType", equals: "Cooperative" } }),
+        paper("cooperativeCommonBond", "Common bond of cooperative membership", "text", "Item 9", { requiredWhen: { field: "corporationType", equals: "Cooperative" } }),
+        paper("specificPublicBenefit", "Specific public benefits, if any", "text", "Item 10", { required: false, requiredWhen: { field: "corporationType", equals: "Benefit" } }),
       ] : []),
       ...(entity === "Nonprofit" ? [
-        article("purpose", "Nonprofit corporate purpose", "text"),
-        article("hasMembers", "Will the nonprofit have members?", "boolean"),
-        article("capitalStock", "Will the nonprofit be organized on a stock-share basis?", "boolean"),
-        article("authorizedShares", "Number and classes of shares authorized", "text", {
-          requiredWhen: { field: "capitalStock", equals: true },
-        }),
+        paper("nonprofitType", "Nonprofit classification", "choice", "Page 1", { options: ["Domestic nonprofit", "Nonprofit cooperative"] }),
+        paper("purpose", "Nonprofit corporate purpose", "text", "Item 3"),
+        paper("nonprofitAcknowledgment", "Confirm the corporation does not contemplate pecuniary gain or profit", "authorization", "Item 4"),
+        paper("capitalStock", "Organized on a stock share basis?", "boolean", "Item 5"),
+        paper("authorizedShares", "Aggregate authorized shares", "number", "Item 5", { integer: true, min: 1, requiredWhen: { field: "capitalStock", equals: true } }),
+        paper("existingAssociation", "Is an unincorporated association incorporating?", "boolean", "Item 6"),
+        paper("associationApproval", "Confirm incorporators are the majority of the properly authorized committee", "authorization", "Item 6", { requiredWhen: { field: "existingAssociation", equals: true } }),
+        paper("hasMembers", "Will the nonprofit have members?", "boolean", "Item 7", { requiredWhen: { field: "nonprofitType", equals: "Domestic nonprofit" } }),
+        paper("cooperativeBasis", "Cooperative basis", "choice", "Item 8", { options: ["Members", "Shareholders"], requiredWhen: { field: "nonprofitType", equals: "Nonprofit cooperative" } }),
+        paper("cooperativeCommonBond", "Common bond of cooperative membership", "text", "Item 8", { requiredWhen: { field: "nonprofitType", equals: "Nonprofit cooperative" } }),
       ] : []),
       field(docket, "Item 2", "taxContactName", "Individual responsible for initial tax reports", "text"),
       field(docket, "Item 2", "taxContactAddress", "Mailing address for the initial tax reports contact", "address"),
       field(docket, "Item 2", "taxContactCounty", "County for the initial tax reports contact’s mailing address", "text"),
       field(docket, "Item 3", "businessActivity", "Description of business activity", "text"),
-      ...(entity === "LLC" ? [field(docket, "Item 4", "hasFederalTaxId", "Has the LLC already obtained its federal tax ID?", "boolean", { help: "Staff collects the actual identifier through the secure filing workflow, not this questionnaire." })] : []),
+      field(docket, "Item 4", "hasFederalTaxId", "Has the entity already obtained its federal tax ID?", "boolean", { help: "Staff handles the actual identifier separately; do not enter it here." }),
       field(docket, "Item 5", "fiscalYearEnd", "Fiscal year end (MM/DD)", "text", {
         pattern: "^(?:(?:0[13578]|1[02])/(?:0[1-9]|[12][0-9]|3[01])|(?:0[469]|11)/(?:0[1-9]|[12][0-9]|30)|02/(?:0[1-9]|[12][0-9]))$",
       }),
     ],
     additionalRequirements: [
       ...(entity === "LLC" ? [
-        "Reviewed DSCB:15-8821 (rev. 2/2017), DSCB:15-134A, current 15 Pa.C.S. §§ 8821 and 8823, and the official domestic LLC guide revised November 24, 2026. Paper certificate and docketing fields reviewed on December 13, 2026. The current authenticated Business Filing Services questionnaire has not been inspected; keep intake gated pending reconciliation.",
+        "Reviewed DSCB:15-8821 (rev. 2/2017), DSCB:15-134A, current 15 Pa.C.S. §§ 8821 and 8823, and the official domestic LLC guide revised November 24, 2026. Paper certificate and docketing fields reviewed on December 13, 2026. Verified for staff-reviewed paper preparation; authenticated Business Filing Services prompts have not been inspected.",
         "Staff must collect every organizer signature, confirm age or entity authorization, confirm the registered office county and any CROP contract, and verify any delayed effective date before delivery.",
         "Staff must check name restrictions, required approvals, fee-exemption proof, professional classification and the required general benefit statement for benefit companies. Route overlapping special classifications and non-profit-purpose LLCs to staff review.",
         "For portal filings, staff verifies the actual correspondence and return workflow. Do not collect an EIN through this generic questionnaire; use the existing secure staff process for docketing item 4 if applicable.",
-      ] : ["Confirm the exact current articles or certificate filing fields and signatures against the Department of State form before opening submissions."]),
+      ] : ["Reviewed the official January 2023 paper articles and new-entity docketing statement. Verified for staff-reviewed paper preparation only. Obtain actual dated signatures of all incorporators, check specialized corporation eligibility and attachments, confirm future effective date/time, and review tax-exemption language for nonprofits. Staff reconciles authenticated portal prompts if using electronic filing."]),
       "Prepare the separate docketing statement. Confirm the firm’s FEIN, if available, directly with staff during filing.",
       ...(entity !== "LLC" ? ["Arrange the statutory publication notice with qualifying newspapers and retain proof."] : []),
     ],
