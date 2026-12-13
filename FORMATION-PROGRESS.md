@@ -1,18 +1,18 @@
 # Form Flow progress
 
-Filing questionnaires: 153 combinations, 153 mapped, 88 verified, 65 mapped and gated, 0 unmapped.
+Filing questionnaires: 153 combinations, 153 mapped, 94 verified, 59 mapped and gated, 0 unmapped.
 
 Verified paths can accept intake for staff review. Gated paths accept selection and contact drafts.
 
 | Jurisdiction | LLC | Corporation | Nonprofit |
 | --- | --- | --- | --- |
 | AL | Verified | Verified | Verified |
-| AK | Gated | Gated | Gated |
+| AK | Verified | Verified | Verified |
 | AZ | Verified | Gated | Gated |
 | AR | Verified | Gated | Gated |
 | CA | Verified | Verified | Verified |
 | CO | Verified | Verified | Verified |
-| CT | Gated | Gated | Gated |
+| CT | Verified | Verified | Verified |
 | DE | Verified | Verified | Verified |
 | FL | Gated | Gated | Gated |
 | GA | Verified | Verified | Verified |
