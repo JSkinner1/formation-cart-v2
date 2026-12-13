@@ -2,7 +2,7 @@ import type { FilingConfig, FilingField } from "../filing-schema";
 
 const guidance = "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/";
 const forms = "https://www.pa.gov/agencies/dos/resources/business-resources/forms-and-documents1";
-const docket = "https://www.pa.gov/content/dam/copapwp-pagov/en/dos/resources/business/forms/15-134A%20Docketing%20statement%20creation.pdf";
+const docket = "https://www.pa.gov/content/dam/copapwp-pagov/en/dos/programs/business/forms/offsite-forms/15-134A_Docketing_statement_creation.pdf";
 const llcCertificate = "https://www.pa.gov/content/dam/copapwp-pagov/en/dos/programs/business/forms/offsite-forms/15-8821-Cert-of-Org-Dom-LLC.pdf";
 const llcStatute = "https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/15/00.088.021.000..HTM";
 const llcSignatures = "https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/15/00.088.023.000..HTM";
@@ -27,9 +27,9 @@ export const pennsylvania: FilingConfig[] = ([
   return {
     jurisdiction: "PA", entity, reviewedAt: entity === "LLC" ? "2026-12-13" : "2026-12-09", status: "unverified",
     filingDocument: `${document} and New Entity Docketing Statement (DSCB:15-134A)`,
-    officialSources: [officialGuidance, forms, docket, law, ...(entity === "LLC" ? [llcCertificate, llcStatute, llcSignatures, llcGuide] : [])],
+    officialSources: [officialGuidance, forms, docket, law, ...(entity === "LLC" ? [llcCertificate, llcStatute, llcSignatures, llcGuide, "https://hub.business.pa.gov/Home/HelpCenterDetail/StartaNewBusinessinBFS"] : [])],
     fields: [
-      field(docket, "Item 1", "businessName", "Proposed legal entity name", "text"),
+      entity === "LLC" ? certificate("businessName", "Proposed legal LLC name", "text", "Item 1", { help: "Include a permitted LLC designator; staff checks name availability, restrictions and approvals." }) : field(docket, "Item 1", "businessName", "Proposed legal entity name", "text"),
       article("registeredOfficeMethod", "How will you supply the Pennsylvania registered office?", "choice", {
         options: ["Pennsylvania street address", "Commercial registered office provider"],
       }),
@@ -81,13 +81,14 @@ export const pennsylvania: FilingConfig[] = ([
       field(docket, "Item 2", "taxContactAddress", "Mailing address for the initial tax reports contact", "address"),
       field(docket, "Item 2", "taxContactCounty", "County for the initial tax reports contact’s mailing address", "text"),
       field(docket, "Item 3", "businessActivity", "Description of business activity", "text"),
+      ...(entity === "LLC" ? [field(docket, "Item 4", "hasFederalTaxId", "Has the LLC already obtained its federal tax ID?", "boolean", { help: "Staff collects the actual identifier through the secure filing workflow, not this questionnaire." })] : []),
       field(docket, "Item 5", "fiscalYearEnd", "Fiscal year end (MM/DD)", "text", {
         pattern: "^(?:(?:0[13578]|1[02])/(?:0[1-9]|[12][0-9]|3[01])|(?:0[469]|11)/(?:0[1-9]|[12][0-9]|30)|02/(?:0[1-9]|[12][0-9]))$",
       }),
     ],
     additionalRequirements: [
       ...(entity === "LLC" ? [
-        "Reviewed DSCB:15-8821 (rev. 2/2017), DSCB:15-134A, current 15 Pa.C.S. §§ 8821 and 8823, and the official domestic LLC guide revised November 24, 2026. The current authenticated Business Filing Services questionnaire has not been inspected; keep intake gated pending reconciliation.",
+        "Reviewed DSCB:15-8821 (rev. 2/2017), DSCB:15-134A, current 15 Pa.C.S. §§ 8821 and 8823, and the official domestic LLC guide revised November 24, 2026. Paper certificate and docketing fields reviewed on December 13, 2026. The current authenticated Business Filing Services questionnaire has not been inspected; keep intake gated pending reconciliation.",
         "Staff must collect every organizer signature, confirm age or entity authorization, confirm the registered office county and any CROP contract, and verify any delayed effective date before delivery.",
         "Staff must check name restrictions, required approvals, fee-exemption proof, professional classification and the required general benefit statement for benefit companies. Route overlapping special classifications and non-profit-purpose LLCs to staff review.",
         "For portal filings, staff verifies the actual correspondence and return workflow. Do not collect an EIN through this generic questionnaire; use the existing secure staff process for docketing item 4 if applicable.",
