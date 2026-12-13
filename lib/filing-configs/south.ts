@@ -35,7 +35,7 @@ const config = (
   extraSources: string[] = [],
 ): FilingConfig => ({
   jurisdiction, entity, filingDocument, officialSources: [...new Set([officialSource, ...extraSources, ...fields.flatMap(f => f.sourceUrl ? [f.sourceUrl] : [])])],
-  reviewedAt: jurisdiction === "AR" && entity !== "LLC" && status === "verified" ? "2026-12-13" : ["LA","NC"].includes(jurisdiction) && status === "verified" ? "2026-12-12" : "2026-12-09", status, fields: fields.map(f => ({ ...f, sourceUrl: f.sourceUrl ?? officialSource })),
+  reviewedAt: jurisdiction === "WV" && status === "verified" ? "2026-12-13" : jurisdiction === "AR" && entity !== "LLC" && status === "verified" ? "2026-12-13" : ["LA","NC"].includes(jurisdiction) && status === "verified" ? "2026-12-12" : "2026-12-09", status, fields: fields.map(f => ({ ...f, sourceUrl: f.sourceUrl ?? officialSource })),
   additionalRequirements,
 });
 
@@ -845,9 +845,9 @@ const mdCorpFields = [
 const mdManual = [
   "Obtain the incorporator signatures and Maryland resident agent’s written consent. Verify agent eligibility and Maryland street addresses.",
 ];
-const wvLlc = "https://sos.wv.gov/media/282/download?inline";
-const wvNonprofit = "https://sos.wv.gov/media/243/download?inline";
-const wvCorp = "https://code.wvlegislature.gov/31D-2-202/";
+const wvLlc = "https://sos.wv.gov/sites/default/files/2026-10/lld-1.pdf";
+const wvNonprofit = "https://sos.wv.gov/sites/default/files/2026-11/cd-1np.pdf";
+const wvCorp = "https://sos.wv.gov/sites/default/files/2026-09/cd-1.pdf";
 const wvFiling = "https://sos.wv.gov/register-new-wv-business";
 const wvPrincipal = (section: string) => [
   address("principalAddress", "Principal office physical address", section, true, { streetOnly: true }),
@@ -912,12 +912,15 @@ south.push(
     ]),
   ], [...mdManual, "Keep the no-capital-stock statement. For 501(c)(3), preserve the exempt purpose, private inurement and dissolution clauses from the separate official template."], "verified"),
 
-  config("WV", "LLC", "Articles of Organization (LLD-1)", wvLlc, [
+  config("WV", "LLC", "Articles of Organization (LLD-1 rev. 09/2026)", wvLlc, [
     business("Section 1"),
     choice("llcType", "LLC type", "Section 2", ["Standard LLC", "Professional LLC"]),
     when(text("profession", "Licensed profession to be provided", "Section 2"), "llcType", "Professional LLC"),
+    when({...boolean("professionalBoardApproval", "Confirm required licensing board VOE will be provided", "Section 2"),type:"authorization"}, "llcType","Professional LLC"),
     ...wvPrincipal("Section 3"),
-    ...wvLocalOffice("Section 4", false),
+    address("wvAddress", "Initial designated physical office address", "Section 4", true, {streetOnly:true}),
+    text("wvCounty", "County of initial designated office", "Section 4"),
+    address("wvMailing", "Designated office mailing address if different", "Section 4", false),
     ...wvOptionalAgent("Section 5"),
     email("businessEmail", "Business correspondence email", "Section 6"),
     text("businessWebsite", "Business website, if available", "Section 7", false),
@@ -930,32 +933,45 @@ south.push(
     when(people("managers", "All manager names and street addresses", "Section 11"), "management", "Manager-managed"),
     boolean("memberLiability", "Will specified members have personal liability for company obligations?", "Section 12"),
     when(text("memberLiabilityTerms", "Members accepting liability in writing and obligations covered", "Section 12"), "memberLiability", true),
+    when({...boolean("memberLiabilityConsent","Confirm affected members have consented in writing","Section 12"),type:"authorization"},"memberLiability",true),
     text("purpose", "Describe the type of business activity", "Section 13(a)"),
     boolean("litigationFinancier", "Will the entity engage in consumer litigation financing?", "Section 13(b)"),
     boolean("scrapMetalDealer", "Will the business be a scrap metal dealer?", "Section 14"),
     text("otherProvisions", "Other operating agreement or articles provisions", "Section 15", false),
-    date("effectiveDate", "Delayed effective date if requested", "Section 17"),
-    text("effectiveTime", "Delayed effective time if requested", "Section 17", false),
+    boolean("delayedEffect","Request a delayed effective date?","Section 17"),
+    when(date("effectiveDate", "Delayed effective date", "Section 17",true),"delayedEffect",true),
+    when(text("effectiveTime", "Delayed effective time if requested", "Section 17", false),"delayedEffect",true),
     boolean("veteranOwned", "Claim veteran-owned registration relief?", "Section 18"),
     ...wvSigner("Section 19", true),
   ], [
-    "Collect actual signatures and check the 90-day delayed-date limit.",
+    "Reviewed September 2026 LLD-1. Staff-reviewed paper preparation only. Collect actual signatures and check the 90-day delayed-date limit; verify the required name ending and compute attachment page count. Public filing must not include SSN, banking or tax identifier data.",
     "Route professional LLCs, consumer litigation financiers and scrap metal dealers for VOE, LF-1 or SMD-1 as applicable. Handle veteran evidence through the filing team.",
-  ], "unverified", [wvFiling]),
-  config("WV", "Corporation", "Domestic Articles of Incorporation (CD-1, W. Va. Code § 31D-2-202)", wvCorp, [
-    business("§ 31D-2-202(a)(1)"),
-    number("authorizedShares", "Number of authorized shares", "§ 31D-2-202(a)(2)"),
-    boolean("hasParValue", "Do any shares have par value?", "§ 31D-2-202(a)(2)"),
-    when(text("parValue", "Par value for each share or class", "§ 31D-2-202(a)(2)"), "hasParValue", true),
-    ...wvOptionalAgent("§ 31D-2-202(a)(3)"),
-    people("incorporators", "Name and address of each incorporator", "§ 31D-2-202(a)(4)"),
-    text("purpose", "Purpose for organizing the corporation", "§ 31D-2-202(a)(5)"),
-    address("principalMailing", "Principal office mailing address", "§ 31D-2-202(a)(6)"),
-    email("businessEmail", "Email for correspondence unless technically unavailable", "§ 31D-2-202(a)(7)", false),
-    people("directors", "Initial directors where named, including addresses", "§ 31D-2-202(b)(1)", false),
-    text("otherProvisions", "Optional purpose, ownership, liability or governance provisions", "§ 31D-2-202(b)", false),
-  ], ["The state registration page’s CD-1 button has no downloadable target. Confirm the current e-filing fields and the complete paper or electronic requirements."], "unverified", [wvFiling]),
-  config("WV", "Nonprofit", "Domestic Nonprofit Articles of Incorporation (CD-1NP)", wvNonprofit, [
+  ], "verified", [wvFiling]),
+  config("WV", "Corporation", "Domestic Articles of Incorporation (CD-1 rev. 09/2026)", wvCorp, [
+    business("Section 1"),
+    ...wvPrincipal("Section 2"),
+    ...wvLocalOffice("Section 3", true),
+    ...wvOptionalAgent("Section 4"),
+    email("businessEmail","Business correspondence email","Section 5"),
+    text("businessWebsite","Business website if any","Section 6",false),
+    ...wvMultipleBusinesses("Section 7"),
+    number("authorizedShares","Number of authorized shares (0 if none)","Section 9",0),
+    text("parValue","Par value per share (USD, 0 if no stock)","Section 9",true,{pattern:"^[0-9]+(?:[.][0-9]+)?$"}),
+    text("capitalStockValue","Total authorized capital value (USD)","Section 9",true,{pattern:"^[0-9]+(?:[.][0-9]+)?$"}),
+    text("purpose","Purpose for organizing the corporation","Section 10(a)"),
+    boolean("professionalCorporation","Will the corporation provide regulated professional services?","Section 10(a)"),
+    when({...boolean("professionalBoardApproval","Confirm required licensing board VOE will be provided","Section 10(a)"),type:"authorization"},"professionalCorporation",true),
+    boolean("litigationFinancier","Will the entity engage in consumer litigation financing?","Section 10(b)"),
+    boolean("benefitCorporation","Elect benefit corporation status?","Section 10(c)"),
+    boolean("scrapMetalDealer","Will the business be a scrap metal dealer?","Section 10(d)"),
+    people("incorporators","Name and address of each incorporator","Section 12"),
+    boolean("veteranOwned","Claim veteran-owned registration relief?","Section 13"),
+    text("landAcres","Acres held or expected to be held in West Virginia (0 if none)","Section 14"),
+    ...wvSigner("Section 15",false),
+    people("directors","Initial directors where named, including addresses","§ 31D-2-202(b)(1)",false,{sourceUrl:"https://code.wvlegislature.gov/31D-2-202/"}),
+    text("otherProvisions","Optional governance provisions","§ 31D-2-202(b)",false,{sourceUrl:"https://code.wvlegislature.gov/31D-2-202/"}),
+  ], ["Reviewed September 2026 CD-1. Staff-reviewed paper preparation only; preserve perpetual duration, verify designator, obtain actual incorporator signature/date, reconcile total share capital and quote, review benefit purpose statement, and arrange any required VOE, LF-1 or SMD-1 attachments. Handle veteran evidence securely and do not publish sensitive identifiers."], "verified", [wvFiling,"https://code.wvlegislature.gov/31D-2-202/"]),
+  config("WV", "Nonprofit", "Domestic Nonprofit Articles of Incorporation (CD-1 / CD-1NP rev. 09/2026)", wvNonprofit, [
     business("Section 1", "Legal name with permitted West Virginia nonprofit corporation designator"),
     ...wvPrincipal("Section 2"),
     ...wvLocalOffice("Section 3", true),
@@ -967,15 +983,16 @@ south.push(
     text("purpose", "Describe the nonprofit business or activity", "Section 9(a)"),
     boolean("scrapMetalDealer", "Will the business be a scrap metal dealer?", "Section 9(b)"),
     boolean("hasMembers", "Will the nonprofit have members?", "Section 10"),
-    when(text("memberClasses", "Designation of any member classes and their rights or provision for bylaws", "Section 10", false), "hasMembers", true),
+    when(text("memberClasses", "Member class designations and rights, or specify applicable bylaws", "Section 10"), "hasMembers", true),
+    when({...boolean("irsAttachment","Confirm staff should prepare and review the IRS attachment","CD-1NP page 4"),type:"authorization"},"intends501c3",true),
     people("incorporators", "At least one incorporator’s name and address", "Section 11"),
     boolean("veteranOwned", "Claim veteran-owned registration relief?", "Section 12"),
     text("landAcres", "Acres held or expected to be held in West Virginia", "Section 13"),
     ...wvSigner("Section 14", false),
   ], [
-    "Preserve the nonprofit/nonstock statement. Add the form’s IRS purpose and asset distribution attachment if seeking 501(c)(3).",
-    "Collect actual signatures and direct veteran evidence through the filing team. For scrap metal dealers include SMD-1.",
-  ], "unverified", [wvFiling]),
+    "Reviewed September 2026 CD-1NP and CD-1. Use CD-1 for ordinary nonstock nonprofits and CD-1NP for intended 501(c)(3) applicants; preserve the appropriate nonprofit/nonstock statement and reconcile the different section numbering. Staff review official IRS attachment purpose, inurement, lobbying, campaign and dissolution provisions; incorporation does not grant exemption.",
+    "Collect actual signatures and direct veteran evidence through the filing team. For scrap metal dealers include SMD-1. Do not publish tax or identity numbers.",
+  ], "verified", [wvFiling,wvCorp]),
 );
 
 const delawareLlc = "https://delcode.delaware.gov/title6/c018/sc02/index.html";
