@@ -279,6 +279,7 @@ const arizonaNonprofit = "https://www.azcc.gov/docs/default-source/corps-files/f
 const azManagers = field("https://www.azcc.gov/docs/default-source/corps-files/forms/l040-manager-structure-attachment3cc7a5fad60b4e0f91016dfa92e067a3.pdf?sfvrsn=ca8b7deb_10");
 const azMembers = field("https://www.azcc.gov/docs/default-source/corps-files/forms/l041-member-structure-attachment959dcfb0f1c24d89b4a521ecd65502cc.pdf?sfvrsn=ceb9f754_4");
 
+const azDisclosure = field("https://www.azcc.gov/docs/default-source/corps-files/forms/c003-certificate-of-disclosured21c8bf275b44c2583b694d9f40ee882.pdf");
 const al = field(arizonaLLC);
 const ac = field(arizonaProfit);
 const an = field(arizonaNonprofit);
@@ -296,6 +297,7 @@ function arizonaCorporation(source: string, knownPlace: number, directors: numbe
     a("agentMailAddress", "Statutory agent’s Arizona mailing address, if different", "address", `${agent}.2`, { ...optional, addressState: "AZ" }),
     a("agentConsent", "The statutory agent has agreed to serve", "authorization", `${agent}.3 — M002`),
     a("incorporators", "Each incorporator’s name and address", "people", String(incorporator), people),
+    azDisclosure("disclosureAcknowledged", "I understand all incorporators must sign the separate Certificate of Disclosure (C003) and complete any required attachments through the designated filing process", "authorization", "C003 pages 1–2", { help: "Do not provide criminal-history, judgment, bankruptcy or personal identification details in general intake. This acknowledgement is not the certificate or a filing signature." }),
   ];
 }
 
@@ -324,13 +326,13 @@ const arizona = [
     ac("purpose", "Character of business initially to be conducted", "text", "4"),
     ac("shareClasses", "For each class, list its name and number of authorized shares", "text", "5"),
     ...arizonaCorporation(arizonaProfit, 6, 7, 8, 10),
-  ], ["The mandatory C003 Certificate of Disclosure, including contingent C004 and C005 attachments, needs a separate handling workflow before release. Follow the ACC approval notice for publication."], "unverified"),
+  ], ["C003 reviewed December 13, 2026. Obtain the signed certificate from all incorporators; any affirmative answer in items 2.1–2.3 requires C004, and an affirmative item 3.1 requires C005. Use C084 if extra signature space is needed. Check the supplemental-certificate requirement for changes within 60 days of delivery. Keep gated until an appropriate separate document handling and staff verification workflow is implemented. Follow the ACC approval notice for publication."], "unverified"),
   config("AZ", "Nonprofit", "Nonprofit Articles of Incorporation (C011)", arizonaNonprofit, [
     an("businessName", "Nonprofit corporation legal name", "text", "1"),
     an("purpose", "Character of affairs initially to be conducted", "text", "2"),
     an("hasMembers", "Will the nonprofit corporation have members?", "boolean", "3"),
     ...arizonaCorporation(arizonaNonprofit, 4, 5, 6, 8),
-  ], ["The mandatory C003 Certificate of Disclosure, including contingent C004 and C005 attachments, needs a separate handling workflow before release. Follow the ACC approval notice for publication."], "unverified"),
+  ], ["C003 reviewed December 13, 2026. Obtain the signed certificate from all incorporators; any affirmative answer in items 2.1–2.3 requires C004, and an affirmative item 3.1 requires C005. Use C084 if extra signature space is needed. Check the supplemental-certificate requirement for changes within 60 days of delivery. Keep gated until an appropriate separate document handling and staff verification workflow is implemented. Follow the ACC approval notice for publication."], "unverified"),
 ];
 
 const washingtonInstructions = "https://www.sos.wa.gov/corporations-charities/business-entities/online-filing-instructions/";
