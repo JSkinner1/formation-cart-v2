@@ -131,20 +131,28 @@ const ohio = [
   ], ["A delayed effective date cannot exceed 90 days after receipt. Obtain the authorized signer's execution and the statutory agent's signature accepting appointment."]),
   ...(["Corporation", "Nonprofit"] as const).map(entity => {
     const stock = entity === "Corporation";
-    return filing("OH", entity, stock ? "Initial Articles of Incorporation (For Profit, Domestic), Form 532A" : "Initial Articles of Incorporation (Nonprofit, Domestic), Form 532B", ohioForms + (stock ? "532a-web.pdf" : "532b-web.pdf"), f => [
+    const record=filing("OH", entity, stock ? "Initial Articles of Incorporation (For Profit, Domestic), Form 532A" : "Initial Articles of Incorporation (Nonprofit, Domestic), Form 532B", ohioForms + (stock ? "532a-web.pdf" : "532b-web.pdf"), f => [
       f("First", "businessName", stock ? "Ohio for-profit corporation legal name" : "Ohio nonprofit corporation legal name"),
       f("Second", "officeCity", "Ohio principal office city"),
       f("Second", "officeCounty", "Ohio principal office county"),
       f("Optional effective date", "effectiveDate", "Delayed effective date", "date", optional),
       ...(stock ? [
         f("Third", "authorizedShares", "Authorized shares", "number", positiveInteger),
-        f("Third", "stockTerms", "Share classes, share counts, common or preferred status, and par value if any"),
+        f("Third", "stockTerms", "Share classes, share counts, common or preferred status, and par value if any", "text", {help:"Staff reconciles total shares with every class and the filing fee; describe par or no-par terms and express class rights."}),
         f("Fourth", "statedCapital", "Initial stated capital, if specified", "number", { ...optional, min: 0 }),
       ] : []),
       f(stock ? "Optional purpose" : "Third", "purpose", "Corporate purpose", "text", { required: !stock }),
       f("Special-purpose checkbox", "specialPurpose", stock ? "Is this a community development corporation?" : "Is this a community improvement corporation?", "boolean"),
       ...ohioAppointment(f),
-    ], ["A delayed effective date cannot exceed 90 days after filing. Obtain required incorporator and statutory-agent acceptance signatures. Route specialized community, professional or benefit corporation terms to filing staff for review."]);
+      ...(stock ? [
+        f("Signature page", "entityIncorporators", "If any incorporator is an existing organization, supply its legal name and representative name/title/authority", "text", optional),
+        f("Optional attachments; § 1701.04(B)", "otherProvisions", "Other lawful provisions to include in the articles", "text", optional),
+        f("Return documents cover sheet", "returnName", "Return-document recipient name", "text", optional),
+        f("Return documents cover sheet", "returnEmail", "Return-document email", "email", optional),
+        f("Return documents cover sheet", "returnAddress", "Return-document mailing address", "address", optional),
+      ] : []),
+    ], ["A delayed effective date cannot exceed 90 days after filing. Obtain required incorporator and statutory-agent acceptance signatures. Route specialized community, professional or benefit corporation terms to filing staff for review.", ...(stock?["Official Form 532A rev. October 2024 and current Ohio Revised Code § 1701.04 reviewed December 13, 2026. Staff verifies corporate name designator, Ohio principal-office city/county, shares and capital, agent eligibility (no PO box or CMRA), and obtains at least a majority of incorporators’ signatures on agent appointment and agent acceptance. Obtain all required articles signatures; the new corporation cannot sign its own articles. Staff completes return-document contact and service selection; do not charge optional expedition without consent. Authenticated electronic prompts were not independently inspected; use official form and staff reconciliation before filing."]:[])], stock?["https://codes.ohio.gov/ohio-revised-code/section-1701.04","https://www.ohiosos.gov/business/business-filing-forms"]:[]);
+    return stock?{...record,status:"verified" as const,reviewedAt:"2026-12-13"}:record;
   }),
 ];
 
