@@ -4,6 +4,8 @@ import { checkoutSummary } from "@/lib/checkout-summary";
 import { newSubmissionAlert, dispatchSubmissionAlert } from "@/lib/admin-application-alert";
 import { readJsonBody } from "@/lib/api-request";
 import { isFieldVisible } from "@/lib/filing-schema";
+import { applicableFeeAddress } from "@/lib/address-entry";
+import { addressLookupConfigured,verifyStreet } from "@/lib/address-provider";
 import {
   getFormationRequirements, isFilingQuestionnaireReady, validateFilingAnswers,
 } from "@/lib/formation-requirements";
@@ -144,6 +146,11 @@ export async function PATCH(request: Request) {
       ? body.applicationStep : data.applicationStep ?? "BUSINESS_DETAILS";
     changes.updatedBy = "form-flow-server";
     if (submit && requirements) {
+      const applicable=applicableFeeAddress(jurisdiction,entity,filingAnswers);
+      if(applicable){
+        const result=addressLookupConfigured()?await verifyStreet(applicable.address,jurisdiction,true):{status:"review",county:null,countyFips:null,physicalCounty:false,message:"Address provider is not enabled; staff must reconcile the physical county."};
+        updatedAnswers.feeAddressCheck={field:applicable.field,...result,checkedAt:new Date().toISOString()};
+      }
       const now = new Date();
       const filingId = stableIntakeId("filing", item.id);
       const confirmation = `FF-${now.getUTCFullYear()}-${randomUUID().toUpperCase()}`;

@@ -54,6 +54,9 @@ async function filingDetail(item: IntakeItem) {
   const feeRecord=(feeRegister.records as unknown as StateEntityFeeRecord[]).find(r=>r.stateCode===data.formationState&&r.entityType===data.legalBusinessType);
   const savedFacts=asRecord(asRecord(answers.feeSelection)?.facts)??asRecord(asRecord(answers.pricingSnapshot)?.inputs)??{};
   const feePlan=automaticFeePlan(feeRecord,validateQuoteInputs(savedFacts).length?{}:customerFeeFacts(feeRecord,savedFacts as QuoteInputs));
+  const feeAddressCheck=asRecord(answers.feeAddressCheck);
+  const actualCounty=feeAddressCheck?.status==="matched"&&feeAddressCheck.physicalCounty===true&&typeof feeAddressCheck.county==="string"?feeAddressCheck.county:null;
+  const addressPlan=actualCounty&&feeRecord?.automation?.locationRows.some(r=>r.location===actualCounty)?automaticFeePlan(feeRecord,{county:actualCounty,details:{...customerFeeFacts(feeRecord,savedFacts as QuoteInputs).details,[feeRecord.automation.locationInput??"county"]:actualCounty}}):null;
   return {
     ...await filingSummary(item),
     contact: { name: data.customerName, email: data.customerEmail, phone: data.customerPhone },
@@ -63,6 +66,8 @@ async function filingDetail(item: IntakeItem) {
     fieldLabels: Object.fromEntries((requirements?.fields ?? []).map(field => [field.id, field.label])),
     pricing: asRecord(asRecord(answers.pricingSnapshot)?.quote),
     feePlan,
+    feeAddressCheck,
+    addressPlan,
     einStatus: typeof data.einStatus === "string" ? data.einStatus : "",
     staffHistory: Array.isArray(answers.staffHistory) ? answers.staffHistory : [],
   };

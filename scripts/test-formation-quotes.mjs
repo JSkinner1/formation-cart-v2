@@ -234,3 +234,19 @@ for(const record of automaticRecords.filter(r=>r.stateCode==="PR")){
  assert.equal(automaticFeePlan(record,input).exactKnown,false);
 }
 console.log("Automatic fee matrix checks passed: all 305 jurisdiction/entity/location rows, factual inputs only, AZ free routes, Delaware statutory estimate, Louisiana brackets and unpriced-rate guards.");
+
+const {normalizeCountry,normalizeRegion,parseSuggestions,parseAddressCheck,applicableFeeAddress}=await import("../lib/address-entry.ts");
+assert.equal(normalizeCountry("United States"),"US");assert.equal(normalizeRegion("California"),"CA");
+assert.equal(normalizeCountry("Canada"),"CA");
+const addrFixtures={suggestions:[{street_line:"10 Example St",city:"Example",state:"AZ",zipcode:"85001",secondary:"Apt",entries:3},{street_line:"PO Box 1",city:"Example",state:"AZ",zipcode:"85001",entries:0},{street_line:"10 Other St",city:"Example",state:"CA",zipcode:"95001",entries:0}]};
+const suggested=parseSuggestions(addrFixtures,"AZ",true);assert.equal(suggested.length,1);assert.equal(suggested[0].needsUnit,true);assert.equal(suggested[0].line2,"");
+const candidate={delivery_line_1:"10 Example St",components:{state_abbreviation:"AZ"},metadata:{county_name:"Maricopa County",county_fips:"04013"},analysis:{dpv_match_code:"Y",dpv_vacant:"N",dpv_cmra:"N"}};
+assert.equal(parseAddressCheck([candidate],"AZ",true).county,"Maricopa");
+assert.equal(parseAddressCheck([candidate,candidate],"AZ",true).status,"review");
+assert.equal(parseAddressCheck([{...candidate,analysis:{...candidate.analysis,dpv_match_code:"D"}}],"AZ",true).status,"review");
+assert.equal(parseAddressCheck([{...candidate,analysis:{...candidate.analysis,dpv_cmra:"Y"}}],"AZ",true).status,"review");
+assert.equal(applicableFeeAddress("AZ","LLC",{agentAddress:{street:"A"},knownPlaceAddress:{street:"B"}}).field,"agentAddress");
+assert.equal(applicableFeeAddress("AZ","Corporation",{knownPlaceUsesAgent:false}).field,"knownPlaceAddress");
+assert.equal(applicableFeeAddress("LA","Nonprofit",{}).field,"registeredOffice");
+assert.equal(applicableFeeAddress("NY","LLC",{}),null);
+console.log("Address dropdown and lookup fixture checks passed: normalized regions, unit groups, physical address guards, geographic county and correct formation address role.");

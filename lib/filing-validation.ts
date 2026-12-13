@@ -1,4 +1,5 @@
 import { isFieldVisible, type FilingField } from "./filing-schema";
+import { normalizeCountry, normalizeRegion, US_REGIONS } from "./address-entry";
 
 const ADDRESS_PARTS = ["street", "line2", "city", "state", "postalCode", "country"] as const;
 const PO_BOX = /\bP\.?\s*O\.?\s*Box\b|\bPost Office Box\b/i;
@@ -22,7 +23,10 @@ function readAddress(field: FilingField, raw: unknown, complete: boolean) {
     if (text === undefined) return { error: "Use at most 200 characters per address line." };
     value[part] = text;
   }
+  if(value.country)value.country=normalizeCountry(value.country);
+  if(value.country==="US"&&value.state)value.state=normalizeRegion(value.state);
   if (!complete) return { value };
+  if(value.country==="US"&&(!US_REGIONS.some(([code])=>code===value.state)||!/^\d{5}(?:-\d{4})?$/.test(value.postalCode??"")))return {error:"Select a valid US state/territory and ZIP code."};
   if (!value.street || !value.city || !value.country || ((field.addressState || /^(US|USA|United States)$/i.test(value.country)) && (!value.state || !value.postalCode))) {
     return { error: "Enter the complete address." };
   }

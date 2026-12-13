@@ -7,6 +7,8 @@ import CustomerWorkspace from "@/app/customer-workspace";
 import FormationExample from "@/app/formation-example";
 import RecoverTestOrder from "@/app/recover-test-order";
 import BusinessBuilding from "@/app/business-building";
+import AddressInputs from "@/app/address-inputs";
+import type { FilingAddress } from "@/lib/address-entry";
 
 const businessFields = [
   ["businessName", "Proposed business name"],
@@ -34,7 +36,6 @@ const steps = [
 ] as const;
 
 type Step = typeof steps[number][0];
-type FilingAddress = { street: string; line2: string; city: string; state: string; postalCode: string; country: string };
 type Person = { name: string; title?: string; address?: FilingAddress };
 type FilingAnswer = string | number | boolean | FilingAddress | Person[];
 type FilingAnswers = Record<string, FilingAnswer>;
@@ -70,8 +71,6 @@ type Questionnaire = {
   officialSources: string[];
 };
 
-const emptyAddress: FilingAddress = { street: "", line2: "", city: "", state: "", postalCode: "", country: "" };
-
 const addressParts = [
   ["street", "Street address"],
   ["line2", "Address line 2 (optional)"],
@@ -80,20 +79,6 @@ const addressParts = [
   ["postalCode", "ZIP or postal code"],
   ["country", "Country"],
 ] as const;
-
-function AddressInputs({ value, onChange, addressState }: {
-  value?: FilingAddress;
-  onChange: (value: FilingAddress) => void;
-  addressState?: string;
-}) {
-  const address = { ...emptyAddress, ...value };
-  return <div className="form-grid">{addressParts.map(([key, label]) =>
-    <label key={key}>{label}
-      <input value={key === "state" && addressState ? addressState : key === "country" && addressState ? "US" : address[key] || ""} readOnly={Boolean(addressState && (key === "state" || key === "country"))}
-        maxLength={200} onChange={event => onChange({ ...address, ...(addressState ? { state: addressState, country: "US" } : {}), [key]: event.target.value })} />
-    </label>
-  )}</div>;
-}
 
 function QuestionInput({ field, value, onChange }: {
   field: FilingField;
@@ -115,7 +100,7 @@ function QuestionInput({ field, value, onChange }: {
         <option value="false">No</option>
       </select>;
     case "address":
-      return <AddressInputs value={value && typeof value === "object" && !Array.isArray(value) ? value : undefined} onChange={onChange} addressState={field.addressState} />;
+      return <AddressInputs value={value && typeof value === "object" && !Array.isArray(value) ? value : undefined} onChange={onChange} addressState={field.addressState} streetOnly={field.streetOnly} />;
     case "people": {
       const people = Array.isArray(value) ? value : [];
       return <>
@@ -127,7 +112,7 @@ function QuestionInput({ field, value, onChange }: {
               <label>Full legal name<input maxLength={200} value={person.name || ""} onChange={event => update({ name: event.target.value })} /></label>
               {field.personTitle && <label>Title<input maxLength={100} value={person.title || ""} onChange={event => update({ title: event.target.value })} /></label>}
             </div>
-            {field.personAddress && <AddressInputs value={person.address} onChange={address => update({ address })} />}
+            {field.personAddress && <AddressInputs value={person.address} onChange={address => update({ address })} addressState={field.addressState} streetOnly={field.streetOnly} />}
             <button type="button" className="secondary-action" onClick={() => onChange(people.filter((_, i) => i !== index))}>Remove person {index + 1}</button>
           </fieldset>;
         })}
