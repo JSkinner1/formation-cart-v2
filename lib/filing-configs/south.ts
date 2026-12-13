@@ -35,7 +35,7 @@ const config = (
   extraSources: string[] = [],
 ): FilingConfig => ({
   jurisdiction, entity, filingDocument, officialSources: [...new Set([officialSource, ...extraSources, ...fields.flatMap(f => f.sourceUrl ? [f.sourceUrl] : [])])],
-  reviewedAt: ["LA","NC"].includes(jurisdiction) && status === "verified" ? "2026-12-12" : "2026-12-09", status, fields: fields.map(f => ({ ...f, sourceUrl: f.sourceUrl ?? officialSource })),
+  reviewedAt: jurisdiction === "AR" && entity !== "LLC" && status === "verified" ? "2026-12-13" : ["LA","NC"].includes(jurisdiction) && status === "verified" ? "2026-12-12" : "2026-12-09", status, fields: fields.map(f => ({ ...f, sourceUrl: f.sourceUrl ?? officialSource })),
   additionalRequirements,
 });
 
@@ -136,11 +136,11 @@ export const south: FilingConfig[] = [
     text("primaryPurpose", "Primary corporate purpose", "Item 6(a)"),
     text("authorizingOfficer", "Printed name of authorizing officer", "Execution block"),
     text("authorizingOfficerTitle", "Title of authorizing officer", "Execution block"),
-    ...arFranchise("Corporation"),
-    boolean("hasFederalTaxId", "Has the corporation obtained a federal tax ID?", "FT-11 Federal Tax ID",),
-    { ...boolean("franchiseTaxAcknowledgment", "Confirm franchise taxes are due May 1 of the year following formation", "FT-11 acknowledgment"), type: "authorization" },
-    text("taxFormSigner", "Printed name of authorized officer signing FT-11", "FT-11 execution block"),
-  ], ["Preserve the standard Item 6(b) and 6(c) provisions. Obtain the authorizing officer’s dated signature and reconcile stock class counts with the total.", "Complete FT-11 at formation, reuse the legal name, obtain its authorized signature and collect the federal tax ID securely through staff when applicable.", "Current paper forms reviewed December 13, 2026; the state-linked online form was not accessible, so electronic intake remains gated."], "unverified", ["https://www.sos.arkansas.gov/business-commercial-services-bcs/forms-fees/corporations"]),
+    ...source("https://www.sos.arkansas.gov/uploads/bcs/Corp_Tax_Contact_2.pdf", arFranchise("Corporation")),
+    { ...boolean("hasFederalTaxId", "Has the corporation obtained a federal tax ID?", "FT-11 Federal Tax ID"), sourceUrl: "https://www.sos.arkansas.gov/uploads/bcs/Corp_Tax_Contact_2.pdf" },
+    { ...boolean("franchiseTaxAcknowledgment", "Confirm franchise taxes are due May 1 of the year following formation", "FT-11 acknowledgment"), type: "authorization", sourceUrl: "https://www.sos.arkansas.gov/uploads/bcs/Corp_Tax_Contact_2.pdf" },
+    { ...text("taxFormSigner", "Printed name of authorized officer signing FT-11", "FT-11 execution block"), sourceUrl: "https://www.sos.arkansas.gov/uploads/bcs/Corp_Tax_Contact_2.pdf" },
+  ], ["Preserve the standard Item 6(b) and 6(c) provisions. Obtain the authorizing officer’s dated signature and reconcile stock class counts with the total.", "Complete FT-11 at formation, reuse the legal name, obtain its authorized signature and collect the federal tax ID securely through staff when applicable.", "Current official paper forms reviewed December 13, 2026; verified for staff-reviewed intake and paper preparation only. No automated electronic filing."], "verified", ["https://www.sos.arkansas.gov/business-commercial-services-bcs/forms-fees/corporations"]),
   config("AR", "Nonprofit", "Articles of Incorporation (NPD-01 / NPD-01-501 rev. 1/25) and annual report contact form", "https://www.sos.arkansas.gov/uploads/bcs/NPD-01_2.pdf", [
     business("Item 1"),
     choice("nonprofitType", "Nonprofit corporation classification", "Item 2", ["Public benefit", "Mutual benefit", "Religious"]),
@@ -163,7 +163,7 @@ export const south: FilingConfig[] = [
     email("annualReportEmail", "Annual report contact email", "Annual Report – Contact Information"),
     text("annualReportPhone", "Annual report contact telephone", "Annual Report – Contact Information"),
     text("annualReportSigner", "Printed name of authorized annual report contact form signer", "Annual Report – Contact Information, execution block"),
-  ], ["Obtain dated signatures from each incorporator and the authorized annual report contact form signer; mark the entity as domestic and reuse the legal name. For NPD-01-501 use items 7 and 8 for agent and incorporators. Use the elected language for items 4–6 and route custom tax-exemption clauses for staff review. State incorporation does not grant federal tax exemption. Both current paper forms reviewed December 13, 2026; electronic filing fields remain unverified."], "unverified", ["https://www.sos.arkansas.gov/uploads/bcs/NPD-01-501-c-3_2.pdf"]),
+  ], ["Obtain dated signatures from each incorporator and the authorized annual report contact form signer; mark the entity as domestic and reuse the legal name. For NPD-01-501 use items 7 and 8 for agent and incorporators. Use the elected language for items 4–6 and route custom tax-exemption clauses for staff review. State incorporation does not grant federal tax exemption. Both current paper forms reviewed December 13, 2026; verified for staff-reviewed intake and paper preparation only. Annual reports are due August 1 of the year following filing. No automated electronic filing."], "verified", ["https://www.sos.arkansas.gov/uploads/bcs/NPD-01-501-c-3_2.pdf"]),
 
   config("KY", "LLC", "Articles of Organization (KLC 7/25)", "https://web.sos.ky.gov/forms/corp/KLC-Articles%20of%20Organization-Profit%20Limited%20Liability%20Company.pdf", [
     business("Article I", "Legal name including a permitted LLC or LC designation", "(?:limited liability company|limited company|llc|lc|ltd co)$"),
