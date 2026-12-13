@@ -4,6 +4,7 @@ import BusinessBuilding from "@/app/business-building";
 import CustomCheckout from "@/app/custom-checkout";
 import { useEffect, useMemo, useState } from "react";
 import { ENTITY_TYPES, PACKAGE_NAMES, PACKAGE_DETAILS, STATES, type PackageName } from "@/lib/pricing";
+import type { FeeAutomation } from "@/lib/fee-matrix";
 
 const resourceCopy: Record<PackageName, string[]> = {
   Starter: ["Foundational business templates", "Essential contracts and compliance guides", "Business credit and banking education"],
@@ -11,15 +12,16 @@ const resourceCopy: Record<PackageName, string[]> = {
   "Creator & Influencer": ["Everything in Pro", "Brand partnership and influencer agreements", "Content, streaming and creator-business resources"],
 };
 
-function buildQuoteInputs(values: Record<string, string>, manualQuotes: Record<string, string>, detailValues: Record<string, string>, record?: { requiredInputs?: Array<{ id: string; type: string }> }, stateCode?: string, entityType?: string) {
+function buildQuoteInputs(values: Record<string, string>, manualQuotes: Record<string, string>, detailValues: Record<string, string>, record?: { requiredInputs?: Array<{ id: string; type: string }>; automation?: FeeAutomation }, stateCode?: string, entityType?: string) {
   const parsed = Object.fromEntries(Object.entries(values).filter(([, value]) => value !== "").map(([key, value]) => [key, key === "county" ? value : key === "politicalAssociation" || key === "wvBusinessRegistrationFeeApplies" || key === "md501TaxExempt" || key === "laSupplementalInitialReportRequired" || key === "tnCountyDataProcessingFeeApplies" ? (key === "laSupplementalInitialReportRequired" ? value === "no" : value === "yes") : Number(value)]));
-  const details = Object.fromEntries((record?.requiredInputs ?? []).flatMap<[string, string | number | boolean]>(field => {
+  const details = Object.fromEntries((record?.automation?.customerInputs ?? record?.requiredInputs ?? []).flatMap<[string, string | number | boolean]>(field => {
     const value = detailValues[field.id] ?? "";
     if (value === "") return [];
-    if (field.type === "currency" || field.type === "integer") return [[field.id, Number(value)]];
+    if (field.type === "currency" || field.type === "integer" || field.type === "decimal") return [[field.id, Number(value)]];
     if (field.type === "boolean") return [[field.id, value === "yes"]];
     return [[field.id, value]];
   })) as Record<string, string | number | boolean>;
+  if (record?.automation) return { ...(parsed.county ? {county:parsed.county} : {}), ...(Object.keys(details).length ? {details} : {}) };
   if (stateCode === "AZ" && parsed.county) details["acc-approval-notice-route"] = ["Maricopa", "Pima"].includes(String(parsed.county)) ? "online-database" : "newspaper";
   const quotes: Record<string, number> = Object.fromEntries(Object.entries(manualQuotes).filter(([, value]) => value.trim() !== "").map(([key, value]) => [key, Number(value)]));
   const mapped = (componentId: string, detailId: string) => { const amount = details[detailId]; if (typeof amount === "number") quotes[componentId] = amount; };
@@ -60,7 +62,7 @@ export default function Home() {
   const [stateCode, setStateCode] = useState("CA");
   const [entityType, setEntityType] = useState<string>(ENTITY_TYPES[0]);
   const [packageName, setPackageName] = useState<PackageName>(PACKAGE_NAMES[0]);
-  const [feeRecords, setFeeRecords] = useState<Array<{ stateCode: string; entityType: string; status: "verified" | "needs_review" | "incomplete"; lastReviewedOn: string | null; components: any[]; requiredInputs?: any[] }>>([]);
+  const [feeRecords, setFeeRecords] = useState<Array<{ stateCode: string; entityType: string; status: "verified" | "needs_review" | "incomplete"; lastReviewedOn: string | null; components: any[]; requiredInputs?: any[]; automation?: FeeAutomation }>>([]);
   const [pricingConfigured, setPricingConfigured] = useState(false);
   const [pricingMessage, setPricingMessage] = useState("Checking verified state-fee configuration…");
   const [quoteData, setQuoteData] = useState<Record<string, any> | null>(null);
@@ -132,6 +134,7 @@ export default function Home() {
     [feeRecords, stateCode, entityType],
   );
   const packageInfo = PACKAGE_DETAILS[packageName];
+  const customerFields = selectedRecord?.automation?.customerInputs ?? selectedRecord?.requiredInputs;
   const currentQuoteInputs = useMemo(
     () => buildQuoteInputs(quoteInputs, manualQuotes, detailInputs, selectedRecord, stateCode, entityType),
     [quoteInputs, manualQuotes, detailInputs, selectedRecord, stateCode, entityType],
@@ -176,7 +179,7 @@ export default function Home() {
       const response = await fetch("/api/intake", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ stateCode, entityType, packageName, ...(quoteReadyForSelection ? { inputs: currentQuoteInputs } : {}) }),
+        body: JSON.stringify({ stateCode, entityType, packageName, ...(quoteReadyForSelection ? { inputs: currentQuoteInputs } : {}), ...(selectedRecord?.automation ? { feeFacts:currentQuoteInputs } : {}) }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Unable to save your formation selection.");
@@ -259,13 +262,13 @@ export default function Home() {
       </fieldset>}
 
       {step === 2 && <>
-      {selectedRecord && selectedRecord.status !== "needs_review" && Array.isArray(selectedRecord.components) && ((selectedRecord.requiredInputs?.length ?? 0) > 0 || selectedRecord.components.some((component: any) => component.units || component.amountByCounty || component.conditionInput || component.resolution === "manual_quote" || component.calculation)) && <section className="form-grid" aria-label="Required filing inputs">
+      {selectedRecord && selectedRecord.status !== "needs_review" && Array.isArray(selectedRecord.components) && ((customerFields?.length ?? 0) > 0 || !selectedRecord.automation && selectedRecord.components.some((component: any) => component.units || component.amountByCounty || component.conditionInput || component.resolution === "manual_quote" || component.calculation)) && <section className="form-grid" aria-label="Required filing inputs">
         {selectedRecord.components.some((component: any) => component.units === "members") && <div><label htmlFor="members">Number of members</label><input id="members" type="number" min="1" value={quoteInputs.members} onChange={e => setQuoteInputs(v => ({ ...v, members: e.target.value }))} /></div>}
         {selectedRecord.components.some((component: any) => component.units === "authorized_shares") && <div><label htmlFor="shares">Authorized shares</label><input id="shares" type="number" min="1" value={quoteInputs.authorizedShares} onChange={e => setQuoteInputs(v => ({ ...v, authorizedShares: e.target.value }))} /></div>}
         {selectedRecord.components.some((component: any) => component.units === "authorized_capital") && <div><label htmlFor="capital">{stateCode === "NV" ? "Aggregate authorized stock value ($)" : stateCode === "MD" && entityType === "Corporation" ? "Aggregate par value of capital stock ($)" : "Authorized capital ($)"}</label><input id="capital" type="number" min="1" step="any" value={quoteInputs.authorizedCapital} onChange={e => setQuoteInputs(v => ({ ...v, authorizedCapital: e.target.value }))} />{stateCode === "NV" && <small>Use total par value for par-value shares; count each no-par share as $1.</small>}{stateCode === "MD" && entityType === "Corporation" && <small>For no-par stock, value each authorized share at $20; otherwise enter the total par value across all classes.</small>}{stateCode === "OK" && entityType === "Corporation" && <small>Enter total authorized par value across all share classes. For no-par shares, count each authorized share as $50.</small>}{stateCode === "RI" && entityType === "Corporation" && <small>Enter total authorized shares across all classes. The license fee is $160 below 75 million shares; at 75 million or more it is $0.002 per authorized share.</small>}</div>}
         {selectedRecord.components.some((component: any) => component.units === "document_pages") && <div><label htmlFor="document-pages">Number of pages in the document filed with the county Register of Deeds</label><input id="document-pages" type="number" min="1" step="1" value={quoteInputs.documentPages} onChange={e => setQuoteInputs(v => ({ ...v, documentPages: e.target.value }))} /><small>The first five pages are included in the base recording fee; each additional page costs $0.50.</small></div>}
-        {(selectedRecord.components.some((component: any) => component.amountByCounty) || selectedRecord.requiredInputs?.some((input: any) => input.type === "county" || input.type === "parish")) && <div><label htmlFor="county">{selectedRecord.requiredInputs?.find((input: any) => input.type === "county" || input.type === "parish")?.label ?? "Registered-office county / parish"}</label>{(() => { const field = selectedRecord.requiredInputs?.find((input: any) => input.type === "county" || input.type === "parish"); return Array.isArray(field?.options) ? <select id="county" value={quoteInputs.county} onChange={e => setQuoteInputs(v => ({ ...v, county: e.target.value }))}><option value="">Select {field.type}</option>{field.options.map((option: string) => <option key={option} value={option}>{option}</option>)}</select> : <input id="county" value={quoteInputs.county} onChange={e => setQuoteInputs(v => ({ ...v, county: e.target.value }))} />; })()}</div>}
-        {selectedRecord.requiredInputs?.filter((field: any, index: number, all: any[]) => !(["county", "parish"].includes(field.type) && all.findIndex((item: any) => ["county", "parish"].includes(item.type)) === index)).map((field: any) => {
+        {(selectedRecord.components.some((component: any) => component.amountByCounty) || customerFields?.some((input: any) => input.type === "county" || input.type === "parish")) && <div><label htmlFor="county">{customerFields?.find((input: any) => input.type === "county" || input.type === "parish")?.label ?? "Registered-office county / parish"}</label>{(() => { const field = customerFields?.find((input: any) => input.type === "county" || input.type === "parish"); return Array.isArray(field?.options) ? <select id="county" value={quoteInputs.county} onChange={e => setQuoteInputs(v => ({ ...v, county: e.target.value }))}><option value="">Select {field.type}</option>{field.options.map((option: string) => <option key={option} value={option}>{option}</option>)}</select> : <input id="county" value={quoteInputs.county} onChange={e => setQuoteInputs(v => ({ ...v, county: e.target.value }))} />; })()}</div>}
+        {customerFields?.filter((field: any, index: number, all: any[]) => !(["county", "parish"].includes(field.type) && all.findIndex((item: any) => ["county", "parish"].includes(item.type)) === index)).map((field: any) => {
                   const condition = field.requiredWhen?.split("=");
                   const conditionValue = condition ? detailInputs[condition[0]] : undefined;
                   const matchesCondition = Boolean(condition && (conditionValue === condition[1] || (condition[1] === "false" && conditionValue === "no") || (condition[1] === "true" && conditionValue === "yes")));
@@ -277,10 +280,10 @@ export default function Home() {
                     {["enum", "county", "parish"].includes(field.type) ? <select id={inputId} value={detailInputs[field.id] ?? ""} onChange={e => setDetailInputs(v => ({ ...v, [field.id]: e.target.value }))}><option value="">Select an option</option>{(field.options ?? []).map((option: string) => <option key={option} value={option}>{option}</option>)}</select> :
                      field.type === "boolean" ? <select id={inputId} value={detailInputs[field.id] ?? ""} onChange={e => setDetailInputs(v => ({ ...v, [field.id]: e.target.value }))}><option value="">Select yes or no</option><option value="yes">Yes</option><option value="no">No</option></select> :
                      field.type === "object" ? <textarea id={inputId} value={detailInputs[field.id] ?? ""} onChange={e => setDetailInputs(v => ({ ...v, [field.id]: e.target.value }))} placeholder="Enter JSON object" /> :
-                     <input id={inputId} type={field.type === "currency" || field.type === "integer" ? "number" : "text"} min={field.minimum ?? (field.type === "integer" ? 1 : 0)} step={field.type === "currency" ? "0.01" : field.type === "integer" ? "1" : undefined} value={detailInputs[field.id] ?? ""} onChange={e => setDetailInputs(v => ({ ...v, [field.id]: e.target.value }))} /> }
+                     <input id={inputId} type={field.type === "currency" || field.type === "integer" || field.type === "decimal" ? "number" : "text"} min={field.minimum ?? (field.type === "integer" ? 1 : 0)} step={field.type === "decimal" ? "any" : field.type === "currency" ? "0.01" : field.type === "integer" ? "1" : undefined} value={detailInputs[field.id] ?? ""} onChange={e => setDetailInputs(v => ({ ...v, [field.id]: e.target.value }))} /> }
                     {field.reason && <small>{field.reason}</small>}</div>;
                 })}
-        {selectedRecord.components.filter((component: any) => component.resolution === "manual_quote" && !["public-notice-publication", "formation-filing", "parish-mortgage-recording", "county-newspaper-publication", "statutory-publication", "legal-entity-registration"].includes(component.id)).map((component: any) => <div key={component.id}><label htmlFor={"manual-" + component.id}>{component.label} — enter confirmed amount ($)</label><input id={"manual-" + component.id} type="number" min="0" step="0.01" value={manualQuotes[component.id] ?? ""} onChange={e => setManualQuotes(v => ({ ...v, [component.id]: e.target.value }))} /><small>{component.explanation}</small></div>)}
+        {!selectedRecord.automation && selectedRecord.components.filter((component: any) => component.resolution === "manual_quote" && !["public-notice-publication", "formation-filing", "parish-mortgage-recording", "county-newspaper-publication", "statutory-publication", "legal-entity-registration"].includes(component.id)).map((component: any) => <div key={component.id}><label htmlFor={"manual-" + component.id}>{component.label} — enter confirmed amount ($)</label><input id={"manual-" + component.id} type="number" min="0" step="0.01" value={manualQuotes[component.id] ?? ""} onChange={e => setManualQuotes(v => ({ ...v, [component.id]: e.target.value }))} /><small>{component.explanation}</small></div>)}
         {selectedRecord.components.some((component: any) => component.conditionInput === "politicalAssociation") && <div><label htmlFor="political-association">Is this nonprofit a political association?</label><select id="political-association" value={quoteInputs.politicalAssociation} onChange={e => setQuoteInputs(v => ({ ...v, politicalAssociation: e.target.value }))}><option value="">Select yes or no</option><option value="yes">Yes</option><option value="no">No</option></select></div>}
         {selectedRecord.components.some((component: any) => component.conditionInput === "wvBusinessRegistrationFeeApplies") && <div><label htmlFor="wv-registration-fee">Does the $30 West Virginia business registration fee apply after reviewing the business activity and tax exemptions?</label><select id="wv-registration-fee" value={quoteInputs.wvBusinessRegistrationFeeApplies} onChange={e => setQuoteInputs(v => ({ ...v, wvBusinessRegistrationFeeApplies: e.target.value }))}><option value="">Select yes or no</option><option value="yes">Yes — include $30</option><option value="no">No — exempt or not required</option></select></div>}
         {selectedRecord.components.some((component: any) => component.conditionInput === "md501TaxExempt") && <div><label htmlFor="md-501-tax-exempt">Will this Maryland nonprofit be organized to operate under IRS section 501(c)(3), (4), or (6)?</label><select id="md-501-tax-exempt" value={quoteInputs.md501TaxExempt} onChange={e => setQuoteInputs(v => ({ ...v, md501TaxExempt: e.target.value }))}><option value="">Select yes or no</option><option value="yes">Yes — include the additional $50</option><option value="no">No — standard nonstock filing</option></select></div>}
@@ -289,7 +292,8 @@ export default function Home() {
       </section>}
       {quoteLoading && <p className="pricing-status" role="status">Calculating your formation quote…</p>}
       {quoteError && <p className="pricing-warning" role="alert">{quoteError}</p>}
-      {quoteData?.quote?.ready === false && selectedRecord && <section className="summary" aria-live="polite">
+      {quoteData?.feePlan && quoteData?.quote?.ready !== true && quoteData.requestKey===currentQuoteRequestKey && <section className="summary" aria-live="polite"><h2>Automatically determined filing requirements</h2>{quoteData.feePlan.location && <p>Applicable county/parish: {quoteData.feePlan.location}</p>}<dl>{quoteData.feePlan.lineItems.map((item:any)=><div key={item.id}><dt>{item.label}<small className="fee-timing">{item.note}</small></dt><dd>{item.amount!==null ? "$"+Number(item.amount).toFixed(2) : item.estimate!==undefined ? "$"+Number(item.estimate).toFixed(2)+" (estimate)" : "Rate pending"}</dd></div>)}</dl>{quoteData.feePlan.missingFacts.length>0 ? <p>Select the applicable business details above.</p> : <p className="pricing-warning">{quoteData.feePlan.pendingReason} You do not need to research or enter any fee amounts.</p>}<details className="journey-legacy"><summary>Applicable filing requirements</summary><ul>{quoteData.feePlan.tasks.map((task:any)=><li key={task.id}>{task.label}{task.deadline?.days!==undefined ? " — within "+task.deadline.days+" days of "+task.deadline.anchor.replaceAll("-"," ") : ""}</li>)}</ul></details></section>}
+      {!quoteData?.feePlan && quoteData?.quote?.ready === false && selectedRecord && <section className="summary" aria-live="polite">
         <h2>{selectedRecord.status === "verified" ? "Complete the required filing details" : "More information needed for an estimate"}</h2>
         <p>{quoteData.quote.reason ?? "Some required state-specific details are still missing."}</p>
         {Array.isArray(quoteData.quote.missingInputs) && quoteData.quote.missingInputs.length > 0 && <ul>{quoteData.quote.missingInputs.map((id: string) => {

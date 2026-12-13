@@ -121,12 +121,29 @@ export type FeeComponent =
   | IllinoisInitialFranchiseTaxComponent
   | UnresolvedVariableFeeComponent;
 
+export type FeeFactField = {id:string;type:string;label:string;required?:boolean;requiredWhen?:string;options?:string[];minimum?:number};
+export type FeeAutomation = {
+  version:string;
+  kind:"az-publication"|"de-stock"|"la-recording"|"ny-publication"|"pa-publication"|"pr-registry";
+  customerInputs:FeeFactField[];
+  locationInput:string|null;
+  locationRows:Array<{location:string;route:string;additionalAmount:number|null;rateStatus:string;sourceUrl:string}>;
+  tasks:Array<{id:string;label:string;sourceUrl:string;deadline?:{anchor:string;days?:number}}>;
+  calculation?:{
+    fixedOnePageCharges?:number;minimumStockCharge?:number;extraPageCharge?:number;parCapitalUnit?:number;
+    parTiers?:Array<{upTo:number|null;rate:number}>;noParTiers?:Array<{upTo:number|null;rate:number}>;
+    pageBrackets?:Array<{upTo:number;amount:number}>;after50PerPage?:number;includedIndexedNames?:number;additionalIndexedName?:number;nonstandardPaperPerPage?:number;
+    sourceUrl?:string;sources?:string[];status?:string;
+  };
+  rateSource?:string;
+};
 export type StateEntityFeeRecord = {
   stateCode: string;
   entityType: EntityType;
   components: FeeComponent[];
   status: "verified" | "needs_review" | "incomplete";
   lastReviewedOn: string;
+  automation?:FeeAutomation;
   requiredInputs?: Array<{ id: string; type: string; required?: boolean; requiredWhen?: string; options?: string[]; minimum?: number }>;
 };
 
@@ -533,4 +550,93 @@ export function simulationQuoteEligible(record: StateEntityFeeRecord | undefined
   if (county !== "Maricopa" && county !== "Pima") return false;
   if (record.components.length !== 2 || !record.components.every(c => c.officialSourceConfirmed === true)) return false;
   return quote.lineItems.length === 2 && quote.lineItems.some(i => i.id === "formation-filing" && i.amount === 50) && quote.lineItems.some(i => i.id === "public-notice-publication" && i.amount === 0);
+}
+
+
+// Public customers supply only facts. Never accept vendor amounts, approval
+// routes, waiver conclusions, or document-page estimates from this path.
+export function customerFeeFacts(record:StateEntityFeeRecord|undefined, input:QuoteInputs={}):QuoteInputs{
+  const matrix=record?.automation;
+  if(!matrix)return input;
+  const details:Record<string,string|number|boolean>={};
+  let county:string|undefined;
+  for(const f of matrix.customerInputs){
+    if(f.requiredWhen){const [parent,value]=f.requiredWhen.split("=");if(String(details[parent]??"")!==value)continue;}
+    let value:unknown=input.details?.[f.id];
+    if(f.id===matrix.locationInput){
+      if(input.county!==undefined&&value!==undefined&&input.county!==value)continue;
+      value=value??input.county;
+      if(typeof value==="string"&&matrix.locationRows.some(r=>r.location===value)){county=value;details[f.id]=value;}
+      continue;
+    }
+    if(f.options){if(typeof value==="string"&&f.options.includes(value))details[f.id]=value;continue;}
+    if(f.type==="integer"||f.type==="decimal"){
+      if(typeof value==="number"&&Number.isFinite(value)&&value>=(f.minimum??0)&&value<=1_000_000_000_000&&(f.type!=="integer"||Number.isSafeInteger(value)))details[f.id]=value;
+    }else if(f.type==="boolean"&&typeof value==="boolean")details[f.id]=value;
+  }
+  return {...(county?{county}:{}),...(Object.keys(details).length?{details}:{})};
+}
+function tierCharge(units:number,tiers:Array<{upTo:number|null;rate:number}>){
+  let lower=0,total=0;
+  for(const tier of tiers){const n=Math.max(0,Math.min(units,tier.upTo??units)-lower);total+=n*tier.rate;if(tier.upTo===null||units<=tier.upTo)break;lower=tier.upTo;}
+  return total;
+}
+// Standard single-class statutory calculation; not an official calculator result.
+// The final page count comes from prepared documents, not the customer.
+export function delawareStatutoryEstimate(matrix:FeeAutomation,facts:QuoteInputs,pages=1):number|null{
+  const c=matrix.calculation,d=facts.details??{};
+  if(matrix.kind!=="de-stock"||!c||!Number.isSafeInteger(pages)||pages<1)return null;
+  const par=d["stock-structure"]==="par-value",noPar=d["stock-structure"]==="no-par-value";
+  if(!par&&!noPar)return null;
+  const count=d[par?"authorized-stock-count":"no-par-stock-count"],parValue=d["stock-par-value"];
+  if(typeof count!=="number"||!Number.isSafeInteger(count)||count<1||count>100_000_000)return null;
+  if(par&&(typeof parValue!=="number"||!Number.isFinite(parValue)||parValue<=0))return null;
+  const units=par?count*Number(parValue)/Number(c.parCapitalUnit):count;
+  if(!Number.isFinite(units)||units<0||units>1_000_000_000_000)return null;
+  const tiers=par?c.parTiers:c.noParTiers;if(!tiers?.length)return null;
+  return Number((Number(c.fixedOnePageCharges)+Math.max(Number(c.minimumStockCharge),tierCharge(units,tiers))+(pages-1)*Number(c.extraPageCharge)).toFixed(2));
+}
+// General statutory schedule per recording document, excluding local/copy extras.
+export function louisianaRecordingEstimate(matrix:FeeAutomation,pages:number,indexedNames=0,nonstandardPages=0):number|null{
+  const c=matrix.calculation;
+  if(matrix.kind!=="la-recording"||!c?.pageBrackets?.length||![pages,indexedNames,nonstandardPages].every(Number.isSafeInteger)||pages<1||indexedNames<0||nonstandardPages<0||nonstandardPages>pages)return null;
+  const bracket=c.pageBrackets.find(b=>pages<=b.upTo);
+  const last=c.pageBrackets[c.pageBrackets.length-1];
+  return (bracket?.amount??last.amount+(pages-last.upTo)*Number(c.after50PerPage))+Math.max(0,indexedNames-Number(c.includedIndexedNames))*Number(c.additionalIndexedName)+nonstandardPages*Number(c.nonstandardPaperPerPage);
+}
+export type FeeRequirementPlan={
+  version:string;route:string;location:string|null;missingFacts:string[];
+  lineItems:Array<{id:string;label:string;amount:number|null;estimate?:number;note?:string;sourceUrl:string}>;
+  tasks:FeeAutomation["tasks"];exactKnown:boolean;pendingReason:string|null;
+};
+export function automaticFeePlan(record:StateEntityFeeRecord|undefined,input:QuoteInputs={}):FeeRequirementPlan|null{
+  const a=record?.automation;if(!record||!a)return null;
+  const facts=customerFeeFacts(record,input),d=facts.details??{};
+  const row=a.locationRows.find(r=>r.location===facts.county);
+  const missingFacts=a.customerInputs.filter(f=>(f.required||f.requiredWhen)&&(!f.requiredWhen||String(d[f.requiredWhen.split("=")[0]]??"")===f.requiredWhen.split("=")[1])&&d[f.id]===undefined).map(f=>f.id);
+  const items:FeeRequirementPlan["lineItems"]=record.components.filter((c):c is FixedFeeComponent=>"amount" in c&&!("conditionInput" in c)).map(c=>({id:c.id,label:c.label,amount:c.amount,sourceUrl:c.sourceUrl}));
+  const variable=(id:string,label:string,sourceUrl:string,note:string,amount:number|null=null,estimate?:number)=>items.push({id,label,sourceUrl,note,amount,...(estimate===undefined?{}:{estimate})});
+  let route=row?.route??(a.locationInput?"location-needed":a.kind);
+  let reason:string|null="Final price is not available until the applicable rate or document details are confirmed by Form Flow.";
+  let tasks=a.tasks;
+  const source=record.components.find(c=>"resolution" in c)?.sourceUrl??record.components[0].sourceUrl;
+  if(a.kind==="az-publication"){
+    const free=row?.route==="acc-database"&&row.additionalAmount===0&&row.rateStatus==="official-fixed";
+    variable("public-notice-publication",free?"ACC database publication":"Statutory public notice",row?.sourceUrl??source,free?"No additional charge for the selected legally applicable county.":row?"Newspaper publication is required. Form Flow will resolve the publisher rate.":"Choose the legally applicable county to determine the route.",free?0:null);
+    tasks=tasks.filter(t=>t.id==="verify-county"||(!row||t.id===(free?"acc-database":"newspaper")));
+    if(free&&!missingFacts.length)reason=null;
+  }else if(a.kind==="de-stock"){
+    const estimate=delawareStatutoryEstimate(a,facts);
+    variable("formation-filing","Stock-dependent incorporation fee",source,estimate===null?"$109 statutory one-page minimum; stock terms are needed for a more specific estimate.":"Calculated from the authorized stock using the statutory rates and one-page assumption. Each additional page is $9; final calculator cross-check required.",null,estimate??109);
+  }else if(a.kind==="la-recording"){
+    variable("parish-mortgage-recording","Required parish recording",source,"Standard 1–5-page recording charge shown. The prepared document(s), indexed names, format and local charges determine the final amount.",null,louisianaRecordingEstimate(a,1)??100);
+  }else if(a.kind==="ny-publication"){
+    variable("county-newspaper-publication","Six-week daily and weekly newspaper publication",source,"Form Flow selects qualifying publishers and looks up their full rates for the selected county. Statutory exceptions require review.");
+  }else if(a.kind==="pa-publication"){
+    variable("statutory-publication","County newspaper publication",source,"Form Flow checks the applicable county, qualifying newspapers and the actual publication rates. No customer-supplied fee.");
+  }else if(a.kind==="pr-registry"){
+    if(record.entityType==="Nonprofit")variable("formation-filing","Nonprofit formation fee",source,"Standard fee is $5. Qualifying statutory waivers require official confirmation.",null,5);
+    variable("legal-entity-registration","Additional registry charge, if applicable",a.rateSource??source,"The registry requirement is known; Form Flow must confirm whether an additional charge applies.");
+  }
+  return {version:a.version,route,location:row?.location??null,missingFacts,lineItems:items,tasks,exactKnown:!missingFacts.length&&items.every(i=>i.amount!==null)&&reason===null,pendingReason:reason};
 }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { validateFeeRecord, validateQuoteInputs, quoteFormation, simulationQuoteEligible, PACKAGE_FEE_ALLOWANCES } from "../lib/fee-matrix.ts";
+import { validateFeeRecord, validateQuoteInputs, quoteFormation, simulationQuoteEligible, PACKAGE_FEE_ALLOWANCES, customerFeeFacts, automaticFeePlan, delawareStatutoryEstimate, louisianaRecordingEstimate } from "../lib/fee-matrix.ts";
 
 const register = JSON.parse(await readFile(new URL("../data/formation-fees.json", import.meta.url), "utf8"));
 const verified = register.records.filter(record => record.status === "verified");
@@ -191,3 +191,46 @@ const la=register.records.find(r=>r.stateCode==="LA"&&r.entityType==="Nonprofit"
 assert.equal(quoteFormation(la,"Starter",{...laFixture,details:{...laFixture.details,"recorded-document-page-count":6}}).ready,false);
 assert.equal(quoteFormation(la,"Starter",{...laFixture,details:{...laFixture.details,"parish-recorder-fee-quote":0},manualQuotes:{"parish-mortgage-recording":0}}).ready,false);
 console.log("All 11 variable routes: provisional-only, Puerto Rico waiver and registry amount, publication positivity and Louisiana recording floor checks passed.");
+
+const automaticRecords=register.records.filter(r=>r.automation);
+assert.equal(automaticRecords.length,11);
+assert.equal(automaticRecords.reduce((n,r)=>n+r.automation.locationRows.length,0),305);
+for(const record of automaticRecords){
+  const matrix=record.automation,location=record.requiredInputs.find(f=>f.type==="county"||f.type==="parish");
+  if(location)assert.deepEqual(matrix.locationRows.map(r=>r.location),location.options);
+  for(const row of matrix.locationRows){
+    const plan=automaticFeePlan(record,{county:row.location,details:{"registered-office-method":"physical-address","newspaper-publication-quote":1},manualQuotes:{"public-notice-publication":0}});
+    assert.equal(plan.location,row.location);
+    assert.ok(plan.tasks.length>0);
+    if(record.stateCode==="AZ"&&["Maricopa","Pima"].includes(row.location)){
+      assert.equal(plan.exactKnown,true);
+      assert.equal(plan.lineItems.find(x=>x.id==="public-notice-publication").amount,0);
+      assert.equal(plan.tasks.some(t=>t.id==="newspaper"),false);
+      assert.equal(quoteFormation(record,"Starter",customerFeeFacts(record,{county:row.location})).governmentFee,record.components[0].amount);
+    }else{
+      assert.equal(plan.exactKnown,false);
+      assert.equal(row.additionalAmount,null);
+      assert.ok(plan.lineItems.some(x=>x.amount===null));
+      assert.equal(quoteFormation(record,"Starter",customerFeeFacts(record,{county:row.location,manualQuotes:{"public-notice-publication":0}})).ready,false);
+    }
+  }
+}
+const spoof=customerFeeFacts(azLLC,{county:"Pinal",details:{"acc-approval-notice-route":"online-database","newspaper-publication-quote":0},manualQuotes:{"public-notice-publication":0}});
+assert.deepEqual(spoof,{county:"Pinal",details:{"registered-office-county":"Pinal"}});
+assert.equal(quoteFormation(azLLC,"Starter",spoof).ready,false);
+assert.equal(automaticFeePlan(azLLC,{county:"Pima",details:{"registered-office-county":"Pinal"}}).exactKnown,false);
+const deNoPar=customerFeeFacts(de,{details:{"stock-structure":"no-par-value","no-par-stock-count":20000,"official-calculator-result":109}});
+assert.equal(delawareStatutoryEstimate(de.automation,deNoPar),294);
+assert.equal(delawareStatutoryEstimate(de.automation,deNoPar,2),303);
+assert.equal(delawareStatutoryEstimate(de.automation,customerFeeFacts(de,{details:{"stock-structure":"par-value","authorized-stock-count":1000000,"stock-par-value":0.001}})),109);
+assert.equal(automaticFeePlan(de,deNoPar).exactKnown,false);
+assert.equal(louisianaRecordingEstimate(la.automation,5),100);
+assert.equal(louisianaRecordingEstimate(la.automation,6),200);
+assert.equal(louisianaRecordingEstimate(la.automation,26),300);
+assert.equal(louisianaRecordingEstimate(la.automation,51,12,1),335);
+for(const record of automaticRecords.filter(r=>r.stateCode==="PR")){
+ const input=customerFeeFacts(record,{details:{"pr-registry-fee-outcome":"no-additional-charge-confirmed","pr-nonprofit-filing-route":"statutory-waiver-confirmed"}});
+ assert.equal(quoteFormation(record,"Starter",input).ready,false);
+ assert.equal(automaticFeePlan(record,input).exactKnown,false);
+}
+console.log("Automatic fee matrix checks passed: all 305 jurisdiction/entity/location rows, factual inputs only, AZ free routes, Delaware statutory estimate, Louisiana brackets and unpriced-rate guards.");

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generatedOn": "2026-12-02",
   "scope": "50 US states and Puerto Rico; domestic LLC, for-profit corporation, and nonprofit corporation; mandatory one-time charges required to form and commence filing only.",
-  "policy": "Recurring taxes/reports, optional services, optional expedited processing, registered-agent fees not charged by the state, and payment processing are excluded. Mandatory filing-time taxes, reservations, initial lists/licenses, publication, and required reports are included. Any variable amount remains quote-gated until exact inputs or manual quote are available.",
+  "policy": "Recurring taxes/reports, optional services, optional expedited processing, registered-agent fees not charged by the state, and payment processing are excluded. Mandatory filing-time taxes, reservations, initial lists/licenses, publication, and required reports are included. Any variable amount remains quote-gated until exact inputs or manual quote are available. Customer-facing conditional rules use business facts only; unresolved provider charges are explicitly pending, and not accepted as public quote inputs.",
   "sourceIndex": {
     "name": "FoundIt State business fee dataset",
     "url": "https://founditbusiness.com/data/",
@@ -301,6 +301,169 @@
           "https://azcc.gov/corporations/fee-and-payment-info"
         ],
         "notes": "Confirmed statutory county route and no-charge ACC database eligibility. The paid newspaper route requires an actual publisher quote; zero cannot be used to bypass it."
+      },
+      "automation": {
+        "version": "2026-12-13.1",
+        "kind": "az-publication",
+        "customerInputs": [
+          {
+            "id": "registered-office-county",
+            "type": "county",
+            "label": "County of statutory agent's street address",
+            "options": [
+              "Apache",
+              "Cochise",
+              "Coconino",
+              "Gila",
+              "Graham",
+              "Greenlee",
+              "La Paz",
+              "Maricopa",
+              "Mohave",
+              "Navajo",
+              "Pima",
+              "Pinal",
+              "Santa Cruz",
+              "Yavapai",
+              "Yuma"
+            ],
+            "required": true
+          }
+        ],
+        "locationInput": "registered-office-county",
+        "locationRows": [
+          {
+            "location": "Apache",
+            "route": "newspaper",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          },
+          {
+            "location": "Cochise",
+            "route": "newspaper",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          },
+          {
+            "location": "Coconino",
+            "route": "newspaper",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          },
+          {
+            "location": "Gila",
+            "route": "newspaper",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          },
+          {
+            "location": "Graham",
+            "route": "newspaper",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          },
+          {
+            "location": "Greenlee",
+            "route": "newspaper",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          },
+          {
+            "location": "La Paz",
+            "route": "newspaper",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          },
+          {
+            "location": "Maricopa",
+            "route": "acc-database",
+            "additionalAmount": 0,
+            "rateStatus": "official-fixed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          },
+          {
+            "location": "Mohave",
+            "route": "newspaper",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          },
+          {
+            "location": "Navajo",
+            "route": "newspaper",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          },
+          {
+            "location": "Pima",
+            "route": "acc-database",
+            "additionalAmount": 0,
+            "rateStatus": "official-fixed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          },
+          {
+            "location": "Pinal",
+            "route": "newspaper",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          },
+          {
+            "location": "Santa Cruz",
+            "route": "newspaper",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          },
+          {
+            "location": "Yavapai",
+            "route": "newspaper",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          },
+          {
+            "location": "Yuma",
+            "route": "newspaper",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "verify-county",
+            "label": "Verify the legally applicable Arizona address and county",
+            "sourceUrl": "https://www.azleg.gov/ars/29/03201.htm"
+          },
+          {
+            "id": "acc-database",
+            "label": "Verify ACC database posting and retain evidence",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm",
+            "deadline": {
+              "anchor": "acc-approval"
+            }
+          },
+          {
+            "id": "newspaper",
+            "label": "Arrange three qualifying newspaper publications and retain proof",
+            "sourceUrl": "https://www.azleg.gov/ars/29/03201.htm",
+            "deadline": {
+              "anchor": "acc-approval",
+              "days": 60
+            }
+          }
+        ],
+        "rateSource": "https://www.azleg.gov/ars/10/00130.htm",
+        "policy": "Customer provides factual business information only. Missing provider rates, document-derived totals and legal exceptions are not zero and cannot authorize checkout. Resolve from a verified server-maintained schedule or staff evidence, never a customer-entered fee."
       }
     },
     {
@@ -415,6 +578,169 @@
           "https://azcc.gov/corporations/fee-and-payment-info"
         ],
         "notes": "Confirmed statutory county route and no-charge ACC database eligibility. The paid newspaper route requires an actual publisher quote; zero cannot be used to bypass it."
+      },
+      "automation": {
+        "version": "2026-12-13.1",
+        "kind": "az-publication",
+        "customerInputs": [
+          {
+            "id": "known-place-of-business-county",
+            "type": "county",
+            "label": "County of corporation's known place of business",
+            "options": [
+              "Apache",
+              "Cochise",
+              "Coconino",
+              "Gila",
+              "Graham",
+              "Greenlee",
+              "La Paz",
+              "Maricopa",
+              "Mohave",
+              "Navajo",
+              "Pima",
+              "Pinal",
+              "Santa Cruz",
+              "Yavapai",
+              "Yuma"
+            ],
+            "required": true
+          }
+        ],
+        "locationInput": "known-place-of-business-county",
+        "locationRows": [
+          {
+            "location": "Apache",
+            "route": "newspaper",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          },
+          {
+            "location": "Cochise",
+            "route": "newspaper",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          },
+          {
+            "location": "Coconino",
+            "route": "newspaper",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          },
+          {
+            "location": "Gila",
+            "route": "newspaper",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          },
+          {
+            "location": "Graham",
+            "route": "newspaper",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          },
+          {
+            "location": "Greenlee",
+            "route": "newspaper",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          },
+          {
+            "location": "La Paz",
+            "route": "newspaper",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          },
+          {
+            "location": "Maricopa",
+            "route": "acc-database",
+            "additionalAmount": 0,
+            "rateStatus": "official-fixed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          },
+          {
+            "location": "Mohave",
+            "route": "newspaper",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          },
+          {
+            "location": "Navajo",
+            "route": "newspaper",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          },
+          {
+            "location": "Pima",
+            "route": "acc-database",
+            "additionalAmount": 0,
+            "rateStatus": "official-fixed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          },
+          {
+            "location": "Pinal",
+            "route": "newspaper",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          },
+          {
+            "location": "Santa Cruz",
+            "route": "newspaper",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          },
+          {
+            "location": "Yavapai",
+            "route": "newspaper",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          },
+          {
+            "location": "Yuma",
+            "route": "newspaper",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "verify-county",
+            "label": "Verify the legally applicable Arizona address and county",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00203.htm"
+          },
+          {
+            "id": "acc-database",
+            "label": "Verify ACC database posting and retain evidence",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm",
+            "deadline": {
+              "anchor": "acc-approval"
+            }
+          },
+          {
+            "id": "newspaper",
+            "label": "Arrange three qualifying newspaper publications and retain proof",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00203.htm",
+            "deadline": {
+              "anchor": "acc-approval",
+              "days": 60
+            }
+          }
+        ],
+        "rateSource": "https://www.azleg.gov/ars/10/00130.htm",
+        "policy": "Customer provides factual business information only. Missing provider rates, document-derived totals and legal exceptions are not zero and cannot authorize checkout. Resolve from a verified server-maintained schedule or staff evidence, never a customer-entered fee."
       }
     },
     {
@@ -529,6 +855,169 @@
           "https://azcc.gov/corporations/fee-and-payment-info"
         ],
         "notes": "Confirmed statutory county route and no-charge ACC database eligibility. The paid newspaper route requires an actual publisher quote; zero cannot be used to bypass it."
+      },
+      "automation": {
+        "version": "2026-12-13.1",
+        "kind": "az-publication",
+        "customerInputs": [
+          {
+            "id": "known-place-of-business-county",
+            "type": "county",
+            "label": "County of corporation's known place of business",
+            "options": [
+              "Apache",
+              "Cochise",
+              "Coconino",
+              "Gila",
+              "Graham",
+              "Greenlee",
+              "La Paz",
+              "Maricopa",
+              "Mohave",
+              "Navajo",
+              "Pima",
+              "Pinal",
+              "Santa Cruz",
+              "Yavapai",
+              "Yuma"
+            ],
+            "required": true
+          }
+        ],
+        "locationInput": "known-place-of-business-county",
+        "locationRows": [
+          {
+            "location": "Apache",
+            "route": "newspaper",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          },
+          {
+            "location": "Cochise",
+            "route": "newspaper",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          },
+          {
+            "location": "Coconino",
+            "route": "newspaper",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          },
+          {
+            "location": "Gila",
+            "route": "newspaper",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          },
+          {
+            "location": "Graham",
+            "route": "newspaper",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          },
+          {
+            "location": "Greenlee",
+            "route": "newspaper",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          },
+          {
+            "location": "La Paz",
+            "route": "newspaper",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          },
+          {
+            "location": "Maricopa",
+            "route": "acc-database",
+            "additionalAmount": 0,
+            "rateStatus": "official-fixed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          },
+          {
+            "location": "Mohave",
+            "route": "newspaper",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          },
+          {
+            "location": "Navajo",
+            "route": "newspaper",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          },
+          {
+            "location": "Pima",
+            "route": "acc-database",
+            "additionalAmount": 0,
+            "rateStatus": "official-fixed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          },
+          {
+            "location": "Pinal",
+            "route": "newspaper",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          },
+          {
+            "location": "Santa Cruz",
+            "route": "newspaper",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          },
+          {
+            "location": "Yavapai",
+            "route": "newspaper",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          },
+          {
+            "location": "Yuma",
+            "route": "newspaper",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "verify-county",
+            "label": "Verify the legally applicable Arizona address and county",
+            "sourceUrl": "https://www.azleg.gov/ars/10/03203.htm"
+          },
+          {
+            "id": "acc-database",
+            "label": "Verify ACC database posting and retain evidence",
+            "sourceUrl": "https://www.azleg.gov/ars/10/00130.htm",
+            "deadline": {
+              "anchor": "acc-approval"
+            }
+          },
+          {
+            "id": "newspaper",
+            "label": "Arrange three qualifying newspaper publications and retain proof",
+            "sourceUrl": "https://www.azleg.gov/ars/10/03203.htm",
+            "deadline": {
+              "anchor": "acc-approval",
+              "days": 60
+            }
+          }
+        ],
+        "rateSource": "https://www.azleg.gov/ars/10/00130.htm",
+        "policy": "Customer provides factual business information only. Missing provider rates, document-derived totals and legal exceptions are not zero and cannot authorize checkout. Resolve from a verified server-maintained schedule or staff evidence, never a customer-entered fee."
       }
     },
     {
@@ -904,6 +1393,104 @@
           "https://delcode.delaware.gov/title8/c001/sc001/"
         ],
         "notes": "Official August 1, 2026 schedule and 8 Del. C. §§ 391 and 103 confirm stock-dependent filing charge and $9 per extra page. The official calculator workbooks were not accessible for independent execution; retain official-calculator-confirmed total as an order-specific input. No annual franchise tax in formation quote."
+      },
+      "automation": {
+        "version": "2026-12-13.1",
+        "kind": "de-stock",
+        "customerInputs": [
+          {
+            "id": "stock-structure",
+            "type": "enum",
+            "label": "Authorized stock structure",
+            "options": [
+              "par-value",
+              "no-par-value",
+              "multiple-classes"
+            ],
+            "required": true
+          },
+          {
+            "id": "authorized-stock-count",
+            "type": "integer",
+            "label": "Total authorized shares",
+            "requiredWhen": "stock-structure=par-value",
+            "minimum": 1
+          },
+          {
+            "id": "no-par-stock-count",
+            "type": "integer",
+            "label": "Total authorized no-par shares",
+            "requiredWhen": "stock-structure=no-par-value",
+            "minimum": 1
+          },
+          {
+            "id": "stock-par-value",
+            "type": "decimal",
+            "label": "Par value per authorized share ($)",
+            "requiredWhen": "stock-structure=par-value",
+            "minimum": 1e-8
+          }
+        ],
+        "locationInput": null,
+        "locationRows": [],
+        "tasks": [
+          {
+            "id": "stock-terms",
+            "label": "Reconcile authorized stock and class terms with prepared certificate",
+            "sourceUrl": "https://delcode.delaware.gov/title8/c001/sc18/"
+          },
+          {
+            "id": "document-pages",
+            "label": "Determine actual prepared certificate page count",
+            "sourceUrl": "https://corpfiles.delaware.gov/Fee_Schedule/AugustFee2026.pdf"
+          },
+          {
+            "id": "official-calculator",
+            "label": "Cross-check statutory calculation using the official new-company calculator",
+            "sourceUrl": "https://corp.delaware.gov/fee/"
+          }
+        ],
+        "calculation": {
+          "fixedOnePageCharges": 94,
+          "minimumStockCharge": 15,
+          "extraPageCharge": 9,
+          "parCapitalUnit": 100,
+          "parTiers": [
+            {
+              "upTo": 20000,
+              "rate": 0.02
+            },
+            {
+              "upTo": 200000,
+              "rate": 0.01
+            },
+            {
+              "upTo": null,
+              "rate": 0.004
+            }
+          ],
+          "noParTiers": [
+            {
+              "upTo": 20000,
+              "rate": 0.01
+            },
+            {
+              "upTo": 2000000,
+              "rate": 0.005
+            },
+            {
+              "upTo": null,
+              "rate": 0.004
+            }
+          ],
+          "sources": [
+            "https://delcode.delaware.gov/title8/c001/sc18/",
+            "https://delcode.delaware.gov/title8/c001/sc001/",
+            "https://corpfiles.delaware.gov/Fee_Schedule/AugustFee2026.pdf"
+          ],
+          "status": "statutory-estimate-calculator-crosscheck-pending"
+        },
+        "policy": "Customer provides factual business information only. Missing provider rates, document-derived totals and legal exceptions are not zero and cannot authorize checkout. Resolve from a verified server-maintained schedule or staff evidence, never a customer-entered fee."
       }
     },
     {
@@ -1856,6 +2443,579 @@
           "https://www.legis.la.gov/Legis/Law.aspx?d=78062"
         ],
         "notes": "R.S. 12:205(D) requires parish recording of articles and certificate within 30 days. General recording schedule is $100 (1–5 pages), $200 (6–25), $300 (26–50), then $5 each extra page, with indexing and other local charges possible. Official parish total, including applicable portal, copy and format charges, remains necessary."
+      },
+      "automation": {
+        "version": "2026-12-13.1",
+        "kind": "la-recording",
+        "customerInputs": [
+          {
+            "id": "registered-office-parish",
+            "type": "parish",
+            "label": "Parish of the registered office",
+            "options": [
+              "Acadia",
+              "Allen",
+              "Ascension",
+              "Assumption",
+              "Avoyelles",
+              "Beauregard",
+              "Bienville",
+              "Bossier",
+              "Caddo",
+              "Calcasieu",
+              "Caldwell",
+              "Cameron",
+              "Catahoula",
+              "Claiborne",
+              "Concordia",
+              "DeSoto",
+              "East Baton Rouge",
+              "East Carroll",
+              "East Feliciana",
+              "Evangeline",
+              "Franklin",
+              "Grant",
+              "Iberia",
+              "Iberville",
+              "Jackson",
+              "Jefferson",
+              "Jefferson Davis",
+              "Lafayette",
+              "Lafourche",
+              "LaSalle",
+              "Lincoln",
+              "Livingston",
+              "Madison",
+              "Morehouse",
+              "Natchitoches",
+              "Orleans",
+              "Ouachita",
+              "Plaquemines",
+              "Pointe Coupee",
+              "Rapides",
+              "Red River",
+              "Richland",
+              "Sabine",
+              "St. Bernard",
+              "St. Charles",
+              "St. Helena",
+              "St. James",
+              "St. John the Baptist",
+              "St. Landry",
+              "St. Martin",
+              "St. Mary",
+              "St. Tammany",
+              "Tangipahoa",
+              "Tensas",
+              "Terrebonne",
+              "Union",
+              "Vermilion",
+              "Vernon",
+              "Washington",
+              "Webster",
+              "West Baton Rouge",
+              "West Carroll",
+              "West Feliciana",
+              "Winn"
+            ],
+            "required": true
+          }
+        ],
+        "locationInput": "registered-office-parish",
+        "locationRows": [
+          {
+            "location": "Acadia",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Allen",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Ascension",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Assumption",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Avoyelles",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Beauregard",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Bienville",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Bossier",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Caddo",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Calcasieu",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Caldwell",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Cameron",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Catahoula",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Claiborne",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Concordia",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "DeSoto",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "East Baton Rouge",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "East Carroll",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "East Feliciana",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Evangeline",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Franklin",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Grant",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Iberia",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Iberville",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Jackson",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Jefferson",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Jefferson Davis",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Lafayette",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Lafourche",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "LaSalle",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Lincoln",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Livingston",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Madison",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Morehouse",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Natchitoches",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Orleans",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Ouachita",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Plaquemines",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Pointe Coupee",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Rapides",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Red River",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Richland",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Sabine",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "St. Bernard",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "St. Charles",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "St. Helena",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "St. James",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "St. John the Baptist",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "St. Landry",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "St. Martin",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "St. Mary",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "St. Tammany",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Tangipahoa",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Tensas",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Terrebonne",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Union",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Vermilion",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Vernon",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Washington",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Webster",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "West Baton Rouge",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "West Carroll",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "West Feliciana",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "location": "Winn",
+            "route": "parish-recording",
+            "additionalAmount": null,
+            "rateStatus": "document-and-local-fee-needed",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "recording-documents",
+            "label": "Prepare qualifying articles and certificate of incorporation for recording",
+            "sourceUrl": "https://legis.la.gov/legis/Law.aspx?d=76391"
+          },
+          {
+            "id": "parish-charge",
+            "label": "Calculate recording fee from prepared document(s); confirm local, copy and format charges",
+            "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+          },
+          {
+            "id": "parish-record",
+            "label": "Record qualifying documents in registered-office parish and retain proof",
+            "sourceUrl": "https://legis.la.gov/legis/Law.aspx?d=76391",
+            "deadline": {
+              "anchor": "articles-filed",
+              "days": 30
+            }
+          }
+        ],
+        "calculation": {
+          "pageBrackets": [
+            {
+              "upTo": 5,
+              "amount": 100
+            },
+            {
+              "upTo": 25,
+              "amount": 200
+            },
+            {
+              "upTo": 50,
+              "amount": 300
+            }
+          ],
+          "after50PerPage": 5,
+          "includedIndexedNames": 10,
+          "additionalIndexedName": 5,
+          "nonstandardPaperPerPage": 20,
+          "sourceUrl": "https://www.legis.la.gov/legis/Law.aspx?d=78106"
+        },
+        "rateSource": "https://www.legis.la.gov/legis/Law.aspx?d=78106",
+        "policy": "Customer provides factual business information only. Missing provider rates, document-derived totals and legal exceptions are not zero and cannot authorize checkout. Resolve from a verified server-maintained schedule or staff evidence, never a customer-entered fee."
       }
     },
     {
@@ -3014,6 +4174,545 @@
           "https://dos.ny.gov/faqs-corporations-business-entities"
         ],
         "notes": "$200 filing + $50 certificate + two publisher quotes for all six insertions in each newspaper. The theatrical production exemption requires staff review; zero publisher amounts cannot bypass ordinary publication."
+      },
+      "automation": {
+        "version": "2026-12-13.1",
+        "kind": "ny-publication",
+        "customerInputs": [
+          {
+            "id": "county-of-office",
+            "type": "county",
+            "label": "County of LLC office stated in Articles of Organization",
+            "options": [
+              "Albany",
+              "Allegany",
+              "Bronx",
+              "Broome",
+              "Cattaraugus",
+              "Cayuga",
+              "Chautauqua",
+              "Chemung",
+              "Chenango",
+              "Clinton",
+              "Columbia",
+              "Cortland",
+              "Delaware",
+              "Dutchess",
+              "Erie",
+              "Essex",
+              "Franklin",
+              "Fulton",
+              "Genesee",
+              "Greene",
+              "Hamilton",
+              "Herkimer",
+              "Jefferson",
+              "Kings",
+              "Lewis",
+              "Livingston",
+              "Madison",
+              "Monroe",
+              "Montgomery",
+              "Nassau",
+              "New York",
+              "Niagara",
+              "Oneida",
+              "Onondaga",
+              "Ontario",
+              "Orange",
+              "Orleans",
+              "Oswego",
+              "Otsego",
+              "Putnam",
+              "Queens",
+              "Rensselaer",
+              "Richmond",
+              "Rockland",
+              "St. Lawrence",
+              "Saratoga",
+              "Schenectady",
+              "Schoharie",
+              "Schuyler",
+              "Seneca",
+              "Steuben",
+              "Suffolk",
+              "Sullivan",
+              "Tioga",
+              "Tompkins",
+              "Ulster",
+              "Warren",
+              "Washington",
+              "Wayne",
+              "Westchester",
+              "Wyoming",
+              "Yates"
+            ],
+            "required": true
+          }
+        ],
+        "locationInput": "county-of-office",
+        "locationRows": [
+          {
+            "location": "Albany",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Allegany",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Bronx",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Broome",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Cattaraugus",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Cayuga",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Chautauqua",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Chemung",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Chenango",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Clinton",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Columbia",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Cortland",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Delaware",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Dutchess",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Erie",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Essex",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Franklin",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Fulton",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Genesee",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Greene",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Hamilton",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Herkimer",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Jefferson",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Kings",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Lewis",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Livingston",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Madison",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Monroe",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Montgomery",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Nassau",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "New York",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Niagara",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Oneida",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Onondaga",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Ontario",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Orange",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Orleans",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Oswego",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Otsego",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Putnam",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Queens",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Rensselaer",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Richmond",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Rockland",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "St. Lawrence",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Saratoga",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Schenectady",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Schoharie",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Schuyler",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Seneca",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Steuben",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Suffolk",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Sullivan",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Tioga",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Tompkins",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Ulster",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Warren",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Washington",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Wayne",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Westchester",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Wyoming",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "location": "Yates",
+            "route": "daily-and-weekly-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-needed",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "ny-newspapers",
+            "label": "Use county-clerk designated daily and weekly newspapers; review statutory exceptions",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york"
+          },
+          {
+            "id": "ny-publication",
+            "label": "Complete six successive weeks of publication in both newspapers",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york",
+            "deadline": {
+              "anchor": "formation-effective",
+              "days": 120
+            }
+          },
+          {
+            "id": "ny-affidavits",
+            "label": "Collect both affidavits and file $50 Certificate of Publication",
+            "sourceUrl": "https://dos.ny.gov/forming-limited-liability-company-new-york",
+            "deadline": {
+              "anchor": "formation-effective",
+              "days": 120
+            }
+          }
+        ],
+        "policy": "Customer provides factual business information only. Missing provider rates, document-derived totals and legal exceptions are not zero and cannot authorize checkout. Resolve from a verified server-maintained schedule or staff evidence, never a customer-entered fee."
       }
     },
     {
@@ -3662,6 +5361,587 @@
           "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
         ],
         "notes": "$125 standard articles plus required newspaper publication. Two qualifying newspapers, one legal journal if available, unless only one general-circulation newspaper exists in the county. Veteran/reservist fee exemption and genuinely free publication require staff review; standard estimate does not apply discounts automatically."
+      },
+      "automation": {
+        "version": "2026-12-13.1",
+        "kind": "pa-publication",
+        "customerInputs": [
+          {
+            "id": "registered-office-method",
+            "type": "enum",
+            "label": "How will the Pennsylvania registered office be provided?",
+            "options": [
+              "physical-address",
+              "CROP"
+            ],
+            "required": true
+          },
+          {
+            "id": "initial-registered-office-county",
+            "type": "county",
+            "label": "Registered-office county",
+            "options": [
+              "Adams",
+              "Allegheny",
+              "Armstrong",
+              "Beaver",
+              "Bedford",
+              "Berks",
+              "Blair",
+              "Bradford",
+              "Bucks",
+              "Butler",
+              "Cambria",
+              "Cameron",
+              "Carbon",
+              "Centre",
+              "Chester",
+              "Clarion",
+              "Clearfield",
+              "Clinton",
+              "Columbia",
+              "Crawford",
+              "Cumberland",
+              "Dauphin",
+              "Delaware",
+              "Elk",
+              "Erie",
+              "Fayette",
+              "Forest",
+              "Franklin",
+              "Fulton",
+              "Greene",
+              "Huntingdon",
+              "Indiana",
+              "Jefferson",
+              "Juniata",
+              "Lackawanna",
+              "Lancaster",
+              "Lawrence",
+              "Lebanon",
+              "Lehigh",
+              "Luzerne",
+              "Lycoming",
+              "McKean",
+              "Mercer",
+              "Mifflin",
+              "Monroe",
+              "Montgomery",
+              "Montour",
+              "Northampton",
+              "Northumberland",
+              "Perry",
+              "Philadelphia",
+              "Pike",
+              "Potter",
+              "Schuylkill",
+              "Snyder",
+              "Somerset",
+              "Sullivan",
+              "Susquehanna",
+              "Tioga",
+              "Union",
+              "Venango",
+              "Warren",
+              "Washington",
+              "Wayne",
+              "Westmoreland",
+              "Wyoming",
+              "York"
+            ],
+            "required": true
+          }
+        ],
+        "locationInput": "initial-registered-office-county",
+        "locationRows": [
+          {
+            "location": "Adams",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Allegheny",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Armstrong",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Beaver",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Bedford",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Berks",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Blair",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Bradford",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Bucks",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Butler",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Cambria",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Cameron",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Carbon",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Centre",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Chester",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Clarion",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Clearfield",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Clinton",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Columbia",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Crawford",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Cumberland",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Dauphin",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Delaware",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Elk",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Erie",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Fayette",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Forest",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Franklin",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Fulton",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Greene",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Huntingdon",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Indiana",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Jefferson",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Juniata",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Lackawanna",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Lancaster",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Lawrence",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Lebanon",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Lehigh",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Luzerne",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Lycoming",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "McKean",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Mercer",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Mifflin",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Monroe",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Montgomery",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Montour",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Northampton",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Northumberland",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Perry",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Philadelphia",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Pike",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Potter",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Schuylkill",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Snyder",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Somerset",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Sullivan",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Susquehanna",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Tioga",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Union",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Venango",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Warren",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Washington",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Wayne",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Westmoreland",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "Wyoming",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "location": "York",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "pa-county",
+            "label": "Confirm physical registered-office county or CROP county of venue",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "id": "pa-publication",
+            "label": "Arrange two qualifying newspapers, one legal journal if available; use one only if sole newspaper of general circulation",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          },
+          {
+            "id": "pa-proof",
+            "label": "Keep proofs of advertising with corporate minutes",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-business-corporations"
+          }
+        ],
+        "policy": "Customer provides factual business information only. Missing provider rates, document-derived totals and legal exceptions are not zero and cannot authorize checkout. Resolve from a verified server-maintained schedule or staff evidence, never a customer-entered fee."
       }
     },
     {
@@ -3890,6 +6170,587 @@
           "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
         ],
         "notes": "$125 standard articles plus required newspaper publication. Two qualifying newspapers, one legal journal if available, unless only one general-circulation newspaper exists in the county. Veteran/reservist fee exemption and genuinely free publication require staff review; standard estimate does not apply discounts automatically."
+      },
+      "automation": {
+        "version": "2026-12-13.1",
+        "kind": "pa-publication",
+        "customerInputs": [
+          {
+            "id": "registered-office-method",
+            "type": "enum",
+            "label": "How will the Pennsylvania registered office be provided?",
+            "options": [
+              "physical-address",
+              "CROP"
+            ],
+            "required": true
+          },
+          {
+            "id": "initial-registered-office-county",
+            "type": "county",
+            "label": "Registered-office county",
+            "options": [
+              "Adams",
+              "Allegheny",
+              "Armstrong",
+              "Beaver",
+              "Bedford",
+              "Berks",
+              "Blair",
+              "Bradford",
+              "Bucks",
+              "Butler",
+              "Cambria",
+              "Cameron",
+              "Carbon",
+              "Centre",
+              "Chester",
+              "Clarion",
+              "Clearfield",
+              "Clinton",
+              "Columbia",
+              "Crawford",
+              "Cumberland",
+              "Dauphin",
+              "Delaware",
+              "Elk",
+              "Erie",
+              "Fayette",
+              "Forest",
+              "Franklin",
+              "Fulton",
+              "Greene",
+              "Huntingdon",
+              "Indiana",
+              "Jefferson",
+              "Juniata",
+              "Lackawanna",
+              "Lancaster",
+              "Lawrence",
+              "Lebanon",
+              "Lehigh",
+              "Luzerne",
+              "Lycoming",
+              "McKean",
+              "Mercer",
+              "Mifflin",
+              "Monroe",
+              "Montgomery",
+              "Montour",
+              "Northampton",
+              "Northumberland",
+              "Perry",
+              "Philadelphia",
+              "Pike",
+              "Potter",
+              "Schuylkill",
+              "Snyder",
+              "Somerset",
+              "Sullivan",
+              "Susquehanna",
+              "Tioga",
+              "Union",
+              "Venango",
+              "Warren",
+              "Washington",
+              "Wayne",
+              "Westmoreland",
+              "Wyoming",
+              "York"
+            ],
+            "required": true
+          }
+        ],
+        "locationInput": "initial-registered-office-county",
+        "locationRows": [
+          {
+            "location": "Adams",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Allegheny",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Armstrong",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Beaver",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Bedford",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Berks",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Blair",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Bradford",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Bucks",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Butler",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Cambria",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Cameron",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Carbon",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Centre",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Chester",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Clarion",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Clearfield",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Clinton",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Columbia",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Crawford",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Cumberland",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Dauphin",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Delaware",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Elk",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Erie",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Fayette",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Forest",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Franklin",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Fulton",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Greene",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Huntingdon",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Indiana",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Jefferson",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Juniata",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Lackawanna",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Lancaster",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Lawrence",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Lebanon",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Lehigh",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Luzerne",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Lycoming",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "McKean",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Mercer",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Mifflin",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Monroe",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Montgomery",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Montour",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Northampton",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Northumberland",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Perry",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Philadelphia",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Pike",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Potter",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Schuylkill",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Snyder",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Somerset",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Sullivan",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Susquehanna",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Tioga",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Union",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Venango",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Warren",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Washington",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Wayne",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Westmoreland",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "Wyoming",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "location": "York",
+            "route": "county-publication",
+            "additionalAmount": null,
+            "rateStatus": "provider-rate-and-newspaper-count-needed",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "pa-county",
+            "label": "Confirm physical registered-office county or CROP county of venue",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "id": "pa-publication",
+            "label": "Arrange two qualifying newspapers, one legal journal if available; use one only if sole newspaper of general circulation",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          },
+          {
+            "id": "pa-proof",
+            "label": "Keep proofs of advertising with corporate minutes",
+            "sourceUrl": "https://www.pa.gov/agencies/dos/programs/business/types-of-filings-and-registrations/pennsylvania-nonprofit-corporations"
+          }
+        ],
+        "policy": "Customer provides factual business information only. Missing provider rates, document-derived totals and legal exceptions are not zero and cannot authorize checkout. Resolve from a verified server-maintained schedule or staff evidence, never a customer-entered fee."
       }
     },
     {
@@ -4989,7 +7850,23 @@
           "label": "Confirmed additional registry charge ($)",
           "reason": "Do not repeat the certificate of organization/incorporation charge. Enter only the additional official amount."
         }
-      ]
+      ],
+      "automation": {
+        "version": "2026-12-13.1",
+        "kind": "pr-registry",
+        "customerInputs": [],
+        "locationInput": null,
+        "locationRows": [],
+        "tasks": [
+          {
+            "id": "pr-registry",
+            "label": "Complete applicable legal-entity registration; confirm official additional charge or no charge",
+            "sourceUrl": "https://www.estado.pr.gov/personas-juridicas"
+          }
+        ],
+        "rateSource": "https://www.estado.pr.gov/personas-juridicas",
+        "policy": "Customer provides factual business information only. Missing provider rates, document-derived totals and legal exceptions are not zero and cannot authorize checkout. Resolve from a verified server-maintained schedule or staff evidence, never a customer-entered fee."
+      }
     },
     {
       "stateCode": "PR",
@@ -5066,7 +7943,23 @@
           "label": "Confirmed additional registry charge ($)",
           "reason": "Do not repeat the certificate of organization/incorporation charge. Enter only the additional official amount."
         }
-      ]
+      ],
+      "automation": {
+        "version": "2026-12-13.1",
+        "kind": "pr-registry",
+        "customerInputs": [],
+        "locationInput": null,
+        "locationRows": [],
+        "tasks": [
+          {
+            "id": "pr-registry",
+            "label": "Complete applicable legal-entity registration; confirm official additional charge or no charge",
+            "sourceUrl": "https://www.estado.pr.gov/personas-juridicas"
+          }
+        ],
+        "rateSource": "https://www.estado.pr.gov/personas-juridicas",
+        "policy": "Customer provides factual business information only. Missing provider rates, document-derived totals and legal exceptions are not zero and cannot authorize checkout. Resolve from a verified server-maintained schedule or staff evidence, never a customer-entered fee."
+      }
     },
     {
       "stateCode": "PR",
@@ -5157,7 +8050,42 @@
           "label": "Confirmed additional registry charge ($)",
           "reason": "Do not repeat the certificate of organization/incorporation charge. Enter only the additional official amount."
         }
-      ]
+      ],
+      "automation": {
+        "version": "2026-12-13.1",
+        "kind": "pr-registry",
+        "customerInputs": [
+          {
+            "id": "nonprofit-purpose-category",
+            "type": "enum",
+            "label": "Main nonprofit purpose",
+            "options": [
+              "religious",
+              "fraternal",
+              "charitable",
+              "educational",
+              "other"
+            ],
+            "required": true
+          }
+        ],
+        "locationInput": null,
+        "locationRows": [],
+        "tasks": [
+          {
+            "id": "pr-registry",
+            "label": "Complete applicable legal-entity registration; confirm official additional charge or no charge",
+            "sourceUrl": "https://www.estado.pr.gov/personas-juridicas"
+          },
+          {
+            "id": "pr-waiver",
+            "label": "Check statutory nonprofit fee waiver eligibility; do not treat purpose alone as approval",
+            "sourceUrl": "https://docs.pr.gov/files/Estado/Corporaciones/Formularios/2-CORPREG02.pdf"
+          }
+        ],
+        "rateSource": "https://www.estado.pr.gov/personas-juridicas",
+        "policy": "Customer provides factual business information only. Missing provider rates, document-derived totals and legal exceptions are not zero and cannot authorize checkout. Resolve from a verified server-maintained schedule or staff evidence, never a customer-entered fee."
+      }
     }
   ]
 }

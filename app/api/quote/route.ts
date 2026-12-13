@@ -1,13 +1,13 @@
 import { checkoutPreviewEnabled } from "@/lib/checkout-handoff";
 import { NextResponse } from "next/server";
 import { isEntityType, isPackageName, isStateCode } from "@/lib/pricing";
-import { quoteFormation, validateQuoteInputs, simulationQuoteEligible } from "@/lib/fee-matrix";
+import { quoteFormation, validateQuoteInputs, simulationQuoteEligible, customerFeeFacts, automaticFeePlan, type StateEntityFeeRecord, type QuoteInputs } from "@/lib/fee-matrix";
 import feeRegister from "@/data/formation-fees.json";
 import { readJsonBody } from "@/lib/api-request";
 import { isFilingQuestionnaireReady } from "@/lib/formation-requirements";
 
 export const dynamic = "force-dynamic";
-const register = feeRegister as unknown as { records: Array<{ stateCode: string; entityType: "LLC" | "Corporation" | "Nonprofit"; status: "verified" | "needs_review" | "incomplete"; lastReviewedOn: string | null; components: unknown[] }> };
+const register = feeRegister as unknown as { records: StateEntityFeeRecord[] };
 
 export async function POST(request: Request) {
   try {
@@ -27,8 +27,10 @@ export async function POST(request: Request) {
     const inputErrors = validateQuoteInputs(body.inputs ?? {});
     if (inputErrors.length) return NextResponse.json({ error: inputErrors.join("; ") }, { status: 400 });
     const record = register.records.find(r => r.stateCode === stateCode && r.entityType === entityType);
-    const quote = quoteFormation(record as never, packageName, body.inputs ?? {});
-    return NextResponse.json({ selection: { stateCode, entityType, packageName }, recordStatus: record?.status ?? "missing", questionnaireReady: isFilingQuestionnaireReady(stateCode, entityType), simulationQuoteEligible: checkoutPreviewEnabled() && simulationQuoteEligible(record as never, quote, body.inputs ?? {}), quote }, { status: quote.ready ? 200 : 409 });
+    const facts = customerFeeFacts(record,(body.inputs??{}) as QuoteInputs);
+    const feePlan = automaticFeePlan(record,facts);
+    const quote = quoteFormation(record,packageName,facts);
+    return NextResponse.json({ selection: { stateCode, entityType, packageName }, recordStatus: record?.status ?? "missing", questionnaireReady: isFilingQuestionnaireReady(stateCode, entityType), simulationQuoteEligible: checkoutPreviewEnabled() && simulationQuoteEligible(record, quote, facts), quote, feePlan }, { status: quote.ready ? 200 : 409 });
   } catch {
     return NextResponse.json({ error: "Quote calculation is temporarily unavailable." }, { status: 500 });
   }

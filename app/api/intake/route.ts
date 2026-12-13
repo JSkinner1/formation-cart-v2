@@ -7,7 +7,7 @@ import {
 import { ENTITY_TYPES, PACKAGE_DETAILS, PACKAGE_NAMES, STATES, type PackageName } from "@/lib/pricing";
 
 import feeRegister from "@/data/formation-fees.json";
-import { quoteFormation, validateQuoteInputs, simulationQuoteEligible, type StateEntityFeeRecord, type QuoteInputs } from "@/lib/fee-matrix";
+import { quoteFormation, validateQuoteInputs, simulationQuoteEligible, customerFeeFacts, automaticFeePlan, type StateEntityFeeRecord, type QuoteInputs } from "@/lib/fee-matrix";
 import { readCheckoutHandoff, clearCheckoutHandoff, normalizeCheckoutEmail, checkoutPreviewEnabled } from "@/lib/checkout-handoff";
 import { isFilingQuestionnaireReady } from "@/lib/formation-requirements";
 const records = feeRegister.records as unknown as StateEntityFeeRecord[];
@@ -49,6 +49,12 @@ export async function POST(request: Request) {
       snapshot = {version:1, stateCode:state[0],entityType:entity,packageName,inputs:body.inputs,quote};
       pricing = {packagePriceSnapshot:quote.packagePrice,stateFilingFeeSnapshot:quote.governmentFee,totalAmountSnapshot:quote.total,pricingSnapshotAt:now};
     }
+    let feeSelection:Record<string,unknown>|undefined;
+    if(body?.feeFacts!==undefined&&!handoff){
+      if(validateQuoteInputs(body.feeFacts).length)throw new IntakeError("Invalid business facts.",422);
+      const feeRecord=records.find(r=>r.stateCode===state[0]&&r.entityType===entity);
+      if(feeRecord?.automation){const facts=customerFeeFacts(feeRecord,body.feeFacts as QuoteInputs);feeSelection={facts,plan:automaticFeePlan(feeRecord,facts)};}
+    }
     const simulation = handoff ? {mode:"simulation-only",reference:handoff.testReference,email:handoff.email,totalCents:handoff.totalCents,realPayment:false,receiptDelivery:"simulated"} : undefined;
     if (handoff && existing) {
       const prior = readIntakeAnswers(existing);
@@ -68,6 +74,7 @@ export async function POST(request: Request) {
         formationState: state[0], formationStateName: state[1], legalBusinessType: entity,
         packageName, packageId, packagePrice,
         ...(snapshot ? { pricingSnapshot:snapshot } : {}),
+        ...(feeSelection ? {feeSelection} : {}),
         ...(simulation ? {checkoutSimulation:simulation} : {}),
         customerId: memberId,
         applicationId: stableIntakeId("application", memberId),
@@ -94,6 +101,10 @@ export async function POST(request: Request) {
       if (JSON.stringify(prior.pricingSnapshot) !== JSON.stringify(snapshot) || (simulation && (!prior.checkoutSimulation || !item.data.customerEmail))) {
         item = await patchIntake(item,{memberId,intakeStatus:"DRAFT"},{...pricing,...(handoff ? {customerEmail:handoff.email} : {}),intakeAnswers:JSON.stringify({...prior,pricingSnapshot:snapshot,...(simulation ? {checkoutSimulation:simulation} : {})})});
       }
+    }
+    if(!created&&feeSelection&&item.data.intakeStatus==="DRAFT"){
+      const prior=readIntakeAnswers(item);
+      if(JSON.stringify(prior.feeSelection)!==JSON.stringify(feeSelection))item=await patchIntake(item,{memberId,intakeStatus:"DRAFT"},{intakeAnswers:JSON.stringify({...prior,feeSelection})});
     }
     if (handoff) {
       const linked = asRecord(readIntakeAnswers(item).checkoutSimulation);

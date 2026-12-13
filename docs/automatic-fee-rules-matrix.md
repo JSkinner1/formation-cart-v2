@@ -1,0 +1,7 @@
+# Automatic conditional fee / formation requirements matrix
+
+Version 2026-12-13.1. Source of truth: `data/formation-fees.json`, automation field on the 11 variable records. The regular fee register remains the source of base charges and status. 305 explicit jurisdiction/entity/location rows use existing county/parish options. Each row contains the route, additional amount (null if unknown), rate status and source. Customers enter business facts, not fee amounts; the server returns the plan. Saved selection facts and plan are not a verified pricing snapshot.
+
+AZ: 15 counties × 3 entities. Two free counties, 13 newspaper counties per entity. NY: 62 county rows. PA: 67 × 2 county rows. LA: 64 parish rows. The DE statutory single-class estimate and LA general recording bracket helpers calculate from documented inputs; exact prepared document count and local charges are not supplied by customers. PR: official base charges, separate registry and waiver rules; no assumption of a universal additional $0 fee.
+
+Provider prices are not a government tariff. Populate authoritative rate cards from actual publisher schedules or contracted quotes, including entity/notice scope, validity start/end, evidence, and approved source. Never activate unknown/stale rows or trust customer-entered fees. No production changes. The admin checklist should consume the generated task IDs and actual milestone dates rather than duplicate the rules. Arizona free LLC remains eligible only for the existing test checkout; no other route is unlocked by this change.
