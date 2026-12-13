@@ -1,6 +1,7 @@
 "use client";
 
 import BusinessBuilding from "@/app/business-building";
+import CustomCheckout from "@/app/custom-checkout";
 import { useEffect, useMemo, useState } from "react";
 import { ENTITY_TYPES, PACKAGE_NAMES, PACKAGE_DETAILS, STATES, type PackageName } from "@/lib/pricing";
 
@@ -76,6 +77,7 @@ export default function Home() {
   }
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    if(params.get("checkoutPreview")==="1")setStep(3);
     const rawPackage = params.get("package")?.trim().toLowerCase();
     const incomingPackage = rawPackage === "elite" || rawPackage === "creator" || rawPackage === "creator-influencer" ? "Creator & Influencer" : PACKAGE_NAMES.find(name => name.toLowerCase() === rawPackage);
     if (incomingPackage) setPackageName(incomingPackage);
@@ -209,8 +211,8 @@ export default function Home() {
     <main className="ff-formation premium-journey">
       <header>
         <p className="eyebrow">FORMATION SERVICES</p>
-        <h1>{["Make your next move official.", "Choose your formation experience.", "Know exactly what you’ll pay.", "Your checkout preview."][step]}</h1>
-        <p className="intro">{["Start with the essentials. We’ll guide you from here.", "Choose the support that fits the business you’re building.", "Review your state-specific requirements and transparent pricing.", "Explore the payment experience without providing card details or moving money."][step]}</p>
+        <h1>{["Make your next move official.", "Choose your formation experience.", "Know exactly what you’ll pay.", "Complete your formation purchase."][step]}</h1>
+        <p className="intro">{["Start with the essentials. We’ll guide you from here.", "Choose the support that fits the business you’re building.", "Review your state-specific requirements and transparent pricing.", "Review your order and explore the branded guest checkout in test mode."][step]}</p>
       </header>
       <div className="notice" role="note">
         <strong>Development preview.</strong> The simulator saves a private test order record. No real orders, payments or paid entitlements are created.
@@ -327,20 +329,7 @@ export default function Home() {
         <a className="ff-primary-link journey-signup" href={authenticated ? "/checkout/complete" : "/signup?returnTo=%2Fcheckout%2Fcomplete"}>{authenticated ? "Link to my account & continue" : "Create your account & continue"}</a>
         {!authenticated&&<p>Already have an account? <a href="/login?returnTo=%2Fcheckout%2Fcomplete">Sign in</a></p>}
       </section>}
-      {step === 3 && simulation !== "success" && <section className="summary journey-checkout" aria-live="polite">
-        <p className="eyebrow">SANDBOX CHECKOUT</p>
-        <h2>Review and simulate payment</h2>
-        {checkoutReadyForSelection ? <>
-          <dl><div><dt>Formation</dt><dd>{entityType} · {stateCode}</dd></div><div><dt>Package</dt><dd>{packageName}</dd></div><div className="total"><dt>Simulated total</dt><dd>${Number(quoteData?.quote?.total).toFixed(2)}</dd></div></dl>
-          <p>No payment processor is connected. Do not enter any card or banking details.</p>
-          <label className="journey-email" htmlFor="checkout-email">Receipt email address<input id="checkout-email" type="email" autoComplete="email" required maxLength={254} value={checkoutEmail} disabled={simulationBusy} onChange={e=>setCheckoutEmail(e.target.value)} placeholder="you@example.com"/></label>
-          <button type="button" disabled={simulationBusy||!checkoutEmail.trim()} onClick={() => void simulatePayment("success")}>{simulationBusy ? "Checking test outcome…" : "Simulate successful payment"}</button>
-          <button type="button" className="journey-secondary" disabled={simulationBusy||!checkoutEmail.trim()} onClick={() => void simulatePayment("declined")}>Simulate declined payment</button>
-          {simulationError && <p className="pricing-warning" role="alert">{simulationError}</p>}
-          {simulation && testReference && <p className="pricing-status">Test reference: {testReference}</p>}
-          {simulation === "declined" && <div className="journey-feedback" role="alert"><h3>Payment simulation declined</h3><p>No charge or account access. Your selection is retained so you can retry.</p></div>}
-        </> : <p className="pricing-warning">A verified quote and filing questionnaire are required. Return to Review to check the filing details.</p>}
-      </section>}
+      {step === 3 && simulation !== "success" && (checkoutReadyForSelection ? <CustomCheckout stateName={STATES.find(([code])=>code===stateCode)?.[1]??stateCode} stateCode={stateCode} entityType={entityType} packageName={packageName} quote={quoteData!.quote} email={checkoutEmail} onEmail={setCheckoutEmail} busy={simulationBusy} error={simulationError} declined={simulation==="declined"} onPay={simulatePayment}/> : <section className="summary journey-checkout" aria-live="polite"><h2>{quoteLoading?"Preparing your checkout…":"Review your formation quote"}</h2><p>{quoteLoading?"Confirming the state filing fees.":"A verified quote and filing questionnaire are required. Return to Review to check the filing details."}</p></section>)}
       {step === 3 && simulation !== "success" && <details className="journey-legacy"><summary>Existing internal portal testing (not a purchase)</summary>
       <section className="summary" aria-live="polite">
         <h2>Save your formation selection</h2>
