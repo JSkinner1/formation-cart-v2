@@ -6,6 +6,7 @@ import { checkoutPreviewEnabled, normalizeCheckoutEmail, type CheckoutHandoff } 
 import { isEntityType, isPackageName, isStateCode } from "@/lib/pricing";
 import { validateQuoteInputs, type QuoteInputs } from "@/lib/fee-matrix";
 import {verifyBoundCart,verifyLivePayment,validateBoundCheckout,type BoundCheckout} from "@/lib/live-payment-policy";
+import {guestCartRequest,verifyGuestCalculation,checkedGuestCheckoutUrl,type FormationPurchase} from "@/lib/guest-purchase";
 
 const collection="formationOrderRegister";
 export const orderIdPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -106,6 +107,51 @@ export async function syncSubmittedOrder(item:IntakeItem){
  if(!row||row.data.title!==sim.reference||row.data.memberId!==item.data.memberId||row.data.applicationId!==item.id||row.data.registrationStatus!=="REGISTERED"||row.data.paymentStatus!=="SIMULATED")return;
  if(row.data.applicationStatus!=="SUBMITTED")await patch(row,{applicationStatus:"SUBMITTED",submittedAt:wixDate(new Date().toISOString())});
 }
+// The production checkout gate also requires paid-account activation to be deployed.
+function liveCheckoutConfig(){
+ const site=process.env.WIX_SITE_ID,key=process.env.WIX_CART_WRITE_API_KEY,host=process.env.FORM_FLOW_LIVE_CHECKOUT_HOST;
+ if(process.env.VERCEL_ENV!=="production"||process.env.FORM_FLOW_LIVE_CHECKOUT_ENABLED!=="true"||process.env.FORM_FLOW_PAID_ACTIVATION_ENABLED!=="true"||process.env.FORM_FLOW_LIVE_RECONCILIATION_ENABLED!=="true"||!process.env.WIX_ORDER_READ_API_KEY||site!=="234363f8-e614-4be8-bace-d44acccb3a8d"||!key||!host||!/^[a-z0-9.-]+$/.test(host))throw new IntakeError("Live checkout is not enabled. No payment or order was initiated.",503);
+ return {site,key,host};
+}
+export function requireLiveCheckoutConfiguration(){liveCheckoutConfig();}
+async function cartPost(config:ReturnType<typeof liveCheckoutConfig>,path:string,body:unknown){
+ const response=await fetch("https://www.wixapis.com"+path,{method:"POST",headers:{Authorization:config.key,"wix-site-id":config.site,"Content-Type":"application/json"},body:JSON.stringify(body),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(10000)});
+ const result=await response.json().catch(()=>null);
+ if(!response.ok||!result)throw new IntakeError("Checkout setup requires reconciliation. No second cart will be created automatically.",502);
+ return result;
+}
+export async function startBoundGuestCheckout(id:string,p:FormationPurchase){
+ const config=liveCheckoutConfig();
+ if(!orderIdPattern.test(id))throw new IntakeError("Invalid checkout attempt.",400);
+ const snapshot=encode(p.quote),inputSnapshot=encode(p.inputs);
+ let row=await getOrder(id,"LIVE");
+ if(row){
+  if(row.data.customerEmail!==p.email||row.data.formationState!==p.state||row.data.entityType!==p.entity||row.data.packageName!==p.plan||row.data.totalCents!==p.totalCents||row.data.quoteSnapshot!==snapshot||row.data.quoteInputs!==inputSnapshot||row.data.paymentStatus!=="UNVERIFIED")throw new IntakeError("Checkout changed. Review your original order.",409);
+  const evidence=asRecord(JSON.parse(String(row.data.providerEvidence)));
+  if(evidence?.phase!=="READY")throw new IntakeError("An earlier checkout attempt requires staff reconciliation. No second cart was created.",409);
+  const binding=readBinding(row);
+  const calculated=await cartPost(config,"/ecom/v2/carts/"+binding.cartId+"/calculate",{refreshCart:true});
+  verifyGuestCalculation(p,binding.cartId,calculated);
+  const url=await cartPost(config,"/ecom/v2/carts/"+binding.cartId+"/get-checkout-url",{currencyCode:"USD"});
+  return {reference:row.data.title,checkoutUrl:checkedGuestCheckoutUrl(url.checkoutUrl,config.host),totalCents:p.totalCents,paymentVerified:false};
+ }
+ const values={title:"ORDER-"+id,mode:"LIVE",paymentStatus:"UNVERIFIED",registrationStatus:"AWAITING_REGISTRATION",applicationStatus:"NOT_STARTED",customerEmail:p.email,formationState:p.state,entityType:p.entity,packageName:p.plan,totalCents:p.totalCents,currency:p.currency,quoteInputs:inputSnapshot,quoteSnapshot:snapshot,memberId:"",applicationId:"",providerOrderId:"",providerEvidence:JSON.stringify({source:"SERVER_CART_V1",phase:"PREPARING"}),reminderHistory:"{}",createdAt:wixDate(new Date().toISOString()),revisionToken:randomUUID()};
+ const reserved=await call("","POST",{dataItem:{id,data:values}});
+ if(!reserved.r.ok||!validRow(reserved.data?.dataItem)||reserved.data.dataItem.id!==id||!Object.entries(values).every(([k,v])=>same(reserved.data.dataItem.data[k],v)))throw new IntakeError("Checkout reservation could not be confirmed. No cart was created.",409);
+ row=reserved.data.dataItem as Order;
+ const created=await cartPost(config,"/ecom/v2/carts",guestCartRequest(p,id));
+ const cartId=created.cart?.id;
+ if(typeof cartId!=="string"||!orderIdPattern.test(cartId))throw new IntakeError("Checkout cart identity was not confirmed.",409);
+ const binding:BoundCheckout={cartId,email:p.email,totalCents:p.totalCents,currency:"USD",items:p.items};
+ if(verifyBoundCart(binding,created.cart)!==null||created.cart.orderPlaced!==false)throw new IntakeError("Checkout cart could not be safely bound.",409);
+ row=await patch(row,{providerEvidence:JSON.stringify({source:"SERVER_CART_V1",phase:"CART_CREATED",binding})});
+ const calculated=await cartPost(config,"/ecom/v2/carts/"+cartId+"/calculate",{refreshCart:true});
+ verifyGuestCalculation(p,cartId,calculated);
+ const url=await cartPost(config,"/ecom/v2/carts/"+cartId+"/get-checkout-url",{currencyCode:"USD"});
+ const checkoutUrl=checkedGuestCheckoutUrl(url.checkoutUrl,config.host);
+ await patch(row,{providerEvidence:JSON.stringify({source:"SERVER_CART_V1",phase:"READY",binding})});
+ return {reference:row.data.title,checkoutUrl,totalCents:p.totalCents,paymentVerified:false};
+}
 // Only a server-created, previously priced checkout can supply a binding.
 function readBinding(row:Order):BoundCheckout{
  const d=row.data;
@@ -145,7 +191,7 @@ export async function reconcileLiveOrder(id:string){
  // Record observations, not bank settlement or authorization to send mail.
  const prior=asRecord(JSON.parse(String(row.data.providerEvidence)));
  const paidAt=result.status==="VERIFIED"?(row.data.paidAt||wixDate(checkedAt)):row.data.paidAt;
- const changes={providerOrderId:result.orderId,paymentStatus:result.status,providerEvidence:JSON.stringify({source:"SERVER_CART_V1",binding:stableBinding,observation:{...result,checkedAt}}),...(paidAt?{paidAt}:{})};
+ const changes={providerOrderId:result.orderId,paymentStatus:result.status,providerEvidence:JSON.stringify({source:"SERVER_CART_V1",phase:"READY",binding:stableBinding,observation:{...result,checkedAt}}),...(paidAt?{paidAt}:{})};
  await patch(row,changes);
  return {status:result.status,orderId:result.orderId,bankSettlementVerified:false};
 }
