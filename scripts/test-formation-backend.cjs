@@ -111,7 +111,7 @@ async function testStaffAuthentication() {
       const loginPayload=JSON.parse(options.body);
       if(loginPayload.captchaTokens){assert.deepEqual(loginPayload.captchaTokens,[{Recaptcha:"fixture-human-token"}]);delete loginPayload.captchaTokens;}
       assert.deepEqual(loginPayload, { loginId: { email: 'operator@example.invalid' }, password: 'fixture' });
-      if(loginError)return json({details:{applicationError:{code:loginError}}},403);
+      if(loginError)return json({details:{applicationError:{code:loginError}}},{status:403});
       return json({ state: loginState, sessionToken: 'operator-session', stateToken: 'verification-fixture' });
     }
     if (url.endsWith('/auth/verify')) return json({ state: 'SUCCESS', sessionToken: 'verified-session' });
@@ -151,6 +151,7 @@ async function testStaffAuthentication() {
     assert.match((await result(await signIn(password),409)).error,/Security check required/);
     loginError=null;assert.equal((await result(await signIn({...password,captchaToken:"fixture-human-token"}),200)).redirectUrl,"https://example.invalid/wix-login");
     await result(await signIn({...password,captchaToken:""}),400);
+    assert.equal((await result(await finish(member2),200)).returnTo,"/admin/filings");
     const { safeReturnTo } = require(path.join(root, 'lib/auth-return.ts'));
     assert.equal(safeReturnTo('/admin/login', origin), '/admin/login');
     assert.equal(safeReturnTo('/admin/login#bad', origin), '/dashboard');
