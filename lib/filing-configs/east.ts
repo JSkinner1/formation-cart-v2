@@ -507,7 +507,8 @@ const northDakotaConfigs = northDakota.map(({ entity, chapter, section, index })
     f("§ " + section, "agentType", "Registered agent type", "choice", { options: ["Commercial", "Noncommercial"] }),
     f("§ " + section, "agentName", "Registered agent's legal name"),
     f("§ " + section, "agentAddress", "Noncommercial registered agent's North Dakota address", "address", { addressState: "ND", streetOnly: true, requiredWhen: { field: "agentType", equals: "Noncommercial" } }),
-    f("§ " + section, "principalAddress", "Principal executive office address", "address"),
+    f("§ " + section, "principalAddress", "Principal executive office address", "address", {streetOnly:true}),
+    ...(!nonprofit?[f("§ " + section,"agentConsent","Confirm registered agent agreement","authorization"),f("§ " + section,"otherProvisions","Additional provisions if requested","text",optional),f("Official entity guidance","specializedEntity","Does this business involve a specialized professional, farm/ranch or livestock entity?","boolean",{sourceUrl:northDakotaIndex+index})]:[]),
     ...(entity === "Corporation" ? [f("Subsection 1(d)", "authorizedShares", "Aggregate authorized shares", "number", positiveInteger)] : []),
     f("§ " + section, llc ? "organizers" : "incorporators", llc ? "Each organizer's name and address" : "Each incorporator's name and address", "people", { min: 1, personAddress: true }),
     f("§ " + section, "effectiveDate", "Delayed effective date, if requested", "date", optional),
@@ -518,7 +519,7 @@ const northDakotaConfigs = northDakota.map(({ entity, chapter, section, index })
     ] : []),
   ], nonprofit
     ? ["Include the statement that the corporation is incorporated under N.D.C.C. Chapter 10-33. Obtain a dated signature from every incorporator listed and confirm any delayed effective date within the 90-day window."]
-    : ["Check current FirstStop portal prompts and required supporting documents before enabling this intake. Delayed effective dates cannot exceed the applicable 90-day period."],
+    : ["Statutory articles reviewed December 13, 2026 against NDCC and Secretary of State entity guidance. Staff-reviewed intake for standard domestic entities; route professional, farm/ranch and livestock entities to specialized review. Staff verifies agent listing or consent, physical office, actual signatures and the 90-day delayed date limit; reconcile authenticated FirstStop prompts before actual filing."],
   [northDakotaIndex + index, ...(nonprofit ? [northDakotaNonprofitGuide] : [])]);
 });
 
@@ -879,7 +880,7 @@ const missouri = [
 
 const reviewedFilingDocuments = new Set([
   "ME:LLC", "ME:Corporation", "ME:Nonprofit",
-  "ND:Nonprofit",
+  "ND:Nonprofit", "ND:LLC", "ND:Corporation",
   "IL:LLC", "IL:Corporation", "IL:Nonprofit",
   "KS:LLC", "KS:Corporation", "KS:Nonprofit",
   "MN:LLC", "MN:Corporation", "MN:Nonprofit",
@@ -896,5 +897,5 @@ export const east: FilingConfig[] = [
   ...minnesota, ...southDakotaConfigs, ...illinois, ...iowaConfigs, ...northDakotaConfigs,
   ...michiganConfigs, ...massachusetts, ...maine, ...nebraskaConfigs, ...missouri,
 ].map(config => reviewedFilingDocuments.has(`${config.jurisdiction}:${config.entity}`)
-  ? { ...config, status: "verified", ...((config.jurisdiction==="IL"&&config.entity==="Corporation")||config.jurisdiction==="IA"||(config.jurisdiction==="NY"&&config.entity!=="LLC")?{reviewedAt:"2026-12-12"}:{}), ...(config.jurisdiction==="ME"?{reviewedAt:"2026-12-13"}:{}), additionalRequirements: ["Reviewed against the cited state filing document or instructions. Filing staff prepare the actual filing and obtain signatures.", ...config.additionalRequirements] }
+  ? { ...config, status: "verified", ...((config.jurisdiction==="IL"&&config.entity==="Corporation")||config.jurisdiction==="IA"||(config.jurisdiction==="NY"&&config.entity!=="LLC")?{reviewedAt:"2026-12-12"}:{}), ...(["ME","ND"].includes(config.jurisdiction)?{reviewedAt:"2026-12-13"}:{}), additionalRequirements: ["Reviewed against the cited state filing document or instructions. Filing staff prepare the actual filing and obtain signatures.", ...config.additionalRequirements] }
   : config);
