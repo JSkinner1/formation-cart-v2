@@ -83,6 +83,21 @@ export async function recoverSimulatedOrder(reference:unknown,memberId:string,lo
  if(!checkoutMatches(row,h))throw unavailable();
  return h;
 }
+// A designation is a display classification, not a payment or access entitlement.
+// Only the private order register and server-created linked intake can prove it.
+export async function testAccountDesignation(item:IntakeItem|null):Promise<"TEST_CUSTOMER"|"UNCONFIRMED_SIMULATION"|"UNCLASSIFIED">{
+ if(!item)return "UNCLASSIFIED";
+ const sim=asRecord(readIntakeAnswers(item).checkoutSimulation);
+ if(!sim)return "UNCLASSIFIED";
+ const member=item.data.memberId,ref=sim.reference;
+ if(item.data.createdBy!=="form-flow-server"||typeof member!=="string"||!member||item.id!==stableIntakeId("application",member)||sim.mode!=="simulation-only"||sim.realPayment!==false||sim.receiptDelivery!=="simulated"||typeof ref!=="string"||!ref.startsWith("TEST-")||!orderIdPattern.test(ref.slice(5)))return "UNCONFIRMED_SIMULATION";
+ try{
+  const row=await getOrder(ref.slice(5),"TEST");
+  const d=row?.data;
+  if(!d||d.title!==ref||d.paymentStatus!=="SIMULATED"||d.registrationStatus!=="REGISTERED"||d.memberId!==member||d.applicationId!==item.id||d.customerEmail!==sim.email||d.totalCents!==sim.totalCents||d.currency!=="USD"||d.formationState!==item.data.formationState||d.entityType!==item.data.legalBusinessType||typeof d.packageName!=="string"||d.packageName.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"")!==item.data.packageIdSnapshot)return "UNCONFIRMED_SIMULATION";
+  return "TEST_CUSTOMER";
+ }catch{return "UNCONFIRMED_SIMULATION";}
+}
 export async function reserveSimulatedOrder(h:CheckoutHandoff,memberId:string){
  if(!checkoutPreviewEnabled())throw new IntakeError("Test order unavailable.",403);
  const row=await getOrder(h.testReference.slice(5),"TEST");
@@ -205,10 +220,10 @@ export async function listOrders(offset:number){
   const d=row.data;let applicationStatus=d.applicationStatus,linkVerified=false,reviewStatus:unknown=null,formationStatus:unknown=null;
   if(typeof d.memberId==="string"&&d.memberId&&typeof d.applicationId==="string"&&d.applicationId){
    try{const app=await findMemberIntake(d.memberId);const sim=app?asRecord(readIntakeAnswers(app).checkoutSimulation):null;
-    if(app&&sim&&app.id===d.applicationId&&app.data.memberId===d.memberId&&mode==="TEST"&&sim.reference===d.title&&sim.realPayment===false){linkVerified=true;applicationStatus=app.data.intakeStatus;reviewStatus=app.data.reviewStatus??"PENDING_REVIEW";formationStatus=app.data.formationStatus??"NOT_FILED";}
+    if(app&&sim&&app.id===d.applicationId&&app.data.memberId===d.memberId&&mode==="TEST"&&sim.reference===d.title&&sim.realPayment===false&&await testAccountDesignation(app)==="TEST_CUSTOMER"){linkVerified=true;applicationStatus=app.data.intakeStatus;reviewStatus=app.data.reviewStatus??"PENDING_REVIEW";formationStatus=app.data.formationStatus??"NOT_FILED";}
    }catch{}
   }
-  return {id:row.id,reference:d.title,mode,paymentStatus:mode==="TEST"?"SIMULATED":(["VERIFIED","REFUNDED","DISPUTED","REVIEW_REQUIRED"].includes(String(d.paymentStatus))?d.paymentStatus:"UNVERIFIED"),reconciliationAvailable:mode==="LIVE"&&process.env.FORM_FLOW_LIVE_RECONCILIATION_ENABLED==="true",registrationStatus:d.registrationStatus,applicationStatus,linkVerified,workflowStage:mode==="LIVE"&&d.paymentStatus!=="VERIFIED"?"CHECK_REQUIRED":orderStage({registrationStatus:d.registrationStatus,applicationStatus,linkVerified,reviewStatus,formationStatus}),email:d.customerEmail,state:d.formationState,entity:d.entityType,package:d.packageName,totalCents:d.totalCents,currency:d.currency,createdAt:date(d.createdAt),applicationId:linkVerified?d.applicationId:null};
+  return {id:row.id,reference:d.title,mode,accountDesignation:mode==="TEST"?(d.registrationStatus==="REGISTERED"&&linkVerified?"TEST_CUSTOMER":d.registrationStatus==="AWAITING_REGISTRATION"?"TEST_CHECKOUT":"UNCONFIRMED_SIMULATION"):"UNCLASSIFIED",paymentStatus:mode==="TEST"?"SIMULATED":(["VERIFIED","REFUNDED","DISPUTED","REVIEW_REQUIRED"].includes(String(d.paymentStatus))?d.paymentStatus:"UNVERIFIED"),reconciliationAvailable:mode==="LIVE"&&process.env.FORM_FLOW_LIVE_RECONCILIATION_ENABLED==="true",registrationStatus:d.registrationStatus,applicationStatus,linkVerified,workflowStage:mode==="LIVE"&&d.paymentStatus!=="VERIFIED"?"CHECK_REQUIRED":orderStage({registrationStatus:d.registrationStatus,applicationStatus,linkVerified,reviewStatus,formationStatus}),email:d.customerEmail,state:d.formationState,entity:d.entityType,package:d.packageName,totalCents:d.totalCents,currency:d.currency,createdAt:date(d.createdAt),applicationId:linkVerified?d.applicationId:null};
  }));
  return {orders,nextOffset:rows.length>25?offset+25:null,mode};
 }

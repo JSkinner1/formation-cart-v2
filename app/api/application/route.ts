@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { syncSubmittedOrder } from "@/lib/formation-orders";
+import { syncSubmittedOrder,testAccountDesignation } from "@/lib/formation-orders";
 import { checkoutSummary } from "@/lib/checkout-summary";
 import { newSubmissionAlert, dispatchSubmissionAlert } from "@/lib/admin-application-alert";
 import { readJsonBody } from "@/lib/api-request";
@@ -20,7 +20,7 @@ const fields = [...contactFields, ...legacyFields];
 const steps = ["BUSINESS_DETAILS", "FILING_DETAILS", "REVIEW"];
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function applicationView(item: IntakeItem) {
+async function applicationView(item: IntakeItem) {
   const { data, id } = item;
   const prior = readIntakeAnswers(item);
   const details = asRecord(prior.entityDetails);
@@ -42,6 +42,7 @@ function applicationView(item: IntakeItem) {
     filingConfirmation: data.filingConfirmation ?? null,
     pricingSnapshot: asRecord(prior.pricingSnapshot)?.quote ?? null,
     checkout: checkoutSummary(item),
+    accountDesignation: await testAccountDesignation(item),
     filingAnswers: asRecord(prior.filingAnswers) ?? {},
     entityDetails: Object.fromEntries(["management", "owners", "address", "agent", "governance"].map(key => [
       key, typeof details?.[key] === "string" ? details[key] : "",
@@ -53,7 +54,7 @@ function applicationView(item: IntakeItem) {
 export async function GET() {
   try {
     const item = await findMemberIntake(await requireIntakeMember());
-    return intakeJson({ application: item ? applicationView(item) : null });
+    return intakeJson({ application: item ? await applicationView(item) : null });
   } catch (error) {
     return intakeError(error);
   }
@@ -77,7 +78,7 @@ export async function PATCH(request: Request) {
     // A retried submission returns the same receipt without changing submitted data.
     if (submit && data.intakeStatus === "SUBMITTED" && typeof data.submissionConfirmationId === "string") {
       try{await syncSubmittedOrder(item);}catch{/* Staff queue can reconcile current application status. */}
-      return intakeJson({ application: applicationView(item) });
+      return intakeJson({ application: await applicationView(item) });
     }
     if (data.intakeStatus !== "DRAFT") throw new IntakeError("This application is no longer editable.", 409);
     if (body.revision !== intakeRevision(item)) throw new IntakeError("The application changed. Reload before saving again.", 409);
@@ -174,12 +175,12 @@ export async function PATCH(request: Request) {
         try { await dispatchSubmissionAlert(saved); } catch { /* Staff can reconcile the stored event. */ }
         try{await syncSubmittedOrder(saved);}catch{/* Staff queue can reconcile current application status. */}
       }
-      return intakeJson({ application: applicationView(saved) });
+      return intakeJson({ application: await applicationView(saved) });
     } catch (error) {
       if (submit && error instanceof IntakeError && error.status === 409) {
         const current = await findMemberIntake(memberId);
         if (current?.id === item.id && current.data.intakeStatus === "SUBMITTED" && typeof current.data.submissionConfirmationId === "string") {
-          return intakeJson({ application: applicationView(current) });
+          return intakeJson({ application: await applicationView(current) });
         }
       }
       throw error;

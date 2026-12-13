@@ -1,4 +1,4 @@
-import { reserveSimulatedOrder, finishSimulatedOrder } from "@/lib/formation-orders";
+import { reserveSimulatedOrder, finishSimulatedOrder, testAccountDesignation } from "@/lib/formation-orders";
 import { readJsonBody } from "@/lib/api-request";
 import {
   asRecord, findMemberIntake, insertMemberIntake, IntakeError, intakeError, intakeJson,
@@ -103,6 +103,7 @@ export async function POST(request: Request) {
     }
     return intakeJson({
       simulationLinked: Boolean(handoff),
+      accountDesignation: await testAccountDesignation(item),
       pricingSaved: !!readIntakeAnswers(item).pricingSnapshot,
       ok: true, recordId: item.id, memberId, stateCode: state[0], entityType: entity, packageName,
       status: item.data.intakeStatus, resumed: !created,

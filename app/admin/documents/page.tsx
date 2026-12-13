@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
 type Doc = {id:string; title:string; category:string; customerVisible:boolean; status:string; revision:string; emailStatus?:string; replacementPending?:boolean; history?:{action:string;at:string;staffId:string}[]};
-type Filing = { applicationId: string; businessName?: string; submissionReference?: string };
+type Filing = { accountDesignation?:string; applicationId: string; businessName?: string; submissionReference?: string };
 export default function AdminDocuments() {
   const [filings, setFilings] = useState<Filing[]>([]);
   const [next, setNext] = useState<number | null>(null);
@@ -87,7 +87,7 @@ export default function AdminDocuments() {
   return <main className="document-admin"><p><a href="/admin/filings">Back to filing management</a></p><h1>Business document delivery</h1><p>Upload a private PDF to a submitted business application. In preview, use synthetic test PDFs only; do not upload actual tax or identity records.</p>
     {message && <p role="status">{message}</p>}
     {!authorized && message && <p><a href="/admin/login">Staff sign-in</a></p>}
-    {authorized && <><label>Search loaded businesses<input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Name or application reference" /></label><form onSubmit={upload}><label>Business<select name="applicationId" required value={selected} disabled={busy} onChange={e => void chooseBusiness(e.target.value)}><option value="">Select business</option>{filings.filter(f => f.applicationId===selected || ((f.businessName||"")+" "+(f.submissionReference||"")+" "+f.applicationId).toLowerCase().includes(search.toLowerCase())).map(f => <option key={f.applicationId} value={f.applicationId}>{f.businessName || "Unnamed business"} — {f.submissionReference || f.applicationId}</option>)}</select></label>
+    {authorized && <><label>Search loaded businesses<input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Name or application reference" /></label><form onSubmit={upload}><label>Business<select name="applicationId" required value={selected} disabled={busy} onChange={e => void chooseBusiness(e.target.value)}><option value="">Select business</option>{filings.filter(f => f.applicationId===selected || ((f.businessName||"")+" "+(f.submissionReference||"")+" "+f.applicationId).toLowerCase().includes(search.toLowerCase())).map(f => <option key={f.applicationId} value={f.applicationId}>{f.accountDesignation==="TEST_CUSTOMER"?"[SIMULATION] ":f.accountDesignation==="UNCONFIRMED_SIMULATION"?"[UNCONFIRMED SIMULATION] ":""}{f.businessName || "Unnamed business"} — {f.submissionReference || f.applicationId}</option>)}</select></label>
       {next !== null && <button type="button" onClick={() => void load(next)}>Load more businesses</button>}
       <label>Document title<input name="title" required maxLength={150} placeholder="EIN confirmation letter" /></label>
       <label>Category<select name="category" required>{["Federal tax","State formation","Governance","Compliance","Invoices and receipts","Other"].map(c => <option key={c}>{c}</option>)}</select></label>

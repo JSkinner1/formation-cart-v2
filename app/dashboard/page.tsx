@@ -51,6 +51,7 @@ type Application = Record<BusinessKey, string> & {
   status: string;
   progress: number;
   confirmation: string | null;
+  accountDesignation?:string;
   checkout?: {status:"SIMULATED"|"NOT_COLLECTED";reference:string|null;totalCents:number|null;realPayment:false};
   formationStatus?: string | null;
   reviewStatus?: string | null;
@@ -322,7 +323,7 @@ export default function Dashboard() {
     {signedOut&&<a href="/login?returnTo=%2Fdashboard">Sign in or create an account</a>}
     {!loading&&!signedOut&&!application&&!error&&<section className="ff-portal-empty"><h2>No application in this account</h2><p>Check the signed-in email above if you have already created an application.</p><a className="ff-portal-button" href="/">Choose your formation package</a> <a href="/api/auth/logout?returnTo=%2Flogin">Switch account</a><RecoverTestOrder/></section>}
     {application&&<>
-     {simulated&&<p className="notice" role="status"><strong>Development preview:</strong> Your test checkout is linked. No real payment was collected or receipt emailed.</p>}
+     {simulated&&<p className="notice" role="status"><strong>{application.accountDesignation==="TEST_CUSTOMER"?"TEST CUSTOMER · SIMULATION":"Simulation — link verification pending"}:</strong> Your test checkout is recorded. No real payment was collected or receipt emailed.</p>}
      <BusinessBuilding input={{accountReady:true,checkoutStatus:application.checkout?.status??"NOT_COLLECTED",applicationStatus:application.status,reviewStatus:application.reviewStatus,formationStatus:application.formationStatus}}/>
      <div className="ff-overview-grid">
       <section id="compliance" className="ff-overview-section"><h2>Next Requirement</h2><div className="ff-overview-item"><h3>{nextAction}</h3><p>{application.status==="DRAFT"?"Continue where you left off.":application.formationStatus==="ACCEPTED"?"Official compliance dates are not yet recorded in this portal.":application.formationStatus==="REJECTED"||application.reviewStatus==="NEEDS_INFORMATION"?"Check account updates for the current status.":"Your application has been received. We will review your information and update your account."}</p></div><a className="ff-portal-button" href={application.status==="DRAFT"?"#application":application.formationStatus==="ACCEPTED"?"/documents":"/notifications"}>{application.status==="DRAFT"?"Continue Application":application.formationStatus==="ACCEPTED"?"View Documents":"View Updates"}</a></section>

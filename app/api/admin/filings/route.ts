@@ -1,3 +1,4 @@
+import {testAccountDesignation} from "@/lib/formation-orders";
 import { staffAccess } from "@/lib/staff-access";
 import { checkoutSummary } from "@/lib/checkout-summary";
 import { submissionAlert, dispatchSubmissionAlert } from "@/lib/admin-application-alert";
@@ -21,7 +22,7 @@ async function requireFilingStaff() {
   return memberId;
 }
 
-function filingSummary(item: IntakeItem) {
+async function filingSummary(item: IntakeItem) {
   const { id, data } = item;
   return {
     id: data.formationRecordId ?? null,
@@ -38,17 +39,18 @@ function filingSummary(item: IntakeItem) {
     formationStatus: data.formationStatus ?? "NOT_FILED",
     paymentStatus: "NOT_COLLECTED",
     checkout: checkoutSummary(item),
+    accountDesignation: await testAccountDesignation(item),
     administratorAlertStatus: submissionAlert(item)?.status ?? "NOT_TRACKED",
     filingConfirmation: data.filingConfirmation ?? null,
   };
 }
 
-function filingDetail(item: IntakeItem) {
+async function filingDetail(item: IntakeItem) {
   const { data } = item;
   const answers = readIntakeAnswers(item);
   const requirements = getFormationRequirements(String(data.formationState), String(data.legalBusinessType));
   return {
-    ...filingSummary(item),
+    ...await filingSummary(item),
     contact: { name: data.customerName, email: data.customerEmail, phone: data.customerPhone },
     filingAnswers: asRecord(answers.filingAnswers) ?? {},
     filingDocument: asRecord(answers.filingRecord) ?? null,
@@ -77,7 +79,7 @@ export async function GET(request: Request) {
     const params = new URL(request.url).searchParams;
     if (params.has("applicationId")) {
       const item = await getSubmittedApplication(params.get("applicationId"));
-      return intakeJson({ filing: filingDetail(item) });
+      return intakeJson({ filing: await filingDetail(item) });
     }
     const offset = Number(params.get("offset") ?? "0");
     if (!Number.isSafeInteger(offset) || offset < 0 || offset > 100_000) {
@@ -87,7 +89,7 @@ export async function GET(request: Request) {
     if (reference && reference.length > 256) throw new IntakeError("Invalid application reference.",400);
     const results = await queryIntakeItems({ intakeStatus: "SUBMITTED", ...(reference ? { submissionConfirmationId: reference } : {}) }, pageSize + 1, offset);
     if (results.some(item => item.data.intakeStatus !== "SUBMITTED" || (reference && item.data.submissionConfirmationId !== reference))) throw new IntakeError("Unable to verify filing search results.",502);
-    const filings = results.slice(0, pageSize).map(filingSummary);
+    const filings = await Promise.all(results.slice(0, pageSize).map(filingSummary));
     return intakeJson({ filings, nextOffset: results.length > pageSize ? offset + pageSize : null });
   } catch (error) {
     return intakeError(error);
@@ -137,7 +139,7 @@ export async function PATCH(request: Request) {
     changes.intakeAnswers=JSON.stringify({...answers,staffHistory:[...history,{id:randomUUID(),staffId,at:new Date().toISOString(),fields:Object.keys(changes).filter(k=>k!=="updatedBy"),previousReviewStatus:item.data.reviewStatus??null,reviewStatus:changes.reviewStatus??item.data.reviewStatus??null,previousFormationStatus:item.data.formationStatus??null,formationStatus:changes.formationStatus??item.data.formationStatus??null}]});
 
     const saved = await patchIntake(item, { intakeStatus: "SUBMITTED" }, changes);
-    return intakeJson({ filing: filingDetail(saved) });
+    return intakeJson({ filing: await filingDetail(saved) });
   } catch (error) {
     return intakeError(error);
   }
@@ -156,6 +158,6 @@ export async function POST(request: Request) {
     if (body.revision !== intakeRevision(item)) throw new IntakeError("The filing record changed. Reload before continuing.",409);
     if (submissionAlert(item)?.status !== "PENDING") throw new IntakeError("Only pending alerts can be dispatched. Check Wix history for uncertain alerts.",409);
     await dispatchSubmissionAlert(item);
-    return intakeJson({ filing: filingDetail(await getSubmittedApplication(item.id)) });
+    return intakeJson({ filing: await filingDetail(await getSubmittedApplication(item.id)) });
   } catch (error) { return intakeError(error); }
 }
