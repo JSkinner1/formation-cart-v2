@@ -400,7 +400,8 @@ function washingtonFiling(source: string) {
 
 const wal = field(washingtonLLC);
 const wac = field(washingtonProfit);
-const wan = field(washingtonNonprofit);
+const waNpPaper="https://www.sos.wa.gov/sites/default/files/2025-06/6.2025%20-%20NP%2024.03A%20AOI.pdf";
+const waNp=field(waNpPaper);
 const washington = [
   config("WA", "LLC", "Online Certificate of Formation — Washington domestic LLC", washingtonLLC, [
     ...washingtonBase(washingtonLLC),
@@ -423,21 +424,27 @@ const washington = [
     "Confirm the commercial agent’s state listing where selected, handle any Address Confidentiality Program request directly with the filer, and review share rights before filing.",
     "If the initial report is deferred, track its separate deadline within 120 days of formation and reconcile any separate filing charge.",
   ]),
-  config("WA", "Nonprofit", "Online Articles of Incorporation — Washington domestic nonprofit corporation", washingtonNonprofit, [
-    ...washingtonBase(washingtonNonprofit),
-    wan("reducedFeeCertification", "Will the nonprofit certify gross revenue below $500,000 in the most recent fiscal year?", "boolean", "Nonprofit Gross Revenue Certification"),
-    wan("isCharitable", "Is the nonprofit a charitable nonprofit under RCW 24.03A.010(5)?", "boolean", "Charitable Nonprofit Corporation"),
-    wan("purpose", "Purpose for which the nonprofit is being organized", "text", "Purpose of Corporation"),
-    wan("hasMembers", "Will this nonprofit have members under RCW 24.03A.010(45)?", "boolean", "Members"),
-    wan("directors", "Initial director names and addresses", "people", "Initial Board of Directors", people),
-    wan("incorporators", "Each incorporator’s name and address", "people", "Incorporator", people),
-    wan("incorporatorSignatures", "All required incorporator signatures have been obtained", "authorization", "Incorporator Signature – Attestation"),
-    wan("dissolution", "Plan to distribute assets after satisfying liabilities at dissolution", "text", "Distribution of Assets"),
-    ...washingtonFiling(washingtonNonprofit),
+  {...config("WA", "Nonprofit", "Articles of Incorporation — RCW 24.03A, revised June 2025", waNpPaper, [
+    ...washingtonBase(waNpPaper).map(f=>f.id==="agentName"?{...f,label:"Registered agent name or office/position title"}:f.id==="agentMailingAddress"?{...f,addressState:"WA"}:f),
+    waNp("reducedFeeCertification", "Voluntarily certify initial gross revenue below $500,000?", "boolean", "3"),
+    waNp("isCharitable", "Is the entity a charitable nonprofit under RCW 24.03A.010(5)?", "boolean", "4"),
+    waNp("hasMembers", "Will the nonprofit have members?", "boolean", "5"),
+    waNp("members", "Member names if desired", "people", "5", {...optional,...trueWhen("hasMembers",true)}),
+    waNp("purpose", "Purpose of the nonprofit", "text", "6"),
+    waNp("noncommercialAgentKind", "Noncommercial agent category", "choice", "7", {options:["Individual","Business","Office or position"],...trueWhen("agentType","Noncommercial")}),
+    waNp("directors", "Name and address of each initial director", "people", "11", {...people,min:1}),
+    waNp("incorporators", "Incorporator names and addresses", "people", "14", {...people,min:1}),
+    waNp("incorporatorSignatures", "Confirm the information for incorporator signature review", "authorization", "14"),
+    waNp("dissolution", "Distribution of net assets after liabilities on dissolution", "text", "12"),
+    waNp("returnName", "Return attention name, if requested", "text", "13", optional),
+    waNp("returnAddress", "Additional return mailing address", "address", "13", optional),
+    waNp("returnEmail", "Additional return email", "email", "13", optional),
+    waNp("includeInitialReport", "Include an initial report with formation?", "boolean", "Initial report (online instructions)", {sourceUrl:washingtonNonprofit}),
   ], [
-    "Review director count requirements based on charitable status, tax-exemption clauses and the separate initial report attachment with the filer.",
-    "Confirm whether the live nonprofit form requests principal-office information beyond these published section instructions.",
-  ], "unverified"),
+    "Official June 2025 paper form reviewed; paper preparation only. Staff verify charitable classification and applicable minimum director count, noncommercial agent physical address (no PO box or PMB), agent consent signature, revenue certification against quote, and all actual incorporator signatures.",
+    "Staff reconcile current 2026 initial report rules and authenticated filing prompts before submission; no automatic government filing. Review IRS clauses separately."
+  ]),reviewedAt:"2026-12-13"},
+
 ];
 
 const oregonForms = "https://sos.oregon.gov/business/Documents/business-registry-forms/";
