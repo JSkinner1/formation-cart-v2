@@ -512,3 +512,15 @@ export function quoteFormation(
     provisional: record.status !== "verified",
   };
 }
+
+// This exception is for simulation callers only, never live pricing or paid access.
+// The ordinary all-in record remains provisional until staff verify the actual address.
+export function simulationQuoteEligible(record: StateEntityFeeRecord | undefined, quote: QuoteResult, inputs: QuoteInputs): boolean {
+  if (!record || !quote.ready) return false;
+  if (record.status === "verified" && !quote.provisional) return true;
+  if (record.stateCode !== "AZ" || record.entityType !== "LLC" || record.status !== "incomplete") return false;
+  const county = inputs.details?.["registered-office-county"] ?? inputs.county;
+  if (county !== "Maricopa" && county !== "Pima") return false;
+  if (record.components.length !== 2 || !record.components.every(c => c.officialSourceConfirmed === true)) return false;
+  return quote.lineItems.length === 2 && quote.lineItems.some(i => i.id === "formation-filing" && i.amount === 50) && quote.lineItems.some(i => i.id === "public-notice-publication" && i.amount === 0);
+}

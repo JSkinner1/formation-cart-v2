@@ -242,6 +242,16 @@ async function testStaffAuthentication() {
       const declined=await result(await simulation.POST(make("POST","/api/checkout/simulate",{...fixture,outcome:"declined"})),200);
       assert.equal(declined.outcome,"declined");assert.equal(declined.orderCreated,false);assert.equal(orderRows.length,1);assert.equal(await handoff.readCheckoutHandoff(),null);
       await result(await simulation.POST(make("POST","/api/checkout/simulate",{...fixture,stateCode:"NY"})),409);
+      const az={...fixture,stateCode:"AZ",inputs:{county:"Maricopa"},attemptId:"22222222-2222-4222-8222-222222222222"};
+      await result(await simulation.POST(make("POST","/api/checkout/simulate",{...az,inputs:{county:"Pinal",details:{"newspaper-publication-quote":200}}})),409);
+      await result(await POST(make("POST","/api/intake",{stateCode:"AZ",entityType:"LLC",packageName:"Starter",inputs:az.inputs})),409);
+      const azSim=await result(await simulation.POST(make("POST","/api/checkout/simulate",az)),200);
+      assert.equal(azSim.realPayment,false);assert.equal(azSim.totalCents,14900);
+      const azLinked=await result(await POST(make("POST","/api/intake",{claimSimulation:true})),200);
+      assert.equal(azLinked.stateCode,"AZ");assert.equal(azLinked.simulationLinked,true);assert.equal(azLinked.accountDesignation,"TEST_CUSTOMER");
+      assert.equal(JSON.parse(rows[0].data.intakeAnswers).pricingSnapshot.quote.provisional,true);
+      rows.splice(0,rows.length);insertions=0;patches=0;
+      console.log("Arizona LLC database publication: test-only checkout and secure intake linkage passed.");
     } finally { if(priorNodeEnv===undefined)delete process.env.NODE_ENV;else process.env.NODE_ENV=priorNodeEnv; }
     process.env.VERCEL_ENV = "production";
     newSession(member2);

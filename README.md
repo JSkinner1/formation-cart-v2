@@ -199,3 +199,6 @@ Verified L-01, B-01, N-01 intake against official state forms and statutory requ
 
 ### Illinois corporation fee and questionnaire completion (2026-12-12)
 BCA 2.10 and current statutory provisions reconcile the $150 filing fee and variable initial franchise tax. Entire-capital mode supported when no allocation estimates are supplied; allocation mode requires all four valid estimates. Apply the $25 minimum before the $10,000 liability exemption. Added form director count and current online eligibility guidance. Counts now 142/153 fees and 76/153 questionnaires (8 incomplete plus 3 needs_review fee records). Verified fee record still requires actual customer inputs; no government filing or live payment performed.
+
+### Iowa and New York questionnaire verification — 2026-12-12
+Reviewed Iowa 2026 statutes (chapters 489, 490 and 504) and SOS Fast Track Filing guides for all three entities. Mapped portal-specific dates, agricultural land, principal office, stock entries, officers and signer. Reviewed New York DOS-1239-f and DOS-1511-f certificate forms, adding cover-sheet contact information and nonprofit electronic process email. Staff resolve professional and regulated activity, custom stock terms, consents and signatures. Questionnaire count 81/153; fee count 142/153. No production activation.

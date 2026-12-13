@@ -138,7 +138,7 @@ export default function Home() {
     quoteData?.quote?.ready === true &&
     quoteData?.quote?.provisional !== true
   );
-  const checkoutReadyForSelection = quoteReadyForSelection && quoteData?.questionnaireReady === true;
+  const checkoutReadyForSelection = quoteData?.requestKey === currentQuoteRequestKey && quoteData?.quote?.ready === true && quoteData?.simulationQuoteEligible === true && quoteData?.questionnaireReady === true;
 
   useEffect(() => {
     let active = true;
@@ -293,7 +293,7 @@ export default function Home() {
           return <li key={id}>{field?.label ?? field?.reason ?? component?.label ?? id.replace(/-/g, " ")}</li>;
         })}</ul>}
       </section>}
-      {quoteData?.quote?.ready && <section className="summary" aria-live="polite"><h2>{quoteData.quote.provisional ? "Provisional itemized estimate" : "Itemized formation quote"}</h2>{quoteData.quote.provisional && <p className="pricing-warning">This estimate includes user-entered publisher, recorder, or calculator amounts. It is not an officially verified all-in fee total and cannot be used to create a cart.</p>}<dl>
+      {quoteData?.quote?.ready && <section className="summary" aria-live="polite"><h2>{quoteData.quote.provisional ? "Provisional itemized estimate" : "Itemized formation quote"}</h2>{quoteData.quote.provisional && <p className="pricing-warning">{checkoutReadyForSelection ? "Arizona database publication route: $0 publication charge. Test checkout only; staff must verify the actual address before a live charge." : "This estimate includes charges requiring further verification. It is not an officially verified all-in fee total and cannot be used to create a cart."}</p>}<dl>
         {(quoteData.quote.lineItems || []).map((item: any) => <div key={item.id}><dt>{item.label}{item.timing === "initial-formation-period" && <small className="fee-timing">Due after formation during the initial registration period</small>}</dt><dd>${Number(item.amount).toFixed(2)}</dd></div>)}
         <div><dt>Total mandatory government fees</dt><dd>${Number(quoteData.quote.governmentFee).toFixed(2)}</dd></div>
         <div><dt>Package fee benefit</dt><dd>−${Number(quoteData.quote.includedCoverage).toFixed(2)}</dd></div>
@@ -312,7 +312,7 @@ export default function Home() {
         </dl>
         {!selectedRecord && <p className="pricing-warning">A fee quote is currently unavailable for this selection. Checkout is unavailable until fees are verified.</p>}
         {selectedRecord && (selectedRecord.status !== "verified"
-          ? <p className="pricing-warning">This fee record needs verification. Where estimate fields are available, enter the actual publisher, recorder or official calculator amounts above. A cart remains disabled until all mandatory charges are independently verified.</p>
+          ? <p className="pricing-warning">{checkoutReadyForSelection ? "The selected Arizona LLC database route is available for a simulated checkout only. Live checkout remains blocked." : "This fee record needs verification. Where estimate fields are available, enter the actual publisher, recorder or official calculator amounts above. A cart remains disabled until all mandatory charges are independently verified."}</p>
           : <p className="pricing-ready">This fee record is verified. Quote details will be shown after any required inputs are collected.</p>)}
         {quoteReadyForSelection && quoteData?.questionnaireReady !== true && <p className="pricing-warning" role="status">The filing requirements for this selection are under review. Checkout is unavailable until they are verified.</p>}
       </section>
