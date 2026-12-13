@@ -188,7 +188,11 @@ async function testStaffAuthentication() {
       assert.equal(orderRows.length,1);assert.equal(orderRows[0].data.registrationStatus,"AWAITING_REGISTRATION");assert.equal(orderRows[0].data.paymentStatus,"SIMULATED");assert.equal(simulated.trackingRecordCreated,true);
       const again=await result(await simulation.POST(make("POST","/api/checkout/simulate",attemptFixture)),200);assert.equal(again.testReference,simulated.testReference);assert.equal(orderRows.length,1);
       await result(await ordersRoute.GET(make("GET","/api/admin/orders")),403);newSession(member2);
-      const beforeSignup=await result(await ordersRoute.GET(make("GET","/api/admin/orders")),200);assert.equal(beforeSignup.orders[0].registrationStatus,"AWAITING_REGISTRATION");assert.equal(beforeSignup.orders[0].workflowStage,"ACCOUNT_SETUP");assert.equal(beforeSignup.orders[0].applicationId,null);assert.equal(beforeSignup.orders[0].accountDesignation,"TEST_CHECKOUT");newSession(member1);
+      const beforeSignup=await result(await ordersRoute.GET(make("GET","/api/admin/orders")),200);assert.equal(beforeSignup.orders[0].registrationStatus,"AWAITING_REGISTRATION");assert.equal(beforeSignup.orders[0].workflowStage,"ACCOUNT_SETUP");assert.equal(beforeSignup.orders[0].applicationId,null);assert.equal(beforeSignup.orders[0].accountDesignation,"TEST_CHECKOUT");assert.equal(beforeSignup.orders[0].notificationEvents.length,2);
+      const runNotices=(hours)=>ordersRoute.POST(make("POST","/api/admin/orders",{action:"simulateNotifications",id:orderRows[0].id,hours}));
+      const early=await result(await runNotices(0),200);assert.equal(early.events.some(e=>e.kind==="REGISTRATION"),false);
+      const reminder=await result(await runNotices(24),200);assert.equal(reminder.realEmailSent,false);assert.equal(reminder.events.filter(e=>e.kind==="REGISTRATION").length,1);
+      assert.equal((await result(await runNotices(72),200)).events.filter(e=>e.kind==="REGISTRATION").length,1);newSession(member1);
       assert.equal(simulated.totalCents,18900);assert.equal(simulated.realPayment,false);assert.equal(simulated.accountEntitlement,false);assert.equal(rows.length,before);
       assert.equal(simulated.receiptEmail,member1+"@example.invalid");assert.equal(simulated.handoffReady,true);assert.equal(simulated.receiptDelivery,"simulated");
       const handoff=require(path.join(root,"lib/checkout-handoff.ts"));
@@ -207,7 +211,9 @@ async function testStaffAuthentication() {
       assert.equal(rows[0].data.customerEmail,member1+"@example.invalid");
       assert.equal(JSON.parse(rows[0].data.intakeAnswers).checkoutSimulation.realPayment,false);
       const linkedApplication=(await result(await app.GET(),200)).application;
-      assert.equal(linkedApplication.accountDesignation,"TEST_CUSTOMER");assert.equal(linkedApplication.checkout.status,"SIMULATED");assert.equal(linkedApplication.checkout.realPayment,false);
+      assert.equal(linkedApplication.accountDesignation,"TEST_CUSTOMER");
+      const testInbox=await result(await notifications.GET(),200);assert.ok(testInbox.notices.some(n=>n.title==="Welcome and account setup"));assert.ok(testInbox.notices.some(n=>n.title==="Order receipt"));assert.equal((await result(await notifications.PATCH(make("PATCH","/api/notifications",{id:testInbox.notices[0].id})),200)).notices.find(n=>n.id===testInbox.notices[0].id).read,true);
+      await result(await runNotices(48),403);newSession(member2);const appReminder=await result(await runNotices(48),200);assert.equal(appReminder.events.filter(e=>e.kind==="APPLICATION").length,1);newSession(member1);assert.equal(linkedApplication.checkout.status,"SIMULATED");assert.equal(linkedApplication.checkout.realPayment,false);
       const orderLib=require(path.join(root,"lib/formation-orders.ts"));
       assert.equal(await orderLib.testAccountDesignation({...rows[0],data:{...rows[0].data,memberId:member2}}),"UNCONFIRMED_SIMULATION");
       assert.equal(await orderLib.testAccountDesignation({...rows[0],data:{...rows[0].data,createdBy:"browser"}}),"UNCONFIRMED_SIMULATION");
@@ -218,6 +224,7 @@ async function testStaffAuthentication() {
       newSession(member2);
       const queue=await result(await onboarding.GET(make("GET","/api/admin/onboarding")),200);
       assert.equal(queue.applications.length,1);assert.equal(queue.applications[0].accountDesignation,"TEST_CUSTOMER");assert.equal((await result(await account.GET(),200)).accountDesignation,"ADMIN");assert.equal((await result(await ordersRoute.GET(make("GET","/api/admin/orders")),200)).orders[0].accountDesignation,"TEST_CUSTOMER");
+      console.log("Simulation notifications passed: receipt, welcome, 24/48-hour reminders, deduplication, customer inbox, staff-only runner and no email.");
       console.log("Test account labeling passed: checkout pending, confirmed member and intake linkage, forged linkage rejected, admin distinct, customer and staff API labels.");assert.equal(queue.applications[0].checkout.status,"SIMULATED");assert.equal(queue.applications[0].checkout.totalCents,18900);assert.equal(Object.hasOwn(queue.applications[0],"filingAnswers"),false);
       await result(await onboarding.GET(make("GET","/api/admin/onboarding?offset=-1")),400);
       newSession(member1);

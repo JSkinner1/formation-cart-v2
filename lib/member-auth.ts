@@ -2,6 +2,7 @@ import "server-only";
 import {cookies} from "next/headers";
 import {pkceChallenge,randomOAuthValue,seal,stateCookieName,unseal} from "@/lib/wix-session";
 import {safeReturnTo} from "@/lib/auth-return";
+import {checkoutPreviewEnabled,readCheckoutHandoff,normalizeCheckoutEmail} from "@/lib/checkout-handoff";
 import {IntakeError} from "@/lib/formation-cms";
 const wix="https://www.wixapis.com";
 const cookieOptions={httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"lax" as const,path:"/",maxAge:600};
@@ -37,10 +38,11 @@ export async function authRedirect(origin:string,requestedReturn:unknown,visitor
  store.set(stateCookieName(),seal({state,verifier,redirectUri,returnTo,expiresAt:Date.now()+600000}),cookieOptions);
  return u.toString();
 }
-export function policies(){
+export function policies(previewCheckout=false){
  function valid(v:string|undefined){try{const u=new URL(v??"");return u.protocol==="https:"&&!u.username&&!u.password&&!u.port?u.toString():null;}catch{return null;}}
  const terms=valid(process.env.FORM_FLOW_TERMS_URL),privacy=valid(process.env.FORM_FLOW_PRIVACY_URL);
- return {terms,privacy,registrationEnabled:process.env.VERCEL_ENV!=="production"&&!!terms&&!!privacy&&process.env.FORM_FLOW_CUSTOM_REGISTRATION_ENABLED==="true"};
+ const simulationRegistration=checkoutPreviewEnabled()&&previewCheckout;
+ return {terms,privacy,simulationRegistration,registrationEnabled:simulationRegistration||(process.env.VERCEL_ENV!=="production"&&!!terms&&!!privacy&&process.env.FORM_FLOW_CUSTOM_REGISTRATION_ENABLED==="true")};
 }
 export function customEnabled(){return process.env.VERCEL_ENV!=="production"||process.env.FORM_FLOW_CUSTOM_AUTH_ENABLED==="true";}
 export async function memberAction(origin:string,body:Record<string,unknown>,scope:"staff"|"customer"="customer"){
@@ -59,7 +61,12 @@ export async function memberAction(origin:string,body:Record<string,unknown>,sco
  const email=typeof body.email==="string"?body.email.trim():"";
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)throw new IntakeError("Enter a valid email address.",400);
  if(action==="register"&&process.env.VERCEL_ENV==="production")throw new IntakeError("Customer registration opens after a verified formation purchase.",403);
- if(action==="register"&&(!policies().registrationEnabled||body.accepted!==true))throw new IntakeError("Registration through this form is not yet enabled. Continue through Wix.",409);
+ if(action==="register"){
+  const handoff=await readCheckoutHandoff();
+  const simulation=checkoutPreviewEnabled()&&!!handoff;
+  if(handoff&&normalizeCheckoutEmail(email)!==handoff.email)throw new IntakeError("Use your checkout email to register.",403);
+  if(!policies(simulation).registrationEnabled||body.accepted!==true)throw new IntakeError("Complete checkout and accept the registration notice first.",409);
+ }
  if(action==="recover"){
   const {clientId}=authConfig(),visitor=await visitorToken();
   const {response}=await post("/_api/iam/recovery/v1/send-email",{email,redirect:{url:origin+"/auth/callback",clientId}},visitor);

@@ -1,4 +1,5 @@
 import "server-only";
+import {testAccountDesignation} from "@/lib/formation-orders";
 import { staffAccess } from "@/lib/staff-access";
 import { randomUUID } from "node:crypto";
 import { asRecord, IntakeError, findMemberIntake, requireIntakeMember, queryIntakeItems, stableIntakeId, wixDate, readIntakeAnswers } from "@/lib/formation-cms";
@@ -11,12 +12,13 @@ export const categories = ["Federal tax", "State formation", "Governance", "Comp
 // Preview against a real Wix site is limited to explicitly selected synthetic records.
 function testApplicationScope(){
  const ids=(process.env.FORM_FLOW_DOCUMENT_TEST_APPLICATION_IDS??"").split(",").map(v=>v.trim()).filter(Boolean);
- if(process.env.VERCEL_ENV==="preview"&&!ids.length)throw new IntakeError("Document testing requires an explicit test application scope.",503);
+
  return ids;
 }
-function assertDocumentScope(applicationId:string){
+async function assertDocumentScope(app:NonNullable<Awaited<ReturnType<typeof findMemberIntake>>>){
  const ids=testApplicationScope();
- if(ids.length&&!ids.includes(applicationId))throw new IntakeError("Document delivery is restricted to designated test applications.",403);
+ if(process.env.VERCEL_ENV==="preview"&&!ids.includes(app.id)&&await testAccountDesignation(app)!=="TEST_CUSTOMER")throw new IntakeError("Document testing requires a verified simulation application.",403);
+ if(process.env.VERCEL_ENV!=="preview"&&ids.length&&!ids.includes(app.id))throw new IntakeError("Document delivery is restricted to designated test applications.",403);
 }
 function configuration() {
   const cmsKey = process.env.WIX_CMS_API_KEY;
@@ -73,7 +75,7 @@ export async function listClientDocuments(offset: number) {
   configuration();
   const app = await findMemberIntake(memberId);
   if (!app) return { documents: [], nextOffset: null };
-  assertDocumentScope(app.id);
+  await assertDocumentScope(app);
   const rows = await queryDocuments({ memberId, applicationId: app.id, customerVisible: true, status: "ACTIVE" }, 26, offset);
   if (rows.some(row => !ownsDocument(row, memberId, app.id))) throw new IntakeError("Document ownership could not be verified.", 403);
   return { documents: rows.slice(0, 25).map(documentView), nextOffset: rows.length > 25 ? offset + 25 : null };
@@ -98,7 +100,7 @@ export async function clientDocumentUrl(id: string, inline: boolean) {
   configuration();
   const app = await findMemberIntake(memberId);
   if (!app || !/^[0-9a-f-]{36}$/i.test(id)) throw new IntakeError("Document not found.", 404);
-  assertDocumentScope(app.id);
+  await assertDocumentScope(app);
   const rows = await queryDocuments({ _id: id, memberId, applicationId: app.id, customerVisible: true, status: "ACTIVE" }, 2);
   const item = rows[0];
   if (rows.length !== 1 || !item || item.id !== id || !ownsDocument(item, memberId, app.id) || typeof item.data.fileId !== "string") {
@@ -199,13 +201,13 @@ export async function uploadClientDocument(staffId: string, form: FormData) {
       !(file instanceof File) || file.type !== "application/pdf" || !file.size || file.size > maxBytes) {
     throw new IntakeError("Choose a business, title, category and PDF up to 3 MB.", 422);
   }
-  assertDocumentScope(applicationId);
   const rows = await queryIntakeItems({ _id: applicationId, intakeStatus: "SUBMITTED" }, 2);
   const app = rows[0];
   if (rows.length !== 1 || !app || app.id !== applicationId || app.data.intakeStatus !== "SUBMITTED" ||
       typeof app.data.memberId !== "string" || !app.data.memberId) throw new IntakeError("Submitted application not found.", 404);
   const ownedApp = await findMemberIntake(app.data.memberId);
   if (ownedApp?.id !== app.id) throw new IntakeError("Business ownership could not be verified.", 409);
+  await assertDocumentScope(ownedApp);
   const id = randomUUID();
   const descriptor = await uploadPrivatePdf(file);
   const visible = form.get("customerVisible") === "true" && descriptor.operationStatus === "READY" && descriptor.mediaType === "DOCUMENT";
@@ -231,13 +233,13 @@ function staffView(item: DocumentItem) {
 }
 async function staffApplication(applicationId: string) {
   if (!applicationId || applicationId.length > 256) throw new IntakeError("Choose a submitted business.", 400);
-  assertDocumentScope(applicationId);
   const rows = await queryIntakeItems({ _id: applicationId, intakeStatus: "SUBMITTED" }, 2);
   const app = rows[0];
   if (rows.length !== 1 || !app || app.id !== applicationId || app.data.intakeStatus !== "SUBMITTED" ||
       typeof app.data.memberId !== "string" || !app.data.memberId) throw new IntakeError("Submitted application not found.", 404);
   const ownedApp = await findMemberIntake(app.data.memberId);
   if (ownedApp?.id !== app.id) throw new IntakeError("Business ownership could not be verified.", 409);
+  await assertDocumentScope(ownedApp);
   return { applicationId, memberId: app.data.memberId, businessId: stableIntakeId("business", applicationId) };
 }
 function staffRecordMatches(item: DocumentItem, owner: { applicationId: string; memberId: string; businessId: string }) {
@@ -320,8 +322,8 @@ export async function stageReplacement(staffId:string,form:FormData){
 export async function notificationDocuments(memberId:string, applicationId:string){
   if(process.env.FORM_FLOW_DOCUMENTS_ENABLED!=="true")return [];
   configuration();
-  const scope=testApplicationScope();
-  if(scope.length&&!scope.includes(applicationId))return [];
+  const app=await findMemberIntake(memberId);if(!app||app.id!==applicationId)return [];
+  await assertDocumentScope(app);
   const rows=await queryDocuments({memberId,applicationId,customerVisible:true,status:"ACTIVE"},25);
   if(rows.some(row=>!ownsDocument(row,memberId,applicationId)))throw new IntakeError("Document ownership could not be verified.",403);
   const ready=await Promise.all(rows.map(async row=>{

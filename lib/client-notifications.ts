@@ -1,6 +1,8 @@
 import "server-only";
 import {createHash} from "node:crypto";
 import {asRecord,findMemberIntake,IntakeError,patchIntake,readIntakeAnswers,requireIntakeMember,type IntakeItem} from "@/lib/formation-cms";
+import {customerTestNotificationHistory} from "@/lib/formation-orders";
+import {testEventLabels} from "@/lib/test-notification-policy";
 import {notificationDocuments} from "@/lib/client-documents";
 type Notice={id:string;title:string;message:string;destination:"/dashboard"|"/documents"|"/checkout";date:string|null;read:boolean};
 const key=(...parts:string[])=>createHash("sha256").update(JSON.stringify(parts)).digest("hex");
@@ -9,6 +11,9 @@ function readIds(item:IntakeItem):string[]{const saved=readIntakeAnswers(item).n
 export async function buildNotifications(item:IntakeItem){
  const data=item.data,seen=new Set(readIds(item)),notices:Notice[]=[];
  function add(id:string,title:string,message:string,destination:Notice["destination"],when:unknown){notices.push({id,title,message,destination,date:date(when),read:seen.has(id)});}
+ if(readIntakeAnswers(item).checkoutSimulation){
+  for(const event of Object.values(await customerTestNotificationHistory(item)))if(event.recipient==="CUSTOMER")add(key(item.id,"simulation-email",event.kind),testEventLabels[event.kind],"Simulated notification — no email was sent. "+(event.kind==="RECEIPT"?"Your test order is confirmed.":event.kind==="WELCOME"?"Your account is linked.":event.kind==="APPLICATION"?"Continue your formation application.":"Your test account setup reminder was generated."),"/dashboard",event.at);
+ }
  if(data.intakeStatus==="SUBMITTED"){
   add(key(item.id,"submitted",String(data.submissionConfirmationId)),"Application submitted","Your formation application has been received for review. This is not a government filing confirmation or a payment receipt.","/dashboard",data.submittedAt);
   const review=String(data.reviewStatus??"PENDING_REVIEW");
@@ -35,6 +40,6 @@ export async function markNotificationRead(id:unknown){
  if(!current.notices.some(n=>n.id===id))throw new IntakeError("Notification not found.",404);
  const ids=readIds(item);
  if(ids.includes(id))return current;
- const saved=await patchIntake(item,{memberId:member,intakeStatus:"SUBMITTED"},{intakeAnswers:JSON.stringify({...readIntakeAnswers(item),notificationReadIds:[...ids,id].slice(-200)})});
+ const saved=await patchIntake(item,{memberId:member,intakeStatus:item.data.intakeStatus},{intakeAnswers:JSON.stringify({...readIntakeAnswers(item),notificationReadIds:[...ids,id].slice(-200)})});
  return buildNotifications(saved);
 }

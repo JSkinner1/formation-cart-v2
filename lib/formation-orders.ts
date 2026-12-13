@@ -1,5 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
+import {addTestEvent,readTestHistory,simulateReminderHistory,type TestHistory} from "@/lib/test-notification-policy";
+import type {ReminderState} from "@/lib/reminder-policy";
 import { orderStage } from "@/lib/admin-workflow";
 import { asRecord, IntakeError, findMemberIntake, readIntakeAnswers, stableIntakeId, wixDate, type IntakeItem } from "@/lib/formation-cms";
 import { checkoutPreviewEnabled, normalizeCheckoutEmail, type CheckoutHandoff } from "@/lib/checkout-handoff";
@@ -54,7 +56,7 @@ export async function recordSimulatedOrder(h:CheckoutHandoff,quote:unknown){
   if(!checkoutMatches(current,h)||current.data.quoteSnapshot!==encode(quote))throw new IntakeError("Checkout attempt conflicts with an existing test order.",409);
   return current;
  }
- const values={title:h.testReference,mode:"TEST",paymentStatus:"SIMULATED",registrationStatus:"AWAITING_REGISTRATION",applicationStatus:"NOT_STARTED",customerEmail:h.email,formationState:h.stateCode,entityType:h.entityType,packageName:h.packageName,totalCents:h.totalCents,currency:"USD",quoteInputs:encode(h.inputs),quoteSnapshot:encode(quote),memberId:"",applicationId:"",providerOrderId:"",providerEvidence:JSON.stringify({realPayment:false,receiptDelivery:"simulated"}),reminderHistory:"{}",createdAt:wixDate(new Date().toISOString()),revisionToken:randomUUID()};
+ const values={title:h.testReference,mode:"TEST",paymentStatus:"SIMULATED",registrationStatus:"AWAITING_REGISTRATION",applicationStatus:"NOT_STARTED",customerEmail:h.email,formationState:h.stateCode,entityType:h.entityType,packageName:h.packageName,totalCents:h.totalCents,currency:"USD",quoteInputs:encode(h.inputs),quoteSnapshot:encode(quote),memberId:"",applicationId:"",providerOrderId:"",providerEvidence:JSON.stringify({realPayment:false,receiptDelivery:"simulated"}),reminderHistory:JSON.stringify(addTestEvent(addTestEvent({},"RECEIPT",new Date().toISOString()),"ADMIN_ORDER",new Date().toISOString())),createdAt:wixDate(new Date().toISOString()),revisionToken:randomUUID()};
  const {r,data}=await call("","POST",{dataItem:{id,data:values}});
  if(r.ok&&validRow(data?.dataItem)&&checkoutMatches(data.dataItem,h)&&data.dataItem.data.quoteSnapshot===values.quoteSnapshot)return data.dataItem as Order;
  const saved=await getOrder(id,"TEST");
@@ -112,7 +114,7 @@ export async function finishSimulatedOrder(h:CheckoutHandoff,memberId:string,ite
  if(!row||!checkoutMatches(row,h)||row.data.memberId!==memberId||row.data.applicationId!==item.id||item.data.memberId!==memberId||asRecord(readIntakeAnswers(item).checkoutSimulation)?.reference!==h.testReference)throw new IntakeError("Order linkage could not be confirmed.",409);
  if(row.data.registrationStatus==="REGISTERED")return;
  if(row.data.registrationStatus!=="LINKING")throw new IntakeError("Order reservation is unavailable.",409);
- await patch(row,{registrationStatus:"REGISTERED",applicationStatus:item.data.intakeStatus==="SUBMITTED"?"SUBMITTED":"DRAFT",registeredAt:wixDate(new Date().toISOString())});
+ await patch(row,{registrationStatus:"REGISTERED",applicationStatus:item.data.intakeStatus==="SUBMITTED"?"SUBMITTED":"DRAFT",registeredAt:wixDate(new Date().toISOString()),reminderHistory:JSON.stringify(addTestEvent(readTestHistory(row.data.reminderHistory),"WELCOME",new Date().toISOString()))});
 }
 export async function syncSubmittedOrder(item:IntakeItem){
  if(!checkoutPreviewEnabled()||item.data.intakeStatus!=="SUBMITTED")return;
@@ -120,7 +122,7 @@ export async function syncSubmittedOrder(item:IntakeItem){
  if(sim?.mode!=="simulation-only"||sim.realPayment!==false||typeof sim.reference!=="string"||!sim.reference.startsWith("TEST-"))return;
  const row=await getOrder(sim.reference.slice(5),"TEST");
  if(!row||row.data.title!==sim.reference||row.data.memberId!==item.data.memberId||row.data.applicationId!==item.id||row.data.registrationStatus!=="REGISTERED"||row.data.paymentStatus!=="SIMULATED")return;
- if(row.data.applicationStatus!=="SUBMITTED")await patch(row,{applicationStatus:"SUBMITTED",submittedAt:wixDate(new Date().toISOString())});
+ if(row.data.applicationStatus!=="SUBMITTED")await patch(row,{applicationStatus:"SUBMITTED",submittedAt:wixDate(new Date().toISOString()),reminderHistory:JSON.stringify(addTestEvent(readTestHistory(row.data.reminderHistory),"ADMIN_SUBMITTED",new Date().toISOString()))});
 }
 // The production checkout gate also requires paid-account activation to be deployed.
 function liveCheckoutConfig(){
@@ -210,6 +212,38 @@ export async function reconcileLiveOrder(id:string){
  await patch(row,changes);
  return {status:result.status,orderId:result.orderId,bankSettlementVerified:false};
 }
+function eventDate(value:unknown){const d=date(value);return typeof d==="string"&&Number.isFinite(Date.parse(d))?d:null;}
+export async function simulateOrderNotifications(id:string,hours:unknown){
+ if(!checkoutPreviewEnabled())throw new IntakeError("Notification simulation is available only in preview.",404);
+ if(typeof hours!=="number"||![0,24,48,72].includes(hours))throw new IntakeError("Select a valid simulation clock.",400);
+ const row=await getOrder(id,"TEST");if(!row||row.data.paymentStatus!=="SIMULATED")throw new IntakeError("Simulated order not found.",404);
+ const d=row.data,created=eventDate(d.createdAt),registered=eventDate(d.registeredAt);
+ if(!created)throw new IntakeError("Order timestamp unavailable.",409);
+ let registration:ReminderState["registration"]="UNKNOWN",application:ReminderState["application"]="UNKNOWN";
+ if(d.registrationStatus==="AWAITING_REGISTRATION"&&!d.memberId&&!d.applicationId){registration="INCOMPLETE";application="NOT_STARTED";}
+ else if(d.registrationStatus==="REGISTERED"&&typeof d.memberId==="string"){
+  const item=await findMemberIntake(d.memberId);
+  if(item&&item.id===d.applicationId&&await testAccountDesignation(item)==="TEST_CUSTOMER"){
+   registration="COMPLETE";application=item.data.intakeStatus==="SUBMITTED"?"SUBMITTED":item.data.intakeStatus==="DRAFT"?"DRAFT":"UNKNOWN";
+  }
+ }
+ let history=readTestHistory(d.reminderHistory);
+ history=addTestEvent(addTestEvent(history,"RECEIPT",created),"ADMIN_ORDER",created);
+ if(registration==="COMPLETE"&&registered)history=addTestEvent(history,"WELCOME",registered);
+ const submitted=eventDate(d.submittedAt);
+ if(application==="SUBMITTED"&&submitted)history=addTestEvent(history,"ADMIN_SUBMITTED",submitted);
+ const now=Date.now()+hours*3600000;
+ const next=simulateReminderHistory(history,{payment:"SIMULATED",paidAt:created,registration,registeredAt:registered,application,handled:{}},now);
+ if(JSON.stringify(next)!==d.reminderHistory)await patch(row,{reminderHistory:JSON.stringify(next)});
+ return {events:Object.values(next),simulatedAt:new Date(now).toISOString(),realEmailSent:false};
+}
+export async function customerTestNotificationHistory(item:IntakeItem):Promise<TestHistory>{
+ if(!checkoutPreviewEnabled()||await testAccountDesignation(item)!=="TEST_CUSTOMER")return {};
+ const ref=String(asRecord(readIntakeAnswers(item).checkoutSimulation)?.reference);
+ const row=await getOrder(ref.slice(5),"TEST");
+ if(!row||row.data.memberId!==item.data.memberId||row.data.applicationId!==item.id||row.data.registrationStatus!=="REGISTERED"||row.data.paymentStatus!=="SIMULATED")return {};
+ return readTestHistory(row.data.reminderHistory);
+}
 export async function listOrders(offset:number){
  // Preview and production always use disjoint scopes. Production order creation
  // must be wired to verified provider orders later; no simulator promotes a record.
@@ -223,7 +257,7 @@ export async function listOrders(offset:number){
     if(app&&sim&&app.id===d.applicationId&&app.data.memberId===d.memberId&&mode==="TEST"&&sim.reference===d.title&&sim.realPayment===false&&await testAccountDesignation(app)==="TEST_CUSTOMER"){linkVerified=true;applicationStatus=app.data.intakeStatus;reviewStatus=app.data.reviewStatus??"PENDING_REVIEW";formationStatus=app.data.formationStatus??"NOT_FILED";}
    }catch{}
   }
-  return {id:row.id,reference:d.title,mode,accountDesignation:mode==="TEST"?(d.registrationStatus==="REGISTERED"&&linkVerified?"TEST_CUSTOMER":d.registrationStatus==="AWAITING_REGISTRATION"?"TEST_CHECKOUT":"UNCONFIRMED_SIMULATION"):"UNCLASSIFIED",paymentStatus:mode==="TEST"?"SIMULATED":(["VERIFIED","REFUNDED","DISPUTED","REVIEW_REQUIRED"].includes(String(d.paymentStatus))?d.paymentStatus:"UNVERIFIED"),reconciliationAvailable:mode==="LIVE"&&process.env.FORM_FLOW_LIVE_RECONCILIATION_ENABLED==="true",registrationStatus:d.registrationStatus,applicationStatus,linkVerified,workflowStage:mode==="LIVE"&&d.paymentStatus!=="VERIFIED"?"CHECK_REQUIRED":orderStage({registrationStatus:d.registrationStatus,applicationStatus,linkVerified,reviewStatus,formationStatus}),email:d.customerEmail,state:d.formationState,entity:d.entityType,package:d.packageName,totalCents:d.totalCents,currency:d.currency,createdAt:date(d.createdAt),applicationId:linkVerified?d.applicationId:null};
+  return {id:row.id,reference:d.title,mode,notificationEvents:mode==="TEST"?Object.values(readTestHistory(d.reminderHistory)):[],accountDesignation:mode==="TEST"?(d.registrationStatus==="REGISTERED"&&linkVerified?"TEST_CUSTOMER":d.registrationStatus==="AWAITING_REGISTRATION"?"TEST_CHECKOUT":"UNCONFIRMED_SIMULATION"):"UNCLASSIFIED",paymentStatus:mode==="TEST"?"SIMULATED":(["VERIFIED","REFUNDED","DISPUTED","REVIEW_REQUIRED"].includes(String(d.paymentStatus))?d.paymentStatus:"UNVERIFIED"),reconciliationAvailable:mode==="LIVE"&&process.env.FORM_FLOW_LIVE_RECONCILIATION_ENABLED==="true",registrationStatus:d.registrationStatus,applicationStatus,linkVerified,workflowStage:mode==="LIVE"&&d.paymentStatus!=="VERIFIED"?"CHECK_REQUIRED":orderStage({registrationStatus:d.registrationStatus,applicationStatus,linkVerified,reviewStatus,formationStatus}),email:d.customerEmail,state:d.formationState,entity:d.entityType,package:d.packageName,totalCents:d.totalCents,currency:d.currency,createdAt:date(d.createdAt),applicationId:linkVerified?d.applicationId:null};
  }));
  return {orders,nextOffset:rows.length>25?offset+25:null,mode};
 }
