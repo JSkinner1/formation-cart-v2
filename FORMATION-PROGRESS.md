@@ -1,6 +1,6 @@
 # Form Flow progress
 
-Filing questionnaires: 153 combinations, 153 mapped, 128 verified, 25 mapped and gated, 0 unmapped.
+Filing questionnaires: 153 combinations, 153 mapped, 146 verified, 7 mapped and gated, 0 unmapped.
 
 Verified paths can accept intake for staff review. Gated paths accept selection and contact drafts.
 
@@ -29,14 +29,14 @@ Verified paths can accept intake for staff review. Gated paths accept selection 
 | MA | Verified | Verified | Verified |
 | MI | Verified | Verified | Verified |
 | MN | Verified | Verified | Verified |
-| MS | Gated | Gated | Gated |
+| MS | Verified | Verified | Verified |
 | MO | Verified | Verified | Verified |
-| MT | Gated | Gated | Gated |
+| MT | Verified | Verified | Verified |
 | NE | Verified | Verified | Verified |
-| NV | Gated | Gated | Gated |
-| NH | Gated | Gated | Gated |
+| NV | Verified | Verified | Verified |
+| NH | Verified | Verified | Verified |
 | NJ | Verified | Verified | Verified |
-| NM | Gated | Gated | Gated |
+| NM | Verified | Verified | Verified |
 | NY | Verified | Verified | Verified |
 | NC | Verified | Verified | Verified |
 | ND | Verified | Verified | Verified |
@@ -50,7 +50,7 @@ Verified paths can accept intake for staff review. Gated paths accept selection 
 | TN | Verified | Verified | Verified |
 | TX | Verified | Verified | Verified |
 | UT | Verified | Verified | Verified |
-| VT | Gated | Gated | Gated |
+| VT | Verified | Verified | Verified |
 | VA | Verified | Verified | Verified |
 | WA | Verified | Verified | Verified |
 | WV | Verified | Verified | Verified |
