@@ -64,4 +64,12 @@ All 11 variable records have order-specific pricing plans. Conditional-pricing r
 
 Backend: member-owned draft, revision checks, source-aware submission validation, linked identifiers, unique receipt and staff filing record implemented. Local tests used mocked Wix identity and storage. An isolated Wix test row confirmed conditional updates, stale-write rejection and cleanup. Authenticated end-to-end preview testing still needs an isolated Wix member and matching preview credentials.
 
+## Final website completion checklist
+
+- [ ] Finish all remaining state/entity formation questionnaires and resolve supplemental filing requirements.
+- [ ] Complete conditional fee approval flow and remaining Puerto Rico registry-fee confirmations.
+- [ ] Build Form Flow AI Business Assistant before final end-to-end testing: public website chat and authenticated customer dashboard assistance, grounded in the existing formation requirements, fee matrix, packages and business resources. Support questionnaire guidance and read-only, member-scoped order tracking; apply package entitlements, privacy controls, rate limits, spending limits and staff escalation. Confirm AI provider credentials, Wix integration and exact access tiers before release. Never invent fees or expose another customer's data.
+- [ ] Complete customer and administrator end-to-end preview testing, including test checkout, post-payment account creation, intake, dashboard, status tracker, documents, email notifications and AI assistant.
+- [ ] Review production readiness and retain test-only payment safeguards until live payment activation is explicitly approved.
+
 Regenerate with `npm run test:intake -- --write-manifest`. Run `npm run test:intake -- --require-all` to check the full verification gate.
