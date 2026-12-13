@@ -121,6 +121,26 @@ try {
   assert.ok(validateFields(wvLLC.fields,{delayedEffect:true,memberLiability:true},true).errors.memberLiabilityConsent);
   assert.ok(validateFields(wvLLC.fields,{management:"Manager-managed"},true).errors.managers);
   assert.ok(validateFields(formRecord("WV","Nonprofit").fields,{intends501c3:true},true).errors.irsAttachment);
+  for (const [state, entities] of [["LA", ["LLC"]], ["OK", ["Corporation"]], ["UT", ["LLC","Corporation","Nonprofit"]], ["ND", ["LLC","Corporation"]]]) {
+    for (const entity of entities) {
+      assert.ok(isFilingQuestionnaireReady(state, entity), state + "/" + entity + " staff-reviewed intake");
+      assertFields(formRecord(state, entity), ["businessName", "agentConsent"]);
+    }
+  }
+  const laLLC = formRecord("LA","LLC");
+  assertFields(laLLC, ["registeredOfficeParish","registeredAgents","governingPersons","organizers"]);
+  assert.ok(validateFields(laLLC.fields,{initialPersonsKnown:true},true).errors.governingPersons);
+  const okCorp = formRecord("OK","Corporation");
+  assertFields(okCorp, ["authorizedShares","shareClasses","incorporators","electronicReturn","returnEmail"]);
+  assert.ok(validateFields(okCorp.fields,{electronicReturn:true},true).errors.returnEmail);
+  assert.ok(!validateFields(okCorp.fields,{electronicReturn:false},true).errors.returnEmail);
+  const utLLC = formRecord("UT","LLC");
+  const utManager = validateFields(utLLC.fields,{management:"Manager-managed",hasMember:false},true);
+  assert.ok(utManager.errors.managers && utManager.errors.hasMember);
+  const utNp = formRecord("UT","Nonprofit");
+  assert.ok(validateFields(utNp.fields,{issuesShares:true,multipleClasses:true,boardSize:2},true).errors.shareClasses);
+  assert.ok(validateFields(utNp.fields,{boardSize:2},true).errors.boardSize);
+  assert.ok(!validateFields(utNp.fields,{issuesShares:false,multipleClasses:true},true).errors.shareClasses);
   const verified = [];
   const pending = [];
   for (const record of records) {
@@ -233,7 +253,9 @@ try {
       return `| ${jurisdiction} | ${statuses.join(" | ")} |`;
     }),
     "",
-    `Fee register: ${feeRegister.records.length - pendingFees.length}/${feeRegister.records.length} verified. Outstanding records: ${pendingFees.map(record => `${record.stateCode}/${record.entityType}`).join(", ")}.`,
+    `Fee register: ${feeRegister.records.length}/153 modeled; ${feeRegister.records.length - pendingFees.length} fully verified records, ${pendingFees.filter(r=>r.status==="incomplete"&&r.automation&&r.stateCode!=="PR").length} researched conditional-pricing rules, and ${pendingFees.filter(r=>r.stateCode==="PR").length} Puerto Rico routes with additional registry-charge applicability pending official confirmation.`,
+    "Conditional pricing requires confirmed customer facts, external charges and staff-approved evidence before final payment. Unknown amounts are not zero; provisional checkout safeguards remain in force.",
+    `Pending final-quote routes: ${pendingFees.map(record => record.stateCode+"/"+record.entityType).join(", ")}.`,
     missingFees.length ? `Fee configurations outside the current register: ${missingFees.map(record => `${record.jurisdiction}/${record.entity}`).join(", ")}.` : "",
     "",
     "Backend: member-owned draft, revision checks, source-aware submission validation, linked identifiers, unique receipt and staff filing record implemented. Local tests used mocked Wix identity and storage. An isolated Wix test row confirmed conditional updates, stale-write rejection and cleanup. Authenticated end-to-end preview testing still needs an isolated Wix member and matching preview credentials.",
