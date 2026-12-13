@@ -982,14 +982,23 @@ const delawareLlc = "https://delcode.delaware.gov/title6/c018/sc02/index.html";
 const delawareCorp = "https://delcode.delaware.gov/title8/c001/sc01/index.html";
 const delawareOffice = "https://delcode.delaware.gov/title8/c001/sc03/index.html";
 const delawareNonprofitTemplate = "https://corpfiles.delaware.gov/Corp_Forms/Incorporation%20-%20Exempt.pdf";
-const delawareCorpCommon = [
-  business("8 Del. C. § 102(a)(1)"),
-  ...agent("DE", "8 Del. C. §§ 102(a)(2), 131(c)"),
-  text("agentCounty", "Registered office county", "8 Del. C. § 131(c)", true, { sourceUrl: delawareOffice }),
-  text("purpose", "Lawful purposes for which the corporation is formed", "8 Del. C. § 102(a)(3)"),
-  people("incorporators", "All incorporator names and mailing addresses", "8 Del. C. § 102(a)(5)"),
+const delawareStockTemplate = "https://corpfiles.delaware.gov/Corp_Forms/Incorporation%20-%20Stock.pdf";
+const delawareExemptionLaw = "https://delcode.delaware.gov/title8/c005/index.html";
+const delawareIRS = "https://www.irs.gov/charities-non-profits/charitable-organizations/charity-required-provisions-for-organizing-documents";
+const delawareSubmissionSources = ["https://corp.delaware.gov/regguide/", "https://corp.delaware.gov/document-upload-service-information/"];
+const delawareCorpCommon = (template: string, nonprofit: boolean): Field[] => [
+  ...source(template, [
+    business("Article 1", "Proposed legal corporate name"),
+    ...agent("DE", "Article 2"),
+    choice("agentCounty", "Registered office county", "Article 2", ["Kent", "New Castle", "Sussex"]),
+    people("incorporators", "All incorporator names and mailing addresses", nonprofit ? "Article 6 and execution block" : "Article 5 and execution block"),
+  ]),
+  text("purpose", "Lawful activities or organizational purpose", "8 Del. C. § 102(a)(3)", nonprofit, { help: nonprofit ? "Describe the nonprofit's actual activities; staff prepares appropriate purpose clauses." : "Optional; staff can use the standard general lawful-purpose clause." }),
   boolean("incorporatorPowersEnd", "Will incorporators’ powers end upon filing?", "8 Del. C. § 102(a)(6)"),
-  when(people("directors", "Names and mailing addresses of the initial directors", "8 Del. C. § 102(a)(6)"), "incorporatorPowersEnd", true),
+  when(people("directors", nonprofit ? "Initial governing-body members’ names and mailing addresses" : "Names and mailing addresses of the initial directors", "8 Del. C. § 102(a)(6)"), "incorporatorPowersEnd", true),
+  date("effectiveDate", "Delayed effective date, if requested", "8 Del. C. § 103(d)"),
+  text("effectiveTime", "Delayed effective time, if requested (Eastern time, HH:MM)", "8 Del. C. § 103(d)", false, { pattern: "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$" }),
+  text("additionalProvisions", "Other lawful charter provisions, if requested", "8 Del. C. § 102(b)", false),
 ];
 
 south.push(
@@ -1006,16 +1015,32 @@ south.push(
     "Delaware's electronic service uploads the prepared certificate rather than collecting separate entity formation answers. Staff enters the actual submitter name, complete mailing address and contact details for the generated cover memo, and arranges payment; do not require the customer to supply staff submitter information.",
     "The current template specifies a $110 formation fee and $400 recurring annual tax. The annual tax and optional certified copies or expedition are outside the one-time formation fee. No live filing is implied by verified questionnaire status."
   ], "verified", ["https://corpfiles.delaware.gov/LLC_Forms/LLC%20Formation.pdf", "https://corp.delaware.gov/regguide/", "https://corp.delaware.gov/document-upload-service-information/", "https://delcode.delaware.gov/title6/c018/sc001/index.html", "https://corp.delaware.gov/corpformsllc09/"]), reviewedAt: "2026-12-13" },
-  config("DE", "Corporation", "Certificate of Incorporation for a Stock Corporation (8 Del. C. § 102)", delawareCorp, [
-    ...delawareCorpCommon,
-    number("authorizedShares", "Total authorized shares", "8 Del. C. § 102(a)(4)"),
+  { ...config("DE", "Corporation", "Certificate of Incorporation for a Stock Corporation (rev. 8/2026)", delawareCorp, [
+    ...delawareCorpCommon(delawareStockTemplate, false),
+    { ...number("authorizedShares", "Total authorized shares", "Article 4"), sourceUrl: delawareStockTemplate },
     choice("stockStructure", "Authorized stock structure", "8 Del. C. § 102(a)(4)", ["Single class, par value", "Single class, no par value", "Multiple classes"]),
-    when(text("parValue", "Stated par value per share", "8 Del. C. § 102(a)(4)"), "stockStructure", "Single class, par value"),
+    when(text("parValue", "Stated positive par value per share (USD)", "8 Del. C. § 102(a)(4)", true, { pattern: "^(?:[0-9]+(?:[.][0-9]+)?|[.][0-9]+)$", help: "Enter a decimal amount without a dollar sign; staff verifies it is greater than zero." }), "stockStructure", "Single class, par value"),
     when(text("classes", "Each class or series designation, count, par value or no-par status, and related preferences and powers", "8 Del. C. § 102(a)(4)"), "stockStructure", "Multiple classes"),
-  ], ["Confirm current Division of Corporations filing instructions and reconcile the formation calculator against share classes and page count before preparing documents."], "unverified", ["https://corp.delaware.gov/fee/"]),
-  config("DE", "Nonprofit", "Certificate of Incorporation for a Nonstock Corporation (8 Del. C. § 102)", delawareCorp, [
-    ...delawareCorpCommon,
-    choice("membershipTerms", "Where will membership criteria be stated?", "8 Del. C. § 102(a)(4)", ["Certificate", "Bylaws"]),
+  ], [
+    "Reviewed the August 2026 stock corporation certificate and § 102–103. Verify the name, registered-office county, and agent agreement. The proposed corporation cannot be its own incorporator; obtain every actual incorporator signature and printed name.",
+    "The standard template uses a general lawful-purpose statement and one class of par-value stock. Prepare custom articles for no-par or multiple classes, additional provisions, or initial directors named in the certificate. Check stock counts and rights, and route public-benefit, close, and other specialized corporations to staff.",
+    "Verify any delayed effective date/time under § 103(d) at filing. The online document-upload service generates a cover memo from actual staff submitter contact details; do not require these from the customer.",
+    "The minimum one-page filing charge is $109, with stock-dependent charges and $9 for each extra page. Staff must obtain the official calculator result for the actual document before accepting a final price. The corporation fee record remains gated independently of this questionnaire.",
+    "Annual franchise tax and annual report charges are separate recurring obligations."
+  ], "verified", [delawareStockTemplate, delawareOffice, ...delawareSubmissionSources, "https://corp.delaware.gov/fee/", "https://corpfiles.delaware.gov/Fee_Schedule/AugustFee2026.pdf"]), reviewedAt: "2026-12-13" },
+  { ...config("DE", "Nonprofit", "Certificate of Incorporation for an Exempt Corporation (rev. 8/2026)", delawareCorp, [
+    ...delawareCorpCommon(delawareNonprofitTemplate, true),
+    { ...choice("membershipTerms", "Where will membership criteria be stated?", "Article 5", ["Certificate", "Bylaws"]), sourceUrl: delawareNonprofitTemplate },
     when(text("membershipClasses", "Membership qualifications and any class rights or voting terms", "8 Del. C. § 102(a)(4)"), "membershipTerms", "Certificate"),
-  ], ["Include the no-authority-to-issue-capital-stock clause. Confirm the Division’s exempt nonprofit template and tax-related clauses because the document server returned a rejection."], "unverified", [delawareNonprofitTemplate]),
+    { ...choice("exemptionBasis", "Basis for Delaware exempt corporation treatment", "8 Del. C. § 501(b)", ["Federal tax exemption under section 501(c)", "Qualifying civic organization", "Qualifying charitable or fraternal organization", "Organization listed in Title 9 section 8106(a)", "Qualifying religious, charitable or other organization under section 501(b)(5)", "Nonprofit with no private inurement", "Unsure — staff review"]), sourceUrl: delawareExemptionLaw },
+    { ...boolean("seeking501c3", "Will the nonprofit seek federal section 501(c)(3) recognition?", "Federal organizing-document requirements"), sourceUrl: delawareIRS },
+    { ...when(text("exemptPurpose", "Specific charitable or other section 501(c)(3) purposes", "Federal purpose clause"), "seeking501c3", true), sourceUrl: delawareIRS },
+    { ...when(text("dissolution", "Proposed distribution of assets to qualifying exempt purposes or government on dissolution", "Federal dissolution clause"), "seeking501c3", true), sourceUrl: delawareIRS },
+  ], [
+    "Reviewed the August 2026 exempt-corporation template, § 102–103, § 501(b) and IRS organizing-document requirements. Use the exempt nonprofit template, not the ordinary nonstock form. Include the nonprofit designation and no-capital-stock statement; verify the exemption basis, registered agent agreement and every incorporator signature.",
+    "If membership criteria are deferred to bylaws, state that in the certificate. Staff reviews membership classes, any named governing body members, additional provisions and delayed effective date/time.",
+    "For section 501(c)(3) applicants, prepare custom articles with appropriate exempt-purpose, private-inurement and dissolution restrictions; the state's blank template is not sufficient. Refer other federal exemptions and uncertain eligibility to staff. Incorporation does not grant IRS recognition.",
+    "The current filing fee is $109 for one page and $9 for every additional page. Before finalizing a quote for custom or multi-page articles, staff confirms page count and any difference from the base fee. The $25 annual report is recurring, not a formation fee.",
+    "Staff enters submitter contact information for the online document-upload cover memo and obtains signed articles before filing."
+  ], "verified", [delawareNonprofitTemplate, delawareOffice, delawareExemptionLaw, delawareIRS, ...delawareSubmissionSources, "https://corp.delaware.gov/corpformsexemptcorp09/", "https://corpfiles.delaware.gov/Fee_Schedule/AugustFee2026.pdf"]), reviewedAt: "2026-12-13" },
 );
