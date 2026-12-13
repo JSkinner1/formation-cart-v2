@@ -394,6 +394,7 @@ const illinois = [
     f("Item 4", "stockTerms", "Each share class, authorized shares, proposed issued shares, and consideration"),
     f("Item 4", "considerationTotal", "Total consideration to be received", "number", { min: 0 }),
     f("Item 4", "stockRights", "Share class preferences, qualifications, limitations, restrictions and rights", "text", optional),
+    f("Item 5a", "directorCount", "Number of initial directors, if designated", "number", { ...optional, ...positiveInteger }),
     f("Item 5", "directors", "Initial directors and addresses, if designated", "people", { ...optional, personAddress: true }),
     f("Item 6a", "totalProperty", "Estimated value of next year's property wherever located", "number", { ...optional, min: 0 }),
     f("Item 6b", "illinoisProperty", "Estimated value of next year's Illinois property", "number", { ...optional, min: 0 }),
@@ -401,7 +402,7 @@ const illinois = [
     f("Item 6d", "illinoisBusiness", "Estimated gross business from Illinois places of business for next year", "number", { ...optional, min: 0 }),
     f("Item 7", "provisions", "Other provisions", "text", optional),
     f("Item 8", "incorporators", "Each incorporator's name and address", "people", { min: 1, personAddress: true }),
-  ], ["Determine initial franchise tax using current law and confirm the case-specific figures with filing staff. If a corporation is an incorporator, identify its state of incorporation and obtain an authorized officer's execution."]),
+  ], ["Determine initial franchise tax using current statute 805 ILCS 5/2.10 and 15.35–15.45; confirm initial net share consideration and selected allocation with filing staff. For standard online filing, single common share class, general lawful purpose, and natural-person incorporator aged 18+ are required. Route other permitted BCA 2.10 provisions to staff for the appropriate filing channel. Obtain signatures, and if a corporation is an incorporator on paper, identify its state of incorporation and obtain an authorized officer's execution."], ["https://www.ilsos.gov/departments/business-services/incorporation/corp-instructions.html","https://www.ilga.gov/legislation/ilcs/fulltext?DocName=080500050K2.10"]),
   filing("IL", "Nonprofit", "Illinois Not-for-Profit Articles of Incorporation (NFP 102.10)", illinoisForms + "nfp10210.pdf", f => [
     f("Article 1", "businessName", "Illinois not-for-profit corporate name"),
     ...illinoisRegistered(f, "Article 2"),
@@ -682,7 +683,7 @@ const missouri = [
 
 const reviewedFilingDocuments = new Set([
   "ND:Nonprofit",
-  "IL:LLC", "IL:Nonprofit",
+  "IL:LLC", "IL:Corporation", "IL:Nonprofit",
   "KS:LLC", "KS:Corporation", "KS:Nonprofit",
   "MN:LLC", "MN:Corporation", "MN:Nonprofit",
   "NY:LLC",
@@ -697,5 +698,5 @@ export const east: FilingConfig[] = [
   ...minnesota, ...southDakotaConfigs, ...illinois, ...iowaConfigs, ...northDakotaConfigs,
   ...michiganConfigs, ...massachusetts, ...maine, ...nebraskaConfigs, ...missouri,
 ].map(config => reviewedFilingDocuments.has(`${config.jurisdiction}:${config.entity}`)
-  ? { ...config, status: "verified", additionalRequirements: ["Reviewed against the cited state filing document or instructions. Filing staff prepare the actual filing and obtain signatures.", ...config.additionalRequirements] }
+  ? { ...config, status: "verified", ...(config.jurisdiction==="IL"&&config.entity==="Corporation"?{reviewedAt:"2026-12-12"}:{}), additionalRequirements: ["Reviewed against the cited state filing document or instructions. Filing staff prepare the actual filing and obtain signatures.", ...config.additionalRequirements] }
   : config);

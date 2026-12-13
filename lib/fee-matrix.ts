@@ -441,14 +441,19 @@ export function quoteFormation(
       const totalProperty = values["total-property-value"];
       const illinoisBusiness = values["illinois-gross-business"];
       const totalBusiness = values["total-gross-business"];
-      const allNumbers = [paidInCapital, illinoisProperty, totalProperty, illinoisBusiness, totalBusiness].every(value => typeof value === "number" && Number.isFinite(value) && value >= 0);
-      const denominator = Number(totalProperty) + Number(totalBusiness);
-      const numerator = Number(illinoisProperty) + Number(illinoisBusiness);
-      if (!allNumbers || denominator <= 0 || Number(illinoisProperty)>Number(totalProperty) || Number(illinoisBusiness)>Number(totalBusiness) || numerator > denominator) { missingInputs.push(component.id); continue; }
-      const representedCapital = Number(paidInCapital) * numerator / denominator;
-      const rawTax = representedCapital * component.rate;
-      const cappedTax = Math.min(rawTax, component.maximumBase + representedCapital * component.surchargeRate);
-      const amount = cappedTax <= component.exemption ? 0 : Math.max(component.minimum, cappedTax - component.exemption);
+      const method=values["allocation-method"];
+      if(typeof paidInCapital!=="number"||!Number.isFinite(paidInCapital)||paidInCapital<0||!["entire-capital","illinois-allocation"].includes(String(method))) {missingInputs.push(component.id);continue;}
+      let representedCapital=paidInCapital;
+      if(method==="illinois-allocation"){
+        const allNumbers=[illinoisProperty,totalProperty,illinoisBusiness,totalBusiness].every(value=>typeof value==="number"&&Number.isFinite(value)&&value>=0);
+        const denominator=Number(totalProperty)+Number(totalBusiness);
+        const numerator=Number(illinoisProperty)+Number(illinoisBusiness);
+        if(!allNumbers||denominator<=0||Number(illinoisProperty)>Number(totalProperty)||Number(illinoisBusiness)>Number(totalBusiness)||numerator>denominator){missingInputs.push(component.id);continue;}
+        representedCapital=paidInCapital*numerator/denominator;
+      }
+      const rawTax=representedCapital*component.rate;
+      const grossTax=Math.max(component.minimum,Math.min(rawTax,component.maximumBase+representedCapital*component.surchargeRate));
+      const amount=Math.max(0,grossTax-component.exemption);
       lineItems.push({ id: component.id, label: component.label, amount: Number(amount.toFixed(2)), sourceUrl: component.sourceUrl, timing: component.timing });
     } else if ("resolution" in component && component.resolution === "manual_quote") {
       let amount:unknown;

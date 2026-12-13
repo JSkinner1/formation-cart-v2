@@ -15,7 +15,7 @@
     "states": 51,
     "entityTypes": 3,
     "records": 153,
-    "verifiedRecords": 141,
+    "verifiedRecords": 142,
     "verifiedStates": 49
   },
   "records": [
@@ -1273,8 +1273,8 @@
       "stateCode": "IL",
       "state": "Illinois",
       "entityType": "Corporation",
-      "status": "incomplete",
-      "lastReviewedOn": "2026-12-02",
+      "status": "verified",
+      "lastReviewedOn": "2026-12-12",
       "components": [
         {
           "id": "base-filing",
@@ -1283,7 +1283,7 @@
           "required": true,
           "timing": "formation",
           "sourceUrl": "https://www.ilsos.gov/departments/business-services/incorporation/corp-instructions.html",
-          "verifiedOn": "2026-12-01",
+          "verifiedOn": "2026-12-12",
           "officialSourceConfirmed": true
         },
         {
@@ -1296,42 +1296,66 @@
           "required": true,
           "timing": "formation",
           "sourceUrl": "https://www.ilga.gov/legislation/ilcs/fulltext?DocName=080500050K15.45",
-          "verifiedOn": "2026-12-02",
+          "verifiedOn": "2026-12-12",
           "officialSourceConfirmed": true,
-          "explanation": "Calculated as paid-in capital multiplied by the Illinois allocation factor: (Illinois property + gross business transacted at/from Illinois locations) ÷ (all property + gross business everywhere). Apply 0.15%; the first $10,000 of franchise-tax liability is exempt for filings on/after January 1, 2025. If tax remains after the exemption, the initial minimum is $25; the statutory ceiling is $2,000,000 plus 0.10% of the basis. See 805 ILCS 5/15.35, 15.40 and 15.45.",
+          "explanation": "Standard domestic stock corporation: $150 base and statutory initial franchise tax on either entire paid-in capital (if BCA 2.10 item 6 omitted) or documented Illinois allocation. Assess minimum and statutory ceiling before subtracting the current $10,000 exemption. BCA 2.10 Note 1 still prints the old $1,000 exemption; current 805 ILCS 5/15.35 controls. Online route limited to common stock, general lawful purpose, qualified incorporator; staff review special articles separately. Payment processor fees excluded under existing policy.",
           "maximumBase": 2000000,
           "surchargeRate": 0.001
         }
-      ],
-      "blockers": [
-        "The $150 Articles filing fee is confirmed. The current statute sets the first $10,000 of initial franchise tax liability as exempt for filings on or after January 1, 2025; the March 2026 BCA 2.10 form still displays the $1,000 exemption that began in 2021. The statute controls, so this is not treated as an unresolved legal conflict. A final tax amount still requires the corporation's paid-in capital, Illinois property value, total property value, gross business transacted in Illinois, and gross business everywhere; the record remains quote-gated until those inputs are supplied and the tax is calculated."
       ],
       "requiredInputs": [
         {
           "id": "paid-in-capital",
           "type": "currency",
-          "required": true
+          "required": true,
+          "label": "Initial paid-in capital (net consideration for proposed issued shares)"
+        },
+        {
+          "id": "allocation-method",
+          "type": "enum",
+          "required": true,
+          "options": [
+            "entire-capital",
+            "illinois-allocation"
+          ],
+          "label": "Initial franchise tax basis",
+          "reason": "If optional BCA 2.10 allocation estimates are omitted, the statute uses entire paid-in capital. Select allocation only if staff will include complete estimates."
         },
         {
           "id": "illinois-property-value",
           "type": "currency",
-          "required": true
+          "required": false,
+          "requiredWhen": "allocation-method=illinois-allocation"
         },
         {
           "id": "total-property-value",
           "type": "currency",
-          "required": true
+          "required": false,
+          "requiredWhen": "allocation-method=illinois-allocation"
         },
         {
           "id": "illinois-gross-business",
           "type": "currency",
-          "required": true
+          "required": false,
+          "requiredWhen": "allocation-method=illinois-allocation"
         },
         {
           "id": "total-gross-business",
           "type": "currency",
-          "required": true
+          "required": false,
+          "requiredWhen": "allocation-method=illinois-allocation"
         }
+      ],
+      "researchSources": [
+        "https://www.ilsos.gov/content/dam/publications/pdf_publications/bca210.pdf",
+        "https://www.ilsos.gov/departments/business-services/incorporation/corp-instructions.html",
+        "https://www.ilga.gov/legislation/ilcs/fulltext?DocName=080500050K2.10",
+        "https://www.ilga.gov/legislation/ilcs/fulltext?DocName=080500050K15.35",
+        "https://www.ilga.gov/legislation/ilcs/fulltext?DocName=080500050K15.40",
+        "https://www.ilga.gov/legislation/ilcs/fulltext?DocName=080500050K15.45"
+      ],
+      "verificationNotes": [
+        "Standard domestic stock corporation: $150 base and statutory initial franchise tax on either entire paid-in capital (if BCA 2.10 item 6 omitted) or documented Illinois allocation. Assess minimum and statutory ceiling before subtracting the current $10,000 exemption. BCA 2.10 Note 1 still prints the old $1,000 exemption; current 805 ILCS 5/15.35 controls. Online route limited to common stock, general lawful purpose, qualified incorporator; staff review special articles separately. Payment processor fees excluded under existing policy."
       ]
     },
     {

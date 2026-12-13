@@ -91,7 +91,7 @@ assert.ok(validateQuoteInputs({ manualQuotes: { "bad id": 10 } }).length > 0, "M
 assert.ok(validateQuoteInputs({ details: { "bad id": "value" } }).length > 0, "Malformed detail IDs must be rejected");
 
 const incomplete = register.records.filter(record => record.status === "incomplete");
-assert.equal(incomplete.length, 9, "Expected 9 incomplete records");
+assert.equal(incomplete.length, 8, "Expected 8 incomplete records");
 const louisianaCorp=register.records.find(r=>r.stateCode==="LA"&&r.entityType==="Corporation");
 const louisianaQuote=quoteFormation(louisianaCorp,"Starter",{});
 assert.equal(louisianaCorp.status,"verified");assert.equal(louisianaQuote.ready,true);assert.equal(louisianaQuote.governmentFee,95);assert.equal(louisianaQuote.provisional,false);
@@ -141,3 +141,11 @@ assert.equal(quoteFormation(ny,"Starter",{...nyFixture,manualQuotes:{"county-new
 const de=incomplete.find(r=>r.stateCode==="DE"&&r.entityType==="Corporation");const deFixture=fixture(de);
 assert.equal(quoteFormation(de,"Starter",{...deFixture,details:{...deFixture.details,"certificate-page-count":2}}).ready,false,"Extra pages require confirmed full fee");
 console.log("Variable fee integrity checks passed: Arizona address-based publication, inconsistent manual totals and Delaware minimum.");
+
+const il=register.records.find(r=>r.stateCode==="IL"&&r.entityType==="Corporation");
+const ilWhole=(capital)=>quoteFormation(il,"Starter",{details:{"paid-in-capital":capital,"allocation-method":"entire-capital"}});
+assert.equal(il.status,"verified");assert.equal(ilWhole(0).governmentFee,150);assert.equal(ilWhole(1000000).governmentFee,150);assert.equal(ilWhole(6667000).governmentFee,150.5);assert.equal(ilWhole(10000000).governmentFee,5150);assert.equal(ilWhole(10000000).provisional,false);
+assert.equal(quoteFormation(il,"Starter",{details:{"paid-in-capital":10000000}}).ready,false);
+const apportioned=quoteFormation(il,"Starter",{details:{"paid-in-capital":20000000,"allocation-method":"illinois-allocation","illinois-property-value":50,"total-property-value":100,"illinois-gross-business":0,"total-gross-business":0}});assert.equal(apportioned.governmentFee,5150);
+assert.equal(quoteFormation(il,"Starter",{details:{"paid-in-capital":10000000,"allocation-method":"illinois-allocation","illinois-property-value":0,"total-property-value":0,"illinois-gross-business":0,"total-gross-business":0}}).ready,false);
+console.log("Illinois statutory franchise tax: both allocation modes, exemption boundary and missing/zero allocation rejected.");
