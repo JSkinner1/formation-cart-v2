@@ -32,6 +32,41 @@ try {
   const ctNp=records.find(r=>r.jurisdiction==="CT"&&r.entity==="Nonprofit");
   assert.equal(ctNp.fields.some(f=>f.id==="agentMail"),false);
   assert.ok(ctNp.fields.some(f=>f.id==="officers"&&f.sourceUrl.includes("Organization-and-1st-Report")));
+  // Uploaded official Maine and Indiana form regression checks. Pending records
+  // are tested directly without weakening the submission readiness gate.
+  const formRecord = (state, entity) => records.find(r => r.jurisdiction === state && r.entity === entity);
+  const assertFields = (record, ids) => {
+    for (const id of ids) assert.ok(record.fields.some(f => f.id === id), record.jurisdiction + "/" + record.entity + " missing " + id);
+  };
+  for (const entity of ["LLC", "Corporation", "Nonprofit"]) {
+    const record = formRecord("IN", entity);
+    assert.match(record.filingDocument, /01-26/);
+    assertFields(record, ["fullyRemote", "principalAddress", "agentConsent", "signers", "signerCertification", "filingContactEmail", "returnAddress"]);
+    const remote = validateFields(record.fields, { fullyRemote: true, principalAddress: { street: "Do not publish" }, agentType: "Commercial" }, true);
+    assert.ok(!Object.hasOwn(remote.answers, "principalAddress") && !remote.errors.principalAddress);
+    assert.ok(!remote.errors.agentAddress);
+    const onSite = validateFields(record.fields, { fullyRemote: false, agentType: "Noncommercial" }, true);
+    assert.ok(onSite.errors.principalAddress && onSite.errors.agentAddress && onSite.errors.agentConsent);
+    if (entity !== "LLC") {
+      assertFields(record, ["incorporators", "usesCmra", "cmraDetails"]);
+      assert.ok(validateFields(record.fields, { usesCmra: true }, true).errors.cmraDetails);
+    }
+  }
+  const inCorp = formRecord("IN", "Corporation");
+  assertFields(inCorp, ["corporationType", "licensedShareholder", "shareholderProfession", "shareholderLicense", "authorizedShares", "shareProvisions"]);
+  const inProfessional = validateFields(inCorp.fields, { corporationType: "Professional", multipleClasses: true }, true);
+  assert.ok(inProfessional.errors.licensedShareholder && inProfessional.errors.shareholderLicense && inProfessional.errors.shareProvisions);
+  assert.ok(validateFields(formRecord("IN", "Nonprofit").fields, {}, true).errors.dissolutionProvisions);
+  assert.ok(validateFields(formRecord("IN", "LLC").fields, { duration: "Fixed dissolution date" }, true).errors.dissolutionDate);
+  const meCorp = formRecord("ME", "Corporation"), meNp = formRecord("ME", "Nonprofit");
+  assertFields(meCorp, ["commercialAgentNumber", "agentConsent", "professionalServices", "benefitVote", "stockTerms", "hasDirectors", "preemptiveRights", "signers"]);
+  const meShares = validateFields(meCorp.fields, { multipleClasses: true, agentType: "Commercial", hasDirectors: false }, true);
+  assert.ok(meShares.errors.stockTerms && meShares.errors.commercialAgentNumber);
+  assert.ok(!meShares.errors.authorizedShares && !meShares.errors.agentAddress && !meShares.errors.limitDirectors);
+  assertFields(meNp, ["initialBoardSize", "minBoardSize", "maxBoardSize", "hasMembers", "membershipProvisions", "incorporators", "corporateSigners", "corporateAuthorization"]);
+  const meMembership = validateFields(meNp.fields, { minBoardSize: 2, maxBoardSize: 2, hasMembers: true, hasCorporateIncorporator: true }, true);
+  assert.ok(meMembership.errors.minBoardSize && meMembership.errors.maxBoardSize && meMembership.errors.membershipProvisions && meMembership.errors.corporateAuthorization);
+  assert.ok(meMembership.errors.incorporators && meMembership.errors.corporateSigners);
   const verified = [];
   const pending = [];
   for (const record of records) {
