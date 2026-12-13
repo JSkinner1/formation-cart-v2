@@ -230,7 +230,7 @@ async function testStaffAuthentication() {
       newSession(member1);
       assert.equal(await handoff.readCheckoutHandoff(),null);
       await result(await POST(make("POST","/api/intake",{claimSimulation:true})),409);
-      rows.splice(0,rows.length);insertions=0;
+      rows.splice(0,rows.length);insertions=0;patches=0;
       const declined=await result(await simulation.POST(make("POST","/api/checkout/simulate",{...fixture,outcome:"declined"})),200);
       assert.equal(declined.outcome,"declined");assert.equal(declined.orderCreated,false);assert.equal(orderRows.length,1);assert.equal(await handoff.readCheckoutHandoff(),null);
       await result(await simulation.POST(make("POST","/api/checkout/simulate",{...fixture,stateCode:"NY"})),409);
