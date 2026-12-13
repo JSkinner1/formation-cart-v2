@@ -102,6 +102,25 @@ try {
   const neRequired = validateFields(neLLC.fields, {isProfessional:true,hasMember:false,publicationAcknowledgment:false}, true);
   assert.ok(neRequired.errors.professionalService && neRequired.errors.hasMember && neRequired.errors.publicationAcknowledgment);
   assert.ok(validateFields(formRecord("NE", "Nonprofit").fields, {}, true).errors.dissolution);
+  for (const state of ["PA", "NJ", "WV"]) for (const entity of ["LLC", "Corporation", "Nonprofit"]) {
+    assert.ok(isFilingQuestionnaireReady(state, entity), state + "/" + entity + " reviewed intake");
+  }
+  for (const entity of ["LLC", "Corporation", "Nonprofit"]) {
+    assertFields(formRecord("PA",entity), ["registeredOfficeCounty","returnMethod","taxContactName","hasFederalTaxId","fiscalYearEnd"]);
+    assertFields(formRecord("NJ",entity), ["principalAddress","agentConsent","returnAddress","signers"]);
+    assertFields(formRecord("WV",entity), ["principalCounty","businessEmail","multipleBusinesses","signerName"]);
+  }
+  const paStock = formRecord("PA", "Corporation");
+  assert.ok(validateFields(paStock.fields,{capitalStock:true},true).errors.authorizedShares);
+  assert.ok(!validateFields(paStock.fields,{capitalStock:false},true).errors.authorizedShares);
+  assert.ok(validateFields(paStock.fields,{corporationType:"Cooperative"},true).errors.cooperativeCommonBond);
+  const njNp = formRecord("NJ","Nonprofit");
+  assert.ok(!validateFields(njNp.fields,{hasMembers:false},true).errors.memberRights);
+  assert.ok(validateFields(njNp.fields,{hasMembers:true,memberRights:"In certificate"},true).errors.memberRightsText);
+  const wvLLC = formRecord("WV","LLC");
+  assert.ok(validateFields(wvLLC.fields,{delayedEffect:true,memberLiability:true},true).errors.memberLiabilityConsent);
+  assert.ok(validateFields(wvLLC.fields,{management:"Manager-managed"},true).errors.managers);
+  assert.ok(validateFields(formRecord("WV","Nonprofit").fields,{intends501c3:true},true).errors.irsAttachment);
   const verified = [];
   const pending = [];
   for (const record of records) {
