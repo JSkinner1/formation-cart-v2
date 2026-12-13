@@ -7,7 +7,7 @@ import {
 import { ENTITY_TYPES, PACKAGE_DETAILS, PACKAGE_NAMES, STATES, type PackageName } from "@/lib/pricing";
 
 import feeRegister from "@/data/formation-fees.json";
-import { quoteFormation, validateQuoteInputs, type StateEntityFeeRecord, type QuoteInputs } from "@/lib/fee-matrix";
+import { quoteFormation, validateQuoteInputs, simulationQuoteEligible, type StateEntityFeeRecord, type QuoteInputs } from "@/lib/fee-matrix";
 import { readCheckoutHandoff, clearCheckoutHandoff, normalizeCheckoutEmail, checkoutPreviewEnabled } from "@/lib/checkout-handoff";
 import { isFilingQuestionnaireReady } from "@/lib/formation-requirements";
 const records = feeRegister.records as unknown as StateEntityFeeRecord[];
@@ -44,7 +44,7 @@ export async function POST(request: Request) {
       if (errors.length) throw new IntakeError("Invalid formation quote inputs.", 422);
       const record = records.find(r => r.stateCode === state[0] && r.entityType === entity);
       const quote = quoteFormation(record, packageName, body.inputs as QuoteInputs);
-      if (!record || record.status !== "verified" || !quote.ready || quote.provisional) throw new IntakeError("Complete a verified formation quote before saving pricing.", 409);
+      if (!quote.ready || !record || (handoff ? !simulationQuoteEligible(record, quote, body.inputs as QuoteInputs) : (record.status !== "verified" || quote.provisional))) throw new IntakeError("Complete a verified formation quote before saving pricing.", 409);
       if (handoff && (!isFilingQuestionnaireReady(state[0], entity) || Math.round(quote.total * 100) !== handoff.totalCents)) throw new IntakeError("The checkout quote changed. Please review your selection again.", 409);
       snapshot = {version:1, stateCode:state[0],entityType:entity,packageName,inputs:body.inputs,quote};
       pricing = {packagePriceSnapshot:quote.packagePrice,stateFilingFeeSnapshot:quote.governmentFee,totalAmountSnapshot:quote.total,pricingSnapshotAt:now};

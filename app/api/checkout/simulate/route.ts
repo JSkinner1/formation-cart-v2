@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { orderIdPattern, recordSimulatedOrder } from "@/lib/formation-orders";
 import { IntakeError } from "@/lib/formation-cms";
 import { isEntityType, isPackageName, isStateCode } from "@/lib/pricing";
-import { quoteFormation, validateQuoteInputs, type StateEntityFeeRecord, type QuoteInputs } from "@/lib/fee-matrix";
+import { quoteFormation, validateQuoteInputs, simulationQuoteEligible, type StateEntityFeeRecord, type QuoteInputs } from "@/lib/fee-matrix";
 import { isFilingQuestionnaireReady } from "@/lib/formation-requirements";
 import feeRegister from "@/data/formation-fees.json";
 import { readJsonBody } from "@/lib/api-request";
@@ -37,10 +37,10 @@ export async function POST(request: Request) {
     if (validateQuoteInputs(body.inputs ?? {}).length)
       return json({ error: "Complete valid filing inputs before simulating checkout." }, 422);
     const record = records.find(r => r.stateCode === state && r.entityType === entity);
-    if (!record || record.status !== "verified" || !isFilingQuestionnaireReady(state, entity))
+    if (!record || !isFilingQuestionnaireReady(state, entity))
       return json({ error: "This filing path requires additional verification before checkout testing." }, 409);
     const quote = quoteFormation(record, plan, (body.inputs ?? {}) as QuoteInputs);
-    if (!quote.ready || quote.provisional || !Number.isFinite(quote.total))
+    if (!quote.ready || !simulationQuoteEligible(record, quote, (body.inputs ?? {}) as QuoteInputs) || !Number.isFinite(quote.total))
       return json({ error: "A complete verified quote is required." }, 409);
     const cents = Math.round(quote.total * 100);
     if (!Number.isSafeInteger(cents) || cents <= 0) return json({ error: "Invalid quote amount." }, 409);

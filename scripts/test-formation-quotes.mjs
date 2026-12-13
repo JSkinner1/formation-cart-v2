@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { validateFeeRecord, validateQuoteInputs, quoteFormation, PACKAGE_FEE_ALLOWANCES } from "../lib/fee-matrix.ts";
+import { validateFeeRecord, validateQuoteInputs, quoteFormation, simulationQuoteEligible, PACKAGE_FEE_ALLOWANCES } from "../lib/fee-matrix.ts";
 
 const register = JSON.parse(await readFile(new URL("../data/formation-fees.json", import.meta.url), "utf8"));
 const verified = register.records.filter(record => record.status === "verified");
@@ -149,3 +149,12 @@ assert.equal(quoteFormation(il,"Starter",{details:{"paid-in-capital":10000000}})
 const apportioned=quoteFormation(il,"Starter",{details:{"paid-in-capital":20000000,"allocation-method":"illinois-allocation","illinois-property-value":50,"total-property-value":100,"illinois-gross-business":0,"total-gross-business":0}});assert.equal(apportioned.governmentFee,5150);
 assert.equal(quoteFormation(il,"Starter",{details:{"paid-in-capital":10000000,"allocation-method":"illinois-allocation","illinois-property-value":0,"total-property-value":0,"illinois-gross-business":0,"total-gross-business":0}}).ready,false);
 console.log("Illinois statutory franchise tax: both allocation modes, exemption boundary and missing/zero allocation rejected.");
+
+assert.equal(simulationQuoteEligible(azLLC, freeQuote, {county:"Pima"}),true);
+assert.equal(simulationQuoteEligible(azLLC, quoteFormation(azLLC,"Starter",{county:"Maricopa"}), {county:"Maricopa"}),true);
+const azPaid={county:"Pinal",details:{"newspaper-publication-quote":200}};
+assert.equal(simulationQuoteEligible(azLLC,quoteFormation(azLLC,"Starter",azPaid),azPaid),false);
+assert.equal(simulationQuoteEligible(azLLC,quoteFormation(azLLC,"Starter",{county:"Pinal",details:{"acc-approval-notice-route":"online-database"}}),{county:"Pinal"}),false);
+assert.equal(simulationQuoteEligible(arizonaCorporation,azCorpFree,{county:"Maricopa"}),false);
+assert.equal(freeQuote.provisional,true);
+console.log("Arizona LLC database publication: preview-only eligibility; paid newspaper routes and corporations remain gated.");
