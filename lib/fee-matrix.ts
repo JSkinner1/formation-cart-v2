@@ -344,7 +344,7 @@ export function quoteFormation(
     const value = field.type === "county" || field.type === "parish" ? (details[field.id] ?? inputs.county) : details[field.id];
     if (value === undefined || value === null || value === "") { missingInputs.push(field.id); continue; }
     if ((field.type === "enum" || field.type === "county" || field.type === "parish") && field.options && !field.options.includes(String(value))) missingInputs.push(field.id);
-    else if (field.type === "currency" && (typeof value !== "number" || !Number.isFinite(value) || value < (field.minimum ?? 0) || value > MAX_FEE)) missingInputs.push(field.id);
+    else if (field.type === "currency" && (typeof value !== "number" || !Number.isFinite(value) || value < (field.minimum ?? 0) || value > 1_000_000_000_000)) missingInputs.push(field.id);
     else if (field.type === "integer" && (!Number.isInteger(value) || (value as number) < (field.minimum ?? 1))) missingInputs.push(field.id);
     else if (field.type === "boolean" && typeof value !== "boolean") missingInputs.push(field.id);
     else if (field.type === "object") {
