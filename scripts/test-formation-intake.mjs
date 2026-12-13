@@ -69,6 +69,17 @@ try {
   }
   const ncShares=records.find(r=>r.jurisdiction==="NC"&&r.entity==="Corporation").fields.find(f=>f.id==="shareTerms");
   assert.equal(ncShares.required,true);assert.deepEqual(ncShares.requiredWhen,{field:"shareStructure",equals:"Multiple classes or series"});
+  for (const entity of ["LLC","Corporation","Nonprofit"]) {
+    const ia=records.find(r=>r.jurisdiction==="IA"&&r.entity===entity);
+    assert.equal(ia.status,"verified");
+    for (const id of ["effectiveDate","effectiveTime","duration","expirationDate","agriculturalLand","principalAddress","portalSigner"]) assert.ok(ia.fields.some(f=>f.id===id),"IA/"+entity+" missing "+id);
+    if(entity!=="LLC")assert.ok(ia.fields.some(f=>f.id==="officers"&&f.personTitle&&f.personAddress));
+    if(entity==="Corporation")assert.ok(ia.fields.some(f=>f.id==="stockDetails"&&f.required));
+  }
+  for (const entity of ["Corporation","Nonprofit"]) {
+    const ny=records.find(r=>r.jurisdiction==="NY"&&r.entity===entity);
+    assert.equal(ny.status,"verified");assert.ok(ny.fields.some(f=>f.id==="processEmail"));assert.ok(ny.fields.some(f=>f.id==="filingContactEmail"));
+  }
   assert.equal(getResearchQueue().length, 153);
   assert.ok(getResearchQueue().find(record => record.jurisdiction === "AZ" && record.entity === "LLC").feeInputs.length);
 

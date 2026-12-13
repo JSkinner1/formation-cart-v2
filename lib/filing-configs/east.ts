@@ -226,6 +226,9 @@ const newYork = [
     f("Fifth", "processAddress", "Address where the Secretary of State mails service of process", "address"),
     f("Fifth", "processEmail", "Email for notice of electronic service of process", "email", optional),
     f("Execution", "incorporators", "Natural-person incorporator's printed name and complete address", "people", { min: 1, max: 1, personAddress: true }),
+    f("Document and Certificate Cover Sheet", "filingContactEmail", "Email for receipt and correspondence", "email"),
+    f("Document and Certificate Cover Sheet", "filingContactPhone", "Contact telephone", "text", optional),
+    f("Second", "restrictedActivity", "Does the proposed activity require prior state agency consent?", "boolean"),
     ...nyFiler(f),
   ], ["The standard certificate uses a general lawful purpose and names the Secretary of State as agent for service. Route custom share structures or restricted purposes to filing staff for a compliant certificate and any required approval. Obtain the incorporator's actual signature."], ["https://www.nysenate.gov/legislation/laws/BSC/402", "https://dos.ny.gov/certificate-incorporation-domestic-business-corporation"]),
   filing("NY", "Nonprofit", "Certificate of Incorporation under NPCL § 402 (DOS-1511 instructions)", "https://dos.ny.gov/system/files/documents/2026/04/1511-inst.pdf", f => [
@@ -238,10 +241,13 @@ const newYork = [
     f("Paragraph Sixth", "officeCounty", "New York office county", "choice", { options: nyCounties }),
     f("Paragraph Seventh", "directors", "Initial directors' names and addresses (minimum three)", "people", { min: 3, personAddress: true }),
     f("Paragraph Eighth", "processAddress", "United States address for Secretary of State service-of-process mail", "address"),
+    f("Paragraph Eighth", "processEmail", "Optional email for electronic service-of-process notice", "email", { ...optional, sourceUrl: "https://dos.ny.gov/certificate-incorporation-domestic-not-profit-corporations" }),
+    f("Document and Certificate Cover Sheet", "filingContactEmail", "Email for receipt and correspondence", "email", { sourceUrl: "https://dos.ny.gov/certificate-incorporation-domestic-not-profit-corporations" }),
+    f("Document and Certificate Cover Sheet", "filingContactPhone", "Contact telephone", "text", { ...optional, sourceUrl: "https://dos.ny.gov/certificate-incorporation-domestic-not-profit-corporations" }),
     f("Paragraph Ninth", "taxExemptProvisions", "Tax-exemption provisions to add, if applicable", "text", optional),
     f("Signing the Certificate", "incorporators", "Incorporator's printed name and address", "people", { min: 1, max: 1, personAddress: true }),
     ...nyFiler(f),
-  ], ["Use the statutory nonprofit definition and designate New York's Secretary of State as agent for service of process. Confirm that corporate category matches the purposes and attach any actual consent required by NPCL § 404. Obtain the signature of the eligible natural-person incorporator."]),
+  ], ["Use the statutory nonprofit definition and designate New York's Secretary of State as agent for service of process. Confirm that corporate category matches the purposes and attach any actual consent required by NPCL § 404. Obtain the signature of the eligible natural-person incorporator. Where the general charitable-or-noncharitable purpose is selected, classify the corporation as charitable. Confirm any combination of specific and general purposes with staff."], ["https://dos.ny.gov/certificate-incorporation-domestic-not-profit-corporations"]),
 ];
 
 const rhodeIslandForms = "https://docs.sos.ri.gov/documents/BusinessServices/";
@@ -418,36 +424,45 @@ const illinois = [
 
 const iowaOfficialIndex = "https://sos.iowa.gov/businesses/business-entity-forms-and-fees";
 const iowa = [
-  { entity: "LLC", section: "489.201" },
-  { entity: "Corporation", section: "490.202" },
-  { entity: "Nonprofit", section: "504.202" },
+  { entity: "LLC", section: "489.201", guide: "https://help.sos.iowa.gov/how-do-i-form-llc", start:"Step Four", land:"Step Five", principal:"Step Seven", sign:"Step Eight" },
+  { entity: "Corporation", section: "490.202", guide: "https://help.sos.iowa.gov/how-to-form-iowa-for-profit-corporation", start:"Step Five", land:"Step Six", principal:"Step Eleven", sign:"Step Twelve" },
+  { entity: "Nonprofit", section: "504.202", guide: "https://help.sos.iowa.gov/how-do-i-form-nonprofit", start:"Step Four", land:"Step Five", principal:"Step Eight", sign:"Step Ten" },
 ] as const;
-const iowaConfigs = iowa.map(({ entity, section }) => {
+const iowaConfigs = iowa.map(({ entity, section, guide, start, land, principal, sign }) => {
   const llc = entity === "LLC";
   const stock = entity === "Corporation";
-  return filing("IA", entity, "Iowa " + (llc ? "Certificate of Organization" : "Articles of Incorporation") + " under Iowa Code § " + section, "https://www.legis.iowa.gov/docs/code/" + section + ".pdf", f => [
+  const online = {sourceUrl:guide};
+  return filing("IA", entity, "Iowa " + (llc ? "Certificate of Organization" : "Articles of Incorporation") + " under Iowa Code § " + section + " and Fast Track Filing", "https://www.legis.iowa.gov/docs/code/2026/" + section.split(".")[0] + ".html", f => [
     f("§ " + section, "businessName", "Iowa entity legal name"),
-    ...(llc ? [
-      f("Subsection 2(b)", "principalAddress", "Principal office street address", "address", { streetOnly: true }),
-      f("Subsection 2(b)", "principalMail", "Principal office mailing address", "address"),
+    ...(llc || stock ? [f(start,"filingChapter","Domestic filing chapter","choice",{...online,options:llc?["Standard domestic LLC","Domestic professional LLC"]:["Standard domestic profit corporation","Domestic professional corporation"]})] : []),
+    f(start,"effectiveDate","Requested later effective date, if applicable","date",{...optional,...online}),
+    f(start,"effectiveTime","Requested effective time, if applicable","text",{...optional,...online}),
+    f(start,"duration","Period of existence","choice",{...online,options:["Perpetual","Specific expiration date"]}),
+    f(start,"expirationDate","Expiration date","date",{...online,requiredWhen:{field:"duration",equals:"Specific expiration date"}}),
+    f(land,"agriculturalLand","Will the entity hold an interest in Iowa agricultural land?","boolean",online),
+    f(llc?"§ 489.201(2)(b)":principal,"principalAddress","Principal office street address","address",{streetOnly:true,...(llc?{}:online)}),
+    f(llc?"§ 489.201(2)(b)":principal,"principalMail","Principal office mailing address","address",llc?{}:{...online,...optional}),
+    ...(stock ? [
+      f("§ 490.202(1)(b)","authorizedShares","Total authorized shares","number",positiveInteger),
+      f("Step Seven","stockDetails","For every stock entry: common/preferred, class A/B/C/other, voting/non-voting series, and share count","text",online),
+      f("§ 490.202(2)(b)(4)","parValueTerms","Par values and any additional stock rights, if applicable","text",optional),
     ] : []),
-    ...(stock ? [f("Subsection 1(b)", "authorizedShares", "Authorized shares", "number", positiveInteger)] : []),
-    f("§ " + section, "agentName", "Initial registered agent's legal name"),
-    f("§ " + section, "agentAddress", "Iowa registered office street address", "address", { addressState: "IA", streetOnly: true }),
-    ...(llc || stock ? [f("§ " + section, "agentMail", "Iowa registered agent or office mailing address", "address", { addressState: "IA" })] : []),
-    ...(llc ? [
-      f("Subsection 1", "organizers", "Organizers acting to form the LLC", "people", { min: 1 }),
-    ] : [
-      f("Subsection 1", "incorporators", "Each incorporator's name and address", "people", { min: 1, personAddress: true }),
-      f("Subsection 2", "directors", "Optional initial directors and their addresses", "people", { ...optional, personAddress: true }),
-      f("Subsection 2", "purpose", "Optional corporate purpose", "text", optional),
+    f("§ " + section,"agentName","Initial registered agent legal name"),
+    f("§ " + section,"agentAddress","Iowa registered office street address","address",{addressState:"IA",streetOnly:true}),
+    f(llc||stock?"§ "+section:"Step Six","agentMail","Iowa registered agent or office mailing address","address",{addressState:"IA",...(llc||stock?{}:{...online,...optional})}),
+    ...(llc ? [f("§ 489.203(1)(b)","organizers","Organizer names","people",{min:1})] : [
+      f("§ " + section,"incorporators","Each incorporator's name and address","people",{min:1,personAddress:true}),
+      f("§ " + section,"directors","Initial directors and addresses if listed in articles","people",{...optional,personAddress:true}),
+      f("§ " + section,"purpose","Corporate purpose, if stated in the articles","text",optional),
+      f(stock?"Step Ten":"Step Nine","officers","Officers and directors to enter in the portal, with title and address","people",{...online,min:1,personTitle:true,personAddress:true,help:stock?"Portal titles include president, secretary, treasurer and director.":"Portal titles include treasurer and director."}),
     ]),
     ...(!stock && !llc ? [
-      f("Subsection 1(d)", "hasMembers", "Will the corporation have members?", "boolean"),
-      f("Subsection 1(e)", "dissolution", "Provisions distributing assets on dissolution"),
+      f("§ 504.202(1)(d)","hasMembers","Will the corporation have members?","boolean"),
+      f("§ 504.202(1)(e)","dissolution","Provisions distributing assets on dissolution"),
     ] : []),
-    f("§ " + section, "provisions", "Other permitted provisions", "text", optional),
-  ], ["Draft the instrument from the cited Iowa Code requirements and obtain the applicable organizer or incorporator signature before filing. Route special entities and any tax-exemption language to filing staff."], [iowaOfficialIndex]);
+    f("§ " + section,"provisions","Other permitted provisions","text",optional),
+    f(sign,"portalSigner","Name of the authorized person who will execute the online certification","text",online),
+  ], ["Staff prepare a signed PDF instrument from the cited Iowa Code provisions and upload it with the Fast Track Filing submission. Obtain actual signatures, confirm delayed effectiveness and duration, and verify any professional or agricultural-land restrictions. For stock corporations, reconcile all stock entries to the authorized share count. For nonprofit entities, review any tax-exemption language before filing. Do not submit or pay through the state portal without approval."], [iowaOfficialIndex,guide]);
 });
 
 const northDakotaNonprofitGuide = "https://www.sos.nd.gov/sites/www/files/documents/business/nonprofit-guide.pdf";
@@ -686,7 +701,8 @@ const reviewedFilingDocuments = new Set([
   "IL:LLC", "IL:Corporation", "IL:Nonprofit",
   "KS:LLC", "KS:Corporation", "KS:Nonprofit",
   "MN:LLC", "MN:Corporation", "MN:Nonprofit",
-  "NY:LLC",
+  "NY:LLC", "NY:Corporation", "NY:Nonprofit",
+  "IA:LLC", "IA:Corporation", "IA:Nonprofit",
   "OH:LLC", "OH:Nonprofit",
   "RI:LLC", "RI:Corporation", "RI:Nonprofit",
   "SD:LLC", "SD:Corporation", "SD:Nonprofit",
@@ -698,5 +714,5 @@ export const east: FilingConfig[] = [
   ...minnesota, ...southDakotaConfigs, ...illinois, ...iowaConfigs, ...northDakotaConfigs,
   ...michiganConfigs, ...massachusetts, ...maine, ...nebraskaConfigs, ...missouri,
 ].map(config => reviewedFilingDocuments.has(`${config.jurisdiction}:${config.entity}`)
-  ? { ...config, status: "verified", ...(config.jurisdiction==="IL"&&config.entity==="Corporation"?{reviewedAt:"2026-12-12"}:{}), additionalRequirements: ["Reviewed against the cited state filing document or instructions. Filing staff prepare the actual filing and obtain signatures.", ...config.additionalRequirements] }
+  ? { ...config, status: "verified", ...((config.jurisdiction==="IL"&&config.entity==="Corporation")||config.jurisdiction==="IA"||(config.jurisdiction==="NY"&&config.entity!=="LLC")?{reviewedAt:"2026-12-12"}:{}), additionalRequirements: ["Reviewed against the cited state filing document or instructions. Filing staff prepare the actual filing and obtain signatures.", ...config.additionalRequirements] }
   : config);
