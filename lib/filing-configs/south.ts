@@ -355,6 +355,7 @@ south.push(
   ], "unverified", ["https://dor.sc.gov/sites/dor/files/forms/CL1.pdf", "https://www.scstatehouse.gov/code/t33c002", "https://sos.sc.gov/faqs-about-business-entities/"]),
   config("SC", "Nonprofit", "Articles of Incorporation (F0014)", scNonprofit, [
     business("Item 1"),
+    boolean("politicalAssociation", "Is the nonprofit being formed as a political association?", "Filing checklist"),
     ...agent("SC", "Item 2"),
     choice("nonprofitType", "Classification of nonprofit", "Item 3", ["Public benefit", "Religious", "Mutual benefit"]),
     boolean("hasMembers", "Will the nonprofit have members?", "Item 4"),
@@ -366,10 +367,26 @@ south.push(
     when(text("mutualRecipient", "Alternate distribution terms for mutual benefit nonprofit", "Item 7(b)"), "dissolutionRoute", "7(b) Alternate lawful distribution"),
     text("provisions", "Optional provisions to include", "Item 8", false),
     people("incorporators", "Each incorporator’s name and business address", "Item 9"),
-    people("directors", "Original directors and addresses, if named in the articles", "Item 10", false),
+    people("directors", "Original directors named in the articles, if any", "Item 10", false, { personAddress: false }),
     date("effectiveDate", "Delayed effective date, if requested", "Item 12"),
-    text("effectiveTime", "Delayed effective time, if requested", "Item 12", false),
-  ], ["Check the dissolution route against nonprofit classification and tax status. § 501(c)(3) applicants must use clause 6(a). Obtain all required signatures. Verify whether a political association needs the CL-1."], "unverified"),
+    text("effectiveTime", "Delayed effective time, if requested (HH:MM, 24-hour)", "Item 12", false, { pattern: "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$" }),
+    { ...when(date("cl1StartDate", "Actual or expected start of business in South Carolina", "CL-1 Section A", true), "politicalAssociation", true), sourceUrl: "https://dor.sc.gov/sites/dor/files/forms/CL1.pdf" },
+    { ...when(choice("cl1FiscalMonth", "Month the organization closes its books", "CL-1 Section A", ["January","February","March","April","May","June","July","August","September","October","November","December","Not known"]), "politicalAssociation", true), sourceUrl: "https://dor.sc.gov/sites/dor/files/forms/CL1.pdf" },
+    { ...when(text("cl1BusinessActivity", "Brief description of organizational activity", "CL-1 Section A"), "politicalAssociation", true), sourceUrl: "https://dor.sc.gov/sites/dor/files/forms/CL1.pdf" },
+    { ...when(boolean("cl1HasEIN", "Has the organization obtained a federal employer identification number?", "CL-1 Section A"), "politicalAssociation", true), sourceUrl: "https://dor.sc.gov/sites/dor/files/forms/CL1.pdf" },
+    { ...when(text("cl1Phone", "Organization contact telephone", "CL-1 Section B"), "politicalAssociation", true), sourceUrl: "https://dor.sc.gov/sites/dor/files/forms/CL1.pdf" },
+    { ...when(email("cl1Email", "Organization contact email", "CL-1 Section B"), "politicalAssociation", true), sourceUrl: "https://dor.sc.gov/sites/dor/files/forms/CL1.pdf" },
+    { ...when(address("cl1TaxMailingAddress", "Mailing address for tax correspondence", "CL-1 Section B"), "politicalAssociation", true), sourceUrl: "https://dor.sc.gov/sites/dor/files/forms/CL1.pdf" },
+    { ...when(people("cl1KnownOfficials", "Known officers and directors: names, titles and addresses", "CL-1 Section D", false, { personTitle: true }), "politicalAssociation", true), sourceUrl: "https://dor.sc.gov/sites/dor/files/forms/CL1.pdf" },
+    { ...when(text("cl1Preparer", "Printed name of CL-1 preparer", "CL-1 Section E", false), "politicalAssociation", true), sourceUrl: "https://dor.sc.gov/sites/dor/files/forms/CL1.pdf" },
+    { ...when(text("cl1Signer", "Name of authorized CL-1 signer", "CL-1 Section E"), "politicalAssociation", true), sourceUrl: "https://dor.sc.gov/sites/dor/files/forms/CL1.pdf" },
+  ], [
+    "F0014 and CL-1 official forms reviewed December 13, 2026. Staff reconciles dissolution clauses 6(a), 6(b), 7(a), and 7(b) with entity classification. Public benefit or religious applicants for § 501(c)(3) use clause 6(a); route inconsistent or specialized elections to staff for correction. Do not promise federal exemption.",
+    "Obtain registered agent consent, signatures of every incorporator and of each director actually named in the articles. Verify delayed effective date/time against filing limits.",
+    "The $25 base fee applies to ordinary nonprofits. Political associations must file CL-1 and pay an additional $25. Reconcile the political-association answer with the existing quote input before staff submission.",
+    "For political associations reuse the organization name, agent and principal office from articles; verify the actual incorporation date, domestic jurisdiction, stock applicability and tax election fields with staff. Confirm a secure FEIN/SSN process or direct customer completion before filing; never request SSNs in generic intake.",
+    "Current electronic filing prompts, quote-to-intake political-association consistency and secure CL-1 handling still require validation; keep intake gated."
+  ], "unverified", ["https://dor.sc.gov/sites/dor/files/forms/CL1.pdf", "https://sos.sc.gov/faqs-about-business-entities/"]),
 );
 
 const tnLlc = "https://sos-prod.tnsosgovfiles.com/s3fs-public/document/SS-4270%20LLC_0.pdf?VersionId=SHQcvmBKLxqwiWe3Ficu3Iv3gOHscm6X";
