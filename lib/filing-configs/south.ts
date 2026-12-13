@@ -993,14 +993,19 @@ const delawareCorpCommon = [
 ];
 
 south.push(
-  config("DE", "LLC", "Certificate of Formation (6 Del. C. § 18-201)", delawareLlc, [
-    business("6 Del. C. § 18-201(a)(1)", "Legal LLC name with an allowed Delaware LLC designator"),
-    ...agent("DE", "6 Del. C. § 18-201(a)(2)"),
-    people("authorizedPersons", "Names of authorized certificate signers", "6 Del. C. § 18-201(a)", true, { personAddress: false }),
+  { ...config("DE", "LLC", "Certificate of Formation (rev. 8/2026)", delawareLlc, [
+    { ...business("Article 1; 6 Del. C. § 18-102", "Legal LLC name including Limited Liability Company, L.L.C. or LLC", "(?:limited liability company|l[.]l[.]c[.]|llc)"), sourceUrl: "https://corpfiles.delaware.gov/LLC_Forms/LLC%20Formation.pdf" },
+    ...source("https://corpfiles.delaware.gov/LLC_Forms/LLC%20Formation.pdf", agent("DE", "Article 2")),
+    { ...people("authorizedPersons", "Printed names of authorized certificate signers", "Execution block; 6 Del. C. § 18-204", true, { personAddress: false, min: 1 }), sourceUrl: "https://corpfiles.delaware.gov/LLC_Forms/LLC%20Formation.pdf" },
     text("additionalMatters", "Other matters elected by members, if any", "6 Del. C. § 18-201(a)(3)", false),
-    date("effectiveDate", "Later effective date, if requested", "6 Del. C. § 18-201(b)"),
-    text("effectiveTime", "Later effective time, if requested", "6 Del. C. § 18-201(b)", false),
-  ], ["Confirm the official filing template, cover memo and delivery instructions. The Delaware filing-form server rejected the current document request."], "unverified", ["https://corp.delaware.gov/llc/"]),
+    date("effectiveDate", "Later effective date, if requested", "6 Del. C. § 18-206(b)"),
+    text("effectiveTime", "Later effective time, if requested (Eastern time, HH:MM)", "6 Del. C. § 18-206(b)", false, { pattern: "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$" }),
+  ], [
+    "Standard domestic LLC certificate and instructions (August 2026) reviewed December 13, 2026 against §§ 18-102, 18-201, 18-204 and 18-206. Staff checks name availability and restrictions and confirms the registered agent has agreed to serve before filing.",
+    "Obtain the actual authorized person's signature and print or type their name beneath it. If a delayed effective date or time or additional lawful matters are requested, staff prepares a custom certificate and checks the 180-day limit against the filing date. Series, statutory public benefit, conversion and foreign registration require separate staff review.",
+    "Delaware's electronic service uploads the prepared certificate rather than collecting separate entity formation answers. Staff enters the actual submitter name, complete mailing address and contact details for the generated cover memo, and arranges payment; do not require the customer to supply staff submitter information.",
+    "The current template specifies a $110 formation fee and $400 recurring annual tax. The annual tax and optional certified copies or expedition are outside the one-time formation fee. No live filing is implied by verified questionnaire status."
+  ], "verified", ["https://corpfiles.delaware.gov/LLC_Forms/LLC%20Formation.pdf", "https://corp.delaware.gov/regguide/", "https://corp.delaware.gov/document-upload-service-information/", "https://delcode.delaware.gov/title6/c018/sc001/index.html", "https://corp.delaware.gov/corpformsllc09/"]), reviewedAt: "2026-12-13" },
   config("DE", "Corporation", "Certificate of Incorporation for a Stock Corporation (8 Del. C. § 102)", delawareCorp, [
     ...delawareCorpCommon,
     number("authorizedShares", "Total authorized shares", "8 Del. C. § 102(a)(4)"),
