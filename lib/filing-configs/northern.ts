@@ -71,60 +71,70 @@ function vermontAgent(field: Field, section: string): FilingField[] {
   ];
 }
 
+const nhPaper = {
+ LLC:"https://sos.nh.gov/media/btrcez0p/form_llc-1_-10-2018.pdf",
+ Corporation:"https://sos.nh.gov/media/wxjd5w1c/form_11_-10-2018.pdf",
+ Nonprofit:"https://www.sos.nh.gov/sites/g/files/ehbemt561/files/documents/2023-12/form_np-1_-07-2016.pdf",
+};
+const nhl=source(nhPaper.LLC),nhc=source(nhPaper.Corporation),nhn=source(nhPaper.Nonprofit);
+function nhBusinessInfo(f:Field):FilingField[]{
+ return [
+  f("Principal Business Information","principalAddress","Principal office address (defaults to registered office if omitted)","address",optional),
+  f("Principal Business Information","mailingAddress","Principal mailing address if different","address",optional),
+  f("Principal Business Information","businessPhone","Business phone","text",optional),
+  f("Principal Business Information","businessEmail","Business email","email",optional),
+  f("Principal Business Information","emailReminder","Request annual report reminder by email?","boolean"),
+  f("Business purpose","naics","NAICS code and subcode if known","text",optional),
+ ];
+}
+function nhReviewed(entity:FilingConfig["entity"],title:string,fields:FilingField[],notes:string[]):FilingConfig{
+ const base=statutoryIntake("NH",entity,title,fields,notes);
+ return {...base,status:"verified",reviewedAt:"2026-12-13",officialSources:[...new Set([...base.officialSources,nhPaper[entity]])]};
+}
 export const northern: FilingConfig[] = [
-  statutoryIntake("NH", "LLC", "Certificate of Formation — RSA 304-C:31", [
-    nhLLC("RSA 304-C:31 II(a)", "businessName", "New Hampshire limited liability company legal name"),
-    ...newHampshireAgent(nhLLC, "RSA 304-C:31 II(b)", nhLLCAgent, "RSA 304-C:36 I"),
-    nhLLC("RSA 304-C:31 II(c)", "primaryBusiness", "Nature of the primary business or purpose"),
-    nhLLC("RSA 304-C:31 II(d)", "management", "Management structure", "choice", {
-      options: ["Member-managed", "Manager-managed"],
-    }),
-    nhLLC("RSA 304-C:31 I", "authorizedSigners", "Authorized persons delivering the certificate", "people", { min: 1 }),
-    nhLLCEffective("RSA 304-C:29 II–III", "effectiveDate", "Delayed effective date, if elected", "date", {
-      ...optional, help: "Choose a date no more than 90 days after the filing date.",
-    }),
-    nhLLCEffective("RSA 304-C:29 II–III", "effectiveTime", "Delayed effective time, if elected", "text", optional),
-    nhLLC("RSA 304-C:31 II(e)", "additionalArticles", "Other matters the members or managers elect to include", "text", optional),
-  ], [
-    "Check the current Secretary of State paper form and QuickStart prompts, including contact and signer requirements, before enabling submission.",
-    "Obtain the authorized execution of the certificate. Confirm any delayed effective date and time under RSA 304-C:29.",
-  ]),
-  statutoryIntake("NH", "Corporation", "Articles of Incorporation — RSA 293-A:2.02", [
-    nhCorp("RSA 293-A:2.02(a)(1)", "businessName", "New Hampshire business corporation legal name"),
-    nhCorp("RSA 293-A:2.02(a)(2)", "authorizedShares", "Total number of authorized shares", "number", positiveInteger),
-    nhShares("RSA 293-A:6.01(a)", "multipleClasses", "Will more than one share class or series be authorized?", "boolean"),
-    nhShares("RSA 293-A:6.01(a)–(b)", "shareTerms", "Class and series designations, share totals, preferences, rights and limitations", "text", {
-      ...whenTrue("multipleClasses"),
-      help: "Identify the classes or series with unlimited voting rights and those entitled to net assets at dissolution.",
-    }),
-    ...newHampshireAgent(nhCorp, "RSA 293-A:2.02(a)(3)", nhCorpAgent, "RSA 293-A:5.01(a)"),
-    nhCorp("RSA 293-A:2.02(a)(4)", "incorporators", "All incorporator names and addresses", "people", { min: 1, personAddress: true }),
-    nhCorp("RSA 293-A:2.02(b)(1)", "initialDirectors", "Initial director names and addresses, if included", "people", { ...optional, personAddress: true }),
-    nhCorp("RSA 293-A:2.02(b)(2)(i)", "purpose", "Specific corporate purpose, if included", "text", optional),
-    nhCorp("RSA 293-A:2.02(b)(2)–(5)", "additionalArticles", "Other elected lawful articles, including any par value", "text", optional),
-  ], [
-    "Check the current Secretary of State paper form and QuickStart prompts before enabling submission.",
-    "Confirm authorized share totals and all class rights. Obtain the required execution of the articles.",
-  ]),
-  statutoryIntake("NH", "Nonprofit", "Articles of Agreement — RSA 292:2", [
-    nhNonprofit("RSA 292:2 I", "businessName", "Nonprofit corporation legal name"),
-    nhNonprofit("RSA 292:2 II", "purpose", "Object for which the corporation is being established"),
-    nhNonprofit("RSA 292:2 II-a", "membership", "Membership and participation criteria and procedures"),
-    nhNonprofit("RSA 292:2 III", "dissolution", "Distribution of assets on dissolution and priority of shareholder or member rights"),
-    nhNonprofit("RSA 292:2 IV", "businessAddress", "Address where the corporation will carry on its activities", "address"),
-    nhNonprofitRecording("RSA 292:4", "mailingAddress", "Corporate mailing address used to determine where to record a copy locally", "address"),
-    nhNonprofit("RSA 292:2 V", "issuesCapitalOrCertificates", "Will there be capital stock, shares or membership certificates?", "boolean"),
-    nhNonprofit("RSA 292:2 V", "capitalOrCertificateTerms", "Amount of capital stock or number of shares or membership certificates", "text", whenTrue("issuesCapitalOrCertificates")),
-    nhNonprofit("RSA 292:2 V", "redemptionTerms", "Retirement, reacquisition and redemption provisions", "text", whenTrue("issuesCapitalOrCertificates")),
-    nhNonprofit("RSA 292:2 V-a", "liabilityProvisions", "Optional limits on director or officer liability", "text", optional),
-    nhNonprofitAssociates("RSA 292:1 and RSA 292:2 VI", "associates", "Names and postal addresses of the people associating to form the nonprofit", "people", {
-      min: 5, personAddress: true, help: "List at least five persons of lawful age.",
-    }),
-  ], [
-    "Obtain the signature of each person associating to form the corporation. Check the current Secretary of State form and filing instructions before enabling submission.",
-    "After filing with the Secretary of State, file a copy of the articles with the clerk of the municipality where the corporate mailing address is located. RSA 292:5 sets the local charge at $5.",
-    "Review the purpose and dissolution provisions for the organization's chosen federal tax treatment.",
-  ]),
+ nhReviewed("LLC","Form LLC-1 Certificate of Formation (10/2018)",[
+  nhl("FIRST","businessName","New Hampshire LLC legal name"),
+  ...nhBusinessInfo(nhl),
+  nhl("SECOND","primaryBusiness","Specific nature of primary business or purpose (not merely any lawful activity)"),
+  ...newHampshireAgent(nhl,"THIRD",nhLLCAgent,"RSA 304-C:36 I"),
+  nhl("FOURTH","management","Management structure","choice",{options:["Member-managed","Manager-managed"]}),
+  nhl("Page 2","publicManagersMembers","Managers or members to list publicly, if any (names, business addresses, titles)","people",{...optional,personAddress:true,personTitle:true}),
+  nhl("Page 2","authorizedSigners","Signing manager, member or other qualified signer; name and title","people",{min:1,personTitle:true}),
+  nhLLCEffective("RSA 304-C:29 II–III","effectiveDate","Delayed effective date if elected","date",optional),
+  nhLLCEffective("RSA 304-C:29 II–III","effectiveTime","Delayed effective time if elected","text",optional),
+  nhLLC("RSA 304-C:31 II(e)","additionalArticles","Additional provisions if desired","text",optional),
+ ],["Official LLC-1 instructions and form reviewed. Staff obtains actual dated signature, reconciles title with management or statutory signing exception, verifies agent eligibility and applies the securities statement. Review any delayed date/time (90-day limit). Form information becomes public. Staff-reviewed document preparation only."]),
+ nhReviewed("Corporation","Form 11 Articles of Incorporation (10/2018)",[
+  nhc("FIRST","businessName","New Hampshire business corporation legal name"),
+  ...nhBusinessInfo(nhc),
+  nhc("SECOND","authorizedShares","Total authorized shares","number",positiveInteger),
+  nhShares("RSA 293-A:6.01(a)","multipleClasses","More than one share class or series?","boolean"),
+  nhShares("RSA 293-A:6.01(a)–(b)","shareTerms","Share class and series names, totals, rights, preferences and limitations","text",whenTrue("multipleClasses")),
+  nhc("SECOND","parValueComments","Share type, par value and comments if supplied","text",optional),
+  ...newHampshireAgent(nhc,"THIRD",nhCorpAgent,"RSA 293-A:5.01(a)"),
+  nhc("FOURTH","purpose","Principal business purpose, if included","text",optional),
+  nhc("FIFTH","benefitElection","Elect benefit corporation status?","boolean"),
+  nhc("FIFTH","benefitVote","Confirm the required minimum status vote","authorization",whenTrue("benefitElection")),
+  nhc("FIFTH","benefitFiscalYear","Benefit corporation fiscal year end (month/day)","text",{...whenTrue("benefitElection"),pattern:"^(?:0[1-9]|1[0-2])/(?:0[1-9]|[12][0-9]|3[01])$"}),
+  nhc("Page 2","initialDirectors","Officers and directors to list publicly, if any","people",{...optional,personAddress:true,personTitle:true}),
+  nhc("SIXTH","incorporators","All incorporator names and business addresses","people",{min:1,personAddress:true}),
+  nhCorp("RSA 293-A:2.02(b)","additionalArticles","Additional lawful articles if desired","text",optional),
+ ],["Official Form 11 and instructions reviewed. Staff obtains every incorporator signature and date, verifies stock rights and totals, checks benefit corporation purpose and vote when elected, and preserves securities statement. Public-record filing; professional entities require separate review."]),
+ nhReviewed("Nonprofit","Form NP-1 Articles of Agreement (7/2016)",[
+  nhn("FIRST","businessName","Nonprofit corporation legal name"),
+  nhn("SECOND","purpose","Object and purpose of the corporation"),
+  nhn("THIRD","membership","Provisions for membership and participation"),
+  nhn("FOURTH","dissolution","Disposition of assets and priority of shareholder or member rights on dissolution"),
+  nhn("FIFTH","businessAddress","New Hampshire principal business street address","address",{addressState:"NH",streetOnly:true}),
+  nhn("FIFTH","mailingAddress","Principal mailing address if different","address",optional),
+  nhn("FIFTH","businessEmail","Business email if supplied","email",optional),
+  nhn("FIFTH","emailReminder","Request nonprofit report reminder by email?","boolean"),
+  nhn("SIXTH","issuesCapitalOrCertificates","Will there be capital stock, shares or membership certificates?","boolean"),
+  nhn("SIXTH","capitalOrCertificateTerms","Amount of capital stock or number of shares or membership certificates","text",whenTrue("issuesCapitalOrCertificates")),
+  nhn("SIXTH","redemptionTerms","Retirement, reacquisition and redemption provisions","text",whenTrue("issuesCapitalOrCertificates")),
+  nhn("SEVENTH","liabilityProvisions","Optional director/officer liability provisions (staff inserts NONE if omitted)","text",optional),
+  nhn("EIGHTH","associates","Names and postal addresses of at least five persons of lawful age","people",{min:5,personAddress:true}),
+ ],["Official Form NP-1 reviewed. Obtain actual signatures of at least five associates. Under RSA 292:4–5 file a copy with the clerk of the municipality of the corporate mailing address and confirm the $5 local charge. Review tax-exemption provisions. All submitted details become public."]),
   statutoryIntake("VT", "LLC", "Articles of Organization — 11 V.S.A. § 4023", [
     vtLLC("11 V.S.A. § 4023(a)(1)", "businessName", "Vermont limited liability company legal name"),
     vtLLC("11 V.S.A. § 4023(a)(2)", "designatedOffice", "Initial designated office address", "address", {
