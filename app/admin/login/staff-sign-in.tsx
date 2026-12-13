@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import AuthCaptcha from "@/app/auth-captcha";
 
 const hostedSignIn = "/api/auth/login?returnTo=%2Fadmin%2Flogin";
 const switchAccount = "/api/auth/logout?returnTo=%2Fadmin%2Flogin";
@@ -15,6 +16,7 @@ export default function StaffSignIn() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [showHosted, setShowHosted] = useState(false);
+  const [captchaRequired,setCaptchaRequired]=useState(false),[captchaToken,setCaptchaToken]=useState(""),[captchaAttempt,setCaptchaAttempt]=useState(0);
   const [account, setAccount] = useState<Account | null>(null);
 
   useEffect(() => {
@@ -34,7 +36,7 @@ export default function StaffSignIn() {
   }, []);
 
   function changeMode(next: Mode) {
-    setMode(next);
+    setMode(next);setCaptchaRequired(false);setCaptchaToken("");
     setShowPassword(false);
     setMessage("");
     setError("");
@@ -56,10 +58,12 @@ export default function StaffSignIn() {
     setShowHosted(false);
     try {
       const response = await fetch("/api/auth/staff", {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({...payload,...(mode==="login"&&captchaToken?{captchaToken}:{})}),
       });
       const result = await response.json();
       if (!response.ok) {
+        if(typeof result.error==="string"&&result.error.startsWith("Security check required.")){setCaptchaRequired(true);setCaptchaToken("");setCaptchaAttempt(v=>v+1);throw new Error(result.error);}
+        if(captchaRequired){setCaptchaToken("");setCaptchaAttempt(v=>v+1);}
         setShowHosted(mode !== "recover" && (response.status === 400 || response.status === 409 || response.status === 503));
         throw new Error(result.error || "Could not complete staff sign-in. Try again.");
       }
@@ -105,7 +109,8 @@ export default function StaffSignIn() {
             <button className="ff-staff-text-button" type="button" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword(current => !current)} disabled={busy}>{showPassword ? "Hide" : "Show"}</button>
           </div>
         </>}
-        <button className="ff-staff-action" disabled={busy}>{busy ? "Please wait…" : mode === "recover" ? "Send reset instructions" : mode === "verify" ? "Verify and continue" : "Access Staff Portal"}</button>
+        {mode==="login"&&captchaRequired&&<AuthCaptcha onToken={setCaptchaToken} attempt={captchaAttempt}/>}
+        <button className="ff-staff-action" disabled={busy||(mode==="login"&&captchaRequired&&!captchaToken)}>{busy ? "Please wait…" : mode === "recover" ? "Send reset instructions" : mode === "verify" ? "Verify and continue" : "Access Staff Portal"}</button>
       </form>
       {mode !== "login" && <button type="button" className="ff-staff-text-button ff-staff-back" onClick={() => changeMode("login")} disabled={busy}>Back to staff sign-in</button>}
       {error && <p className="ff-staff-feedback" role="alert">{error}</p>}

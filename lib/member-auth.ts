@@ -45,6 +45,22 @@ export function policies(previewCheckout=false){
  return {terms,privacy,simulationRegistration,registrationEnabled:simulationRegistration||(process.env.VERCEL_ENV!=="production"&&!!terms&&!!privacy&&process.env.FORM_FLOW_CUSTOM_REGISTRATION_ENABLED==="true")};
 }
 export function customEnabled(){return process.env.VERCEL_ENV!=="production"||process.env.FORM_FLOW_CUSTOM_AUTH_ENABLED==="true";}
+// Never log the upstream response, email, password, tokens or identity.
+// Report only documented error codes and status, with a safe user-facing explanation.
+function authFailure(status:number,data:any,action:unknown):never{
+ const raw=data?.details?.applicationError?.code??data?.errorCode??data?.error?.code??data?.error??data?.code??"";
+ const known=["MISSING_CAPTCHA_TOKEN","RECAPTCHA_REQUIRED","RECAPTCHA_FAILED","CAPTCHA_TOKEN_REQUIRED","INVALID_CAPTCHA_TOKEN","REQUIRE_CAPTCHA","DUPLICATE_EMAIL","SIGNUP_CLOSED","PROVIDE_TENANT_ID","INVALID_AUTHENTICATOR_ID","IP_ADDRESS_FILTERED","THROTTLED_FEATURE","VALUE_DID_NOT_MATCH","VALUE_TOO_SHORT","VALUE_TOO_LONG","INVALID_PASSWORD","INVALID_CREDENTIALS","WRONG_PASSWORD","TRUSTED_CLIENTS_ONLY"];
+ const code=typeof raw==="string"&&known.includes(raw)?raw:"UNCLASSIFIED";
+ console.warn("Wix authentication rejection",{action:action==="register"?"register":"login",status,code});
+ if(["MISSING_CAPTCHA_TOKEN","RECAPTCHA_REQUIRED","RECAPTCHA_FAILED","CAPTCHA_TOKEN_REQUIRED","INVALID_CAPTCHA_TOKEN","REQUIRE_CAPTCHA"].includes(code))throw new IntakeError("Security check required. Complete the verification below and submit again.",409);
+ if(status===429||code==="THROTTLED_FEATURE")throw new IntakeError("Too many attempts. Try again later.",429);
+ if(code==="DUPLICATE_EMAIL")throw new IntakeError("An account already uses this email. Sign in or reset your password to continue.",409);
+ if(code==="SIGNUP_CLOSED")throw new IntakeError("Wix has disabled new account registration. Contact Form Flow support. [SIGNUP_CLOSED]",503);
+ if(["VALUE_DID_NOT_MATCH","VALUE_TOO_SHORT","VALUE_TOO_LONG","INVALID_PASSWORD"].includes(code))throw new IntakeError("Wix rejected a registration field. Check your details and use a strong password with letters, numbers and symbols. ["+code+"]",400);
+ if(["PROVIDE_TENANT_ID","INVALID_AUTHENTICATOR_ID","IP_ADDRESS_FILTERED","TRUSTED_CLIENTS_ONLY"].includes(code))throw new IntakeError("The authentication service needs a configuration correction. ["+code+"]",503);
+ if(status===403&&code==="UNCLASSIFIED")throw new IntakeError("Security check required. Complete the verification below and submit again.",409);
+ throw new IntakeError(action==="register"?"Registration was rejected by Wix. Please check your details. [AUTH-"+status+"-"+code+"]":"Sign-in was rejected. Check your email and password. [AUTH-"+status+"-"+code+"]",status>=500?502:400);
+}
 export async function memberAction(origin:string,body:Record<string,unknown>,scope:"staff"|"customer"="customer"){
  if(!customEnabled())throw new IntakeError("Use the secure Wix sign-in option.",503);
  const action=body.action,returnTo=safeReturnTo(body.returnTo,origin);
@@ -81,12 +97,14 @@ export async function memberAction(origin:string,body:Record<string,unknown>,sco
   if(!firstName||!lastName||firstName.length>100||lastName.length>100||body.confirmEmail!==email)throw new IntakeError("Complete your name and matching email addresses.",400);
   payload.profile={firstName,lastName};
  }
+ if(body.captchaToken!==undefined){
+  if(typeof body.captchaToken!=="string"||!body.captchaToken||body.captchaToken.length>5000)throw new IntakeError("Complete the security check again.",400);
+  payload.captchaTokens=[{Recaptcha:body.captchaToken}];
+ }
  const visitor=await visitorToken();
  const {response,data}=await post("/_api/iam/authentication/v2/"+(action==="register"?"register":"login"),payload,visitor);
- if(!response.ok){
-  if(response.status===429)throw new IntakeError("Too many attempts. Try again later.",429);
-  throw new IntakeError("Wix could not complete authentication. Check your details or use the Wix sign-in option for additional security verification.",400);
- }
+ if(!response.ok)authFailure(response.status,data,action);
+ if(data?.state==="REQUIRE_CAPTCHA")authFailure(403,{errorCode:"REQUIRE_CAPTCHA"},action);
  return finish(origin,returnTo,visitor,data,scope);
 }
 async function finish(origin:string,returnTo:string,visitor:string,data:any,scope:"staff"|"customer"){

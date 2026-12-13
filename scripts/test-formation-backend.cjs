@@ -96,7 +96,7 @@ async function testStaffAuthentication() {
   const initialFetch = global.fetch;
   process.env.NEXT_PUBLIC_WIX_CLIENT_ID = 'fixture-client';
   let oauthState;
-  let loginState = 'SUCCESS';
+  let loginState = 'SUCCESS';let loginError=null;
   const signIn = payload => staff.POST(make('POST', '/api/auth/staff', payload));
   global.fetch = async (url, options) => {
     if (url.endsWith('/oauth2/token')) {
@@ -108,7 +108,10 @@ async function testStaffAuthentication() {
       return json({ access_token: payload.code, refresh_token: 'fixture-refresh', expires_in: 3600 });
     }
     if (url.endsWith('/authentication/v2/login')) {
-      assert.deepEqual(JSON.parse(options.body), { loginId: { email: 'operator@example.invalid' }, password: 'fixture' });
+      const loginPayload=JSON.parse(options.body);
+      if(loginPayload.captchaTokens){assert.deepEqual(loginPayload.captchaTokens,[{Recaptcha:"fixture-human-token"}]);delete loginPayload.captchaTokens;}
+      assert.deepEqual(loginPayload, { loginId: { email: 'operator@example.invalid' }, password: 'fixture' });
+      if(loginError)return json({details:{applicationError:{code:loginError}}},403);
       return json({ state: loginState, sessionToken: 'operator-session', stateToken: 'verification-fixture' });
     }
     if (url.endsWith('/auth/verify')) return json({ state: 'SUCCESS', sessionToken: 'verified-session' });
@@ -143,7 +146,11 @@ async function testStaffAuthentication() {
     await result(await signIn({ action: 'verify', code: '123456' }), 200);
     assert.equal((await result(await finish(member2), 200)).returnTo, '/admin/filings');
     loginState = 'REQUIRE_CAPTCHA';
-    await result(await signIn(password), 409);
+    assert.match((await result(await signIn(password),409)).error,/Security check required/);
+    loginState="SUCCESS";loginError="CAPTCHA_TOKEN_REQUIRED";
+    assert.match((await result(await signIn(password),409)).error,/Security check required/);
+    loginError=null;assert.equal((await result(await signIn({...password,captchaToken:"fixture-human-token"}),200)).redirectUrl,"https://example.invalid/wix-login");
+    await result(await signIn({...password,captchaToken:""}),400);
     const { safeReturnTo } = require(path.join(root, 'lib/auth-return.ts'));
     assert.equal(safeReturnTo('/admin/login', origin), '/admin/login');
     assert.equal(safeReturnTo('/admin/login#bad', origin), '/dashboard');
