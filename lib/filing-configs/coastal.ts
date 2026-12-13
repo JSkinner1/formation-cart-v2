@@ -128,39 +128,42 @@ const fl: FilingConfig[] = ([
   const dateField = sourceFields(effectiveDateLaw);
   const boardField = sourceFields(boardLaw);
   return {
-    jurisdiction: "FL", entity, status: "unverified", reviewedAt, filingDocument,
+    jurisdiction: "FL", entity, status: "verified", reviewedAt: "2026-12-13", filingDocument,
     officialSources: [law, instructions, effectiveDateLaw, ...(entity === "Nonprofit" ? [boardLaw] : [])],
     fields: [
       field("businessName", "Proposed legal name", "text", "Required articles contents"),
       field("principalAddress", "Principal office street address", "address", "Principal office provision", { streetOnly: true }),
-      field("mailingAddress", isLLC ? "Principal office mailing address" : "Mailing address, if different", "address", "Principal office provision", { required: isLLC }),
+      online("mailingAddress", "Mailing address if different from the principal office", "address", "Mailing Address", { required: false }),
       field("agentName", "Initial registered agent’s legal name", "text", "Registered agent provision"),
       field("agentAddress", "Florida registered office street address", "address", "Registered office provision", { addressState: "FL", streetOnly: true }),
       online("agentSigner", "Registered agent or authorized representative who will sign", "text", "Registered Agent’s Signature"),
+      online("agentConsent", "Confirm the registered agent has agreed to serve", "authorization", "Registered Agent’s Signature"),
+      ...(entity !== "Nonprofit" ? [
+        online("professionalEntity", "Is this a professional entity?", "boolean", "Entity Purpose"),
+        online("professionalPurpose", "Single specific licensed professional purpose", "text", "Entity Purpose", { requiredWhen: { field: "professionalEntity", equals: true } }),
+      ] : []),
       ...(isLLC ? [
         field("management", "Management structure disclosed in the articles", "choice", "§ 605.0201(3)", {
           required: false, options: ["Manager-managed", "Member-managed"],
         }),
-        field("managers", "Managers disclosed in the articles", "people", "§ 605.0201(3)(b)", {
-          required: false, personAddress: true, requiredWhen: { field: "management", equals: "Manager-managed" },
-        }),
-        field("members", "Members disclosed in the articles", "people", "§ 605.0201(3)(c)", {
-          required: false, personAddress: true, requiredWhen: { field: "management", equals: "Member-managed" },
-        }),
+        online("managers", "Managers (MGR) and addresses, if included", "people", "Manager/Authorized Representative", { required: false, personAddress: true }),
+        online("filingRepresentatives", "Authorized representatives (AR) and addresses, if included", "people", "Manager/Authorized Representative", { required: false, personAddress: true }),
+        online("llcPurpose", "Ordinary LLC purpose, if desired", "text", "Limited Liability Company Purpose", { required: false, requiredWhen: { field: "professionalEntity", equals: false } }),
         field("authorizedRepresentatives", "Authorized organizers who will sign", "people", "§ 605.0201(1), (4)"),
       ] : [
         field("incorporators", "Each incorporator’s legal name and address", "people", "Incorporator provision", { personAddress: true }),
         field("purpose", "Corporate purpose", "text", "Purpose provision", { required: entity === "Nonprofit" }),
-        online("officers", "Initial officers and directors, if listed", "people", "Officer/Director", {
+        online("officers", "Initial officers, if listed", "people", "Officer/Director", {
           required: false, personAddress: true, personTitle: true,
         }),
+        online("directors", "Initial individual directors, if listed", "people", "Officer/Director", { required: false, personAddress: true, min: entity === "Nonprofit" ? 3 : 1 }),
       ]),
       ...(entity === "Corporation" ? [
         field("authorizedShares", "Number of authorized shares", "number", "§ 607.0202(1)(c)", { integer: true, min: 1 }),
       ] : []),
       ...(entity === "Nonprofit" ? [
         field("directorSelection", "Where will the method of electing or appointing directors appear?", "choice", "§ 617.0202(1)(d)", { options: ["Articles", "Bylaws"] }),
-        field("directorMethod", "Method for electing or appointing directors", "text", "§ 617.0202(1)(d)", { requiredWhen: { field: "directorSelection", equals: "Articles" } }),
+        online("directorMethod", "Method for electing or appointing directors (e.g., as specified in bylaws)", "text", "Manner of Election"),
         field("corporatePowerLimitations", "Limitations on corporate powers, if applicable", "text", "§ 617.0202(1)(e)", { required: false }),
         boardField("seeking501c3", "Will the corporation seek federal 501(c)(3) exemption?", "boolean", "§ 617.0803"),
         boardField("planned501c3BoardSize", "Planned number of directors for 501(c)(3) governance", "number", "§ 617.0803", {
@@ -172,10 +175,12 @@ const fl: FilingConfig[] = ([
       }),
       online("correspondenceName", "Correspondence contact name", "text", "Correspondence Name and Email"),
       online("correspondenceEmail", "Correspondence email", "email", "Correspondence Name and Email"),
+      online("requestCertificateOfStatus", "Request optional certificate of status?", "boolean", "Certificate of Status", { required: false }),
+      online("requestCertifiedCopy", "Request optional certified copy?", "boolean", "Certified Copy", { required: false }),
     ],
     additionalRequirements: [
       "Obtain written acceptance from the registered agent and the authorized organizer or incorporator signatures.",
-      "Confirm the current Sunbiz form, electronic filing fields and effective-date limits before enabling this questionnaire.",
+      "Official Sunbiz published filing instructions reviewed December 13, 2026. Staff reconcile any live portal details, professional eligibility and actual signatures before filing. Optional certificates and copies require separate quote approval; no automatic charges. LLC members are not to be entered in the published manager/authorized representative section.",
       ...(entity === "Nonprofit" ? ["Review applicable tax-exemption language and solicitation registration separately."] : []),
     ],
   };
