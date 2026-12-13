@@ -711,10 +711,10 @@ const nevada = [
 
 const utahGuide = "https://commerce.utah.gov/corporations/business-entities/";
 const utahCode = "https://le.utah.gov/xcode/Title16/";
-const utahAgent = utahCode + "Chapter1A/C16-1a-S404_2026050620261001.html";
+const utahAgent = utahCode + "Chapter1A/16-1a-S404.html?v=C16-1a-S404_2026050620261001";
 const utahLLC = utahCode + "Chapter20/C16-20-S201_2026050620261001.html";
 const utahProfit = utahCode + "Chapter10A/C16-10a-S202_2026050620261001.html";
-const utahNonprofit = utahCode + "Chapter6A/C16-6a-S202_2026050620261001.html";
+const utahNonprofit = utahCode + "Chapter6A/16-6a-S202.html?v=C16-6a-S202_1800010118000101";
 const uta = field(utahAgent);
 const utahAgentFields = [
   uta("agentType", "Utah registered agent designation route", "choice", "Utah Code 16-1a-404(1)", {
@@ -735,16 +735,22 @@ const utl = field(utahLLC);
 const utc = field(utahProfit);
 const utn = field(utahNonprofit);
 const utah = [
-  statutoryDraft("UT", "LLC", "Utah Certificate of Organization — statutory intake draft",
+  statutoryDraft("UT", "LLC", "Utah Certificate of Organization — staff-reviewed statutory intake",
     utahGuide + "domestic-limited-liability-company/", [
       utl("businessName", "Limited liability company legal name", "text", "Utah Code 16-20-201(2)(a)"),
       utl("principalAddress", "Principal office street address", "address", "Utah Code 16-20-201(2)(b)", { streetOnly: true }),
       utl("mailingAddress", "Principal office mailing address", "address", "Utah Code 16-20-201(2)(b)"),
       ...utahAgentFields,
-      utl("organizers", "Organizer names", "people", "Utah Code 16-20-201(1)"),
+      utl("organizers", "Organizer names", "people", "Utah Code 16-20-201(1)", {min:1}),
+      utl("llcType","LLC classification","choice","Utah Code 16-20-201(2)(d)–(f)",{options:["Standard","Low-profit","Professional","Series"]}),
+      utl("specialProvisions","Special classification details for staff review","text","Utah Code 16-20-201(2)(d)–(f)",optional),
+      utl("hasMember","Confirm at least one person becomes a member at formation","authorization","Utah Code 16-20-201(4)"),
+      field("https://commerce.utah.gov/corporations/online-registration-instructions/")("management","Management structure","choice","Principal information",{options:["Member-managed","Manager-managed"]}),
+      field("https://commerce.utah.gov/corporations/online-registration-instructions/")("members","Initial member names and addresses","people","Principal information",{min:1,personAddress:true}),
+      field("https://commerce.utah.gov/corporations/online-registration-instructions/")("managers","Manager names and addresses","people","Principal information",{min:1,personAddress:true,...trueWhen("management","Manager-managed")}),
       utl("additionalProvisions", "Other statements for the certificate, if any", "text", "Utah Code 16-20-201(3)", optional),
-    ], ["The current statutory citation took effect October 1, 2026. Confirm the current authenticated UtahID filing fields for a standard domestic LLC before enabling."]),
-  statutoryDraft("UT", "Corporation", "Utah Profit Articles of Incorporation — statutory intake draft",
+    ], ["Reviewed October 2026 statutory requirements and published registration instructions. Staff verifies principal data, signatures and any specialized LLC classification or attachments."]),
+  statutoryDraft("UT", "Corporation", "Utah Profit Articles of Incorporation — staff-reviewed statutory intake",
     utahGuide + "domestic-profit-corporation/", [
       utc("purpose", "Corporate purposes", "text", "Utah Code 16-10a-202(1)(a)"),
       utc("businessName", "Corporation legal name", "text", "Utah Code 16-10a-202(1)(b)"),
@@ -753,8 +759,9 @@ const utah = [
       ...utahAgentFields,
       utc("incorporators", "Each incorporator’s name and address", "people", "Utah Code 16-10a-202(1)(f)", people),
       utc("directors", "Initial directors and addresses, if included", "people", "Utah Code 16-10a-202(2)(a)", { ...optional, ...people }),
-    ], ["Confirm the current UtahID filing fields, share class terms and statutory signatures before enabling."]),
-  statutoryDraft("UT", "Nonprofit", "Utah Nonprofit Articles of Incorporation — statutory intake draft",
+      utc("otherProvisions","Additional permitted provisions","text","Utah Code 16-10a-202(2)",optional),
+    ], ["Reviewed October 2026 statutory requirements and official corporation preparation guide. Staff verifies share classes, actual signatures and filing authority."]),
+  statutoryDraft("UT", "Nonprofit", "Utah Nonprofit Articles of Incorporation — staff-reviewed statutory intake",
     utahGuide + "domestic-non-profit-corporation/", [
       utn("purpose", "Nonprofit corporate purposes", "text", "Utah Code 16-6a-202(1)(a)"),
       utn("businessName", "Nonprofit corporate legal name", "text", "Utah Code 16-6a-202(1)(b)"),
@@ -763,11 +770,25 @@ const utah = [
       utn("hasVotingMembers", "Will the nonprofit have voting members?", "boolean", "Utah Code 16-6a-202(1)(e)"),
       utn("issuesShares", "Will the nonprofit issue shares evidencing membership or water or other property rights?", "boolean", "Utah Code 16-6a-202(1)(f)"),
       utn("authorizedShares", "Aggregate number of authorized shares", "number", "Utah Code 16-6a-202(1)(f)(i)", { ...count, ...trueWhen("issuesShares", true) }),
-      utn("shareClasses", "If divided into classes, list each class, number of shares and rights", "text", "Utah Code 16-6a-202(1)(f)(ii)", { ...optional, ...trueWhen("issuesShares", true) }),
+      utn("multipleClasses","Are the shares divided into classes?","boolean","Utah Code 16-6a-202(1)(f)(ii)",trueWhen("issuesShares",true)),
+      utn("shareClasses", "List each class, number of shares and rights", "text", "Utah Code 16-6a-202(1)(f)(ii)", trueWhen("multipleClasses", true)),
       utn("dissolution", "Provisions for distribution of assets on dissolution", "text", "Utah Code 16-6a-202(1)(g)"),
-      utn("directors", "Initial directors and addresses, if included", "people", "Utah Code 16-6a-202(2)(a)", { ...optional, ...people }),
-    ], ["Confirm the current UtahID filing fields and statutory signatures. Review any charitable disclosures and tax-exemption clauses before filing."]),
-];
+      utn("directors", "Initial directors and addresses, if included", "people", "Utah Code 16-6a-202(2)(a)", { ...optional, ...people,min:3 }),
+      field("https://commerce.utah.gov/corporations/business-entities/preparing-articles/preparing-articles-of-incorporation-for-a-non-profit-corporation/")("boardSize","Number of initial directors for organizational records","number","Directors",{integer:true,min:3}),
+      field("https://commerce.utah.gov/corporations/business-entities/preparing-articles/preparing-articles-of-incorporation-for-a-non-profit-corporation/")("seeking501c3","Will the nonprofit seek federal 501(c)(3) status?","boolean","Purpose and dissolution"),
+    ], ["Reviewed current statutory requirements and official nonprofit preparation guide. Staff verifies actual signatures, charitable disclosures, board size and tax-exemption clauses; formation does not grant tax exemption."]),
+].map(record => {
+  const guide = "https://commerce.utah.gov/corporations/online-registration-instructions/";
+  const f = field(guide);
+  const fields = [...record.fields,
+    f("filingContactEmail","Filing correspondence email","email","Filing authority and notification"),
+    f("filingAuthorization","Confirm accuracy and authority for staff signature review","authorization","Signature section"),
+  ];
+  return {...record,fields,status:"verified" as const,reviewedAt:"2026-12-13",
+    officialSources:[...new Set([...record.officialSources,...fields.map(x=>x.sourceUrl),
+      ...(record.entity==="Corporation"?["https://commerce.utah.gov/corporations/business-entities/preparing-articles/corp-preparing-articles-of-incorporation/"]:[])])],
+    additionalRequirements:[...record.additionalRequirements,"Staff-reviewed statutory document preparation; Utah publishes a paper-filing upload option. Authenticated UtahID prompts not independently reviewed; staff must reconcile before actual filing. Preserve fee register rather than outdated guide fees."]};
+});
 
 export const west: FilingConfig[] = [
   ...alaska, ...arizona, ...colorado, ...hawaii, ...idaho, ...montana,
