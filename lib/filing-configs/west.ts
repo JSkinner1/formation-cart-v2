@@ -624,7 +624,7 @@ const mtl = field(montanaLLC);
 const mtc = field(montanaProfit);
 const mtn = field(montanaNonprofit);
 const montana = [
-  statutoryDraft("MT", "LLC", "Montana Articles of Organization — statutory intake draft", montanaLLC, [
+  statutoryDraft("MT", "LLC", "Montana Articles of Organization — staff-reviewed statutory intake", montanaLLC, [
     mtl("businessName", "Limited liability company legal name", "text", "MCA 35-8-202(1)(a)"),
     mtl("isTermCompany", "Will this be a term company?", "boolean", "MCA 35-8-202(1)(b)"),
     mtl("term", "Specify the term of the company", "text", "MCA 35-8-202(1)(b)", trueWhen("isTermCompany", true)),
@@ -634,19 +634,27 @@ const montana = [
     mtl("managers", "Initial managers and business mailing addresses", "people", "MCA 35-8-202(1)(e)(i)", { ...people, ...trueWhen("management", "Manager-managed") }),
     mtl("members", "Initial members and business mailing addresses", "people", "MCA 35-8-202(1)(e)(ii)", { ...people, ...trueWhen("management", "Member-managed") }),
     mtl("membersLiable", "Will any members be liable for company debts under MCA 35-8-304(3)?", "boolean", "MCA 35-8-202(1)(f)"),
+    mtl("professionalLLC","Will the LLC render regulated professional services?","boolean","MCA 35-8-202(1)(g)"),
+    mtl("professionalServices","Professional services to be rendered","text","MCA 35-8-202(1)(g)",trueWhen("professionalLLC",true)),
+    mtl("seriesLLC","Will the LLC have series of members?","boolean","MCA 35-8-202(1)(h)–(j)"),
+    mtl("seriesTerms","Series names, rights, powers and duties or operating-agreement reference","text","MCA 35-8-202(1)(j)",trueWhen("seriesLLC",true)),
+    mtl("seriesLiability","Limit each series liability to that series assets?","boolean","MCA 35-8-202(1)(i)",trueWhen("seriesLLC",true)),
     mtl("additionalProvisions", "Other provisions affecting company authority or internal affairs", "text", "MCA 35-8-202(1)(k)", optional),
-  ], ["Confirm the current business portal filing fields and signatures. Professional and series LLC filings require separate review."]),
-  statutoryDraft("MT", "Corporation", "Montana Articles of Incorporation — statutory intake draft", montanaProfit, [
+  ], ["Staff obtains actual signatures and the written operating agreement for each series if applicable. Review professional and series eligibility and any additional fee separately."]),
+  statutoryDraft("MT", "Corporation", "Montana Articles of Incorporation — staff-reviewed statutory intake", montanaProfit, [
     mtc("businessName", "Corporation legal name", "text", "MCA 35-14-202(1)(a)"),
     mtc("authorizedShares", "Number of authorized shares", "number", "MCA 35-14-202(1)(b)", count),
     mtc("agentName", "Initial registered agent legal name", "text", "MCA 35-14-202(1)(c)"),
     mtc("agentAddress", "Initial registered office street address", "address", "MCA 35-14-202(1)(c)", street("MT")),
+    mta("agentConsent","Confirm registered agent consent","authorization","MCA 35-7-105(2)"),
     mtc("agentMailingAddress", "Initial registered office mailing address", "address", "MCA 35-14-202(1)(c)"),
     mtc("incorporators", "Each incorporator and address", "people", "MCA 35-14-202(1)(d)", people),
     mtc("directors", "Initial directors and addresses, if included", "people", "MCA 35-14-202(2)(a)", { ...optional, ...people }),
     mtc("purpose", "Specific corporate purpose, if included", "text", "MCA 35-14-202(2)(b)(i)", optional),
-  ], ["Confirm the current business portal filing fields, attachment prompts, and signatures."]),
-  statutoryDraft("MT", "Nonprofit", "Montana Nonprofit Articles of Incorporation — statutory intake draft", montanaNonprofit, [
+    mtc("stockTerms","Share classes, share counts, par value and rights as applicable","text","MCA 35-14-202(1)(b), (2)(b)(iv)",optional),
+    mtc("additionalProvisions","Additional lawful provisions","text","MCA 35-14-202(2)",optional),
+  ], ["Staff reconciles any attachments and obtains actual signatures before filing."]),
+  statutoryDraft("MT", "Nonprofit", "Montana Nonprofit Articles of Incorporation — staff-reviewed statutory intake", montanaNonprofit, [
     mtn("businessName", "Nonprofit corporate legal name", "text", "MCA 35-2-213(1)(a)"),
     mtn("nonprofitType", "Nonprofit classification", "choice", "MCA 35-2-213(1)(b)", { options: ["Public benefit", "Mutual benefit", "Religious"] }),
     ...montanaAgentFields,
@@ -655,9 +663,17 @@ const montana = [
     mtn("dissolution", "Distribution of assets on dissolution", "text", "MCA 35-2-213(1)(f)"),
     mtn("purpose", "Purpose, if included", "text", "MCA 35-2-213(2)(a)", optional),
     mtn("directors", "Initial directors and business mailing addresses, if included", "people", "MCA 35-2-213(2)(b)", { ...optional, ...people }),
-  ], ["Confirm the current business portal filing fields, attachment prompts, and signatures."]),
-];
-
+  ], ["Staff reconciles any attachments and obtains actual signatures before filing."]),
+].map(record=>{
+ const guide="https://help.sosmt.gov/en-us/article/register-a-business-anp1kv/";
+ const f=field(guide);
+ const fields=[...record.fields,
+  f("filingContactEmail","Filing correspondence email","email","Business registration and approval notice"),
+  f("filingAuthorization","Confirm the information is accurate and ready for staff signature review","authorization","Business registration"),
+ ];
+ return {...record,status:"verified" as const,reviewedAt:"2026-12-13",fields,officialSources:[...new Set([...record.officialSources,guide])],additionalRequirements:[...record.additionalRequirements,"Verified for statutory staff-reviewed intake only, against Montana Code Annotated 2025 and August 2026 registration guidance. Authenticated portal fields were not inspected; staff must reconcile required fields before submission."]};
+});
+ 
 const nevadaCode = "https://www.leg.state.nv.us/NRS/";
 const nevadaAgent = nevadaCode + "NRS-077.html#NRS077Sec310";
 const nevadaLLC = nevadaCode + "NRS-086.html#NRS086Sec161";
