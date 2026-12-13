@@ -35,7 +35,7 @@ const config = (
   extraSources: string[] = [],
 ): FilingConfig => ({
   jurisdiction, entity, filingDocument, officialSources: [...new Set([officialSource, ...extraSources, ...fields.flatMap(f => f.sourceUrl ? [f.sourceUrl] : [])])],
-  reviewedAt: jurisdiction === "WV" && status === "verified" ? "2026-12-13" : jurisdiction === "AR" && entity !== "LLC" && status === "verified" ? "2026-12-13" : ["LA","NC"].includes(jurisdiction) && status === "verified" ? "2026-12-12" : "2026-12-09", status, fields: fields.map(f => ({ ...f, sourceUrl: f.sourceUrl ?? officialSource })),
+  reviewedAt: ((jurisdiction === "OK" && entity === "Corporation") || (jurisdiction === "LA" && entity === "LLC")) && status === "verified" ? "2026-12-13" : jurisdiction === "WV" && status === "verified" ? "2026-12-13" : jurisdiction === "AR" && entity !== "LLC" && status === "verified" ? "2026-12-13" : ["LA","NC"].includes(jurisdiction) && status === "verified" ? "2026-12-12" : "2026-12-09", status, fields: fields.map(f => ({ ...f, sourceUrl: f.sourceUrl ?? officialSource })),
   additionalRequirements,
 });
 
@@ -281,15 +281,21 @@ south.push(
     boolean("benefitCorporation", "Is this an Oklahoma benefit corporation?", "Benefit Corporation election"),
     business("Item 1"),
     ...okCorporateAgent,
+    {...boolean("agentConsent","Confirm the registered agent agrees to serve","Item 2"),type:"authorization"},
     email("businessEmail", "Primary contact email for the registered business", "Item 3"),
     text("duration", "Duration, if not perpetual", "Item 4", false),
     text("purpose", "Lawful purpose for forming the corporation", "Item 5"),
     number("authorizedShares", "Total number of authorized shares", "Item 6"),
     text("shareClasses", "For every class or series, enter designation, count and par value or no-par statement", "Item 6"),
-    people("incorporators", "Names and mailing addresses of incorporators", "Item 7"),
+    people("incorporators", "Names and mailing addresses of incorporators", "Item 7", true,{min:1}),
     boolean("incorporatorPowersEnd", "Do incorporator powers end when the certificate is filed?", "Item 8"),
     when(people("directors", "Initial directors’ names and mailing addresses", "Item 8"), "incorporatorPowersEnd", true),
-  ], ["Route benefit corporations for their distinct statutory review. Reconcile each class and the filing fee. Obtain every incorporator’s signature."], "unverified"),
+    boolean("electronicReturn","Request electronic return of filed documents?","Electronic return attachment"),
+    when(text("returnName","Receipt recipient name","Electronic return attachment"),"electronicReturn",true),
+    when(address("returnAddress","Receipt recipient mailing address","Electronic return attachment"),"electronicReturn",true),
+    when(text("returnPhone","Receipt contact telephone","Electronic return attachment"),"electronicReturn",true),
+    when(email("returnEmail","Receipt contact email","Electronic return attachment"),"electronicReturn",true),
+  ], ["Official July 2026 Form 0001 reviewed for staff-prepared paper filing. Staff checks name designator, agent eligibility and county, actual dated signatures, and authorized capital against the fee quote (no-par stock valued at $50 per share for filing fees). Route benefit corporations for their distinct statutory review. Reconcile each class and the filing fee. Obtain every incorporator’s signature."], "verified"),
   config("OK", "Nonprofit", "Certificate of Incorporation (0008 rev. 08/26)", okNonprofit, [
     business("Item 1"),
     ...okCorporateAgent,
@@ -634,7 +640,7 @@ south.push(
     ...txCommon,
   ], [...txManual, "For member-managed nonprofits, use the required membership statement in Article 4. Review exemption-related language when applicable."], "verified"),
 
-  config("LA", "LLC", "Articles of Organization and Initial Report (365 / 973)", laLlc, [
+  config("LA", "LLC", "Articles of Organization and Initial Report (SS365 / SS973)", laLlc, [
     ...laPacketContact,
     business("Articles Item 1"),
     ...laPurpose("Articles Item 2"),
@@ -643,12 +649,14 @@ south.push(
     text("additionalProvisions", "Other LLC provisions, if applicable", "Articles Item 5", false),
     people("organizers", "Names of all persons signing articles and initial report", "Articles and Initial Report signature blocks", true, { personAddress: false }),
     address("registeredOffice", "Louisiana registered office municipal street address", "Initial Report Item 2", true, { addressState: "LA", streetOnly: true }),
-    people("registeredAgents", "Every registered agent’s name and Louisiana municipal street address", "Initial Report Item 3"),
+    people("registeredAgents", "Every registered agent’s name and Louisiana municipal street address", "Initial Report Item 3",true,{min:1}),
+    {...boolean("agentConsent","Confirm each agent has accepted appointment and will execute any required affidavit","Agent affidavit"),type:"authorization"},
+    text("registeredOfficeParish","Parish of Louisiana registered office","Initial Report Item 2"),
     boolean("initialPersonsKnown", "Are the first managing members or managers known?", "Initial Report Item 4 and instructions"),
     when(people("governingPersons", "First managers or members and municipal street addresses", "Initial Report Item 4"), "initialPersonsKnown", true),
     date("effectiveDate", "Advance-delivery effective date if requested", "Articles filing instructions Item 2"),
     text("effectiveTime", "Time on advance-delivery effective date, if desired", "Articles filing instructions Item 2", false),
-  ], ["Submit signed Form 973 with Form 365 and obtain notarized articles and agent affidavits. Prepare a written request to delay effectiveness within 30 days of delivery.", "If first managing persons are omitted, obtain the Supplemental Initial Report and applicable fee when elected."], "unverified", [laSchedule]),
+  ], ["Official SS365/SS973 packet reviewed December 13, 2026. Staff prepares the articles and initial report, checks physical municipal addresses, obtains the original signatures and notarized agent affidavits where required, and prepares written delayed-effect request within 30 days. Use geauxBIZ where the state mandates electronic filing; authenticated prompts are not reviewed. Staff reconciles applicable supplemental report and fee when first managing persons are omitted. Current published fee schedule controls over older form images; do not add optional expedition without approval."], "verified", [laSchedule,"https://www.sos.la.gov/business-services/start-a-business"]),
   config("LA", "Corporation", "Articles of Incorporation (399)", laCorp, [
     ...laPacketContact,
     business("Item 1"),
