@@ -5,6 +5,8 @@ import { submissionAlert, dispatchSubmissionAlert } from "@/lib/admin-applicatio
 import { randomUUID } from "node:crypto";
 import { readJsonBody } from "@/lib/api-request";
 import { getFormationRequirements } from "@/lib/formation-requirements";
+import feeRegister from "@/data/formation-fees.json";
+import { automaticFeePlan, customerFeeFacts, validateQuoteInputs, type StateEntityFeeRecord, type QuoteInputs } from "@/lib/fee-matrix";
 import {
   asRecord, IntakeError, intakeError, intakeJson, intakeRevision, patchIntake, queryIntakeItems,
   readIntakeAnswers, requireIntakeMember, stableIntakeId, verifyIntakeOrigin, wixDate, type IntakeItem,
@@ -49,6 +51,9 @@ async function filingDetail(item: IntakeItem) {
   const { data } = item;
   const answers = readIntakeAnswers(item);
   const requirements = getFormationRequirements(String(data.formationState), String(data.legalBusinessType));
+  const feeRecord=(feeRegister.records as unknown as StateEntityFeeRecord[]).find(r=>r.stateCode===data.formationState&&r.entityType===data.legalBusinessType);
+  const savedFacts=asRecord(asRecord(answers.feeSelection)?.facts)??asRecord(asRecord(answers.pricingSnapshot)?.inputs)??{};
+  const feePlan=automaticFeePlan(feeRecord,validateQuoteInputs(savedFacts).length?{}:customerFeeFacts(feeRecord,savedFacts as QuoteInputs));
   return {
     ...await filingSummary(item),
     contact: { name: data.customerName, email: data.customerEmail, phone: data.customerPhone },
@@ -57,6 +62,7 @@ async function filingDetail(item: IntakeItem) {
     internalNotes: data.internalNotes ?? "",
     fieldLabels: Object.fromEntries((requirements?.fields ?? []).map(field => [field.id, field.label])),
     pricing: asRecord(asRecord(answers.pricingSnapshot)?.quote),
+    feePlan,
     einStatus: typeof data.einStatus === "string" ? data.einStatus : "",
     staffHistory: Array.isArray(answers.staffHistory) ? answers.staffHistory : [],
   };

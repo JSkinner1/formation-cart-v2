@@ -50,10 +50,11 @@ export async function POST(request: Request) {
       pricing = {packagePriceSnapshot:quote.packagePrice,stateFilingFeeSnapshot:quote.governmentFee,totalAmountSnapshot:quote.total,pricingSnapshotAt:now};
     }
     let feeSelection:Record<string,unknown>|undefined;
-    if(body?.feeFacts!==undefined&&!handoff){
-      if(validateQuoteInputs(body.feeFacts).length)throw new IntakeError("Invalid business facts.",422);
+    const suppliedFacts=handoff?handoff.inputs:body?.feeFacts;
+    if(suppliedFacts!==undefined){
+      if(validateQuoteInputs(suppliedFacts).length)throw new IntakeError("Invalid business facts.",422);
       const feeRecord=records.find(r=>r.stateCode===state[0]&&r.entityType===entity);
-      if(feeRecord?.automation){const facts=customerFeeFacts(feeRecord,body.feeFacts as QuoteInputs);feeSelection={facts,plan:automaticFeePlan(feeRecord,facts)};}
+      if(feeRecord?.automation){const facts=customerFeeFacts(feeRecord,suppliedFacts as QuoteInputs);feeSelection={facts,plan:automaticFeePlan(feeRecord,facts)};}
     }
     const simulation = handoff ? {mode:"simulation-only",reference:handoff.testReference,email:handoff.email,totalCents:handoff.totalCents,realPayment:false,receiptDelivery:"simulated"} : undefined;
     if (handoff && existing) {

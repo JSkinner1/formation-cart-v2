@@ -506,7 +506,8 @@ export function quoteFormation(
         missingInputs.push(`manualQuotes.${component.id}`);
         continue;
       }
-      lineItems.push({ id: component.id, label: `${component.label} (user-supplied quote)`, amount, sourceUrl: component.sourceUrl, timing: component.timing });
+      const automaticallyFree=record.stateCode==="AZ"&&component.id==="public-notice-publication"&&details["acc-approval-notice-route"]==="online-database"&&amount===0;
+      lineItems.push({ id: component.id, label: automaticallyFree?"ACC database publication (no charge)":`${component.label} (provisional quote)`, amount, sourceUrl: component.sourceUrl, timing: component.timing });
     } else {
       missingInputs.push(component.id);
     }

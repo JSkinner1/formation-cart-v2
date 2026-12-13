@@ -309,7 +309,7 @@ export default function Home() {
         <div><dt>Government fees remaining</dt><dd>${Number(quoteData.quote.remainingGovernmentFee).toFixed(2)}</dd></div>
         <div><dt>Package service price</dt><dd>${Number(quoteData.quote.packagePrice).toFixed(2)}</dd></div>
         <div className="total"><dt>Estimated total</dt><dd>${Number(quoteData.quote.total).toFixed(2)}</dd></div>
-      </dl><details className="journey-legacy"><summary>Official government fee sources</summary>{quoteData.quote.lineItems.map((item: any) => <p key={item.id}><a href={item.sourceUrl} target="_blank" rel="noreferrer">{item.label}</a></p>)}</details></section>}
+      </dl>{quoteData.feePlan && <details className="journey-legacy"><summary>Automatically determined filing requirements</summary><ul>{quoteData.feePlan.tasks.map((task:any)=><li key={task.id}>{task.label}{task.deadline?.days!==undefined ? " — within "+task.deadline.days+" days of "+task.deadline.anchor.replaceAll("-"," ") : ""}</li>)}</ul></details>}<details className="journey-legacy"><summary>Official government fee sources</summary>{quoteData.quote.lineItems.map((item: any) => <p key={item.id}><a href={item.sourceUrl} target="_blank" rel="noreferrer">{item.label}</a></p>)}</details></section>}
       <section className="summary" aria-live="polite">
         <h2>Your selection</h2>
         <dl>
@@ -321,7 +321,7 @@ export default function Home() {
         </dl>
         {!selectedRecord && <p className="pricing-warning">A fee quote is currently unavailable for this selection. Checkout is unavailable until fees are verified.</p>}
         {selectedRecord && (selectedRecord.status !== "verified"
-          ? <p className="pricing-warning">{checkoutReadyForSelection ? "The selected Arizona LLC database route is available for a simulated checkout only. Live checkout remains blocked." : "This fee record needs verification. Where estimate fields are available, enter the actual publisher, recorder or official calculator amounts above. A cart remains disabled until all mandatory charges are independently verified."}</p>
+          ? <p className="pricing-warning">{checkoutReadyForSelection ? "The selected Arizona LLC database route is available for a simulated checkout only. Live checkout remains blocked." : "Form Flow determines the applicable requirements from your business details. Any outstanding rates will be resolved by Form Flow; you do not need to enter fee amounts. Checkout remains unavailable until the complete price and filing requirements are verified."}</p>
           : <p className="pricing-ready">This fee record is verified. Quote details will be shown after any required inputs are collected.</p>)}
         {quoteReadyForSelection && quoteData?.questionnaireReady !== true && <p className="pricing-warning" role="status">The filing requirements for this selection are under review. Checkout is unavailable until they are verified.</p>}
       </section>
