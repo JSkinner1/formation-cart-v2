@@ -1,6 +1,6 @@
 # Form Flow progress
 
-Filing questionnaires: 153 combinations, 153 mapped, 70 verified, 83 mapped and gated, 0 unmapped.
+Filing questionnaires: 153 combinations, 153 mapped, 76 verified, 77 mapped and gated, 0 unmapped.
 
 Verified paths can accept intake for staff review. Gated paths accept selection and contact drafts.
 
@@ -18,12 +18,12 @@ Verified paths can accept intake for staff review. Gated paths accept selection 
 | GA | Verified | Verified | Verified |
 | HI | Verified | Verified | Verified |
 | ID | Verified | Verified | Verified |
-| IL | Verified | Gated | Verified |
+| IL | Verified | Verified | Verified |
 | IN | Gated | Gated | Gated |
 | IA | Gated | Gated | Gated |
 | KS | Verified | Verified | Verified |
 | KY | Verified | Verified | Verified |
-| LA | Gated | Gated | Gated |
+| LA | Gated | Verified | Verified |
 | ME | Gated | Gated | Gated |
 | MD | Verified | Verified | Verified |
 | MA | Gated | Gated | Gated |
@@ -38,7 +38,7 @@ Verified paths can accept intake for staff review. Gated paths accept selection 
 | NJ | Gated | Gated | Gated |
 | NM | Gated | Gated | Gated |
 | NY | Verified | Gated | Gated |
-| NC | Gated | Gated | Gated |
+| NC | Verified | Verified | Verified |
 | ND | Gated | Gated | Verified |
 | OH | Verified | Gated | Verified |
 | OK | Verified | Gated | Verified |
@@ -58,7 +58,7 @@ Verified paths can accept intake for staff review. Gated paths accept selection 
 | WY | Verified | Verified | Verified |
 | PR | Verified | Verified | Verified |
 
-Fee register: 140/153 verified. Outstanding records: AZ/LLC, AZ/Corporation, AZ/Nonprofit, DE/Corporation, IL/Corporation, LA/Corporation, LA/Nonprofit, NY/LLC, PA/Corporation, PA/Nonprofit, PR/LLC, PR/Corporation, PR/Nonprofit.
+Fee register: 142/153 verified. Outstanding records: AZ/LLC, AZ/Corporation, AZ/Nonprofit, DE/Corporation, LA/Nonprofit, NY/LLC, PA/Corporation, PA/Nonprofit, PR/LLC, PR/Corporation, PR/Nonprofit.
 
 
 Backend: member-owned draft, revision checks, source-aware submission validation, linked identifiers, unique receipt and staff filing record implemented. Local tests used mocked Wix identity and storage. An isolated Wix test row confirmed conditional updates, stale-write rejection and cleanup. Authenticated end-to-end preview testing still needs an isolated Wix member and matching preview credentials.
