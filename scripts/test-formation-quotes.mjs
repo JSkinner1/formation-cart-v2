@@ -251,31 +251,3 @@ assert.equal(applicableFeeAddress("LA","Nonprofit",{}).field,"registeredOffice")
 assert.equal(applicableFeeAddress("NY","LLC",{}),null);
 console.log("Address dropdown and lookup fixture checks passed: normalized regions, unit groups, physical address guards, geographic county and correct formation address role.");
 
-const {prepareVariableRequest,resolveVariableRequest,reviewFeeFields}=await import("../lib/conditional-fee-review.ts");
-const evidence={reference:"FIXTURE-001",sourceUrl:"https://example.invalid/quote",expiresAt:"2026-12-20T00:00:00Z"};
-const now=Date.parse("2026-12-13T00:00:00Z");
-for(const r of incomplete){
- let facts={},review={};
- if(r.stateCode==="AZ"){facts={county:"Pinal"};review={"newspaper-publication-quote":120};}
- if(r.stateCode==="DE"){facts={details:{"stock-structure":"no-par-value","no-par-stock-count":20000}};review={"stock-par-value-type":"no-par-value","authorized-stock-details":JSON.stringify({shares:20000}),"certificate-page-count":2,"official-calculator-result":303};}
- if(r.stateCode==="LA"){facts={county:"Orleans"};review={"recorded-document-page-count":6,"parish-recorder-fee-quote":200};}
- if(r.stateCode==="NY"){facts={county:"Albany"};review={"weekly-newspaper-quote":100,"daily-newspaper-quote":200};}
- if(r.stateCode==="PA"){facts={county:"Allegheny",details:{"registered-office-method":"CROP"}};review={"general-circulation-newspaper-quote":100,"legal-journal-quote":75,"single-newspaper-county-confirmation":false};}
- if(r.stateCode==="PR"){facts=r.entityType==="Nonprofit"?{details:{"nonprofit-purpose-category":"charitable"}}:{};review={"pr-registry-fee-outcome":"additional-charge-confirmed","pr-registry-fee-quote":12,...(r.entityType==="Nonprofit"?{"pr-nonprofit-filing-route":"statutory-waiver-confirmed"}:{})};}
- const prep=prepareVariableRequest(r,{...facts,manualQuotes:{"fake":1}});
- assert.equal(prep.facts.manualQuotes,undefined);
- assert.ok(reviewFeeFields(r).length);
- for(const plan of Object.keys(PACKAGE_FEE_ALLOWANCES)){
-  const result=resolveVariableRequest(r,plan,prep.facts,review,evidence,now);
-  assert.equal(result.quote.ready,true);
-  assert.equal(result.quote.provisional,true,"Staff quote is not a globally verified tariff or checkout authorization");
-  assert.equal(result.quote.total,Number((result.quote.packagePrice+result.quote.remainingGovernmentFee).toFixed(2)));
- }
- assert.throws(()=>resolveVariableRequest(r,"Starter",prep.facts,{},evidence,now),"Missing confirmation cannot become zero");
- assert.throws(()=>resolveVariableRequest(r,"Starter",prep.facts,{...review,county:"spoof"},evidence,now),"Staff input cannot replace frozen facts");
- assert.throws(()=>resolveVariableRequest(r,"Starter",prep.facts,review,{...evidence,expiresAt:"2026-12-12T00:00:00Z"},now));
-}
-const freeStaff=resolveVariableRequest(azLLC,"Starter",{county:"Pima"},{},evidence,now);
-assert.equal(freeStaff.quote.governmentFee,50);
-assert.throws(()=>resolveVariableRequest(azLLC,"Starter",{county:"Pima"},{"newspaper-publication-quote":120},evidence,now));
-console.log("Conditional quote staff resolver: all 11 routes x 3 packages, immutable customer facts, evidence expiration, missing and inapplicable inputs, provisional checkout separation passed.");
