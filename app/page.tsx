@@ -2,6 +2,7 @@
 
 import BusinessBuilding from "@/app/business-building";
 import CustomCheckout from "@/app/custom-checkout";
+import VariableQuoteRequest from "@/app/variable-quote-request";
 import { useEffect, useMemo, useState } from "react";
 import { ENTITY_TYPES, PACKAGE_NAMES, PACKAGE_DETAILS, STATES, type PackageName } from "@/lib/pricing";
 import type { FeeAutomation } from "@/lib/fee-matrix";
@@ -293,6 +294,7 @@ export default function Home() {
       {quoteLoading && <p className="pricing-status" role="status">Calculating your formation quote…</p>}
       {quoteError && <p className="pricing-warning" role="alert">{quoteError}</p>}
       {quoteData?.feePlan && quoteData?.quote?.ready !== true && quoteData.requestKey===currentQuoteRequestKey && <section className="summary" aria-live="polite"><h2>Automatically determined filing requirements</h2>{quoteData.feePlan.location && <p>Applicable county/parish: {quoteData.feePlan.location}</p>}<dl>{quoteData.feePlan.lineItems.map((item:any)=><div key={item.id}><dt>{item.label}<small className="fee-timing">{item.note}</small></dt><dd>{item.amount!==null ? "$"+Number(item.amount).toFixed(2) : item.estimate!==undefined ? "$"+Number(item.estimate).toFixed(2)+" (estimate)" : "Rate pending"}</dd></div>)}</dl>{quoteData.feePlan.missingFacts.length>0 ? <p>Select the applicable business details above.</p> : <p className="pricing-warning">{quoteData.feePlan.pendingReason} You do not need to research or enter any fee amounts.</p>}<details className="journey-legacy"><summary>Applicable filing requirements</summary><ul>{quoteData.feePlan.tasks.map((task:any)=><li key={task.id}>{task.label}{task.deadline?.days!==undefined ? " — within "+task.deadline.days+" days of "+task.deadline.anchor.replaceAll("-"," ") : ""}</li>)}</ul></details></section>}
+      {quoteData?.feePlan && quoteData?.recordStatus==="incomplete" && quoteData.requestKey===currentQuoteRequestKey && quoteData.feePlan.missingFacts.length===0 && <VariableQuoteRequest key={currentQuoteRequestKey} stateCode={stateCode} entityType={entityType} packageName={packageName} inputs={currentQuoteInputs}/>}
       {!quoteData?.feePlan && quoteData?.quote?.ready === false && selectedRecord && <section className="summary" aria-live="polite">
         <h2>{selectedRecord.status === "verified" ? "Complete the required filing details" : "More information needed for an estimate"}</h2>
         <p>{quoteData.quote.reason ?? "Some required state-specific details are still missing."}</p>
