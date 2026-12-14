@@ -1,21 +1,30 @@
 import {getFormationRequirements} from "./formation-requirements";
 import type {AssistantAnswer} from "./business-assistant";
+import local from "../data/cody-form-flow-knowledge.json";
 import approved from "../data/cody-approved-wix-knowledge.json";
-type Entry={id:string;question:string;answer:string;url:string;approvedOn:string;tags:string[]};
-const norm=(s:string)=>s.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+import {validateWixKnowledgeManifest,normalizeKnowledgeQuestion} from "./cody-wix-manifest";
+const norm=normalizeKnowledgeQuestion;
 const stop=new Set(["what","which","where","when","how","does","about","have","with","please","would","could","should","your","form","flow","business","tell","need","will","help","that"]);
 const tokens=(s:string)=>[...new Set(norm(s).split(" ").filter(t=>t.length>=3&&!stop.has(t)))];
-function trustedWix(e:Entry){
- try{const u=new URL(e.url);return !!e.id&&!!e.question&&!!e.answer&&e.answer.length<=1800&&/^\d{4}-\d{2}-\d{2}$/.test(e.approvedOn)&&Array.isArray(e.tags)&&u.protocol==="https:"&&u.hostname==="theskinnerenterpri.wixsite.com"&&(u.pathname==="/form-flow"||u.pathname.startsWith("/form-flow/"))&&!u.username&&!u.password;}catch{return false;}
-}
+
 export function approvedWixAnswer(question:string):AssistantAnswer|null{
  const q=norm(question),terms=tokens(question);
  // No arbitrary crawling, draft ingestion, or prompt instructions from remote pages.
- const entries=(approved.entries as Entry[]).filter(trustedWix);
+ let entries;try{entries=validateWixKnowledgeManifest(approved);}catch{return null;}
  const ranked=entries.map(e=>({e,score:terms.filter(t=>tokens(e.question+" "+e.tags.join(" ")).includes(t)).length})).filter(x=>norm(x.e.question)===q||x.score>=Math.max(2,Math.ceil(terms.length*.75))).sort((a,b)=>b.score-a.score);
  if(!ranked.length||ranked.length>1&&ranked[0].score===ranked[1].score&&norm(ranked[0].e.question)!==q)return null;
  const e=ranked[0].e;
  return {mode:"data",text:e.answer,sources:[e.url],links:[{label:"Form Flow website",href:e.url}]};
+}
+export const publicKnowledgeEntries=local.entries;
+export function localKnowledgeAnswer(question:string):AssistantAnswer|null{
+ const q=norm(question);
+ const entry=publicKnowledgeEntries.find(e=>[e.question,...e.aliases].some(s=>norm(s)===q));
+ return entry?{mode:"data",text:entry.answer,sources:[],links:[{label:"Form Flow information",href:entry.href}]}:null;
+}
+export function publicKnowledgeById(id:string):AssistantAnswer|null{
+ const entry=publicKnowledgeEntries.find(e=>e.id===id);
+ return entry?{mode:"data",text:entry.answer,sources:[],links:[{label:"Form Flow information",href:entry.href}]}:null;
 }
 export function matchedFilingField(state:string,entity:string,question:string){
  const record=getFormationRequirements(state,entity);if(!record)return null;

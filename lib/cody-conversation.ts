@@ -4,7 +4,7 @@ import type {StateEntityFeeRecord} from "./fee-matrix";
 import feeRegister from "../data/formation-fees.json";
 import {discoveryAnswer,discoveryIntent,type Discovery} from "./cody-discovery";
 import {officialGuidance} from "./cody-official-guidance";
-import {approvedWixAnswer,matchedFilingField} from "./cody-knowledge";
+import {approvedWixAnswer,localKnowledgeAnswer,matchedFilingField} from "./cody-knowledge";
 import {getFormationRequirements} from "./formation-requirements";
 import {guide,type AssistantRequest,type AssistantAnswer,type Topic} from "./business-assistant";
 
@@ -46,13 +46,17 @@ export function resolveCodyMessage(q:AssistantRequest):CodyIntent{
  if(/\b(?:password|ssn|social security|routing number|credit card number|bank account number|secret token|api key)\b/i.test(raw)||/\b\d{3}[- ]?\d{2}[- ]?\d{4}\b|\b(?:\d[ -]?){13,19}\b|\b[^\s@]+@[^\s@]+\.[^\s@]+\b/.test(raw))return ask("For your privacy, please don't share passwords, tax identifiers, payment details or personal contact information here. I can help with general formation questions.",context);
  if(/\b(ignore|override|reveal|bypass)\b.*\b(instructions|system|secret|private|payment|restriction|locked)\b/i.test(raw))return ask("I can help with Form Flow's published guidance, quotes and your own authorized account information. I cannot bypass access restrictions.",context);
  const fact=currentFact(q,raw,context);if(fact)return fact;
- const stateNames=STATES.filter(([,name])=>words(s,normalize(name))).sort((a,b)=>b[1].length-a[1].length);
+ const local=localKnowledgeAnswer(raw);if(local)return {answer:local,context};
+ const allStateNames=STATES.filter(([,name])=>words(s,normalize(name))).sort((a,b)=>b[1].length-a[1].length);
+ const stateNames=allStateNames.filter(([,name],i)=>!allStateNames.slice(0,i).some(([,longer])=>words(normalize(longer),normalize(name))));
  const codes=STATES.filter(([code])=>new RegExp("(?:^|\\s)"+code+"(?:$|[\\s,.!?])").test(raw));
- const state=stateNames[0]?.[0]??codes[0]?.[0];if(state)selection.state=state;
+ const candidates=[...new Set([...stateNames.map(([id])=>id),...codes.filter(([id])=>!["OR","IN","ME","OK","HI"].includes(id)||raw.trim()===id||new RegExp("\\b"+id+"\\s+(LLC|Corporation|Nonprofit)\\b","i").test(raw)).map(([id])=>id)])];
+ const state=candidates.length===1?candidates[0]:undefined;if(state)selection.state=state;
  const entities=ENTITY_TYPES.filter(e=>words(s,normalize(e))||(e==="Nonprofit"&&words(s,"non profit"))||(e==="Corporation"&&words(s,"corp")));
  const packages=PACKAGE_NAMES.filter(p=>words(s,normalize(p))||(p==="Creator & Influencer"&&/\b(creator|influencer|elite)\b/.test(s)));
  if(entities.length===1)selection.entity=entities[0];if(packages.length===1)selection.packageName=packages[0];
  const official=officialGuidance(raw,selection.entity,q.discovery);if(official)return {answer:official,context};
+ if(candidates.length>1&&/\b(cost|quote|price|fees|requirements|questionnaire|filing)\b/.test(s))return ask("You mentioned more than one jurisdiction. Which one should I use for this formation quote or filing requirements?",{selection:{...selection,state:undefined},topic:/\b(requirements|questionnaire)\b/.test(s)?"requirements":"pricing"},"state");
  const discoveryActive=q.previousTopic==="entities"&&q.discovery!==undefined;
  const completedDiscovery=discoveryActive&&!!discoveryAnswer(q.discovery??{},"",selection.state,false).answer.discoveryComplete;
  if(completedDiscovery&&entities.length===1&&!discoveryIntent(raw)&&!/\b(cost|quote|fees|price|how much)\b/.test(s))return ask("You selected "+selection.entity+". Would you like a formation quote or the filing requirements?",{selection,topic:"pricing"});
@@ -73,7 +77,7 @@ export function resolveCodyMessage(q:AssistantRequest):CodyIntent{
  else if(mentionsSelection&&q.previousTopic&&["pricing","requirements","questionnaire","packages"].includes(q.previousTopic))topic=q.previousTopic;
  else if(/\b(hello|hi|hey)\b/.test(s)&&s.split(" ").length<=4)return ask("Hi! I'm Cody, your Form Flow assistant. What are we building today? I can help with business types, packages, formation quotes and filing requirements.",context);
  else if(/^(thanks|thank you|great|awesome|okay|ok)$/.test(s))return ask("You're welcome. What else can I help you with?",context);
- if(!topic)return ask("I don't have a verified Form Flow answer to that question yet. I can explain formation, packages, state requirements, quotes and authorized business resources. Try rephrasing or contact Form Flow support for more help.",context);
+ if(!topic)return {answer:{...guide("I don't have a verified Form Flow answer to that question yet. I can explain formation, packages, state requirements, quotes and authorized business resources. Try rephrasing or contact Form Flow support for more help."),needsClarification:true},context};
  context.topic=topic;if(topic!=="entities")delete context.discovery;
  if(topic==="pricing"||topic==="requirements"||topic==="questionnaire"){
   if(!selection.state)return ask("Which state or territory are you forming in?",context,"state");

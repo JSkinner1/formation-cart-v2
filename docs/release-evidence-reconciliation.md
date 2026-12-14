@@ -1,0 +1,19 @@
+# Final four-objective evidence reconciliation — Dec 13, 2026 (Pacific)
+Scope: Wix content, email receipt, authenticated customer journey and Puerto Rico fee review. Owner excluded deployment and live AI activation. No live payment, government filing, email dispatch, Wix edits, branch update, or model calls in this continuation.
+
+| Objective | Evidence recovered or verified | Remaining acceptance criterion |
+|---|---|---|
+| Wix FAQ | Existing ten-entry local application reference; Wix site context read-back confirms main site published, no FAQ app listed. Public home page could not be retrieved; unpublished FAQ copy and final agent approval unavailable. Ten FAQ drafts prepared in docs/wix-faq-handoff.md. | Actual approved copy and exact source URLs returned by site agent; validated manifest import and browser check. |
+| Email | Earlier Dec 12 Pacific test report: five messages accepted by Wix (document ready, administrator purchase, administrator application, customer receipt, administrator registration). Owner replied “received email” at 20:39 Pacific. Earlier signup confirmation was reported received. This is historical receipt evidence, not proof of receipt of each individual test message. Latest read-only automation audit: 1 active, 7 inactive; all eight saved templates populated. | Verify each required notification's event binding and matching inbox receipt; distinguish manual/test sends from automatic workflow dispatch. Do not duplicate or activate live workflows to close the gate. |
+| Authenticated journey | Earlier Dec 12 Pacific conversation reported test $399 checkout, registration/login, member/application linkage, submission, staff approval, simulated acceptance and publication of a document. Earlier preview builds only; exact tested release SHA not established in recovered history. | Current held batch, including supplemental upload, premium portfolio release, ZIP byte integrity, account ownership, gold completion gate, Cody preferences, browser layout, plus full CI. |
+| Puerto Rico | Official regular fees $250 LLC, $150 for-profit corporation, $5 nonprofit; separate registry requirement described on government page. Senate approved repeal proposal PS 1025 May 26, 2026; OPAL March 2026 report 2026-414 found no fiscal effect from proposed repeal, not a current tariff. Legislative status detail and registry transaction portal could not be retrieved. | Confirm applicability and exact additional amount or waiver for the particular order; no inference of enacted repeal or zero charge. Existing staff-approved variable quote workflow stays in force. |
+
+## Run the remaining acceptance checks only
+Use synthetic test accounts and documents; retain preview protection. Record exact commit and deployment URL. Confirm all five prior test notifications individually (or rerun only missing ones using isolated authorized test recipient). Verify new document and portfolio endpoints, denied cross-account access, one-time account handoff, no real payment or paid entitlement, review follow-up and archive release/invalidation. Test on actual Safari and mobile. See docs/release-verification.md for the detailed procedure. Do not treat mocked fixture validation as proof of authenticated browser execution.
+
+## Source references (government)
+- https://www.estado.pr.gov/formularios-para-corporaciones (standard registration fees and LLC organization certificate)
+- https://www.estado.pr.gov/personas-juridicas (registry requirements and contact 787-722-2121 ext. 3702)
+- https://www.opal.pr.gov/informes/informe-2026-414-ps-1025 (March 2026 proposed repeal fiscal analysis)
+- https://senado.pr.gov/senado-aprueba-medidas-de-rivera-schatz-sobre-retiro-de-alguaciles-y-simplificacin-de-procesos-jurdicos (May 26, 2026 Senate approval)
+- https://sutra.oslpr.org/medidas/160213 (official tracking link; inaccessible during this check)

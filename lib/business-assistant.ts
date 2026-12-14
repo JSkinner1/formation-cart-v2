@@ -8,7 +8,7 @@ import feeData from "../data/formation-fees.json";
 export const topics=["packages","pricing","requirements","questionnaire","entities","next-steps","status","resources","general","conversation","personalize"] as const;
 export type Topic=typeof topics[number];
 export type AssistantRequest={topic:Topic;state?:string;entity?:string;packageName?:string;fieldId?:string;question?:string;consent?:boolean;feeFacts?:Record<string,string>;previousTopic?:Topic;discovery?:Discovery};
-export type AssistantAnswer={text:string;sources:string[];mode:"data"|"guide"|"ai";businessName?:string;discoveryPrompt?:{key:DiscoveryKey;options:string[]};discoveryComplete?:boolean;selectionPrompt?:"state"|"entity"|"package";conversation?:{selection:{state?:string;entity?:string;packageName?:string};topic?:Topic;discovery?:Discovery};quoteView?:AssistantQuoteView;fields?:{id:string;label:string}[];links?:{label:string;href:string}[]};
+export type AssistantAnswer={text:string;sources:string[];mode:"data"|"guide"|"ai";businessName?:string;needsClarification?:boolean;modelAssisted?:boolean;discoveryPrompt?:{key:DiscoveryKey;options:string[]};discoveryComplete?:boolean;selectionPrompt?:"state"|"entity"|"package";conversation?:{selection:{state?:string;entity?:string;packageName?:string};topic?:Topic;discovery?:Discovery};quoteView?:AssistantQuoteView;fields?:{id:string;label:string}[];links?:{label:string;href:string}[]};
 const records=feeData.records as unknown as StateEntityFeeRecord[];
 export const guide=(text:string,links?:AssistantAnswer["links"]):AssistantAnswer=>({text,sources:[],mode:"guide",links});
 const money=(n:number)=>"$"+n.toFixed(2);
@@ -50,7 +50,8 @@ export function publicAssistantAnswer(q:AssistantRequest):AssistantAnswer{
   return {mode:"data",quoteView:view,sources:sources(quote.sources),text:[base,view.status==="test-estimate"?"Provisional Arizona database-publication estimate; test checkout only. Staff must confirm the actual address.":"Itemized quote calculated by the Form Flow fee engine.","Verify the selection on the review page before checkout."].join("\n")};
  }
  if(q.topic==="requirements"||q.topic==="questionnaire"){
-  if(!name||!entity)return guide("Select your formation jurisdiction and entity to view filing questions.");
+  if(!name)return {...guide("Which state or territory are you forming in?"),selectionPrompt:"state"};
+  if(!entity)return {...guide("Are you forming an LLC, corporation or nonprofit?"),selectionPrompt:"entity"};
   const r=getFormationRequirements(q.state!,entity);
   if(!r)return guide("No filing configuration found.");
   const heading=name+" "+entity+": "+(r.filingDocument??"Filing document pending")+". "+(r.intakeMode==="verified"?"Source-reviewed staff intake.":r.intakeMode==="supplemental-staff-review"?"Intake is open; separate staff verification is mandatory.":"Filing intake is gated.");

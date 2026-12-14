@@ -87,3 +87,32 @@ Regenerate with `npm run test:intake -- --write-manifest`. Run `npm run test:int
 - [x] Implement premium portfolio release and branded customer delivery UI, printable cover, inventory, private ZIP of original PDFs, and account inbox release notice in code.
 - [x] Implement private synthetic supplemental PDF submission and staff retrieval linked to a follow-up request in code.
 - [ ] Verify actual Wix media storage, signed download host, ZIP limits, staff release and supplemental upload in authenticated browser preview. Production payment/entitlement, malware screening, retention, actual signature verification, live email delivery and provider gates remain open.
+
+### Held release batch (no branch update or deployment)
+
+- [x] Verified prior supplemental portfolio/notification fixtures passed CI (49213922232).
+- [x] Configure project-scoped AI Gateway budget ($1 monthly, soft cap, OIDC scope). No live AI calls or paid activation.
+- [x] Prepare local FAQ knowledge, restored Wix FAQ retrieval, ambiguous-state clarification, request-specific notifications, and portfolio-ready celebration gate.
+- [ ] Run held batch CI and local Chromium/WebKit smoke suite after authorized branch update; verify actual Safari, authenticated Wix simulation and email delivery independently. See `docs/release-verification.md`.
+
+- [x] Prepare optional model-assisted conversation fallback restricted to verified submitted simulations, explicit consent, public source IDs, OIDC, and durable per-account quotas. Remains off pending provider and release verification.
+
+- [x] Audit Wix automation activation and saved template subjects (1 active, 7 inactive); actual email receipt evidence outstanding. See `docs/notification-delivery-audit.md`.
+- [x] Prepare strict approved Wix manifest and stream-bounded document input security checks, included in local release test script. Wix source approval, CI, browser execution and production security gate remain open.
+
+
+### Guided release decision and verified checks
+- [x] Owner decision: keep current guided Cody for initial release. External AI provider verification/activation and generative conversation are deferred, not launch blockers. Read-only Vercel inventory confirms no model activation flags present.
+- [x] Independently run exact Git-blob release guard fixtures and strict typecheck of request/manifest modules; pass.
+- [x] Verify four Wix private collection permission configurations (all CMS_EDITOR for read/insert/update/remove; zero special permissions).
+- [ ] Approved Wix FAQ content handoff.
+- [ ] Real email receipt verification with isolated authorized recipient.
+- [ ] Confirm Puerto Rico additional registry charges/waivers; order-specific review retained.
+- [ ] Full CI, authenticated browser journey and production security review. No deployment or live actions until authorized.
+
+### Final four-objective reconciliation (no deployment)
+- [x] Recover historical test email receipt evidence and earlier authenticated journey through document publication; retain distinct current-build acceptance gates.
+- [x] Prepare ten FAQ answers from existing local application knowledge for Wix agent handoff; no approved Wix source copy imported yet.
+- [x] Reconfirm all three PR standard charges, review official OPAL fiscal report and retain order-specific additional registry/waiver verification.
+- [ ] Actual Wix approved-copy import, individual automatic email receipt verification, latest authenticated browser journey and PR order-specific evidence remain open. See `docs/release-evidence-reconciliation.md` and `docs/wix-faq-handoff.md`.
+- Deployment excluded; guided Cody remains unchanged and live AI deferred.

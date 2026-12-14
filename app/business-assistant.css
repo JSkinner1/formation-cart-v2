@@ -23,3 +23,5 @@
 @media(max-width:600px){.ff-ai{inset:auto max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) auto;max-width:calc(100vw - 20px)}.ff-ai-open,.ff-ai-expanded{width:calc(100vw - 20px)}.ff-ai-panel{height:calc(100vh - 20px);height:calc(100dvh - 20px)}.ff-ai-body{padding:12px}.ff-ai-choices{grid-template-columns:1fr}.ff-ai-header-actions button:first-child{display:none}.ff-ai-launch{max-width:calc(100vw - 20px)}}
 
 .ff-ai-package-options{display:grid;gap:7px;margin:9px 0}.ff-ai-package-options button{text-align:left;display:grid;gap:2px;min-height:50px;width:100%;padding:10px 12px}.ff-ai-package-options button[aria-pressed=true]{opacity:1;background:#e4eadc;border-color:#718361}.ff-ai-package-options span{font-size:13px;font-weight:400}.ff-ai-package-options small{font-size:11px;margin:0}.ff-ai-reply{margin:9px 0}.ff-ai .ff-ai-quote-shortcut{display:block;width:auto;margin:0 0 9px;padding:6px 12px;min-height:32px;border-radius:999px;font-size:12px;background:#e8ebdf;color:#34452c}
+
+.ff-ai .ff-ai-grounded-opt{font-size:12px;font-weight:400;margin:0 0 8px;color:#5c6659;line-height:1.4}

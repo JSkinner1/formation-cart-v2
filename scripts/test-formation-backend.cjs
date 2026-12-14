@@ -30,7 +30,7 @@ Module._load = function (request, ...rest) {
   return actualLoad.call(this, request, ...rest);
 };
 Object.assign(process.env, {
-  WIX_CMS_LOCKED: 'true', WIX_CMS_API_KEY: 'mock-api-key', WIX_SITE_ID: 'mock-site-id', FORM_FLOW_SESSION_SECRET: 'wholly-fake-session-secret-at-least-thirty-two-characters', FORM_FLOW_FILING_ADMIN_MEMBER_IDS: member2,
+  FORM_FLOW_AI_GROUNDED_PREVIEW_ENABLED: 'false', FORM_FLOW_AI_STAFF_PREVIEW: 'false', WIX_CMS_LOCKED: 'true', WIX_CMS_API_KEY: 'mock-api-key', WIX_SITE_ID: 'mock-site-id', FORM_FLOW_SESSION_SECRET: 'wholly-fake-session-secret-at-least-thirty-two-characters', FORM_FLOW_FILING_ADMIN_MEMBER_IDS: member2,
 });
 const { seal, sessionCookieName, stateCookieName } = require(path.join(root, 'lib/wix-session.ts'));
 function newSession(member) {
@@ -200,15 +200,19 @@ async function testCustomerFollowUp(){
   await result(await admin.PATCH(make("PATCH","/api/admin/filings",{applicationId:fixture.id,revision:open.revision,reviewStatus:"APPROVED"})),409);
   await result(await memberRoute.GET(),404);
   newSession(member1);const owned=await result(await memberRoute.GET(),200);assert.deepEqual(owned,open);
+  const notices=require(path.join(root,"app/api/notifications/route.ts"));const inbox=await result(await notices.GET(),200);const opened=inbox.notices.find(n=>n.title==="Action required");assert.ok(opened);assert.ok(!JSON.stringify(opened).includes("Synthetic"));
   await result(await respond({action:"respond",revision:start.revision,requestId:open.followUp.id,response:"READY"}),409);
   await result(await respond({action:"respond",revision:open.revision,requestId:open.followUp.id,response:"READY",filingAnswers:{businessName:"forged"}}),400);
   const response=await result(await respond({action:"respond",revision:open.revision,requestId:open.followUp.id,response:"SECURE_CONTACT"}),200);
+  const answered=(await result(await notices.GET(),200)).notices.find(n=>n.title==="Response received");assert.ok(answered);assert.notEqual(answered.id,opened.id);
   assert.equal(response.followUp.status,"RESPONDED");assert.equal(response.reviewStatus,"NEEDS_INFORMATION");
   await result(await respond({action:"respond",revision:response.revision,requestId:open.followUp.id,response:"READY"}),409);
   await result(await app.PATCH(make("PATCH","/api/application",{revision:response.revision,businessName:"forged"})),409);
   newSession(member2);await result(await staffPost({action:"resolve",revision:response.revision,requestId:open.followUp.id,confirmed:false}),422);
   const resolved=await result(await staffPost({action:"resolve",revision:response.revision,requestId:open.followUp.id,confirmed:true}),200);assert.equal(resolved.followUp.status,"RESOLVED");assert.equal(resolved.reviewStatus,"PENDING_REVIEW");assert.equal(resolved.formationStatus,"NOT_FILED");
+  newSession(member1);assert.ok((await result(await notices.GET(),200)).notices.some(n=>n.title==="Information request resolved"));newSession(member2);
   const second=await result(await staffPost({action:"open",revision:resolved.revision,category:"ADDRESS"}),200);assert.notEqual(second.followUp.id,open.followUp.id);
+  newSession(member1);const reopened=(await result(await notices.GET(),200)).notices.find(n=>n.title==="Action required");assert.ok(reopened);assert.notEqual(reopened.id,opened.id);newSession(member2);
   const saved=JSON.parse(fixture.data.intakeAnswers);assert.equal(saved.filingAnswers.businessName,"Synthetic LLC");assert.equal(saved.pricingSnapshot.quote.total,189);assert.equal(saved.customerFollowUpHistory.length,1);assert.equal(saved.customerFollowUpHistory[0].status,"RESOLVED");
   process.env.VERCEL_ENV="production";await result(await staffGet(),404);newSession(member1);await result(await memberRoute.GET(),404);
   console.log("Customer follow-up: staff authorization, owner isolation, revision checks, preserved submitted answers and price, approval block, explicit resolution, history and preview isolation passed.");
@@ -221,6 +225,11 @@ async function testBusinessAssistant(){
   process.env.VERCEL_ENV="preview";process.env.FORM_FLOW_AI_STAFF_PREVIEW="false";newSession(null);
   const ask=(body,requestOrigin=origin)=>route.POST(make("POST","/api/business-assistant",body,requestOrigin));
   const chat=async(question,context={})=>(await result(await ask({topic:"conversation",question,...context}),200)).answer;
+  const faq=await chat("Are all state fees included?");assert.match(faq.text,/allowance/);assert.equal(faq.mode,"data");
+  const delivery=await chat("Where do I get my formation documents?");assert.match(delivery.text,/secure Documents/);assert.equal(delivery.links[0].href,"/documents");
+  const ambiguity=await chat("Quote California or Nevada LLC Starter");assert.equal(ambiguity.selectionPrompt,"state");assert.equal(ambiguity.conversation.selection.state,undefined);
+  const resolvedState=await chat("Nevada",{...ambiguity.conversation.selection,previousTopic:ambiguity.conversation.topic});assert.equal(resolvedState.quoteView.handoff.stateCode,"NV");
+  const wp=await chat("Quote West Virginia LLC Starter");assert.equal(wp.quoteView.handoff.stateCode,"WV");
   const d1=await chat("I want to start a stabusines but im not sure if it should be llc or corp");assert.equal(d1.discoveryPrompt.key,"owners");
   const nextDiscovery=(answer,text)=>chat(text,{...answer.conversation.selection,previousTopic:answer.conversation.topic,discovery:answer.conversation.discovery});
   const d2=await nextDiscovery(d1,"just me");assert.equal(d2.discoveryPrompt.key,"purpose");assert.match(d2.text,/one owner/);
@@ -309,17 +318,17 @@ async function testBusinessAssistant(){
   try{const s=await result(await ask({topic:"status"}),200);assert.match(s.answer.text,/Status: Action required/);assert.ok(!JSON.stringify(s).includes("private-fixture"));assert.ok(!JSON.stringify(s).includes("private@example.invalid"));
     newSession(member2);assert.match((await result(await ask({topic:"status"}),200)).answer.text,/No linked formation/);
   }finally{rows.pop();}
-  const envNames=["FORM_FLOW_AI_STAFF_PREVIEW","FORM_FLOW_AI_BUDGET_CONFIRMED","AI_GATEWAY_API_KEY","FORM_FLOW_AI_MODEL"];
+  const envNames=["FORM_FLOW_AI_STAFF_PREVIEW","FORM_FLOW_AI_BUDGET_CONFIRMED","AI_GATEWAY_API_KEY","VERCEL_OIDC_TOKEN","FORM_FLOW_AI_MODEL"];
   const priorEnv=Object.fromEntries(envNames.map(k=>[k,process.env[k]])),priorFetch=global.fetch;
   let calls=0;
   try{
-    Object.assign(process.env,{FORM_FLOW_AI_STAFF_PREVIEW:"true",FORM_FLOW_AI_BUDGET_CONFIRMED:"true",AI_GATEWAY_API_KEY:"fixture-not-a-real-key",FORM_FLOW_AI_MODEL:"openai/gpt-5-mini"});
+    Object.assign(process.env,{FORM_FLOW_AI_STAFF_PREVIEW:"true",FORM_FLOW_AI_BUDGET_CONFIRMED:"true",AI_GATEWAY_API_KEY:"fixture-not-a-real-key",VERCEL_OIDC_TOKEN:"fixture-oidc-not-real",FORM_FLOW_AI_MODEL:"openai/gpt-5-mini"});
     const q=require(path.join(root,"lib/business-assistant.ts")).syntheticQuestions[0];
     global.fetch=async (url,opts)=>{if(url!=="https://ai-gateway.vercel.sh/v1/chat/completions")return priorFetch(url,opts);
-      calls++;const b=JSON.parse(opts.body);assert.equal(b.messages[1].content,q);assert.equal(b.max_completion_tokens,700);assert.equal(b.stream,false);assert.ok(!opts.body.includes(member1));assert.ok(!opts.body.includes(member2));return json({choices:[{message:{content:"Fixture educational response."}}]});};
+      calls++;assert.equal(opts.headers.Authorization,"Bearer fixture-oidc-not-real");const b=JSON.parse(opts.body);assert.equal(b.messages[1].content,q);assert.equal(b.max_completion_tokens,700);assert.equal(b.stream,false);assert.ok(!opts.body.includes(member1));assert.ok(!opts.body.includes(member2));return json({choices:[{message:{content:"Fixture educational response."}}]});};
     newSession(null);assert.equal((await result(await route.GET(),200)).aiStaffPreview,false);await result(await ask({topic:"general",question:q,consent:true}),401);
     newSession(member1);assert.equal((await result(await route.GET(),200)).aiStaffPreview,false);await result(await ask({topic:"general",question:q,consent:true}),403);
-    newSession(member2);assert.equal((await result(await route.GET(),200)).aiStaffPreview,true);
+    newSession(member2);delete process.env.VERCEL_OIDC_TOKEN;assert.equal((await result(await route.GET(),200)).aiStaffPreview,false);process.env.VERCEL_OIDC_TOKEN="fixture-oidc-not-real";assert.equal((await result(await route.GET(),200)).aiStaffPreview,true);
     await result(await ask({topic:"general",question:q,consent:false}),422);
     await result(await ask({topic:"general",question:"A private person's business address",consent:true}),422);
     assert.equal(calls,0);
@@ -463,6 +472,31 @@ async function testStaffAuthentication() {
       assert.equal(linked.simulationLinked,true);assert.equal(linked.accountDesignation,"TEST_CUSTOMER");assert.equal((await result(await account.GET(),200)).accountDesignation,"TEST_CUSTOMER");assert.equal(linked.stateCode,"CA");assert.equal(linked.packageName,"Starter");
       assert.equal(rows[0].data.customerEmail,member1+"@example.invalid");
       assert.equal(JSON.parse(rows[0].data.intakeAnswers).checkoutSimulation.realPayment,false);
+      // Grounded model preview: linked test account, explicit consent, project OIDC,
+      // durable quota, strict approved-answer IDs and fixture-only provider.
+      const aiRoute=require(path.join(root,"app/api/business-assistant/route.ts"));
+      const aiKeys=["FORM_FLOW_AI_GROUNDED_PREVIEW_ENABLED","FORM_FLOW_AI_BUDGET_CONFIRMED","VERCEL_OIDC_TOKEN","FORM_FLOW_AI_MODEL"];
+      const aiPrior=Object.fromEntries(aiKeys.map(k=>[k,process.env[k]])),aiFetch=global.fetch,oldIntake=rows[0].data.intakeStatus;let modelCalls=0;
+      const askAI=(question,consent=true)=>aiRoute.POST(make("POST","/api/business-assistant",{topic:"conversation",question,consent}));
+      try{
+       Object.assign(process.env,{FORM_FLOW_AI_GROUNDED_PREVIEW_ENABLED:"true",FORM_FLOW_AI_BUDGET_CONFIRMED:"true",VERCEL_OIDC_TOKEN:"fixture-oidc-only",FORM_FLOW_AI_MODEL:"openai/gpt-5-mini"});
+       assert.equal((await result(await aiRoute.GET(),200)).groundedPreview,false);
+       rows[0].data.intakeStatus="SUBMITTED";addDate(rows[0].data);
+       assert.equal((await result(await aiRoute.GET(),200)).groundedPreview,true);
+       global.fetch=async(url,options)=>{if(url!=="https://ai-gateway.vercel.sh/v1/chat/completions")return aiFetch(url,options);
+        modelCalls++;assert.equal(options.headers.Authorization,"Bearer fixture-oidc-only");const request=JSON.parse(options.body);assert.equal(request.messages.length,2);assert.ok(!options.body.includes(member1));assert.ok(!options.body.includes(member2));assert.equal(request.messages[1].content,"How do I get the paperwork bundle?");
+        return json({choices:[{message:{content:modelCalls===2?'{"answerId":"forged","followUp":"none"}':'{"answerId":"documents","followUp":"documents"}'}}]});};
+       const generic="How do I get the paperwork bundle?";
+       assert.equal((await result(await askAI(generic,false),200)).answer.needsClarification,true);assert.equal(modelCalls,0);
+       const verified=(await result(await askAI(generic),200)).answer;assert.equal(verified.modelAssisted,true);assert.match(verified.text,/secure Documents/);
+       assert.equal((await result(await askAI(generic),200)).answer.modelAssisted,undefined);
+       assert.equal((await result(await askAI("Quote a CA LLC Starter"),200)).answer.quoteView.quote.total,189);assert.equal(modelCalls,2);
+       newSession(member2);assert.equal((await result(await aiRoute.GET(),200)).groundedPreview,false);await result(await askAI(generic),403);newSession(member1);
+       for(let i=0;i<3;i++)await result(await askAI(generic),200);
+       await result(await askAI(generic),429);assert.equal(modelCalls,5);
+       const savedQuota=JSON.parse(rows[0].data.intakeAnswers).codyGroundedQuota;assert.equal(savedQuota.dayCount,5);assert.equal(savedQuota.monthCount,5);assert.ok(!JSON.stringify(savedQuota).includes(generic));
+      }finally{global.fetch=aiFetch;for(const k of aiKeys){if(aiPrior[k]===undefined)delete process.env[k];else process.env[k]=aiPrior[k];}rows[0].data.intakeStatus=oldIntake;addDate(rows[0].data);newSession(member1);}
+      console.log("Grounded Cody preview checks: verified account, consent, OIDC-only, approved knowledge IDs, no quote delegation, persistent quota, no real provider call.");
       const linkedApplication=(await result(await app.GET(),200)).application;
       assert.equal(linkedApplication.accountDesignation,"TEST_CUSTOMER");
       const testInbox=await result(await notifications.GET(),200);assert.ok(testInbox.notices.some(n=>n.title==="Welcome and account setup"));assert.ok(testInbox.notices.some(n=>n.title==="Order receipt"));assert.equal((await result(await notifications.PATCH(make("PATCH","/api/notifications",{id:testInbox.notices[0].id})),200)).notices.find(n=>n.id===testInbox.notices[0].id).read,true);
@@ -531,6 +565,7 @@ async function testStaffAuthentication() {
   assert.equal(businessProgress({...submittedProgress,reviewStatus:"APPROVED"}).tone,"orange");
   assert.equal(businessProgress({...submittedProgress,reviewStatus:"APPROVED",formationStatus:"FILED"}).completed,5);
   assert.equal(businessProgress({...submittedProgress,reviewStatus:"APPROVED",formationStatus:"ACCEPTED"}).completed,6);
+  const deliveryPending=businessProgress({...submittedProgress,reviewStatus:"APPROVED",formationStatus:"ACCEPTED",portfolioReady:false});assert.equal(deliveryPending.completed,5);assert.equal(deliveryPending.tone,"orange");assert.equal(businessProgress({...submittedProgress,reviewStatus:"APPROVED",formationStatus:"ACCEPTED",portfolioReady:true}).completed,6);
   assert.equal(businessProgress({...submittedProgress,reviewStatus:"NEEDS_INFORMATION"}).tone,"red");
   assert.equal(businessProgress({...submittedProgress,formationStatus:"REJECTED"}).tone,"red");
   assert.equal(businessProgress({...submittedProgress,checkoutStatus:"NOT_COLLECTED",reviewStatus:"APPROVED",formationStatus:"ACCEPTED"}).completed,5);

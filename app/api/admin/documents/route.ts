@@ -1,13 +1,14 @@
 import { requireDocumentStaff, uploadClientDocument, listStaffDocuments, updateStaffDocument, stageReplacement } from "@/lib/client-documents";
 import { IntakeError, intakeError, intakeJson, verifyIntakeOrigin } from "@/lib/formation-cms";
+import {readPdfFormBody,readJsonBody} from "@/lib/api-request";
 export const runtime = "nodejs";
 export async function POST(request: Request) {
   try {
     verifyIntakeOrigin(request);
     const staffId = await requireDocumentStaff();
-    const length = Number(request.headers.get("content-length") ?? "0");
-    if (!Number.isSafeInteger(length) || length <= 0 || length > 3 * 1024 * 1024 + 65536) throw new IntakeError("Upload a PDF up to 3 MB.", 413);
-    const form = await request.formData();
+    const parsed=await readPdfFormBody(request);
+    if(!parsed.ok)throw new IntakeError("Choose a valid PDF form up to 3 MB.",parsed.status);
+    const form=parsed.value;
     return intakeJson(form.has("replaceId") ? await stageReplacement(staffId,form) : await uploadClientDocument(staffId, form), 201);
   } catch (error) { return intakeError(error); }
 }
@@ -25,9 +26,9 @@ export async function PATCH(request: Request) {
   try {
     verifyIntakeOrigin(request);
     const staffId = await requireDocumentStaff();
-    const length = Number(request.headers.get("content-length") ?? "0");
-    if (!Number.isSafeInteger(length) || length < 0 || length > 16384) throw new IntakeError("Invalid update.", 413);
-    const body = await request.json().catch(() => null);
+    const parsed=await readJsonBody(request,16384);
+    if(!parsed.ok)throw new IntakeError("Invalid update.",parsed.status);
+    const body=parsed.value;
     return intakeJson(await updateStaffDocument(staffId,body));
   } catch (error) { return intakeError(error); }
 }
