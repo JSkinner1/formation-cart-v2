@@ -190,7 +190,7 @@ async function testBusinessAssistant(){
   const ask=(body,requestOrigin=origin)=>route.POST(make("POST","/api/business-assistant",body,requestOrigin));
   const p=await result(await ask({topic:"packages"}),200);assert.ok(p.answer.text.includes("Creator & Influencer: $399"));
   for(const [state] of require(path.join(root,"lib/pricing.ts")).STATES)for(const entity of ["LLC","Corporation","Nonprofit"]){
-   const a=await result(await ask({topic:"requirements",state,entity}),200);assert.ok(a.answer.sources.length);
+   const a=await result(await ask({topic:"requirements",state,entity}),200);assert.ok(a.answer.sources.length);assert.ok(a.answer.fields.length);
    for(const packageName of ["Starter","Pro","Creator & Influencer"]){const q=await result(await ask({topic:"pricing",state,entity,packageName}),200);assert.ok(q.answer.text.includes("$"));}
   }
   assert.match((await result(await ask({topic:"pricing",state:"PR",entity:"LLC",packageName:"Starter"}),200)).answer.text,/Final total not confirmed/);
@@ -201,6 +201,28 @@ async function testBusinessAssistant(){
   const noAi=await result(await ask({topic:"general",question:"How do I organize my business?"}),200);assert.equal(noAi.answer.mode,"guide");
   newSession(member1);const a=await result(await ask({topic:"status"}),200);assert.match(a.answer.text,/No linked formation/);
   const res=await result(await ask({topic:"resources"}),200);assert.match(res.answer.text,/Paid resources remain locked/);
+  // Real member status uses the same display model as the building tracker.
+  rows.push({id:"assistant-fixture",data:{memberId:member1,createdBy:"form-flow-server",intakeStatus:"SUBMITTED",reviewStatus:"NEEDS_INFORMATION",formationStatus:"NOT_FILED",internalNotes:"private-fixture",customerEmail:"private@example.invalid"}});
+  try{const s=await result(await ask({topic:"status"}),200);assert.match(s.answer.text,/Status: Action required/);assert.ok(!JSON.stringify(s).includes("private-fixture"));assert.ok(!JSON.stringify(s).includes("private@example.invalid"));
+    newSession(member2);assert.match((await result(await ask({topic:"status"}),200)).answer.text,/No linked formation/);
+  }finally{rows.pop();}
+  const envNames=["FORM_FLOW_AI_STAFF_PREVIEW","FORM_FLOW_AI_BUDGET_CONFIRMED","AI_GATEWAY_API_KEY","FORM_FLOW_AI_MODEL"];
+  const priorEnv=Object.fromEntries(envNames.map(k=>[k,process.env[k]])),priorFetch=global.fetch;
+  let calls=0;
+  try{
+    Object.assign(process.env,{FORM_FLOW_AI_STAFF_PREVIEW:"true",FORM_FLOW_AI_BUDGET_CONFIRMED:"true",AI_GATEWAY_API_KEY:"fixture-not-a-real-key",FORM_FLOW_AI_MODEL:"openai/gpt-5-mini"});
+    const q=require(path.join(root,"lib/business-assistant.ts")).syntheticQuestions[0];
+    global.fetch=async (url,opts)=>{if(url!=="https://ai-gateway.vercel.sh/v1/chat/completions")return priorFetch(url,opts);
+      calls++;const b=JSON.parse(opts.body);assert.equal(b.messages[1].content,q);assert.equal(b.max_completion_tokens,700);assert.equal(b.stream,false);assert.ok(!opts.body.includes(member1));assert.ok(!opts.body.includes(member2));return json({choices:[{message:{content:"Fixture educational response."}}]});};
+    newSession(null);assert.equal((await result(await route.GET(),200)).aiStaffPreview,false);await result(await ask({topic:"general",question:q,consent:true}),401);
+    newSession(member1);assert.equal((await result(await route.GET(),200)).aiStaffPreview,false);await result(await ask({topic:"general",question:q,consent:true}),403);
+    newSession(member2);assert.equal((await result(await route.GET(),200)).aiStaffPreview,true);
+    await result(await ask({topic:"general",question:q,consent:false}),422);
+    await result(await ask({topic:"general",question:"A private person's business address",consent:true}),422);
+    assert.equal(calls,0);
+    for(let i=0;i<10;i++)assert.equal((await result(await ask({topic:"general",question:q,consent:true}),200)).answer.mode,"ai");
+    await result(await ask({topic:"general",question:q,consent:true}),429);assert.equal(calls,10);
+  }finally{global.fetch=priorFetch;for(const k of envNames){if(priorEnv[k]===undefined)delete process.env[k];else process.env[k]=priorEnv[k];}}
   process.env.VERCEL_ENV="production";await result(await ask({topic:"packages"}),404);
   console.log("Business assistant: all 153 requirements and 459 pricing combinations, account isolation, resource entitlement, origin, preview and disabled-AI safeguards passed.");
  }finally{if(old===undefined)delete process.env.VERCEL_ENV;else process.env.VERCEL_ENV=old;if(oldAI===undefined)delete process.env.FORM_FLOW_AI_STAFF_PREVIEW;else process.env.FORM_FLOW_AI_STAFF_PREVIEW=oldAI;newSession(null);}
