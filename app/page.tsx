@@ -22,7 +22,7 @@ function buildQuoteInputs(values: Record<string, string>, manualQuotes: Record<s
     if (field.type === "boolean") return [[field.id, value === "yes"]];
     return [[field.id, value]];
   })) as Record<string, string | number | boolean>;
-  if (record?.automation) return { ...(parsed.county ? {county:parsed.county} : {}), ...(Object.keys(details).length ? {details} : {}) };
+  if (record?.automation) return { ...(typeof parsed.county === "string" && parsed.county ? {county:parsed.county} : {}), ...(Object.keys(details).length ? {details} : {}) };
   if (stateCode === "AZ" && parsed.county) details["acc-approval-notice-route"] = ["Maricopa", "Pima"].includes(String(parsed.county)) ? "online-database" : "newspaper";
   const quotes: Record<string, number> = Object.fromEntries(Object.entries(manualQuotes).filter(([, value]) => value.trim() !== "").map(([key, value]) => [key, Number(value)]));
   const mapped = (componentId: string, detailId: string) => { const amount = details[detailId]; if (typeof amount === "number") quotes[componentId] = amount; };
