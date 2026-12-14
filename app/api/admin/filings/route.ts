@@ -4,7 +4,7 @@ import { checkoutSummary } from "@/lib/checkout-summary";
 import { submissionAlert, dispatchSubmissionAlert } from "@/lib/admin-application-alert";
 import { randomUUID } from "node:crypto";
 import { readJsonBody } from "@/lib/api-request";
-import { getFormationRequirements } from "@/lib/formation-requirements";
+import { getFormationRequirements, supplementalFilingTasks, supplementalClearanceValid, SUPPLEMENTAL_REVIEW_VERSION } from "@/lib/formation-requirements";
 import feeRegister from "@/data/formation-fees.json";
 import { automaticFeePlan, customerFeeFacts, validateQuoteInputs, type StateEntityFeeRecord, type QuoteInputs } from "@/lib/fee-matrix";
 import {
@@ -57,8 +57,12 @@ async function filingDetail(item: IntakeItem) {
   const feeAddressCheck=asRecord(answers.feeAddressCheck);
   const actualCounty=feeAddressCheck?.status==="matched"&&feeAddressCheck.physicalCounty===true&&typeof feeAddressCheck.county==="string"?feeAddressCheck.county:null;
   const addressPlan=actualCounty&&feeRecord?.automation?.locationRows.some(r=>r.location===actualCounty)?automaticFeePlan(feeRecord,{county:actualCounty,details:{...customerFeeFacts(feeRecord,savedFacts as QuoteInputs).details,[feeRecord.automation.locationInput??"county"]:actualCounty}}):null;
+  const supplementalTasks = supplementalFilingTasks(String(data.formationState), String(data.legalBusinessType), asRecord(answers.filingAnswers) ?? {});
   return {
     ...await filingSummary(item),
+    supplementalTasks,
+    supplementalCleared: supplementalClearanceValid(supplementalTasks, answers.supplementalClearance),
+    supplementalClearance: asRecord(answers.supplementalClearance) ?? null,
     contact: { name: data.customerName, email: data.customerEmail, phone: data.customerPhone },
     filingAnswers: asRecord(answers.filingAnswers) ?? {},
     filingDocument: asRecord(answers.filingRecord) ?? null,
@@ -131,7 +135,23 @@ export async function PATCH(request: Request) {
       if (typeof value !== "string" || value.trim().length > limit) throw new IntakeError("Invalid filing confirmation or staff notes.", 422);
       changes[field] = value.trim();
     }
-    if (!Object.keys(changes).length) throw new IntakeError("No filing updates were supplied.", 400);
+    const answers = readIntakeAnswers(item);
+    const tasks = supplementalFilingTasks(String(item.data.formationState), String(item.data.legalBusinessType), asRecord(answers.filingAnswers) ?? {});
+    let clearance = answers.supplementalClearance;
+    if (body.supplementalClearance !== undefined) {
+      const submitted = asRecord(body.supplementalClearance);
+      if (!tasks.length || !submitted || submitted.confirmed !== true ||
+          typeof submitted.reference !== "string" || !/^[A-Za-z0-9][A-Za-z0-9 ._:/-]{0,119}$/.test(submitted.reference.trim())) {
+        throw new IntakeError("Confirm all supplemental requirements and enter a non-sensitive evidence reference.",422);
+      }
+      clearance = {version:SUPPLEMENTAL_REVIEW_VERSION,staffId,at:new Date().toISOString(),reference:submitted.reference.trim(),taskIds:tasks.map(t=>t.id)};
+    }
+    if (!Object.keys(changes).length && body.supplementalClearance === undefined) throw new IntakeError("No filing updates were supplied.", 400);
+    const nextReview=changes.reviewStatus ?? item.data.reviewStatus;
+    const nextFiling=changes.formationStatus ?? item.data.formationStatus;
+    if (tasks.length && (nextReview==="APPROVED" || nextFiling==="FILED" || nextFiling==="ACCEPTED") && !supplementalClearanceValid(tasks,clearance)) {
+      throw new IntakeError("Complete and attest to all applicable supplemental filing requirements before approval or filing.",409);
+    }
 
     const status = changes.formationStatus ?? item.data.formationStatus;
     if (["FILED", "ACCEPTED"].some(value => value === status)) {
@@ -144,10 +164,9 @@ export async function PATCH(request: Request) {
     if (changes.formationStatus === "FILED" && !item.data.formationStartedAt) changes.formationStartedAt = now;
     if (changes.formationStatus === "ACCEPTED" && !item.data.formationCompletedAt) changes.formationCompletedAt = now;
     changes.updatedBy = staffId;
-    const answers=readIntakeAnswers(item);
     const history=answers.staffHistory===undefined?[]:answers.staffHistory;
     if(!Array.isArray(history)||history.length>=200)throw new IntakeError("Staff activity history requires reconciliation.",409);
-    changes.intakeAnswers=JSON.stringify({...answers,staffHistory:[...history,{id:randomUUID(),staffId,at:new Date().toISOString(),fields:Object.keys(changes).filter(k=>k!=="updatedBy"),previousReviewStatus:item.data.reviewStatus??null,reviewStatus:changes.reviewStatus??item.data.reviewStatus??null,previousFormationStatus:item.data.formationStatus??null,formationStatus:changes.formationStatus??item.data.formationStatus??null}]});
+    changes.intakeAnswers=JSON.stringify({...answers,...(body.supplementalClearance!==undefined?{supplementalClearance:clearance}:{}),staffHistory:[...history,{id:randomUUID(),staffId,at:new Date().toISOString(),fields:[...Object.keys(changes).filter(k=>k!=="updatedBy"),...(body.supplementalClearance!==undefined?["supplementalClearance"]:[])],previousReviewStatus:item.data.reviewStatus??null,reviewStatus:changes.reviewStatus??item.data.reviewStatus??null,previousFormationStatus:item.data.formationStatus??null,formationStatus:changes.formationStatus??item.data.formationStatus??null}]});
 
     const saved = await patchIntake(item, { intakeStatus: "SUBMITTED" }, changes);
     return intakeJson({ filing: await filingDetail(saved) });
