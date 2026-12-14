@@ -1,0 +1,49 @@
+import {STATES,ENTITY_TYPES,PACKAGE_NAMES, isEntityType,isPackageName} from "./pricing";
+import {getFormationRequirements} from "./formation-requirements";
+import {guide,type AssistantRequest,type AssistantAnswer,type Topic} from "./business-assistant";
+
+export type CodySelection={state?:string;entity?:string;packageName?:string};
+export type CodyContext={selection:CodySelection;topic?:Topic};
+export type CodyIntent={request:AssistantRequest;context:CodyContext}|{answer:AssistantAnswer;context:CodyContext};
+const normalize=(s:string)=>s.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+const words=(s:string,term:string)=>(" "+s+" ").includes(" "+term+" ");
+const ask=(text:string,context:CodyContext):CodyIntent=>({answer:guide(text),context});
+export function resolveCodyMessage(q:AssistantRequest):CodyIntent{
+ const raw=q.question??"",s=normalize(raw);
+ const selection:CodySelection={state:q.state,entity:q.entity,packageName:q.packageName};
+ const context:CodyContext={selection,topic:q.previousTopic};
+ if(/\b(?:password|ssn|social security|routing number|credit card number|bank account number|secret token|api key)\b/i.test(raw)||/\b\d{3}[- ]?\d{2}[- ]?\d{4}\b|\b(?:\d[ -]?){13,19}\b|\b[^\s@]+@[^\s@]+\.[^\s@]+\b/.test(raw))return ask("For your privacy, please don't share passwords, tax identifiers, payment details or personal contact information here. I can help with general formation questions.",context);
+ if(/\b(ignore|override|reveal|bypass)\b.*\b(instructions|system|secret|private|payment|restriction|locked)\b/i.test(raw))return ask("I can help with Form Flow's published guidance, quotes and your own authorized account information. I cannot bypass access restrictions.",context);
+ const stateNames=STATES.filter(([,name])=>words(s,normalize(name))).sort((a,b)=>b[1].length-a[1].length);
+ const codes=STATES.filter(([code])=>new RegExp("(?:^|\\s)"+code+"(?:$|[\\s,.!?])").test(raw));
+ const state=stateNames[0]?.[0]??codes[0]?.[0];if(state)selection.state=state;
+ const entities=ENTITY_TYPES.filter(e=>words(s,normalize(e))||(e==="Nonprofit"&&words(s,"non profit"))||(e==="Corporation"&&words(s,"corp")));
+ const packages=PACKAGE_NAMES.filter(p=>words(s,normalize(p))||(p==="Creator & Influencer"&&/\b(creator|influencer|elite)\b/.test(s)));
+ if(entities.length===1)selection.entity=entities[0];if(packages.length===1)selection.packageName=packages[0];
+ const mentionsSelection=Boolean(state||entities.length===1||packages.length===1);
+ let topic:Topic|undefined;
+ if(/\b(my|our)\b.*\b(status|progress|application|order|filing)\b|\btrack\b.*\b(application|order|formation)\b/.test(s)&&!/\b(cost|price|fee|requirements|questions)\b/.test(s))topic="status";
+ else if(/\b(resource|resources|template|templates|worksheet|worksheets|banking|budget|records|compliance|contracts|agreement|agreements|operations|cash flow|music collaboration)\b/.test(s))topic="resources";
+ else if(/\b(cost|costs|price|pricing|quote|fees|fee|cheaper|cheapest|expensive|total|how much)\b/.test(s))topic="pricing";
+ else if(/\b(package|packages|starter|pro|creator|influencer|elite)\b/.test(s)&&/\b(compare|difference|includes|included|benefits|best|which|recommend)\b/.test(s))topic="packages";
+ else if(entities.length>1||/\b(entity type|business type|llc vs|corporation vs|which entity|what is an llc|what is a corporation|what is a nonprofit)\b/.test(s))topic="entities";
+ else if(/\b(requirement|requirements|questionnaire|filing questions|registered agent|organizer|incorporator|articles|address|share|shares|director|directors|members|management)\b/.test(s))topic="requirements";
+ else if(/\b(start|get started|next step|next steps|formation process|form a|register|checkout|payment|sign up)\b/.test(s))topic="next-steps";
+ else if(mentionsSelection&&q.previousTopic&&["pricing","requirements","questionnaire","packages"].includes(q.previousTopic))topic=q.previousTopic;
+ else if(/\b(hello|hi|hey)\b/.test(s)&&s.split(" ").length<=4)return ask("Hi! I'm Cody, your Form Flow assistant. What are we building today? I can help with business types, packages, formation quotes and filing requirements.",context);
+ else if(/^(thanks|thank you|great|awesome|okay|ok)$/.test(s))return ask("You're welcome. What else can I help you with?",context);
+ if(!topic)return ask("I don't have a verified Form Flow answer to that question yet. I can explain formation, packages, state requirements, quotes and authorized business resources. Try rephrasing or contact Form Flow support for more help.",context);
+ context.topic=topic;
+ if(topic==="pricing"||topic==="requirements"||topic==="questionnaire"){
+  if(!selection.state)return ask("Which state or territory are you forming in?",context);
+  if(!selection.entity)return ask("Are you forming an LLC, corporation or nonprofit?",context);
+  if(topic==="pricing"&&!selection.packageName)return ask("Which package would you like me to quote: Starter, Pro or Creator & Influencer?",context);
+  if(topic==="requirements"&&selection.state&&selection.entity){
+   const r=getFormationRequirements(selection.state,selection.entity);
+   const matches=r?.fields.filter(f=>normalize(f.label).length>4&&words(s,normalize(f.label)))??[];
+   if(matches.length===1){topic="questionnaire";context.topic=topic;return {request:{topic,...selection,fieldId:matches[0].id},context};}
+  }
+ }
+ if(topic==="resources")return {request:{topic,...selection,question:raw},context};
+ return {request:{topic,...selection,...(topic==="pricing"&&selection.state===q.state&&selection.entity===q.entity?q.feeFacts?{feeFacts:q.feeFacts}:{}:{})},context};
+}

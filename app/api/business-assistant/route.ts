@@ -3,7 +3,8 @@ import {asRecord,findMemberIntake,IntakeError,intakeError,intakeJson,requireInta
 import {checkoutPreviewEnabled} from "@/lib/checkout-handoff";
 import {businessProgress} from "@/lib/business-progress";
 import {testAccountDesignation} from "@/lib/formation-orders";
-import {getResourceCatalog} from "@/lib/resource-library";
+import {resolveCodyMessage,type CodyContext} from "@/lib/cody-conversation";
+import {getResourceCatalog,getCodyResourceAnswer} from "@/lib/resource-library";
 import {staffAccess} from "@/lib/staff-access";
 import {parseAssistantRequest,publicAssistantAnswer,guide,likelySensitive,approvedSyntheticQuestion,aiSystemPrompt} from "@/lib/business-assistant";
 export const runtime="nodejs";
@@ -20,22 +21,35 @@ export async function GET(){
 export async function POST(request:Request){try{
  if(!enabled())throw new IntakeError("Assistant preview is unavailable.",404);
  verifyIntakeOrigin(request);
- const parsed=await readJsonBody(request),q=parsed.ok?parseAssistantRequest(parsed.value):null;
+ const parsed=await readJsonBody(request);let q=parsed.ok?parseAssistantRequest(parsed.value):null;
  if(!q)throw new IntakeError("Choose a valid assistant topic and selection.",400);
+ let context:CodyContext|undefined;
+ const reply=(answer:ReturnType<typeof guide>)=>intakeJson({answer:{...answer,...(context?{conversation:context}:{})}});
+ if(q.topic==="conversation"){
+  const resolved=resolveCodyMessage(q);context=resolved.context;
+  if("answer" in resolved)return reply(resolved.answer);
+  q=resolved.request;
+ }
+ if(q.topic==="personalize"){
+  const item=await findMemberIntake(await requireIntakeMember());
+  const businessName=typeof item?.data.businessName==="string"?item.data.businessName.trim().slice(0,250):"";
+  return reply({...guide(businessName?"Your business builder is ready.":"Choose a business name in your application to personalize Cody."),...(businessName?{businessName}:{})});
+ }
  if(q.topic==="status"){
   const member=await requireIntakeMember(),item=await findMemberIntake(member);
-  if(!item)return intakeJson({answer:guide("No linked formation application was found. Open your dashboard for next steps.",[{label:"Dashboard",href:"/dashboard"}])});
+  if(!item)return reply(guide("No linked formation application was found. Open your dashboard for next steps.",[{label:"Dashboard",href:"/dashboard"}]));
   const d=item.data,designation=await testAccountDesignation(item);
   const str=(v:unknown)=>typeof v==="string"?v:undefined;
   const progress=businessProgress({accountReady:true,checkoutStatus:designation==="TEST_CUSTOMER"?"SIMULATED":"NOT_COLLECTED",applicationStatus:str(d.intakeStatus),reviewStatus:str(d.reviewStatus),formationStatus:str(d.formationStatus)});
-  return intakeJson({answer:{...guide(["Status: "+progress.status,...progress.milestones.map(m=>m.label+": "+m.detail+" ("+m.state+")"),designation==="TEST_CUSTOMER"?"Verified test account; no real payment.":"Payment not confirmed by this assistant.","Open your dashboard for details or contact staff."].join("\n"),[{label:"Dashboard",href:"/dashboard"}]),mode:"data"}});
+  return reply({...guide(["Status: "+progress.status,...progress.milestones.map(m=>m.label+": "+m.detail+" ("+m.state+")"),designation==="TEST_CUSTOMER"?"Verified test account; no real payment.":"Payment not confirmed by this assistant.","Open your dashboard for details or contact staff."].join("\n"),[{label:"Dashboard",href:"/dashboard"}]),mode:"data"});
  }
  if(q.topic==="resources"){
+  if(context&&q.question){const resource=await getCodyResourceAnswer(q.question);return reply(guide(resource.text,resource.links));}
   const catalog=await getResourceCatalog();
-  return intakeJson({answer:guide("Available preview resources:\n"+catalog.resources.filter(r=>r.available).map(r=>r.title).join("\n")+"\nPaid resources remain locked until verified payment access is enabled.",[{label:"Dashboard and resources",href:"/dashboard"}])});
+  return reply(guide("Available preview resources:\n"+catalog.resources.filter(r=>r.available).map(r=>r.title).join("\n")+"\nPaid resources remain locked until verified payment access is enabled.",[{label:"Dashboard and resources",href:"/dashboard"}]));
  }
  if(q.topic!=="general"){
-  try{return intakeJson({answer:publicAssistantAnswer(q)});}catch(e){if(q.topic==="pricing")throw new IntakeError(e instanceof Error?e.message:"Invalid quote details.",422);throw e;}
+  try{return reply(publicAssistantAnswer(q));}catch(e){if(q.topic==="pricing")throw new IntakeError(e instanceof Error?e.message:"Invalid quote details.",422);throw e;}
  }
  if(!aiReady())return intakeJson({answer:guide("Generative AI is not enabled yet. Use the guided formation, price and questionnaire topics.")});
  const member=await requireIntakeMember();if(staffAccess(member).role!=="administrator")throw new IntakeError("Generative AI is restricted to authorized preview staff.",403);

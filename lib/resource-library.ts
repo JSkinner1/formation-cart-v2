@@ -163,3 +163,18 @@ export async function getResourceDownload(id:string){
  if(resource.tier!=="preview")throw new IntakeError("Package resources are not available until verified payment access is enabled.",403);
  return resource;
 }
+
+/** Cody uses the exact same authorization rules as resource downloads. No locked body is returned. */
+export async function getCodyResourceAnswer(question:string){
+ const catalog=await getResourceCatalog();
+ const query=question.toLowerCase();
+ const terms=query.match(/[a-z]{4,}/g)??[];
+ const stop=new Set(["what","which","about","help","with","please","show","have","want","need","could","would","business","resource","resources","give","tell"]);
+ const relevant=terms.filter(t=>!stop.has(t));
+ const ranked=catalog.resources.map(r=>({r,score:relevant.filter(t=>(r.title+" "+r.description+" "+r.category).toLowerCase().includes(t)).length})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
+ const first=ranked[0]?.r;
+ if(!first)return {text:"Available preview resources:\n"+catalog.resources.filter(r=>r.available).map(r=>r.title).join("\n")+"\nPaid resources remain locked until verified payment access is enabled.",links:[{label:"Resource library",href:"/resources"}]};
+ if(!first.available)return {text:first.title+" is a package resource. "+first.description+" Its contents are locked until verified payment access is enabled. I won't display restricted material here.",links:[{label:"Resource library",href:"/resources"}]};
+ const allowed=await getResourceDownload(first.id);
+ return {text:allowed.body,links:[{label:"Open resource library",href:"/resources"}]};
+}
