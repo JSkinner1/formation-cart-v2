@@ -55,8 +55,8 @@ export const indiana:FilingConfig[]=forms.map(([entity,filingDocument,current])=
  field("returnPhone","Return contact telephone","text","Private cover page"),
  field("returnEmail","Return contact email if different","email","Private cover page",{required:false})
  ],additionalRequirements:[
- "Base form reviewed against user-supplied official January 2026 PDF on December 13, 2026. Keep gated until separate State Form 9900382 is inspected and private/public field handling is validated.",
- "HB 1593 guidance checked December 13, 2026: the contact address and associated entity email for a qualifying remote entity are nonpublic. CMRA filings require contact email and nonpublic customer information. Acknowledge these requirements in intake; staff must verify the actual supplemental form, disclosures and privacy workflow before release.",
+ "Base form reviewed against user-supplied official January 2026 PDF on December 13, 2026. Customer intake is available for staff review. Do not approve or file until applicable State Form 9900382 is inspected and private/public field handling is validated.",
+ "HB 1593 guidance checked December 13, 2026: the contact address and associated entity email for a qualifying remote entity are nonpublic. CMRA filings require contact email and nonpublic customer information. Acknowledge these requirements in intake; staff must verify the actual supplemental form, disclosures and privacy workflow before filing approval.",
  "The cover page is not part of the public record. Staff must keep private filing contact and professional licensing data out of the public articles. Do not collect undisclosed residential-address details in public fields. Staff must obtain the actual filing signature and date.",
  ...(nonprofit?["Article VII must be completed. Review any applicable IRS and Indiana Department of Revenue qualification requirements; formation alone does not establish tax exemption."]:[]),
  ...(llc?[]:["CMRA and PMB disclosures must be associated with each affected incorporator, and State Form 9900382 supplied as applicable."])
