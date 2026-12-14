@@ -1,3 +1,4 @@
+import { acceptedVariableCheckout } from "@/lib/variable-quote-register";
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { orderIdPattern, recordSimulatedOrder } from "@/lib/formation-orders";
@@ -27,6 +28,14 @@ export async function POST(request: Request) {
       return json({ error: "Invalid simulation request." }, 400);
     const body = parsed.value as Record<string, unknown>;
     await clearCheckoutHandoff();
+    if(body.variableQuoteId!==undefined){
+      if(body.outcome!=="success")return json({error:"Invalid conditional quote test outcome."},400);
+      const {handoff,quote}=await acceptedVariableCheckout(body.variableQuoteId,body.accessToken,body.revision);
+      if(!isFilingQuestionnaireReady(handoff.stateCode,handoff.entityType))return json({error:"Questionnaire unavailable."},409);
+      await recordSimulatedOrder(handoff,quote);
+      await writeCheckoutHandoff(handoff);
+      return json({mode:"simulation-only",outcome:"success",testReference:handoff.testReference,totalCents:handoff.totalCents,currency:"USD",realPayment:false,accountEntitlement:false,orderCreated:false,trackingRecordCreated:true,receiptEmail:handoff.email,receiptDelivery:"simulated",handoffReady:true});
+    }
     const email = normalizeCheckoutEmail(body.email);
     if (!email) return json({ error: "Enter a valid receipt email address." }, 400);
     const state = typeof body.stateCode === "string" ? body.stateCode : "";
