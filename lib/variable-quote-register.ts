@@ -1,7 +1,7 @@
 import "server-only";
 import {createHash,randomBytes,randomUUID,timingSafeEqual} from "node:crypto";
 import {asRecord,IntakeError,wixDate} from "./formation-cms";
-import {checkoutPreviewEnabled,normalizeCheckoutEmail} from "./checkout-handoff";
+import {checkoutPreviewEnabled,normalizeCheckoutEmail,type CheckoutHandoff} from "./checkout-handoff";
 import {isEntityType,isPackageName,isStateCode} from "./pricing";
 import {validateQuoteInputs,type QuoteInputs,type StateEntityFeeRecord,type PackageName} from "./fee-matrix";
 import {prepareVariableRequest,resolveVariableRequest,reviewFeeFields} from "./conditional-fee-review";
@@ -22,7 +22,7 @@ async function call(path:string,method:"POST"|"PATCH",body:Record<string,unknown
  enabled();const key=process.env.WIX_CMS_API_KEY,site=process.env.WIX_SITE_ID;
  if(process.env.WIX_CMS_LOCKED!=="true"||!key||!site)throw new IntakeError("Secure quote storage unavailable.",503);
  const r=await fetch("https://www.wixapis.com/wix-data/v2/items"+path,{method,headers:{Authorization:key,"wix-site-id":site,"Content-Type":"application/json"},body:JSON.stringify({dataCollectionId:collection,...body}),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(6000)});
- const result=await r.json().catch(()=>null);if(!r.ok)throw new IntakeError("Quote storage request was not confirmed.",r.status===409?409:502);return result;
+ const result=await r.json().catch(()=>null);if(!r.ok)throw new IntakeError("Quote storage request was not confirmed.",[409,428].includes(r.status)?409:502);return result;
 }
 async function query(filter:Record<string,unknown>,limit=25,offset=0){const d=await call("/query","POST",{query:{filter:{...filter,mode:"TEST"},sort:[{fieldName:"_id",order:"ASC"}],paging:{limit,offset}},consistentRead:true});if(!Array.isArray(d?.dataItems)||!d.dataItems.every(validRow))throw new IntakeError("Quote records could not be verified.",502);return d.dataItems as Row[];}
 async function get(id:unknown){if(typeof id!=="string"||!uuid.test(id))throw new IntakeError("Quote request not found.",404);const rows=await query({_id:id},2);if(rows.length!==1||rows[0].id!==id)throw new IntakeError("Quote request not found.",404);return rows[0];}
@@ -46,4 +46,28 @@ export async function approveVariableRequest(body:Record<string,unknown>,staffId
  const r=recordFor(row),p=payload(row);if(p.ruleVersion!==r.automation?.version||p.reviewedOn!==r.lastReviewedOn)throw new IntakeError("Fee rules changed. Request a new review.",409);
  let resolved:ReturnType<typeof resolveVariableRequest>;try{resolved=resolveVariableRequest(r,row.data.packageName as PackageName,p.facts,body.details,body.evidence);}catch(e){throw new IntakeError(e instanceof Error?e.message:"Unresolved fee.",422);}
  return view(await patch(row,{status:"APPROVED",payload:JSON.stringify({...p,review:{...resolved,staffId,approvedAt:new Date().toISOString()}})}),true);
+}
+
+const canonical=(v:unknown):string=>JSON.stringify(Array.isArray(v)?v.map(x=>JSON.parse(canonical(x))):v&&typeof v==="object"?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a.localeCompare(b)).map(([k,x])=>[k,JSON.parse(canonical(x))])):v??null);
+function checkedAccepted(row:Row,revision:unknown){
+ const p=payload(row),review=activeReview(row,p),r=recordFor(row),d=row.data;
+ const email=normalizeCheckoutEmail(d.customerEmail),state=d.formationState,entity=d.entityType,plan=d.packageName;
+ if(d.status!=="ACCEPTED"||d.revisionToken!==revision||!review||typeof p.acceptedAt!=="string"||!Number.isFinite(Date.parse(p.acceptedAt))||!email||typeof state!=="string"||!isStateCode(state)||typeof entity!=="string"||!isEntityType(entity)||typeof plan!=="string"||!isPackageName(plan))throw new IntakeError("An accepted, current quote is required.",409);
+ const staffDetails=Object.fromEntries(reviewFeeFields(r).filter(f=>review.inputs.details?.[f.id]!==undefined).map(f=>[f.id,review.inputs.details![f.id]]));
+ let verified:ReturnType<typeof resolveVariableRequest>;
+ try{verified=resolveVariableRequest(r,plan,p.facts,staffDetails,review.evidence);}catch{throw new IntakeError("Accepted pricing requires staff reconciliation.",409);}
+ if(canonical(verified.quote)!==canonical(review.quote)||canonical(verified.inputs)!==canonical(review.inputs))throw new IntakeError("Accepted pricing no longer matches the fee rules.",409);
+ const totalCents=Math.round(verified.quote.total*100);
+ if(!Number.isSafeInteger(totalCents)||totalCents<=0)throw new IntakeError("Invalid reviewed total.",409);
+ const handoff:CheckoutHandoff={mode:"simulation-only",email,stateCode:state,entityType:entity,packageName:plan,inputs:verified.inputs,totalCents,testReference:"TEST-"+row.id,variableQuoteRevision:String(d.revisionToken),expiresAt:Math.min(Date.now()+3600000,Date.parse(review.evidence.expiresAt))};
+ return {handoff,quote:verified.quote};
+}
+export async function acceptedVariableCheckout(id:unknown,token:unknown,revision:unknown){
+ const row=await get(id);authorize(row,token);return checkedAccepted(row,revision);
+}
+export async function verifyVariableHandoff(h:CheckoutHandoff){
+ if(!h.variableQuoteRevision)return false;
+ const row=await get(h.testReference.slice(5));
+ const {handoff:expected}=checkedAccepted(row,h.variableQuoteRevision);
+ return expected.email===h.email&&expected.stateCode===h.stateCode&&expected.entityType===h.entityType&&expected.packageName===h.packageName&&expected.totalCents===h.totalCents&&canonical(expected.inputs)===canonical(h.inputs);
 }
