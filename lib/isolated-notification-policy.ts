@@ -1,7 +1,7 @@
 // Pure safety gate: only one explicitly selected synthetic order may send test mail.
 // Never treat a test notification as a payment receipt or provider acceptance as delivery.
 export type LifecycleMailKind="APPLICATION_SUBMITTED"|"ACTION_REQUIRED"|"FORMATION_COMPLETE";
-export type TestMailKind="RECEIPT"|"ADMIN_REGISTRATION"|LifecycleMailKind;
+export type TestMailKind="RECEIPT"|"ADMIN_REGISTRATION"|"ADMIN_ORDER"|"ADMIN_APPLICATION"|LifecycleMailKind;
 export type TestMailState="SENDING"|"ACCEPTED_BY_WIX"|"REVIEW_REQUIRED";
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const site="234363f8-e614-4be8-bace-d44acccb3a8d";
@@ -11,9 +11,10 @@ export function approvedTestMail(env:Record<string,string|undefined>,row:{id:str
  const recipient=email(env.FORM_FLOW_TEST_EMAIL_RECIPIENT),contactId=env.FORM_FLOW_TEST_EMAIL_CONTACT_ID;
  const key=env.WIX_CONTACT_READ_API_KEY||(env.FORM_FLOW_TEST_USE_EXISTING_CMS_CONTACT_READ==="true"&&env.WIX_CMS_LOCKED==="true"?env.WIX_CMS_API_KEY:undefined);
  if(!recipient||!recipient.includes("@")||recipient!==email(row.data.customerEmail)||!contactId||!uuid.test(contactId)||!key)return null;
- if(kind!=="RECEIPT"&&(row.data.registrationStatus!=="REGISTERED"||!row.data.memberId||!row.data.applicationId))return null;
- if(kind!=="RECEIPT"&&kind!=="ADMIN_REGISTRATION"&&(env.FORM_FLOW_TEST_CUSTOMER_LIFECYCLE_EMAILS_ENABLED!=="true"||row.data.applicationStatus!=="SUBMITTED"))return null;
- const keys:Record<TestMailKind,string>={RECEIPT:"FORM_FLOW_TEST_RECEIPT_WEBHOOK",ADMIN_REGISTRATION:"FORM_FLOW_TEST_ADMIN_REGISTRATION_WEBHOOK",APPLICATION_SUBMITTED:"FORM_FLOW_TEST_APPLICATION_SUBMITTED_WEBHOOK",ACTION_REQUIRED:"FORM_FLOW_TEST_ACTION_REQUIRED_WEBHOOK",FORMATION_COMPLETE:"FORM_FLOW_TEST_FORMATION_COMPLETE_WEBHOOK"};
+ if(kind!=="RECEIPT"&&kind!=="ADMIN_ORDER"&&(row.data.registrationStatus!=="REGISTERED"||!row.data.memberId||!row.data.applicationId))return null;
+ if((kind==="ADMIN_ORDER"||kind==="ADMIN_APPLICATION")&&env.FORM_FLOW_TEST_ADMIN_EMAILS_ENABLED!=="true")return null;
+ if(kind!=="RECEIPT"&&kind!=="ADMIN_ORDER"&&kind!=="ADMIN_REGISTRATION"&&(env.FORM_FLOW_TEST_CUSTOMER_LIFECYCLE_EMAILS_ENABLED!=="true"||row.data.applicationStatus!=="SUBMITTED"))return null;
+ const keys:Record<TestMailKind,string>={RECEIPT:"FORM_FLOW_TEST_RECEIPT_WEBHOOK",ADMIN_REGISTRATION:"FORM_FLOW_TEST_ADMIN_REGISTRATION_WEBHOOK",ADMIN_ORDER:"FORM_FLOW_TEST_ADMIN_ORDER_WEBHOOK",ADMIN_APPLICATION:"FORM_FLOW_TEST_ADMIN_APPLICATION_WEBHOOK",APPLICATION_SUBMITTED:"FORM_FLOW_TEST_APPLICATION_SUBMITTED_WEBHOOK",ACTION_REQUIRED:"FORM_FLOW_TEST_ACTION_REQUIRED_WEBHOOK",FORMATION_COMPLETE:"FORM_FLOW_TEST_FORMATION_COMPLETE_WEBHOOK"};
  const raw=env[keys[kind]];
  try{const url=new URL(raw??"");const p=url.pathname.split("/");
  if(url.origin!=="https://manage.wix.com"||url.username||url.password||url.search||url.hash||p.length!==6||p[1]!=="_api"||p[2]!=="webhook-trigger"||p[3]!=="report"||p[4]!==site||!uuid.test(p[5]))return null;

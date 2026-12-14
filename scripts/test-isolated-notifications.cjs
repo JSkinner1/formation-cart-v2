@@ -51,3 +51,12 @@ assert.equal(approvedTestMail(fallback,row,"RECEIPT").key,"synthetic-existing-ke
 assert.equal(approvedTestMail({...fallback,FORM_FLOW_TEST_USE_EXISTING_CMS_CONTACT_READ:"false"},row,"RECEIPT"),null);
 assert.equal(approvedTestMail({...fallback,WIX_CMS_LOCKED:"false"},row,"RECEIPT"),null);
 console.log("Owner simulation binding and contact-read fallback policy fixtures passed.");
+
+const adminEnv={...lifecycleEnv,FORM_FLOW_TEST_ADMIN_EMAILS_ENABLED:"true",FORM_FLOW_TEST_ADMIN_ORDER_WEBHOOK:url,FORM_FLOW_TEST_ADMIN_APPLICATION_WEBHOOK:url};
+assert.ok(approvedTestMail(adminEnv,row,"ADMIN_ORDER"));
+assert.equal(approvedTestMail({...adminEnv,FORM_FLOW_TEST_ADMIN_EMAILS_ENABLED:"false"},row,"ADMIN_ORDER"),null);
+assert.equal(approvedTestMail(adminEnv,row,"ADMIN_APPLICATION"),null);
+assert.ok(approvedTestMail(adminEnv,submitted,"ADMIN_APPLICATION"));
+assert.equal(approvedTestMail({...adminEnv,VERCEL_ENV:"production"},submitted,"ADMIN_APPLICATION"),null);
+assert.equal(approvedTestMail({...adminEnv,FORM_FLOW_TEST_EMAIL_RECIPIENT:"other@example.invalid"},submitted,"ADMIN_APPLICATION"),null);
+console.log("Isolated administrator order and application alert policy fixtures passed.");

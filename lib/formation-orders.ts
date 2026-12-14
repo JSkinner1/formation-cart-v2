@@ -65,8 +65,8 @@ async function dispatchIsolatedTestEmail(row:Order,kind:TestMailKind,eventKey:st
  try{
   const response=await fetch("https://www.wixapis.com/contacts/v4/contacts/"+config.contactId,{headers:{Authorization:config.key,"wix-site-id":config.site},cache:"no-store",redirect:"error",signal:AbortSignal.timeout(4000)});
   const contact=(await response.json().catch(()=>null))?.contact;
-  if(!response.ok||contact?.id!==config.contactId||normalizeCheckoutEmail(contact?.primaryInfo?.email)!==config.recipient)return row;
- }catch{return row;}
+  if(!response.ok||contact?.id!==config.contactId||normalizeCheckoutEmail(contact?.primaryInfo?.email)!==config.recipient){console.warn("Isolated test email contact check rejected",{kind,status:response.status});return row;}
+ }catch{console.warn("Isolated test email contact check unavailable",{kind});return row;}
  const token="FFTEST-"+randomUUID();
  const event={kind,eventId:token,correlationToken:token,status:"SENDING" as TestMailState,triggeredAt:new Date().toISOString()};
  let reserved:Order;
@@ -75,6 +75,7 @@ async function dispatchIsolatedTestEmail(row:Order,kind:TestMailKind,eventKey:st
  try{
   const response=await fetch(config.url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contactId:config.contactId,event:kind,eventId:token,correlationToken:token,test:true}),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(4000)});
   if(response.ok)status="ACCEPTED_BY_WIX";
+  else console.warn("Isolated test email webhook rejected",{kind,status:response.status});
  }catch{/* ambiguous outcome; do not retry */}
  try{return await patch(reserved,{providerEvidence:JSON.stringify({...evidence,testEmailDispatch:{...existing,[eventKey]:{...event,status}}})});}catch{return reserved;}
 }
@@ -98,25 +99,35 @@ export async function dispatchCommittedLifecycleEmail(item:IntakeItem,kind:Lifec
  const row=await getOrder(ref.slice(5),"TEST");
  if(!row||row.data.title!==ref||row.data.memberId!==memberId||row.data.applicationId!==current.id||row.data.registrationStatus!=="REGISTERED"||row.data.applicationStatus!=="SUBMITTED"||row.data.customerEmail!==sim?.email||normalizeCheckoutEmail(current.data.customerEmail)!==normalizeCheckoutEmail(row.data.customerEmail))return;
  await dispatchIsolatedTestEmail(row,kind,eventKey);
+ if(kind==="APPLICATION_SUBMITTED"){
+  const fresh=await getOrder(row.id,"TEST");
+  if(fresh&&fresh.data.memberId===memberId&&fresh.data.applicationId===current.id)await dispatchIsolatedTestEmail(fresh,"ADMIN_APPLICATION","ADMIN_APPLICATION:"+expected);
+ }
 }
 
 export function isolatedTestEmailStatus(row:Order,kind:TestMailKind):TestMailState|"NOT_DISPATCHED"{
  try{const state=JSON.parse(String(row.data.providerEvidence))?.testEmailDispatch?.[kind]?.status;return ["SENDING","ACCEPTED_BY_WIX","REVIEW_REQUIRED"].includes(state)?state:"NOT_DISPATCHED";}catch{return "NOT_DISPATCHED";}
 }
 
+async function dispatchCheckoutTestEmails(row:Order){
+ await dispatchIsolatedTestEmail(row,"RECEIPT");
+ const current=await getOrder(row.id,"TEST");
+ if(!current||current.data.customerEmail!==row.data.customerEmail||current.data.title!==row.data.title)return row;
+ return dispatchIsolatedTestEmail(current,"ADMIN_ORDER");
+}
 export async function recordSimulatedOrder(h:CheckoutHandoff,quote:unknown){
  if(!checkoutPreviewEnabled()||!orderIdPattern.test(h.testReference.slice(5))||h.mode!=="simulation-only")throw new IntakeError("Test order unavailable.",403);
  const id=h.testReference.slice(5);
  const current=await getOrder(id,"TEST");
  if(current){
   if(!checkoutMatches(current,h)||current.data.quoteSnapshot!==encode(quote))throw new IntakeError("Checkout attempt conflicts with an existing test order.",409);
-  return dispatchIsolatedTestEmail(current,"RECEIPT");
+  return dispatchCheckoutTestEmails(current);
  }
  const values={title:h.testReference,mode:"TEST",paymentStatus:"SIMULATED",registrationStatus:"AWAITING_REGISTRATION",applicationStatus:"NOT_STARTED",customerEmail:h.email,formationState:h.stateCode,entityType:h.entityType,packageName:h.packageName,totalCents:h.totalCents,currency:"USD",quoteInputs:encode(h.inputs),quoteSnapshot:encode(quote),memberId:"",applicationId:"",providerOrderId:"",providerEvidence:JSON.stringify({realPayment:false,receiptDelivery:"simulated",...(h.variableQuoteRevision?{variableQuoteRevision:h.variableQuoteRevision}:{})}),reminderHistory:JSON.stringify(addTestEvent(addTestEvent({},"RECEIPT",new Date().toISOString()),"ADMIN_ORDER",new Date().toISOString())),createdAt:wixDate(new Date().toISOString()),revisionToken:randomUUID()};
  const {r,data}=await call("","POST",{dataItem:{id,data:values}});
- if(r.ok&&validRow(data?.dataItem)&&checkoutMatches(data.dataItem,h)&&data.dataItem.data.quoteSnapshot===values.quoteSnapshot)return dispatchIsolatedTestEmail(data.dataItem as Order,"RECEIPT");
+ if(r.ok&&validRow(data?.dataItem)&&checkoutMatches(data.dataItem,h)&&data.dataItem.data.quoteSnapshot===values.quoteSnapshot)return dispatchCheckoutTestEmails(data.dataItem as Order);
  const saved=await getOrder(id,"TEST");
- if(saved&&checkoutMatches(saved,h)&&saved.data.quoteSnapshot===values.quoteSnapshot)return dispatchIsolatedTestEmail(saved,"RECEIPT");
+ if(saved&&checkoutMatches(saved,h)&&saved.data.quoteSnapshot===values.quoteSnapshot)return dispatchCheckoutTestEmails(saved);
  throw new IntakeError("The test order could not be saved. Retry the same checkout.",502);
 }
 export async function recoverSimulatedOrder(reference:unknown,memberId:string,loginEmail:unknown):Promise<CheckoutHandoff>{
@@ -320,7 +331,7 @@ export async function listOrders(offset:number){
 }
 
 
-// Recover only the missed customer events of the configured, authenticated owner
+// Recover only missed events of the configured, authenticated owner
 // simulation. Existing conditional reservation prevents replay of attempted mail.
 export async function reconcileOwnerSimulationEmails(item:IntakeItem,loginEmail:unknown){
  if(process.env.VERCEL_ENV!=="preview"||process.env.FORM_FLOW_OWNER_SIMULATION_ENABLED!=="true"||process.env.FORM_FLOW_TEST_EMAILS_ENABLED!=="true"||normalizeCheckoutEmail(loginEmail)!==normalizeCheckoutEmail(process.env.FORM_FLOW_TEST_EMAIL_RECIPIENT))return;
@@ -329,7 +340,9 @@ export async function reconcileOwnerSimulationEmails(item:IntakeItem,loginEmail:
  if(typeof ref!=="string"||ref!=="TEST-"+process.env.FORM_FLOW_TEST_EMAIL_ORDER_ID)return;
  const row=await getOrder(ref.slice(5),"TEST");
  if(!row||row.data.memberId!==item.data.memberId||row.data.applicationId!==item.id||normalizeCheckoutEmail(row.data.customerEmail)!==normalizeCheckoutEmail(loginEmail))return;
- await dispatchIsolatedTestEmail(row,"RECEIPT");
+ await dispatchCheckoutTestEmails(row);
+ const registered=await getOrder(row.id,"TEST");
+ if(registered&&registered.data.memberId===item.data.memberId&&registered.data.applicationId===item.id)await dispatchIsolatedTestEmail(registered,"ADMIN_REGISTRATION");
  const confirmation=item.data.submissionConfirmationId;
  if(item.data.intakeStatus==="SUBMITTED"&&typeof confirmation==="string"){
   await syncSubmittedOrder(item);
