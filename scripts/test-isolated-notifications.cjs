@@ -1,7 +1,7 @@
 const assert=require("node:assert/strict"),fs=require("node:fs"),ts=require("typescript"),Module=require("node:module"),path=require("node:path");
 const file=path.join(__dirname,"../lib/isolated-notification-policy.ts");
 const m=new Module(file,module);m.filename=file;m._compile(ts.transpileModule(fs.readFileSync(file,"utf8"),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,file);
-const {approvedTestMail,officialPuertoRicoEvidence}=m.exports;
+const {approvedTestMail,officialPuertoRicoEvidence,lifecycleEventKey}=m.exports;
 const id="aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",contact="bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",site="234363f8-e614-4be8-bace-d44acccb3a8d";
 const url="https://manage.wix.com/_api/webhook-trigger/report/"+site+"/cccccccc-cccc-4ccc-8ccc-cccccccccccc";
 const env={VERCEL_ENV:"preview",FORM_FLOW_TEST_EMAILS_ENABLED:"true",WIX_SITE_ID:site,FORM_FLOW_TEST_EMAIL_ORDER_ID:id,FORM_FLOW_TEST_EMAIL_RECIPIENT:"test@example.invalid",FORM_FLOW_TEST_EMAIL_CONTACT_ID:contact,WIX_CONTACT_READ_API_KEY:"synthetic",FORM_FLOW_TEST_RECEIPT_WEBHOOK:url,FORM_FLOW_TEST_ADMIN_REGISTRATION_WEBHOOK:url};
@@ -15,3 +15,27 @@ assert.equal(officialPuertoRicoEvidence(new URL("https://www.statedepartment.pr.
 assert.equal(officialPuertoRicoEvidence(new URL("https://estado.pr.gov.evil.invalid/")),false);
 assert.equal(officialPuertoRicoEvidence(new URL("https://estado.pr.gov/?secret=x")),false);
 console.log("15 isolated notification and Puerto Rico source-policy assertions passed.");
+
+const lifecycleEnv={...env,FORM_FLOW_TEST_CUSTOMER_LIFECYCLE_EMAILS_ENABLED:"true",FORM_FLOW_TEST_APPLICATION_SUBMITTED_WEBHOOK:url,FORM_FLOW_TEST_ACTION_REQUIRED_WEBHOOK:url,FORM_FLOW_TEST_FORMATION_COMPLETE_WEBHOOK:url};
+const submitted={...row,data:{...row.data,registrationStatus:"REGISTERED",applicationStatus:"SUBMITTED",memberId:"synthetic-member",applicationId:"synthetic-app"}};
+assert.equal(approvedTestMail(env,submitted,"APPLICATION_SUBMITTED"),null);
+for(const kind of ["APPLICATION_SUBMITTED","ACTION_REQUIRED","FORMATION_COMPLETE"])assert.ok(approvedTestMail(lifecycleEnv,submitted,kind));
+assert.equal(approvedTestMail(lifecycleEnv,{...submitted,data:{...submitted.data,applicationStatus:"DRAFT"}},"APPLICATION_SUBMITTED"),null);
+const confirmation="FF-2026-"+id,baseApp={createdBy:"form-flow-server",intakeStatus:"SUBMITTED",reviewConfirmed:true,memberId:"synthetic-member",submissionConfirmationId:confirmation,reviewStatus:"PENDING_REVIEW",formationStatus:"NOT_FILED"};
+const answers={checkoutSimulation:{mode:"simulation-only",reference:"TEST-"+id,realPayment:false}};
+assert.equal(lifecycleEventKey("APPLICATION_SUBMITTED",baseApp,answers,confirmation),"APPLICATION_SUBMITTED:"+confirmation);
+assert.equal(lifecycleEventKey("APPLICATION_SUBMITTED",baseApp,answers,"different"),null);
+assert.equal(lifecycleEventKey("APPLICATION_SUBMITTED",{...baseApp,reviewConfirmed:false},answers,confirmation),null);
+assert.equal(lifecycleEventKey("APPLICATION_SUBMITTED",baseApp,{},confirmation),null);
+const follow={...answers,customerFollowUp:{id:contact,status:"OPEN"}};
+const actionApp={...baseApp,reviewStatus:"NEEDS_INFORMATION"};
+assert.equal(lifecycleEventKey("ACTION_REQUIRED",actionApp,follow,contact),"ACTION_REQUIRED:"+contact);
+assert.equal(lifecycleEventKey("ACTION_REQUIRED",actionApp,{...follow,customerFollowUp:{id:contact,status:"RESOLVED"}},contact),null);
+assert.equal(lifecycleEventKey("ACTION_REQUIRED",baseApp,follow,contact),null);
+const completeApp={...baseApp,reviewStatus:"APPROVED",formationStatus:"ACCEPTED",filingConfirmation:"fixture"};
+const portfolio={...answers,formationPortfolio:{id:contact,test:true,version:1,documentHash:"fixture-docs",acceptanceHash:"fixture-acceptance"}};
+assert.equal(lifecycleEventKey("FORMATION_COMPLETE",completeApp,portfolio,contact),"FORMATION_COMPLETE");
+assert.equal(lifecycleEventKey("FORMATION_COMPLETE",completeApp,answers,contact),null);
+assert.equal(lifecycleEventKey("FORMATION_COMPLETE",completeApp,{...portfolio,customerFollowUp:{id, status:"OPEN"}},contact),null);
+assert.equal(lifecycleEventKey("FORMATION_COMPLETE",baseApp,portfolio,contact),null);
+console.log("16 additional lifecycle policy assertions passed.");

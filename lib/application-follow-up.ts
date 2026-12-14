@@ -1,5 +1,6 @@
 import "server-only";
 import {randomUUID} from "node:crypto";
+import {dispatchCommittedLifecycleEmail} from "./formation-orders";
 import {checkoutPreviewEnabled} from "./checkout-handoff";
 import {asRecord,IntakeError,intakeRevision,patchIntake,readIntakeAnswers,type IntakeItem} from "./formation-cms";
 import {followUpCategories,followUpResponses,type FollowUpCategory,type FollowUpResponse,type FollowUpView,type FollowUpSnapshot} from "./follow-up-schema";
@@ -53,6 +54,7 @@ export async function staffFollowUp(item:IntakeItem,staffId:string,body:Record<s
   if(nextReview==="NEEDS_INFORMATION")nextReview="PENDING_REVIEW";
  }else throw new IntakeError("Invalid staff follow-up action.",400);
  const saved=await patchIntake(item,{intakeStatus:"SUBMITTED"},{reviewStatus:nextReview,updatedBy:staffId,intakeAnswers:JSON.stringify({...answers,customerFollowUp:next,customerFollowUpHistory:body.action==="open"&&current?[...history,current]:history})});
+ if(body.action==="open"){try{await dispatchCommittedLifecycleEmail(saved,"ACTION_REQUIRED",next.id);}catch{/* Follow-up is already saved; no automatic retry of an ambiguous dispatch. */}}
  return followUpSnapshot(saved);
 }
 export async function customerFollowUp(item:IntakeItem,memberId:string,body:Record<string,unknown>){

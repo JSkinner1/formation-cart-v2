@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import {approvedTestMail,type TestMailKind,type TestMailState} from "@/lib/isolated-notification-policy";
+import {approvedTestMail,lifecycleEventKey,type LifecycleMailKind,type TestMailKind,type TestMailState} from "@/lib/isolated-notification-policy";
 import {addTestEvent,readTestHistory,simulateReminderHistory,type TestHistory} from "@/lib/test-notification-policy";
 import type {ReminderState} from "@/lib/reminder-policy";
 import { orderStage } from "@/lib/admin-workflow";
@@ -53,14 +53,14 @@ function checkoutMatches(row:Order,h:CheckoutHandoff){
 
 // Isolated notification test, separate from simulated order/payment history.
 // No dispatch unless the deployment has been explicitly armed for this one order.
-async function dispatchIsolatedTestEmail(row:Order,kind:TestMailKind):Promise<Order>{
+async function dispatchIsolatedTestEmail(row:Order,kind:TestMailKind,eventKey:string=kind):Promise<Order>{
  const config=approvedTestMail(process.env,row,kind);
  if(!config)return row;
  let evidence:Record<string,unknown>|null=null;
  try{evidence=asRecord(JSON.parse(String(row.data.providerEvidence)));}catch{return row;}
  if(!evidence||evidence.realPayment!==false||evidence.receiptDelivery!=="simulated")return row;
  const existing=asRecord(evidence.testEmailDispatch)??{};
- if(existing[kind])return row;
+ if(existing[eventKey]||Object.keys(existing).length>=100)return row;
  // Resolve the existing, explicitly approved test contact. No creation or fallback.
  try{
   const response=await fetch("https://www.wixapis.com/contacts/v4/contacts/"+config.contactId,{headers:{Authorization:config.key,"wix-site-id":config.site},cache:"no-store",redirect:"error",signal:AbortSignal.timeout(4000)});
@@ -70,14 +70,36 @@ async function dispatchIsolatedTestEmail(row:Order,kind:TestMailKind):Promise<Or
  const token="FFTEST-"+randomUUID();
  const event={kind,eventId:token,correlationToken:token,status:"SENDING" as TestMailState,triggeredAt:new Date().toISOString()};
  let reserved:Order;
- try{reserved=await patch(row,{providerEvidence:JSON.stringify({...evidence,testEmailDispatch:{...existing,[kind]:event}})});}catch{return row;}
+ try{reserved=await patch(row,{providerEvidence:JSON.stringify({...evidence,testEmailDispatch:{...existing,[eventKey]:event}})});}catch{return row;}
  let status:TestMailState="REVIEW_REQUIRED";
  try{
   const response=await fetch(config.url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contactId:config.contactId,event:kind,eventId:token,correlationToken:token,test:true}),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(4000)});
   if(response.ok)status="ACCEPTED_BY_WIX";
  }catch{/* ambiguous outcome; do not retry */}
- try{return await patch(reserved,{providerEvidence:JSON.stringify({...evidence,testEmailDispatch:{...existing,[kind]:{...event,status}}})});}catch{return reserved;}
+ try{return await patch(reserved,{providerEvidence:JSON.stringify({...evidence,testEmailDispatch:{...existing,[eventKey]:{...event,status}}})});}catch{return reserved;}
 }
+
+/** Report only a committed lifecycle event for the single authorized synthetic order.
+ * No production dispatch or implicit authorization is introduced by this adapter.
+ * Check the current owned application before sending and reserve the exact event
+ * in the order's existing revision-conditional evidence register.
+ */
+export async function dispatchCommittedLifecycleEmail(item:IntakeItem,kind:LifecycleMailKind,expected:string):Promise<void>{
+ if(process.env.VERCEL_ENV!=="preview"||process.env.FORM_FLOW_TEST_EMAILS_ENABLED!=="true"||process.env.FORM_FLOW_TEST_CUSTOMER_LIFECYCLE_EMAILS_ENABLED!=="true")return;
+ const memberId=item.data.memberId;
+ if(typeof memberId!=="string"||!memberId||typeof expected!=="string")return;
+ const current=await findMemberIntake(memberId);
+ if(!current||current.id!==item.id||await testAccountDesignation(current)!=="TEST_CUSTOMER")return;
+ const answers=readIntakeAnswers(current);
+ const eventKey=lifecycleEventKey(kind,current.data,answers,expected);
+ if(!eventKey)return;
+ const sim=asRecord(answers.checkoutSimulation);
+ const ref=typeof sim?.reference==="string"?sim.reference:"";
+ const row=await getOrder(ref.slice(5),"TEST");
+ if(!row||row.data.title!==ref||row.data.memberId!==memberId||row.data.applicationId!==current.id||row.data.registrationStatus!=="REGISTERED"||row.data.applicationStatus!=="SUBMITTED"||row.data.customerEmail!==sim?.email||normalizeCheckoutEmail(current.data.customerEmail)!==normalizeCheckoutEmail(row.data.customerEmail))return;
+ await dispatchIsolatedTestEmail(row,kind,eventKey);
+}
+
 export function isolatedTestEmailStatus(row:Order,kind:TestMailKind):TestMailState|"NOT_DISPATCHED"{
  try{const state=JSON.parse(String(row.data.providerEvidence))?.testEmailDispatch?.[kind]?.status;return ["SENDING","ACCEPTED_BY_WIX","REVIEW_REQUIRED"].includes(state)?state:"NOT_DISPATCHED";}catch{return "NOT_DISPATCHED";}
 }

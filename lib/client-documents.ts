@@ -1,5 +1,5 @@
 import "server-only";
-import {testAccountDesignation} from "@/lib/formation-orders";
+import {testAccountDesignation,dispatchCommittedLifecycleEmail} from "@/lib/formation-orders";
 import { staffAccess } from "@/lib/staff-access";
 import { randomUUID,createHash } from "node:crypto";
 import { asRecord, IntakeError, findMemberIntake, requireIntakeMember, queryIntakeItems, stableIntakeId, wixDate, readIntakeAnswers, intakeRevision, patchIntake, type IntakeItem } from "@/lib/formation-cms";
@@ -392,9 +392,10 @@ export async function releaseStaffPortfolio(body:Record<string,unknown>){
  if(body.inventory!==hash||!rows.some(r=>r.data.category==="State formation"))throw new IntakeError("Publish and review the complete document inventory first.",409);
  for(const row of rows)await verifyPrivateFile(String(row.data.fileId));
  const prior=readIntakeAnswers(app),existing=await releasedPortfolio(app);
- if(existing)return {portfolio:existing.view};
+ if(existing){try{await dispatchCommittedLifecycleEmail(app,"FORMATION_COMPLETE",existing.view.id);}catch{}return {portfolio:existing.view};}
  const record={version:1,id:randomUUID(),at:new Date().toISOString(),test:true,staffId:staff,documentHash:hash,acceptanceHash:acceptanceFingerprint(app)};
  const saved=await patchIntake(app,{memberId:app.data.memberId,intakeStatus:"SUBMITTED",formationStatus:"ACCEPTED",reviewStatus:"APPROVED"},{intakeAnswers:JSON.stringify({...prior,formationPortfolio:record}),updatedBy:staff});
+ try{await dispatchCommittedLifecycleEmail(saved,"FORMATION_COMPLETE",record.id);}catch{/* Release remains saved; notification failure never invalidates it. */}
  return {portfolio:portfolioView(saved,rows,record.at,record.id)};
 }
 function htmlEscape(v:unknown){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]!));}
