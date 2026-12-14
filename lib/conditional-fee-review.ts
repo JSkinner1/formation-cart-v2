@@ -1,3 +1,4 @@
+import { officialPuertoRicoEvidence } from "./isolated-notification-policy";
 import { automaticFeePlan, customerFeeFacts, quoteFormation, validateQuoteInputs, type StateEntityFeeRecord, type QuoteInputs, type PackageName, type QuoteResult } from "./fee-matrix";
 
 export type StaffFeeField = {id:string;label:string;type:string;options?:string[];minimum?:number;required?:boolean;requiredWhen?:string};
@@ -41,6 +42,7 @@ export function resolveVariableRequest(record:StateEntityFeeRecord,packageName:P
  if(typeof ev.reference!=="string"||!ev.reference.trim()||ev.reference.length>160||typeof ev.sourceUrl!=="string"||ev.sourceUrl.length>1000||typeof ev.expiresAt!=="string")throw Error("Provide a non-sensitive evidence reference, source URL and expiry.");
  let source:URL;try{source=new URL(ev.sourceUrl);}catch{throw Error("Invalid evidence source.");}
  if(source.protocol!=="https:"||source.username||source.password||source.port||source.hash)throw Error("Use a valid HTTPS evidence source.");
+ if(record.stateCode==="PR"&&!officialPuertoRicoEvidence(source))throw Error("Puerto Rico requires an official Department of State or government source and an order-specific evidence reference.");
  const expires=Date.parse(ev.expiresAt);
  if(!Number.isFinite(expires)||expires<=now||expires>now+30*86400000)throw Error("Evidence expiry must be within the next 30 days.");
  const fields=reviewFeeFields(record);

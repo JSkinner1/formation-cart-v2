@@ -1,7 +1,7 @@
 import { acceptedVariableCheckout } from "@/lib/variable-quote-register";
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
-import { orderIdPattern, recordSimulatedOrder } from "@/lib/formation-orders";
+import { orderIdPattern, recordSimulatedOrder, isolatedTestEmailStatus } from "@/lib/formation-orders";
 import { IntakeError } from "@/lib/formation-cms";
 import { isEntityType, isPackageName, isStateCode } from "@/lib/pricing";
 import { quoteFormation, validateQuoteInputs, simulationQuoteEligible, type StateEntityFeeRecord, type QuoteInputs } from "@/lib/fee-matrix";
@@ -15,7 +15,7 @@ const records = feeRegister.records as unknown as StateEntityFeeRecord[];
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
 
 // A simulation writes only a private TEST order record. It never calls Wix payments,
-// creates a provider order, grants paid entitlements or sends receipts or emails.
+// creates a provider order or grants paid entitlements. A separately armed isolated test may send a labeled test notification.
 export async function POST(request: Request) {
   if (!checkoutPreviewEnabled())
     return json({ error: "Checkout simulation is available only in development previews." }, 404);
@@ -32,9 +32,9 @@ export async function POST(request: Request) {
       if(body.outcome!=="success")return json({error:"Invalid conditional quote test outcome."},400);
       const {handoff,quote}=await acceptedVariableCheckout(body.variableQuoteId,body.accessToken,body.revision);
       if(!isFilingQuestionnaireReady(handoff.stateCode,handoff.entityType))return json({error:"Questionnaire unavailable."},409);
-      await recordSimulatedOrder(handoff,quote);
+      const recorded=await recordSimulatedOrder(handoff,quote);
       await writeCheckoutHandoff(handoff);
-      return json({mode:"simulation-only",outcome:"success",testReference:handoff.testReference,totalCents:handoff.totalCents,currency:"USD",realPayment:false,accountEntitlement:false,orderCreated:false,trackingRecordCreated:true,receiptEmail:handoff.email,receiptDelivery:"simulated",handoffReady:true});
+      return json({testNotificationStatus:isolatedTestEmailStatus(recorded,"RECEIPT"),mode:"simulation-only",outcome:"success",testReference:handoff.testReference,totalCents:handoff.totalCents,currency:"USD",realPayment:false,accountEntitlement:false,orderCreated:false,trackingRecordCreated:true,receiptEmail:handoff.email,receiptDelivery:"simulated",handoffReady:true});
     }
     const email = normalizeCheckoutEmail(body.email);
     if (!email) return json({ error: "Enter a valid receipt email address." }, 400);
@@ -56,12 +56,14 @@ export async function POST(request: Request) {
     const attemptId=typeof body.attemptId==="string"?body.attemptId:randomUUID();
     if(!orderIdPattern.test(attemptId))return json({error:"Invalid checkout attempt."},400);
     const testReference = "TEST-" + attemptId;
+    let testNotificationStatus="NOT_DISPATCHED";
     if (body.outcome === "success") {
       const handoff={ mode: "simulation-only" as const, email, stateCode: state, entityType: entity, packageName: plan, inputs: (body.inputs ?? {}) as QuoteInputs, totalCents: cents, testReference, expiresAt: Date.now() + 60 * 60 * 1000 };
-      await recordSimulatedOrder(handoff,quote);
+      const recorded=await recordSimulatedOrder(handoff,quote);
+      testNotificationStatus=isolatedTestEmailStatus(recorded,"RECEIPT");
       await writeCheckoutHandoff(handoff);
     }
-    return json({ mode: "simulation-only", outcome: body.outcome, testReference, totalCents: cents, currency: "USD", realPayment: false, accountEntitlement: false, orderCreated: false, trackingRecordCreated:body.outcome==="success", receiptEmail: email, receiptDelivery: "simulated", handoffReady: body.outcome === "success" });
+    return json({ testNotificationStatus,mode: "simulation-only", outcome: body.outcome, testReference, totalCents: cents, currency: "USD", realPayment: false, accountEntitlement: false, orderCreated: false, trackingRecordCreated:body.outcome==="success", receiptEmail: email, receiptDelivery: "simulated", handoffReady: body.outcome === "success" });
   } catch(error) {
     return json({ error: error instanceof IntakeError?error.message:"The checkout simulation is temporarily unavailable." }, error instanceof IntakeError?error.status:503);
   }

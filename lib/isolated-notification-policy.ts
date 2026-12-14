@@ -1,0 +1,21 @@
+// Pure safety gate: only one explicitly selected synthetic order may send test mail.
+// Never treat a test notification as a payment receipt or provider acceptance as delivery.
+export type TestMailKind="RECEIPT"|"ADMIN_REGISTRATION";
+export type TestMailState="SENDING"|"ACCEPTED_BY_WIX"|"REVIEW_REQUIRED";
+const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const site="234363f8-e614-4be8-bace-d44acccb3a8d";
+const email=(v:unknown)=>typeof v==="string"?v.trim().toLowerCase():"";
+export function approvedTestMail(env:Record<string,string|undefined>,row:{id:string;data:Record<string,unknown>},kind:TestMailKind){
+ if(env.VERCEL_ENV!=="preview"||env.FORM_FLOW_TEST_EMAILS_ENABLED!=="true"||env.WIX_SITE_ID!==site||row.data.mode!=="TEST"||row.data.paymentStatus!=="SIMULATED"||!uuid.test(row.id)||env.FORM_FLOW_TEST_EMAIL_ORDER_ID!==row.id||row.data.title!=="TEST-"+row.id)return null;
+ const recipient=email(env.FORM_FLOW_TEST_EMAIL_RECIPIENT),contactId=env.FORM_FLOW_TEST_EMAIL_CONTACT_ID;
+ if(!recipient||!recipient.includes("@")||recipient!==email(row.data.customerEmail)||!contactId||!uuid.test(contactId)||!env.WIX_CONTACT_READ_API_KEY)return null;
+ if(kind==="ADMIN_REGISTRATION"&&(row.data.registrationStatus!=="REGISTERED"||!row.data.memberId||!row.data.applicationId))return null;
+ const raw=kind==="RECEIPT"?env.FORM_FLOW_TEST_RECEIPT_WEBHOOK:env.FORM_FLOW_TEST_ADMIN_REGISTRATION_WEBHOOK;
+ try{const url=new URL(raw??"");const p=url.pathname.split("/");
+ if(url.origin!=="https://manage.wix.com"||url.username||url.password||url.search||url.hash||p.length!==6||p[1]!=="_api"||p[2]!=="webhook-trigger"||p[3]!=="report"||p[4]!==site||!uuid.test(p[5]))return null;
+ return {url:url.toString(),recipient,contactId,site,key:env.WIX_CONTACT_READ_API_KEY};
+ }catch{return null;}
+}
+export function officialPuertoRicoEvidence(url:URL){
+ return url.protocol==="https:"&&!url.username&&!url.password&&!url.port&&!url.hash&&!url.search&&["estado.pr.gov","www.estado.pr.gov","statedepartment.pr.gov","www.statedepartment.pr.gov","docs.pr.gov","rceweb.estado.pr.gov","cms.estado.pr.gov","bvirtualogp.pr.gov"].includes(url.hostname);
+}

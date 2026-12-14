@@ -109,7 +109,7 @@ for(const r of incomplete){
  assert.equal(prep.facts.manualQuotes,undefined);
  assert.ok(reviewFeeFields(r).length);
  for(const plan of Object.keys(PACKAGE_FEE_ALLOWANCES)){
-  const result=resolveVariableRequest(r,plan,prep.facts,review,evidence,now);
+  const result=resolveVariableRequest(r,plan,prep.facts,review,r.stateCode==="PR"?{...evidence,sourceUrl:"https://www.estado.pr.gov/personas-juridicas"}:evidence,now);
   assert.equal(result.quote.ready,true);
   assert.equal(result.quote.provisional,true,"Staff quote is not a globally verified tariff or checkout authorization");
   assert.equal(result.quote.total,Number((result.quote.packagePrice+result.quote.remainingGovernmentFee).toFixed(2)));

@@ -1,0 +1,17 @@
+const assert=require("node:assert/strict"),fs=require("node:fs"),ts=require("typescript"),Module=require("node:module"),path=require("node:path");
+const file=path.join(__dirname,"../lib/isolated-notification-policy.ts");
+const m=new Module(file,module);m.filename=file;m._compile(ts.transpileModule(fs.readFileSync(file,"utf8"),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,file);
+const {approvedTestMail,officialPuertoRicoEvidence}=m.exports;
+const id="aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",contact="bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",site="234363f8-e614-4be8-bace-d44acccb3a8d";
+const url="https://manage.wix.com/_api/webhook-trigger/report/"+site+"/cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+const env={VERCEL_ENV:"preview",FORM_FLOW_TEST_EMAILS_ENABLED:"true",WIX_SITE_ID:site,FORM_FLOW_TEST_EMAIL_ORDER_ID:id,FORM_FLOW_TEST_EMAIL_RECIPIENT:"test@example.invalid",FORM_FLOW_TEST_EMAIL_CONTACT_ID:contact,WIX_CONTACT_READ_API_KEY:"synthetic",FORM_FLOW_TEST_RECEIPT_WEBHOOK:url,FORM_FLOW_TEST_ADMIN_REGISTRATION_WEBHOOK:url};
+const row={id,data:{mode:"TEST",paymentStatus:"SIMULATED",title:"TEST-"+id,customerEmail:"test@example.invalid",registrationStatus:"AWAITING_REGISTRATION"}};
+assert.ok(approvedTestMail(env,row,"RECEIPT"));
+for(const patch of [{VERCEL_ENV:"production"},{FORM_FLOW_TEST_EMAILS_ENABLED:"false"},{FORM_FLOW_TEST_EMAIL_ORDER_ID:contact},{FORM_FLOW_TEST_EMAIL_RECIPIENT:"other@example.invalid"},{FORM_FLOW_TEST_EMAIL_CONTACT_ID:"bad"},{WIX_CONTACT_READ_API_KEY:undefined},{FORM_FLOW_TEST_RECEIPT_WEBHOOK:"https://evil.invalid/"},{FORM_FLOW_TEST_RECEIPT_WEBHOOK:url+"?token=x"}])assert.equal(approvedTestMail({...env,...patch},row,"RECEIPT"),null);
+assert.equal(approvedTestMail(env,{...row,data:{...row.data,paymentStatus:"VERIFIED"}},"RECEIPT"),null);
+assert.equal(approvedTestMail(env,row,"ADMIN_REGISTRATION"),null);
+assert.ok(approvedTestMail(env,{...row,data:{...row.data,registrationStatus:"REGISTERED",memberId:"synthetic-member",applicationId:"synthetic-app"}},"ADMIN_REGISTRATION"));
+assert.equal(officialPuertoRicoEvidence(new URL("https://www.statedepartment.pr.gov/services-coporations")),true);
+assert.equal(officialPuertoRicoEvidence(new URL("https://estado.pr.gov.evil.invalid/")),false);
+assert.equal(officialPuertoRicoEvidence(new URL("https://estado.pr.gov/?secret=x")),false);
+console.log("15 isolated notification and Puerto Rico source-policy assertions passed.");
