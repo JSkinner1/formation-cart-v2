@@ -226,7 +226,7 @@ async function testBusinessAssistant(){
   const ask=(body,requestOrigin=origin)=>route.POST(make("POST","/api/business-assistant",body,requestOrigin));
   const chat=async(question,context={})=>(await result(await ask({topic:"conversation",question,...context}),200)).answer;
   const faq=await chat("Are all state fees included?");assert.match(faq.text,/allowance/);assert.equal(faq.mode,"data");
-  const delivery=await chat("Where do I get my formation documents?");assert.match(delivery.text,/secure Documents/);assert.equal(delivery.links[0].href,"/documents");
+  const delivery=await chat("Where do I get my formation documents?");assert.match(delivery.text,/secure Documents/);assert.equal(delivery.links[0].href,"/documents");assert.ok(delivery.links.some(link=>link.href==="/faq#documents"));
   const ambiguity=await chat("Quote California or Nevada LLC Starter");assert.equal(ambiguity.selectionPrompt,"state");assert.equal(ambiguity.conversation.selection.state,undefined);
   const resolvedState=await chat("Nevada",{...ambiguity.conversation.selection,previousTopic:ambiguity.conversation.topic});assert.equal(resolvedState.quoteView.handoff.stateCode,"NV");
   const wp=await chat("Quote West Virginia LLC Starter");assert.equal(wp.quoteView.handoff.stateCode,"WV");
