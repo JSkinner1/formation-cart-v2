@@ -3,6 +3,7 @@ import {buildAssistantQuote,type QuoteQuestion} from "./assistant-quote";
 import type {StateEntityFeeRecord} from "./fee-matrix";
 import feeRegister from "../data/formation-fees.json";
 import {discoveryAnswer,discoveryIntent,type Discovery} from "./cody-discovery";
+import {approvedWixAnswer,matchedFilingField} from "./cody-knowledge";
 import {getFormationRequirements} from "./formation-requirements";
 import {guide,type AssistantRequest,type AssistantAnswer,type Topic} from "./business-assistant";
 
@@ -51,6 +52,8 @@ export function resolveCodyMessage(q:AssistantRequest):CodyIntent{
  const packages=PACKAGE_NAMES.filter(p=>words(s,normalize(p))||(p==="Creator & Influencer"&&/\b(creator|influencer|elite)\b/.test(s)));
  if(entities.length===1)selection.entity=entities[0];if(packages.length===1)selection.packageName=packages[0];
  const discoveryActive=q.previousTopic==="entities"&&q.discovery!==undefined;
+ const completedDiscovery=discoveryActive&&!!discoveryAnswer(q.discovery??{},"",selection.state,false).answer.discoveryComplete;
+ if(completedDiscovery&&entities.length===1&&!discoveryIntent(raw)&&!/\\b(cost|quote|fees|price|how much)\\b/.test(s))return ask("You selected "+selection.entity+". Would you like a formation quote or the filing requirements?",{selection,topic:"pricing"});
  const explicitOther=/\\b(cost|costs|price|pricing|quote|fees|fee|how much|status|progress|resource|resources|templates|questionnaire|filing requirements)\\b/.test(s);
  if(discoveryIntent(raw)||(discoveryActive&&!explicitOther)){
   const result=discoveryAnswer(discoveryActive?q.discovery??{}:{},raw,selection.state,discoveryActive);
@@ -75,9 +78,8 @@ export function resolveCodyMessage(q:AssistantRequest):CodyIntent{
   if(!selection.entity)return ask("Are you forming an LLC, corporation or nonprofit?",context,"entity");
   if(topic==="pricing"&&!selection.packageName)return ask("Which package would you like me to quote: Starter, Pro or Creator & Influencer?",context,"package");
   if(topic==="requirements"&&selection.state&&selection.entity){
-   const r=getFormationRequirements(selection.state,selection.entity);
-   const matches=r?.fields.filter(f=>normalize(f.label).length>4&&words(s,normalize(f.label)))??[];
-   if(matches.length===1){topic="questionnaire";context.topic=topic;return {request:{topic,...selection,fieldId:matches[0].id},context};}
+   const field=matchedFilingField(selection.state,selection.entity,raw);
+   if(field){topic="questionnaire";context.topic=topic;return {request:{topic,...selection,fieldId:field.id},context};}
   }
  }
  if(topic==="entities"){const result=discoveryAnswer({},"",selection.state,false);return {answer:result.answer,context:{selection:{...selection,entity:undefined},topic:"entities",discovery:{}}};}

@@ -231,6 +231,17 @@ async function testBusinessAssistant(){
   const i4=await nextDiscovery(d3,"Outside equity investors");const i5=await nextDiscovery(i4,"Appointed managers or board");const i6=await nextDiscovery(i5,"Issue shares and raise equity");assert.match(i6.text,/corporation is worth examining/);
   const n3=await nextDiscovery(d2,"Nonprofit mission");assert.equal(n3.discoveryPrompt.key,"management");const n4=await nextDiscovery(n3,"Appointed managers or board");assert.match(n4.text,/nonprofit corporation is worth exploring/);
   await result(await ask({topic:"conversation",question:"hello",discovery:{owners:"invalid"}}),400);
+  const prefs=require(path.join(root,"app/api/business-assistant/preferences/route.ts"));await result(await prefs.GET(),401);
+  const prefFixture={id:"cody-pref-fixture",data:{memberId:member1,createdBy:"form-flow-server",businessName:"Synthetic Media LLC",intakeStatus:"DRAFT",intakeAnswers:JSON.stringify({filingAnswers:{businessName:"Synthetic Media LLC"},pricingSnapshot:{quote:{total:189}}})}};addDate(prefFixture.data);rows.push(prefFixture);
+  try{newSession(member1);const p0=await result(await prefs.GET(),200);assert.equal(p0.businessName,"");assert.equal(p0.nickname,"");
+   const save=body=>prefs.PATCH(make("PATCH","/api/business-assistant/preferences",body));
+   const p1=await result(await save({revision:p0.revision,useBusinessName:true,nickname:"Builder"}),200);assert.equal(p1.businessName,"Synthetic Media LLC");assert.equal(p1.nickname,"Builder");assert.equal((await result(await prefs.GET(),200)).nickname,"Builder");
+   await result(await save({revision:p0.revision,useBusinessName:false,nickname:""}),409);
+   await result(await save({revision:p1.revision,useBusinessName:true,nickname:"123456789"}),422);
+   newSession(member2);await result(await prefs.GET(),404);await result(await save({revision:p1.revision,useBusinessName:false,nickname:""}),404);
+   newSession(member1);const p2=await result(await save({revision:p1.revision,useBusinessName:false,nickname:""}),200);assert.equal(p2.businessName,"");assert.equal(p2.nickname,"");
+   const saved=JSON.parse(prefFixture.data.intakeAnswers);assert.equal(saved.filingAnswers.businessName,"Synthetic Media LLC");assert.equal(saved.pricingSnapshot.quote.total,189);
+  }finally{rows.splice(rows.indexOf(prefFixture),1);newSession(null);}
   const startChat=await chat("How much will it cost to form an LLC?");assert.equal(startChat.conversation.topic,"pricing");assert.match(startChat.text,/Which state/);assert.equal(startChat.selectionPrompt,"state");
   const stateChat=await chat("California",{...startChat.conversation.selection,previousTopic:startChat.conversation.topic});assert.match(stateChat.text,/Which package/);assert.equal(stateChat.selectionPrompt,"package");
   const finalChat=await chat("Starter",{...stateChat.conversation.selection,previousTopic:stateChat.conversation.topic});assert.equal(finalChat.quoteView.quote.total,189);assert.equal(finalChat.conversation.selection.state,"CA");
