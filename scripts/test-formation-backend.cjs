@@ -182,6 +182,29 @@ async function testVariableQuoteRoutes(){
   console.log("Conditional quote request, admin authorization, stale approval, bearer isolation, customer acceptance and production gate passed.");
  }finally{for(const k of Object.keys(process.env))if(!(k in oldEnv))delete process.env[k];Object.assign(process.env,oldEnv);newSession(null);cookies.clear();variableQuoteRows.length=0;rows.splice(0,rows.length,...oldRows);orderRows.splice(0,orderRows.length,...oldOrders);patches=oldPatches;insertions=oldInsertions;}
 }
+async function testBusinessAssistant(){
+ const route=require(path.join(root,"app/api/business-assistant/route.ts"));
+ const old=process.env.VERCEL_ENV,oldAI=process.env.FORM_FLOW_AI_STAFF_PREVIEW;
+ try{
+  process.env.VERCEL_ENV="preview";process.env.FORM_FLOW_AI_STAFF_PREVIEW="false";newSession(null);
+  const ask=(body,requestOrigin=origin)=>route.POST(make("POST","/api/business-assistant",body,requestOrigin));
+  const p=await result(await ask({topic:"packages"}),200);assert.ok(p.answer.text.includes("Creator & Influencer: $399"));
+  for(const [state] of require(path.join(root,"lib/pricing.ts")).STATES)for(const entity of ["LLC","Corporation","Nonprofit"]){
+   const a=await result(await ask({topic:"requirements",state,entity}),200);assert.ok(a.answer.sources.length);
+   for(const packageName of ["Starter","Pro","Creator & Influencer"]){const q=await result(await ask({topic:"pricing",state,entity,packageName}),200);assert.ok(q.answer.text.includes("$"));}
+  }
+  assert.match((await result(await ask({topic:"pricing",state:"PR",entity:"LLC",packageName:"Starter"}),200)).answer.text,/Final total not confirmed/);
+  assert.match((await result(await ask({topic:"questionnaire",state:"IN",entity:"LLC",fieldId:"fullyRemote"}),200)).answer.text,/staff verification/);
+  await result(await ask({topic:"status"}),401);await result(await ask({topic:"resources"}),401);
+  await result(await ask({topic:"status",memberId:member2}),400);
+  await result(await ask({topic:"packages"},"https://evil.invalid"),403);
+  const noAi=await result(await ask({topic:"general",question:"How do I organize my business?"}),200);assert.equal(noAi.answer.mode,"guide");
+  newSession(member1);const a=await result(await ask({topic:"status"}),200);assert.match(a.answer.text,/No linked formation/);
+  const res=await result(await ask({topic:"resources"}),200);assert.match(res.answer.text,/Paid resources remain locked/);
+  process.env.VERCEL_ENV="production";await result(await ask({topic:"packages"}),404);
+  console.log("Business assistant: all 153 requirements and 459 pricing combinations, account isolation, resource entitlement, origin, preview and disabled-AI safeguards passed.");
+ }finally{if(old===undefined)delete process.env.VERCEL_ENV;else process.env.VERCEL_ENV=old;if(oldAI===undefined)delete process.env.FORM_FLOW_AI_STAFF_PREVIEW;else process.env.FORM_FLOW_AI_STAFF_PREVIEW=oldAI;newSession(null);}
+}
 async function testStaffAuthentication() {
   const staff = require(path.join(root, 'app/api/auth/staff/route.ts'));
   const callback = require(path.join(root, 'app/api/auth/callback/route.ts'));
@@ -258,6 +281,7 @@ async function testStaffAuthentication() {
   }
 }
 (async function () {
+  await testBusinessAssistant();
   testVariableQuoteRules();
   await testVariableQuoteRoutes();
   await testStaffAuthentication();
