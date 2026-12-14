@@ -20,11 +20,11 @@ export const publicKnowledgeEntries=local.entries;
 export function localKnowledgeAnswer(question:string):AssistantAnswer|null{
  const q=norm(question);
  const entry=publicKnowledgeEntries.find(e=>[e.question,...e.aliases].some(s=>norm(s)===q));
- return entry?{mode:"data",text:entry.answer,sources:[],links:[{label:"Form Flow information",href:entry.href}]}:null;
+ return entry?{mode:"data",text:entry.answer,sources:[],links:[{label:"Frequently asked questions",href:"/faq#"+entry.id},...(entry.href!=="/"?[{label:"Form Flow information",href:entry.href}]:[])]}:null;
 }
 export function publicKnowledgeById(id:string):AssistantAnswer|null{
  const entry=publicKnowledgeEntries.find(e=>e.id===id);
- return entry?{mode:"data",text:entry.answer,sources:[],links:[{label:"Form Flow information",href:entry.href}]}:null;
+ return entry?{mode:"data",text:entry.answer,sources:[],links:[{label:"Frequently asked questions",href:"/faq#"+entry.id},...(entry.href!=="/"?[{label:"Form Flow information",href:entry.href}]:[])]}:null;
 }
 export function matchedFilingField(state:string,entity:string,question:string){
  const record=getFormationRequirements(state,entity);if(!record)return null;
