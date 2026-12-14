@@ -359,7 +359,7 @@ async function testStaffAuthentication() {
     }
     if (url.endsWith('/authentication/v2/login')) {
       const loginPayload=JSON.parse(options.body);
-      if(loginPayload.captchaTokens){assert.deepEqual(loginPayload.captchaTokens,[{Recaptcha:"fixture-human-token"}]);delete loginPayload.captchaTokens;}
+      if(loginPayload.captcha_tokens){assert.deepEqual(loginPayload.captcha_tokens,[{Recaptcha:"fixture-human-token"}]);delete loginPayload.captcha_tokens;}
       assert.deepEqual(loginPayload, { loginId: { email: 'operator@example.invalid' }, password: 'fixture' });
       if(loginError)return json({details:{applicationError:{code:loginError}}},{status:403});
       return json({ state: loginState, sessionToken: 'operator-session', stateToken: 'verification-fixture' });

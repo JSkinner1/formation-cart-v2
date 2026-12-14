@@ -99,7 +99,7 @@ export async function memberAction(origin:string,body:Record<string,unknown>,sco
  }
  if(body.captchaToken!==undefined){
   if(typeof body.captchaToken!=="string"||!body.captchaToken||body.captchaToken.length>5000)throw new IntakeError("Complete the security check again.",400);
-  payload.captchaTokens=[{Recaptcha:body.captchaToken}];
+  payload.captcha_tokens=[{Recaptcha:body.captchaToken}];
  }
  const visitor=await visitorToken();
  const {response,data}=await post("/_api/iam/authentication/v2/"+(action==="register"?"register":"login"),payload,visitor);
