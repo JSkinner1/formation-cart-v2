@@ -49,6 +49,13 @@ async function scenario(engine,viewport){
  const prefs=await page.request.get(origin+"/api/business-assistant/preferences");assert.equal(prefs.status(),401);
  const portfolio=await page.request.get(origin+"/api/documents/portfolio");
  assert.equal(portfolio.status(),401);
+ await page.getByRole("link",{name:"Frequently asked questions",exact:true}).first().click();
+ await page.waitForURL(origin+"/faq");
+ assert.equal(await page.locator("main.ff-faq details").count(),18);
+ await page.goto(origin+"/faq#fees",{waitUntil:"domcontentloaded"});
+ await page.locator("details#fees[open]").waitFor();
+ assert.ok(await page.locator("details#fees").getByText("Each package has a defined filing-fee allowance",{exact:false}).isVisible());
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),"FAQ must not overflow viewport");
  assert.deepEqual(errors,[],"Unexpected browser errors");
  console.log("Browser smoke passed",engine.name(),viewport);
  }finally{await browser.close();}

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body><header className="ff-header"><a className="ff-wordmark" href="https://theskinnerenterpri.wixsite.com/form-flow">Form Flow</a><a className="ff-return" href="https://theskinnerenterpri.wixsite.com/form-flow">Return to website</a><AccountAccess /></header>{children}<BusinessAssistant /></body>
+      <body><header className="ff-header"><a className="ff-wordmark" href="https://theskinnerenterpri.wixsite.com/form-flow">Form Flow</a><a className="ff-return" href="https://theskinnerenterpri.wixsite.com/form-flow">Return to website</a><a className="ff-return" href="/faq">Frequently asked questions</a><AccountAccess /></header>{children}<BusinessAssistant /></body>
     </html>
   );
 }
