@@ -1,3 +1,4 @@
+import { verifyVariableHandoff } from "@/lib/variable-quote-register";
 import { reserveSimulatedOrder, finishSimulatedOrder, testAccountDesignation } from "@/lib/formation-orders";
 import { readJsonBody } from "@/lib/api-request";
 import {
@@ -44,9 +45,10 @@ export async function POST(request: Request) {
       if (errors.length) throw new IntakeError("Invalid formation quote inputs.", 422);
       const record = records.find(r => r.stateCode === state[0] && r.entityType === entity);
       const quote = quoteFormation(record, packageName, body.inputs as QuoteInputs);
-      if (!quote.ready || !record || (handoff ? !simulationQuoteEligible(record, quote, body.inputs as QuoteInputs) : (record.status !== "verified" || quote.provisional))) throw new IntakeError("Complete a verified formation quote before saving pricing.", 409);
+      const variableApproved=handoff?.variableQuoteRevision ? await verifyVariableHandoff(handoff) : false;
+      if (!quote.ready || !record || (handoff ? (handoff.variableQuoteRevision ? !variableApproved : !simulationQuoteEligible(record, quote, body.inputs as QuoteInputs)) : (record.status !== "verified" || quote.provisional))) throw new IntakeError("Complete a verified formation quote before saving pricing.", 409);
       if (handoff && (!isFilingQuestionnaireReady(state[0], entity) || Math.round(quote.total * 100) !== handoff.totalCents)) throw new IntakeError("The checkout quote changed. Please review your selection again.", 409);
-      snapshot = {version:1, stateCode:state[0],entityType:entity,packageName,inputs:body.inputs,quote};
+      snapshot = {version:1, stateCode:state[0],entityType:entity,packageName,inputs:body.inputs,quote,...(handoff?.variableQuoteRevision?{variableQuoteRevision:handoff.variableQuoteRevision,variableQuoteId:handoff.testReference.slice(5)}:{})};
       pricing = {packagePriceSnapshot:quote.packagePrice,stateFilingFeeSnapshot:quote.governmentFee,totalAmountSnapshot:quote.total,pricingSnapshotAt:now};
     }
     let feeSelection:Record<string,unknown>|undefined;
