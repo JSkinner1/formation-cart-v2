@@ -7,7 +7,8 @@ All eleven incomplete/variable fee records use the existing server-owned fee reg
 1. Customer selects state, entity and package, supplies applicable business facts, and requests review on the existing quote screen. No customer membership, order or payment is created.
 2. Staff opens `/admin/variable-quotes`, reviews the frozen facts and automatically selected filing tasks, confirms the actual external rates/document details, and records a non-sensitive evidence reference, HTTPS source and expiration (maximum 30 days). The server recomputes the total using the existing fee matrix and validates every required input.
 3. Customer retrieves the request using the UUID and private random 256-bit access code (only its hash is stored). Customer accepts the current unexpired revision. No payment or checkout entitlement is created. The approved price remains a case-specific estimate, not a globally verified tariff.
-4. Later work: verified guest identity, abuse protection, rate-card/evidence maintenance, revised-quote renewal and revocation, receipt and notification delivery, secure payment binding with current evidence and explicit acceptance, post-payment handoff and actual Wix testing. Never charge an unapproved surcharge. Current simulation and production gates are deliberately unchanged.
+4. Accepted quotes can explicitly run the existing TEST checkout. The server re-resolves the accepted revision and checks expiry, rule version, immutable customer facts and computed total. The quote UUID is the deterministic test order ID; the accepted revision is recorded in private order evidence and signed handoff. The same email is required for account linking; the server rechecks the accepted record at claim. No actual charge, paid entitlement or provider order is created. Normal fixed-fee and production payment gates remain unchanged.
+5. Later work: browser-based preview verification, verified guest identity, abuse protection, rate-card/evidence maintenance, quote renewal/revocation, actual receipt and notification delivery, secure live payment binding and reconciliation. Never charge an unapproved surcharge.
 
 ## Required Wix configuration
 
@@ -16,3 +17,7 @@ Use a separate **private, administrator-only** CMS collection in the existing Wi
 ## Remaining research
 
 Puerto Rico registry charge applicability and nonprofit waiver confirmation still require official order-specific evidence. Delaware's official calculator output and final document page count, Louisiana recorder quotes, and applicable newspaper charges must be confirmed for each order; no unknown amount is treated as zero. County or stock facts alone do not prove a final payable total. 
+
+## Wix provisioning and storage verification — December 13, 2026
+
+Created the private `formationQuoteRequests` collection on the existing Form Flow Wix site used by this project's preview (not the separate Wix Test Site). All 11 required fields were verified; `payload` is TEXT. Read, insert, update and remove are ADMIN-only. Synthetic row `8f48192c-e677-4e53-93c2-3eb42601ca17` was inserted, conditionally patched, read back, rejected on stale revision (WDE0193 / HTTP 428), deleted and absence confirmed. No existing collection or customer data changed. Both preview flags were set on `premium-journey-phase-1-2` only. Vercel automatic deployment remains rate-limited; no new browser test has occurred. The production feature remains disabled.
