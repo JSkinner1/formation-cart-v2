@@ -6,7 +6,7 @@ import { asRecord, IntakeError, findMemberIntake, requireIntakeMember, queryInta
 
 import {checkoutPreviewEnabled} from "@/lib/checkout-handoff";
 import {portfolioZip,type ArchiveEntry} from "@/lib/portfolio-zip";
-import {hasUnresolvedFollowUp} from "@/lib/application-follow-up";
+import {hasUnresolvedFollowUp,followUpSnapshot} from "@/lib/application-follow-up";
 const collection = "customerBusinessDocuments";
 const origin = "https://www.wixapis.com";
 const maxBytes = 3 * 1024 * 1024;
@@ -426,4 +426,53 @@ export async function clientPortfolioArchive(){
  if(!latest||latest.view.id!==v.id||fingerprint(latest.rows)!==fingerprint(release.rows))throw new IntakeError("Portfolio changed during preparation. Try again.",409);
  const zip=portfolioZip(entries);
  return new Response(new Uint8Array(zip),{headers:{"Content-Type":"application/zip","Content-Disposition":'attachment; filename="Form-Flow-Business-Portfolio.zip"',"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
+}
+
+
+// Separate staff-only intake of synthetic supplemental documents; never publishes to client documents.
+function supplementalRequest(app:IntakeItem,requestId:string,openOnly:boolean){
+ const r=followUpSnapshot(app).followUp;
+ if(app.data.intakeStatus!=="SUBMITTED"||!r||r.id!==requestId||!["SUPPLEMENTAL_DOCUMENT","SIGNATURE"].includes(r.category)||(openOnly&&(r.status==="RESOLVED"||app.data.formationStatus==="ACCEPTED"||app.data.reviewStatus!=="NEEDS_INFORMATION")))throw new IntakeError("No matching supplemental request.",409);
+ return r;
+}
+type SupplementalEntry={id:string;requestId:string;fileId:string;at:string;sha256:string};
+function supplementalEntries(app:IntakeItem):SupplementalEntry[]{
+ const value=readIntakeAnswers(app).supplementalUploads??[];
+ if(!Array.isArray(value)||value.length>30||!value.every(x=>x&&typeof x.id==="string"&&typeof x.requestId==="string"&&typeof x.fileId==="string"&&typeof x.at==="string"&&typeof x.sha256==="string"))throw new IntakeError("Supplemental records require staff reconciliation.",409);
+ return value;
+}
+function supplementalView(app:IntakeItem,requestId:string){
+ return {revision:intakeRevision(app),documents:supplementalEntries(app).filter(e=>e.requestId===requestId).map(({id,at})=>({id,at}))};
+}
+async function supplementalOwner(){
+ requirePortfolioPreview();const member=await requireIntakeMember(),app=await findMemberIntake(member);
+ if(!app)throw new IntakeError("Application not found.",404);await assertDocumentScope(app);configuration();return {member,app};
+}
+export async function customerSupplementalList(requestId:string){
+ const {app}=await supplementalOwner();supplementalRequest(app,requestId,false);return supplementalView(app,requestId);
+}
+export async function uploadSupplemental(form:FormData){
+ const {member,app}=await supplementalOwner(),requestId=form.get("requestId"),revision=form.get("revision"),file=form.get("file");
+ if(typeof requestId!=="string"||typeof revision!=="string"||!(file instanceof File)||form.get("syntheticConfirmed")!=="true")throw new IntakeError("Confirm that the PDF is synthetic and contains no private data.",422);
+ if(revision!==intakeRevision(app))throw new IntakeError("The request changed. Refresh before uploading.",409);
+ supplementalRequest(app,requestId,true);
+ const entries=supplementalEntries(app);
+ if(entries.length>=30||entries.filter(e=>e.requestId===requestId).length>=5)throw new IntakeError("Supplemental upload limit reached. Contact Form Flow.",409);
+ if(file.type!=="application/pdf"||!file.size||file.size>maxBytes)throw new IntakeError("Choose a synthetic PDF up to 3 MB.",422);
+ const hash=createHash("sha256").update(Buffer.from(await file.arrayBuffer())).digest("hex");
+ if(entries.some(e=>e.requestId===requestId&&e.sha256===hash))throw new IntakeError("This PDF was already received.",409);
+ const descriptor=await uploadPrivatePdf(file);
+ // The media object stays private even if a concurrent update prevents attachment.
+ const saved=await patchIntake(app,{memberId:member,intakeStatus:"SUBMITTED",reviewStatus:"NEEDS_INFORMATION"},{intakeAnswers:JSON.stringify({...readIntakeAnswers(app),supplementalUploads:[...entries,{id:randomUUID(),requestId,fileId:descriptor.id,at:new Date().toISOString(),sha256:hash}]}),updatedBy:"form-flow-server"});
+ return supplementalView(saved,requestId);
+}
+export async function staffSupplemental(applicationId:string,requestId:string,id?:string){
+ const app=await portfolioStaffApp(applicationId);supplementalRequest(app,requestId,false);
+ if(!id)return supplementalView(app,requestId);
+ const row=supplementalEntries(app).find(e=>e.requestId===requestId&&e.id===id);
+ if(!row)throw new IntakeError("Supplemental PDF not found.",404);
+ await verifyPrivateFile(row.fileId);
+ const data=await wix("/site-media/v1/files/generate-file-download-url","media",{fileId:row.fileId,downloadFileName:"FormFlow-supplemental-test.pdf",expirationInMinutes:2,assetKeys:["src"],contentDisposition:"ATTACHMENT"});
+ const url=secureUrl(data.downloadUrls?.find((entry:{assetKey?:string})=>entry.assetKey==="src")?.url);
+ return new Response(null,{status:303,headers:{Location:url,"Cache-Control":"private, no-store","Referrer-Policy":"no-referrer"}});
 }

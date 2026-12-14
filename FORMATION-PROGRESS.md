@@ -81,3 +81,9 @@ Regenerate with `npm run test:intake -- --write-manifest`. Run `npm run test:int
 ## Active launch addition — premium formation delivery
 
 - [ ] Deliver a premium branded completion screen and organized formation portfolio for every package, only after verified government acceptance and required document publication. Include the gold building completion celebration, business summary, unchanged official records, individually accessible files, secure downloadable bundle, authorized resources, personalized Cody next steps and document-ready notification. Validate authorization, test/real separation, manifest and browser presentation. See `docs/deferred-business-expansion.md` (premium delivery is ACTIVE; website-development expansion is DEFERRED).
+
+### Latest preview implementation
+
+- [x] Implement premium portfolio release and branded customer delivery UI, printable cover, inventory, private ZIP of original PDFs, and account inbox release notice in code.
+- [x] Implement private synthetic supplemental PDF submission and staff retrieval linked to a follow-up request in code.
+- [ ] Verify actual Wix media storage, signed download host, ZIP limits, staff release and supplemental upload in authenticated browser preview. Production payment/entitlement, malware screening, retention, actual signature verification, live email delivery and provider gates remain open.

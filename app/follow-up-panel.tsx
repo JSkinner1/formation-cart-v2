@@ -1,4 +1,5 @@
 "use client";
+import SupplementalDocuments from "@/app/supplemental-documents";
 import {useEffect,useState,useRef} from "react";
 import {followUpCategories,followUpResponses,type FollowUpSnapshot,type FollowUpCategory,type FollowUpResponse} from "@/lib/follow-up-schema";
 export default function FollowUpPanel({applicationId,disabled=false,onUpdated}:{applicationId?:string;disabled?:boolean;onUpdated:()=>void}){
@@ -16,5 +17,6 @@ export default function FollowUpPanel({applicationId,disabled=false,onUpdated}:{
  {snapshot&&admin&&snapshot.formationStatus!=="ACCEPTED"&&(!req||req.status==="RESOLVED")&&<form onSubmit={e=>{e.preventDefault();void submit("open");}}><label>Request type<select value={category} disabled={busy||disabled} onChange={e=>setCategory(e.target.value as FollowUpCategory)}>{Object.entries(followUpCategories).map(([id,c])=><option key={id} value={id}>{c.label}</option>)}</select></label><label>Customer-visible instruction (optional)<textarea value={instructions} disabled={busy||disabled} maxLength={500} onChange={e=>setInstructions(e.target.value)} placeholder="Do not include private identifiers or document contents."/></label><button disabled={busy||disabled}>Request information</button></form>}
  {snapshot&&admin&&req&&req.status!=="RESOLVED"&&snapshot.formationStatus!=="ACCEPTED"&&<form onSubmit={e=>{e.preventDefault();void submit("resolve");}}><label><input type="checkbox" checked={confirmed} disabled={busy||disabled} onChange={e=>setConfirmed(e.target.checked)}/> I obtained and reviewed the actual information or signed document separately.</label><button disabled={busy||disabled||!confirmed}>Resolve and return to review</button></form>}
  {!admin&&req?.status==="OPEN"&&<form onSubmit={e=>{e.preventDefault();void submit("respond");}}><label>Your response<select value={response} disabled={busy} onChange={e=>setResponse(e.target.value as FollowUpResponse)}><option value="">Choose a response</option>{Object.entries(followUpResponses).map(([id,text])=><option key={id} value={id}>{text}</option>)}</select></label><button disabled={busy||!response}>Send response to staff</button></form>}
- <small>Preview only. No email is sent. This panel does not collect documents, signatures, payment or restricted identifiers; staff must verify the actual information separately.</small></section>;
+ {req&&["SUPPLEMENTAL_DOCUMENT","SIGNATURE"].includes(req.category)&&<SupplementalDocuments key={req.id} applicationId={applicationId} requestId={req.id} closed={req.status==="RESOLVED"} onUpdated={()=>{void load();onUpdated();}}/>}
+ <small>Preview only. No email is sent. Only synthetic PDFs may be submitted through the separate private upload section. Staff must verify actual information separately.</small></section>;
 }

@@ -14,7 +14,7 @@ const session=id=>{cookie=id?seal({accessToken:id,refreshToken:"fake",expiresAt:
 const apps=["alice","bob"].map(memberId=>({id:"app-"+memberId,data:{memberId,createdBy:"form-flow-server",intakeStatus:"SUBMITTED"}}));
 const documents=[], files=new Map();let signed=0,seq=0,clock=Date.now(),forcePublic=false;
 const json=(body,status=200)=>Response.json(body,{status});
-const matches=(row,filter)=>Object.entries(filter).every(([k,v])=>JSON.stringify(k==="_id"?row.id:row.data[k])===JSON.stringify(v));
+const matches=(row,filter)=>Object.entries(filter).every(([k,v])=>v?.$exists===false?row.data[k]===undefined:JSON.stringify(k==="_id"?row.id:row.data[k])===JSON.stringify(v));
 const stamp=data=>{data._updatedDate={$date:new Date(++clock).toISOString()};};
 global.fetch=async (url,opt)=>{
   assert.equal(opt.cache,"no-store");
@@ -34,7 +34,7 @@ global.fetch=async (url,opt)=>{
   assert.equal(opt.headers.Authorization,"fake-cms");const payload=JSON.parse(opt.body);
   const rows=payload.dataCollectionId==="customerIntakeRecords"?apps:documents;
   if(url.endsWith("/query"))return json({dataItems:rows.filter(row=>matches(row,payload.query.filter)).slice(payload.query.paging.offset,payload.query.paging.offset+payload.query.paging.limit)});
-  assert.equal(payload.dataCollectionId,"customerBusinessDocuments");
+  assert.ok(["customerBusinessDocuments","customerIntakeRecords"].includes(payload.dataCollectionId));
   if(opt.method==="POST"){const row=payload.dataItem;stamp(row.data);rows.push(row);return json({dataItem:row});}
   if(opt.method==="PATCH"){const row=rows.find(r=>r.id===payload.patch.dataItemId);if(!row||!matches(row,payload.condition.filter))return json({},428);for(const change of payload.patch.fieldModifications)row.data[change.fieldPath]=change.setFieldOptions.value;stamp(row.data);return json({dataItem:row});}
   throw Error("Unexpected fixture request");
@@ -122,5 +122,39 @@ async function check(response,status){assert.equal(response.status,status,await 
   await check(await admin.PATCH(patch(uncertain,"dispatch-email")),409);assert.equal(hookCalls,2);
   console.log("Document email checks passed: test suppression, owner contact verification, private payload, duplicate prevention, and ambiguous delivery reconciliation.");
  }finally{global.fetch=priorFetch;delete process.env.VERCEL_ENV;delete process.env.FORM_FLOW_DOCUMENT_EMAILS_ENABLED;delete process.env.FORM_FLOW_DOCUMENT_EMAIL_WEBHOOK;}
+ // Preview premium portfolio and supplemental upload tests.
+ process.env.VERCEL_ENV="preview";process.env.FORM_FLOW_DOCUMENT_TEST_APPLICATION_IDS="app-alice,app-bob";
+ const portfolio=require(path.join(root,"app/api/documents/portfolio/route.ts")),staffPortfolio=require(path.join(root,"app/api/admin/documents/portfolio/route.ts"));
+ const app=apps[0];Object.assign(app.data,{businessName:"Synthetic <Business> LLC",formationState:"CA",legalBusinessType:"LLC",reviewStatus:"APPROVED",formationStatus:"ACCEPTED",filingConfirmation:"SYNTHETIC-ACCEPTANCE",formationCompletedAt:{$date:new Date().toISOString()}});stamp(app.data);
+ const staffGet=()=>staffPortfolio.GET(get("/api/admin/documents/portfolio","?applicationId=app-alice"));
+ const release=body=>staffPortfolio.POST(new Request(origin+"/api/admin/documents/portfolio",{method:"POST",headers:{origin,"content-type":"application/json"},body:JSON.stringify({applicationId:"app-alice",...body})}));
+ const read=()=>portfolio.GET(get("/api/documents/portfolio"));
+ session(undefined);await check(await read(),401);
+ session("alice");await check(await staffGet(),403);assert.equal((await check(await read(),200)).portfolio,null);
+ session("staff");const start=await check(await staffGet(),200);assert.equal(start.hasStateDocument,false);await check(await release({revision:start.revision,inventory:start.inventory,confirmed:true}),409);
+ const stateForm=new FormData();stateForm.set("applicationId","app-alice");stateForm.set("title","Articles of Organization");stateForm.set("category","State formation");stateForm.set("customerVisible","true");stateForm.set("file",new File(["%PDF-1.7 fixture state original"],"test.pdf",{type:"application/pdf"}));
+ const stateDoc=(await check(await admin.POST(new Request(origin+"/api/admin/documents",{method:"POST",headers:{origin,"content-length":"1024"},body:stateForm})),201)).document;
+ const ready=await check(await staffGet(),200);assert.equal(ready.hasStateDocument,true);await check(await release({revision:ready.revision,inventory:ready.inventory,confirmed:false}),409);await check(await release({revision:ready.revision,inventory:start.inventory,confirmed:true}),409);
+ const released=await check(await release({revision:ready.revision,inventory:ready.inventory,confirmed:true}),200);assert.equal(released.portfolio.test,true);
+ session("alice");assert.equal((await check(await read(),200)).portfolio.businessName,"Synthetic <Business> LLC");assert.ok((await check(await notifications.GET(),200)).notices.some(n=>n.title==="Your test business portfolio is ready"));
+ const previousFetch=global.fetch;
+ global.fetch=async(url,opt)=>{if(url.endsWith("/generate-file-download-url"))return json({downloadUrls:[{assetKey:"src",url:"https://download-files.wixmp.com/synthetic"}]});if(url==="https://download-files.wixmp.com/synthetic"){assert.equal(opt.redirect,"error");return new Response("%PDF-1.7 fixture state original");}return previousFetch(url,opt);};
+ try{const zip=await portfolio.GET(get("/api/documents/portfolio","?download=1"));assert.equal(zip.status,200,await zip.clone().text());assert.equal(zip.headers.get("content-type"),"application/zip");const bytes=Buffer.from(await zip.arrayBuffer());assert.equal(bytes.readUInt32LE(0),0x04034b50);assert.ok(bytes.includes(Buffer.from("%PDF-1.7 fixture state original")));assert.ok(bytes.includes(Buffer.from("Synthetic &lt;Business&gt; LLC")));assert.ok(!bytes.includes(Buffer.from("file-")));assert.equal(bytes.readUInt32LE(bytes.length-22),0x06054b50);}finally{global.fetch=previousFetch;}
+ session("bob");assert.equal((await check(await read(),200)).portfolio,null);await check(await portfolio.GET(get("/api/documents/portfolio","?download=1")),409);
+ session("staff");await check(await admin.PATCH(patch(stateDoc,"hide")),200);
+ session("alice");assert.equal((await check(await read(),200)).portfolio,null);
+ const supplemental=require(path.join(root,"app/api/application/follow-up/documents/route.ts")),staffSupplemental=require(path.join(root,"app/api/admin/filings/follow-up/documents/route.ts"));
+ const req="aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",oldAnswers=JSON.parse(app.data.intakeAnswers);
+ Object.assign(app.data,{reviewStatus:"NEEDS_INFORMATION",formationStatus:"NOT_FILED",intakeAnswers:JSON.stringify({...oldAnswers,customerFollowUp:{id:req,category:"SUPPLEMENTAL_DOCUMENT",instructions:"Synthetic only",status:"OPEN",createdAt:new Date().toISOString(),createdBy:"staff"}})});stamp(app.data);
+ const sg=()=>supplemental.GET(get("/api/application/follow-up/documents","?requestId="+req));
+ const staffSg=(id="")=>staffSupplemental.GET(get("/api/admin/filings/follow-up/documents","?applicationId=app-alice&requestId="+req+(id?"&id="+id:"")));
+ const send=(revision,confirmed=true)=>{const form=new FormData();form.set("requestId",req);form.set("revision",revision);form.set("file",new File(["%PDF-1.7 synthetic supplement"],"test.pdf",{type:"application/pdf"}));if(confirmed)form.set("syntheticConfirmed","true");return supplemental.POST(new Request(origin+"/api/application/follow-up/documents",{method:"POST",headers:{origin,"content-length":"1024"},body:form}));};
+ session("alice");const empty=await check(await sg(),200);assert.equal(empty.documents.length,0);await check(await send(empty.revision,false),422);const uploaded=await check(await send(empty.revision),201);assert.equal(uploaded.documents.length,1);assert.ok(!JSON.stringify(uploaded).includes("file-"));await check(await send(empty.revision),409);await check(await send(uploaded.revision),409);await check(await staffSg(),403);
+ const individual=await check(await client.GET(get("/api/documents")),200);assert.ok(!individual.documents.some(d=>d.id===uploaded.documents[0].id));
+ session("bob");await check(await sg(),409);await check(await staffSg(uploaded.documents[0].id),403);
+ session("staff");const staffList=await check(await staffSg(),200);assert.equal(staffList.documents.length,1);await check(await staffSg(staffList.documents[0].id),303);
+ assert.equal(app.data.reviewStatus,"NEEDS_INFORMATION");
+ delete process.env.VERCEL_ENV;delete process.env.FORM_FLOW_DOCUMENT_TEST_APPLICATION_IDS;
+ console.log("Premium portfolio and supplemental tests passed: authorization, release checks, original ZIP content, revoked inventory, synthetic confirmation, stale/duplicate submissions, staff-only access.");
  console.log("Client document fixture route checks passed:",checks);
 })().catch(err=>{console.error(err);process.exitCode=1;});
