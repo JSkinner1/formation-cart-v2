@@ -356,9 +356,9 @@ south.push(
   ], [
     "Official F0001 and CL-1 paper forms and § 33-2-102 reviewed December 13, 2026. Staff obtains the licensed South Carolina attorney's dated certification, registered agent consent and every incorporator signature. Do not represent Form Flow as the certifying attorney.",
     "Prepare CL-1 with the same legal name, registered agent and authorized stock as the articles; derive domestic state/country and the actual incorporation date at filing. Use December if fiscal month is not established. If no stock has been issued, mark the issued-stock table not applicable. Verify stock totals against the articles.",
-    "The CL-1 requires FEIN and identifying numbers of known owners, officers and directors. Do not collect SSNs or actual FEIN in general intake. Before enabling submissions confirm a restricted, secure staff process or direct customer completion of CL-1. Staff obtains the preparer's name and signed, dated report.",
+    "The CL-1 requires FEIN and identifying numbers of known owners, officers and directors. Do not collect SSNs or actual FEIN in general intake. Before filing approval confirm a restricted, secure staff process or direct customer completion of CL-1. Staff obtains the preparer's name and signed, dated report.",
     "The $25 CL-1 license fee is already included in the $135 state corporation filing total. Do not charge it twice. Attorney certification is separate from state filing fees; confirm an authorized attorney arrangement before offering this path.",
-    "Electronic filing screen, secure identifier workflow and attorney certification arrangement remain unverified; keep intake gated."
+    "Electronic filing screen, secure identifier workflow and attorney certification arrangement remain unverified; intake may be submitted for staff review, but approval and filing require staff clearance."
   ], "unverified", ["https://dor.sc.gov/sites/dor/files/forms/CL1.pdf", "https://www.scstatehouse.gov/code/t33c002", "https://sos.sc.gov/faqs-about-business-entities/"]),
   config("SC", "Nonprofit", "Articles of Incorporation (F0014)", scNonprofit, [
     business("Item 1"),
@@ -393,7 +393,7 @@ south.push(
     "Obtain registered agent consent, signatures of every incorporator and of each director actually named in the articles. Verify delayed effective date/time against filing limits.",
     "The $25 base fee applies to ordinary nonprofits. Political associations must file CL-1 and pay an additional $25. Reconcile the political-association answer with the existing quote input before staff submission.",
     "For political associations reuse the organization name, agent and principal office from articles; verify the actual incorporation date, domestic jurisdiction, stock applicability and tax election fields with staff. Confirm a secure FEIN/SSN process or direct customer completion before filing; never request SSNs in generic intake.",
-    "Current electronic filing prompts, quote-to-intake political-association consistency and secure CL-1 handling still require validation; keep intake gated."
+    "Current electronic filing prompts, quote-to-intake political-association consistency and secure CL-1 handling still require staff clearance before filing; intake may be submitted for review."
   ], "unverified", ["https://dor.sc.gov/sites/dor/files/forms/CL1.pdf", "https://sos.sc.gov/faqs-about-business-entities/"]),
 );
 
