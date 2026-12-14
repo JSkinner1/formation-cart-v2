@@ -1,7 +1,7 @@
 import "server-only";
 import {createHash} from "node:crypto";
 import {asRecord,findMemberIntake,IntakeError,patchIntake,readIntakeAnswers,requireIntakeMember,type IntakeItem} from "@/lib/formation-cms";
-import {customerTestNotificationHistory} from "@/lib/formation-orders";
+import {customerTestNotificationHistory,customerTestEmailEvidence} from "@/lib/formation-orders";
 import {testEventLabels} from "@/lib/test-notification-policy";
 import {followUpSnapshot} from "@/lib/application-follow-up";
 import {notificationDocuments,releasedPortfolio} from "@/lib/client-documents";
@@ -13,7 +13,9 @@ export async function buildNotifications(item:IntakeItem){
  const data=item.data,seen=new Set(readIds(item)),notices:Notice[]=[];
  function add(id:string,title:string,message:string,destination:Notice["destination"],when:unknown){notices.push({id,title,message,destination,date:date(when),read:seen.has(id)});}
  if(readIntakeAnswers(item).checkoutSimulation){
-  for(const event of Object.values(await customerTestNotificationHistory(item)))if(event.recipient==="CUSTOMER")add(key(item.id,"simulation-email",event.kind),testEventLabels[event.kind],"Simulated notification — no email was sent. "+(event.kind==="RECEIPT"?"Your test order is confirmed.":event.kind==="WELCOME"?"Your account is linked.":event.kind==="APPLICATION"?"Continue your formation application.":"Your test account setup reminder was generated."),"/dashboard",event.at);
+  let mail:{receipt?:unknown;submission?:unknown}={};try{mail=await customerTestEmailEvidence(item);}catch{/* Keep in-app notice independent of delivery evidence. */}
+  const receiptStatus=mail.receipt==="ACCEPTED_BY_WIX"?"Email accepted by Wix; check your inbox.":mail.receipt==="REVIEW_REQUIRED"||mail.receipt==="SENDING"?"Email delivery requires verification.":"Test receipt email dispatch not confirmed.";
+  for(const event of Object.values(await customerTestNotificationHistory(item)))if(event.recipient==="CUSTOMER")add(key(item.id,"simulation-email",event.kind),testEventLabels[event.kind],event.kind==="RECEIPT"?"Your test order is confirmed. "+receiptStatus:event.kind==="WELCOME"?"Your account is linked.":event.kind==="APPLICATION"?"Continue your formation application.":"Your test account setup reminder was recorded.","/dashboard",event.at);
  }
  if(data.intakeStatus==="SUBMITTED"){
   add(key(item.id,"submitted",String(data.submissionConfirmationId)),"Application submitted","Your formation application has been received for review. This is not a government filing confirmation or a payment receipt.","/dashboard",data.submittedAt);

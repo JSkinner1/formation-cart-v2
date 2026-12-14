@@ -200,6 +200,9 @@ export default function Dashboard() {
     try{const r=await fetch("/api/documents",{cache:"no-store",signal:controller.signal});const d=await r.json();if(!r.ok||!Array.isArray(d.documents))throw Error();if(!controller.signal.aborted){setPreviewDocs(d.documents.slice(0,3));setDocsState("ready");}}catch{if(!controller.signal.aborted)setDocsState("unavailable");}
    }
    async function updates(){
+    if(application?.accountDesignation==="TEST_CUSTOMER"){
+     try{await fetch("/api/notifications",{method:"POST",cache:"no-store",signal:controller.signal});}catch{/* The account activity remains available even if email recovery is unavailable. */}
+    }
     try{const r=await fetch("/api/notifications",{cache:"no-store",signal:controller.signal});const d=await r.json();if(!r.ok||!Array.isArray(d.notices))throw Error();if(!controller.signal.aborted){setActivity(d.notices.slice(0,3));setActivityState("ready");}}catch{if(!controller.signal.aborted)setActivityState("unavailable");}
    }
    void load();void updates();return()=>controller.abort();
@@ -312,7 +315,7 @@ export default function Dashboard() {
     {signedOut&&<a href="/login?returnTo=%2Fdashboard">Sign in or create an account</a>}
     {!loading&&!signedOut&&!application&&!error&&<section className="ff-portal-empty"><h2>No application in this account</h2><p>Check the signed-in email above if you have already created an application.</p><a className="ff-portal-button" href="/">Choose your formation package</a> <a href="/api/auth/logout?returnTo=%2Flogin">Switch account</a><RecoverTestOrder/></section>}
     {application&&<>
-     {simulated&&<p className="notice" role="status"><strong>{application.accountDesignation==="TEST_CUSTOMER"?"TEST CUSTOMER · SIMULATION":"Simulation — link verification pending"}:</strong> Your test checkout is recorded. No real payment was collected or receipt emailed.</p>}
+     {simulated&&<p className="notice" role="status"><strong>{application.accountDesignation==="TEST_CUSTOMER"?"TEST CUSTOMER · SIMULATION":"Simulation — link verification pending"}:</strong> Your test checkout is recorded. No real payment was collected. Review account updates for notification status.</p>}
      <BusinessBuilding input={{accountReady:true,checkoutStatus:application.checkout?.status??"NOT_COLLECTED",applicationStatus:application.status,reviewStatus:application.reviewStatus,formationStatus:application.formationStatus,portfolioReady:application.formationStatus==="ACCEPTED"?portfolioReadyFor===application.id:undefined}}/>
      {application.formationStatus==="ACCEPTED"&&<FormationPortfolio key={application.id+"-portfolio"} compact onReady={ready=>setPortfolioReadyFor(ready?application.id:null)}/>}{application.status==="SUBMITTED"&&<FollowUpPanel key={application.id} onUpdated={()=>void refreshSubmitted()}/>}
      <div className="ff-overview-grid">

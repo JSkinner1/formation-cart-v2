@@ -318,3 +318,33 @@ export async function listOrders(offset:number){
  }));
  return {orders,nextOffset:rows.length>25?offset+25:null,mode};
 }
+
+
+// Recover only the missed customer events of the configured, authenticated owner
+// simulation. Existing conditional reservation prevents replay of attempted mail.
+export async function reconcileOwnerSimulationEmails(item:IntakeItem,loginEmail:unknown){
+ if(process.env.VERCEL_ENV!=="preview"||process.env.FORM_FLOW_OWNER_SIMULATION_ENABLED!=="true"||process.env.FORM_FLOW_TEST_EMAILS_ENABLED!=="true"||normalizeCheckoutEmail(loginEmail)!==normalizeCheckoutEmail(process.env.FORM_FLOW_TEST_EMAIL_RECIPIENT))return;
+ if(await testAccountDesignation(item)!=="TEST_CUSTOMER")return;
+ const sim=asRecord(readIntakeAnswers(item).checkoutSimulation),ref=sim?.reference;
+ if(typeof ref!=="string"||ref!=="TEST-"+process.env.FORM_FLOW_TEST_EMAIL_ORDER_ID)return;
+ const row=await getOrder(ref.slice(5),"TEST");
+ if(!row||row.data.memberId!==item.data.memberId||row.data.applicationId!==item.id||normalizeCheckoutEmail(row.data.customerEmail)!==normalizeCheckoutEmail(loginEmail))return;
+ await dispatchIsolatedTestEmail(row,"RECEIPT");
+ const confirmation=item.data.submissionConfirmationId;
+ if(item.data.intakeStatus==="SUBMITTED"&&typeof confirmation==="string"){
+  await syncSubmittedOrder(item);
+  await dispatchCommittedLifecycleEmail(item,"APPLICATION_SUBMITTED",confirmation);
+ }
+}
+export async function customerTestEmailEvidence(item:IntakeItem){
+ if(!checkoutPreviewEnabled()||await testAccountDesignation(item)!=="TEST_CUSTOMER")return {};
+ const ref=asRecord(readIntakeAnswers(item).checkoutSimulation)?.reference;
+ if(typeof ref!=="string"||!ref.startsWith("TEST-"))return {};
+ const row=await getOrder(ref.slice(5),"TEST");
+ if(!row||row.data.memberId!==item.data.memberId||row.data.applicationId!==item.id)return {};
+ const confirmation=item.data.submissionConfirmationId;
+ const submissionKey=typeof confirmation==="string"?"APPLICATION_SUBMITTED:"+confirmation:"";
+ const evidence=asRecord(JSON.parse(String(row.data.providerEvidence)))??{};
+ const events=asRecord(evidence.testEmailDispatch)??{};
+ return {receipt:asRecord(events.RECEIPT)?.status,submission:asRecord(events[submissionKey])?.status};
+}
