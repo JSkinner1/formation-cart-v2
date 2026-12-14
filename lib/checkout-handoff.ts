@@ -8,7 +8,7 @@ export const checkoutHandoffCookie = "form_flow_checkout_preview";
 export const checkoutCompletePath = "/checkout/complete";
 export type CheckoutHandoff = {
   mode: "simulation-only"; email: string; stateCode: string; entityType: EntityType;
-  packageName: PackageName; inputs: QuoteInputs; totalCents: number; testReference: string; expiresAt: number;
+  packageName: PackageName; inputs: QuoteInputs; totalCents: number; testReference: string; expiresAt: number; variableQuoteRevision?:string;
 };
 export function checkoutPreviewEnabled() {
   return process.env.VERCEL_ENV === "preview" || (!process.env.VERCEL_ENV && process.env.NODE_ENV === "development");
@@ -26,7 +26,7 @@ export async function readCheckoutHandoff(): Promise<CheckoutHandoff | null> {
     if (!value) return null;
     const data = unseal<CheckoutHandoff>(value);
     if (data.mode !== "simulation-only" || !Number.isFinite(data.expiresAt) || data.expiresAt <= Date.now() ||
-      normalizeCheckoutEmail(data.email) !== data.email || !isStateCode(data.stateCode) ||
+      (data.variableQuoteRevision!==undefined&&!/^[0-9a-f-]{36}$/i.test(data.variableQuoteRevision)) || normalizeCheckoutEmail(data.email) !== data.email || !isStateCode(data.stateCode) ||
       !isEntityType(data.entityType) || !isPackageName(data.packageName) || validateQuoteInputs(data.inputs).length ||
       !Number.isSafeInteger(data.totalCents) || data.totalCents <= 0 || !/^TEST-[a-f0-9-]{36}$/.test(data.testReference)) return null;
     return data;
