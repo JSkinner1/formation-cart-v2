@@ -7,5 +7,5 @@ export async function GET(request:Request){
  const record=getFormationRequirements(jurisdiction,entity);
  if(!record)return NextResponse.json({error:"Unsupported jurisdiction or entity."},{status:400});
  const ready=isFilingQuestionnaireReady(jurisdiction,entity);
- return NextResponse.json({jurisdiction,entity,ready,filingDocument:ready?record.filingDocument:null,reviewedAt:record.reviewedAt,fields:ready?record.fields:[],additionalRequirements:ready?record.additionalRequirements:[],officialSources:record.officialSources});
+ return NextResponse.json({jurisdiction,entity,ready,intakeMode:record.intakeMode,filingDocument:ready?record.filingDocument:null,reviewedAt:record.reviewedAt,fields:ready?record.fields:[],additionalRequirements:ready?record.additionalRequirements:[],officialSources:record.officialSources});
 }
