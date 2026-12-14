@@ -2,12 +2,13 @@ import {PACKAGE_NAMES,PACKAGE_DETAILS,STATES,isEntityType,isPackageName,isStateC
 import {getFormationRequirements} from "./formation-requirements";
 import type {StateEntityFeeRecord} from "./fee-matrix";
 import {buildAssistantQuote,type AssistantQuoteView} from "./assistant-quote";
+import {validDiscovery,discoveryAnswer,type Discovery,type DiscoveryKey} from "./cody-discovery";
 import feeData from "../data/formation-fees.json";
 
 export const topics=["packages","pricing","requirements","questionnaire","entities","next-steps","status","resources","general","conversation","personalize"] as const;
 export type Topic=typeof topics[number];
-export type AssistantRequest={topic:Topic;state?:string;entity?:string;packageName?:string;fieldId?:string;question?:string;consent?:boolean;feeFacts?:Record<string,string>;previousTopic?:Topic};
-export type AssistantAnswer={text:string;sources:string[];mode:"data"|"guide"|"ai";businessName?:string;selectionPrompt?:"state"|"entity"|"package";conversation?:{selection:{state?:string;entity?:string;packageName?:string};topic?:Topic};quoteView?:AssistantQuoteView;fields?:{id:string;label:string}[];links?:{label:string;href:string}[]};
+export type AssistantRequest={topic:Topic;state?:string;entity?:string;packageName?:string;fieldId?:string;question?:string;consent?:boolean;feeFacts?:Record<string,string>;previousTopic?:Topic;discovery?:Discovery};
+export type AssistantAnswer={text:string;sources:string[];mode:"data"|"guide"|"ai";businessName?:string;discoveryPrompt?:{key:DiscoveryKey;options:string[]};discoveryComplete?:boolean;selectionPrompt?:"state"|"entity"|"package";conversation?:{selection:{state?:string;entity?:string;packageName?:string};topic?:Topic;discovery?:Discovery};quoteView?:AssistantQuoteView;fields?:{id:string;label:string}[];links?:{label:string;href:string}[]};
 const records=feeData.records as unknown as StateEntityFeeRecord[];
 export const guide=(text:string,links?:AssistantAnswer["links"]):AssistantAnswer=>({text,sources:[],mode:"guide",links});
 const money=(n:number)=>"$"+n.toFixed(2);
@@ -15,7 +16,7 @@ function sources(urls:string[]){return [...new Set(urls)].filter(u=>{try{const x
 export function parseAssistantRequest(value:unknown):AssistantRequest|null{
  if(!value||typeof value!=="object"||Array.isArray(value))return null;
  const v=value as Record<string,unknown>;
- if(Object.keys(v).some(k=>!["topic","state","entity","packageName","fieldId","question","consent","feeFacts","previousTopic"].includes(k))||!topics.includes(v.topic as Topic))return null;
+ if(Object.keys(v).some(k=>!["topic","state","entity","packageName","fieldId","question","consent","feeFacts","previousTopic","discovery"].includes(k))||!topics.includes(v.topic as Topic))return null;
  if(v.state!==undefined&&(typeof v.state!=="string"||!isStateCode(v.state)))return null;
  if(v.entity!==undefined&&(typeof v.entity!=="string"||!isEntityType(v.entity)))return null;
  if(v.packageName!==undefined&&(typeof v.packageName!=="string"||!isPackageName(v.packageName)))return null;
@@ -24,13 +25,14 @@ export function parseAssistantRequest(value:unknown):AssistantRequest|null{
  if((v.topic==="general"||v.topic==="conversation")&&typeof v.question!=="string")return null;
  if(v.feeFacts!==undefined&&(!["pricing","conversation"].includes(String(v.topic))||!v.feeFacts||typeof v.feeFacts!=="object"||Array.isArray(v.feeFacts)||Object.keys(v.feeFacts).length>20||Object.entries(v.feeFacts).some(([k,x])=>!/^[a-zA-Z][a-zA-Z0-9-]{0,99}$/.test(k)||typeof x!=="string"||x.length>100)))return null;
  if(v.previousTopic!==undefined&&(v.topic!=="conversation"||!["pricing","requirements","questionnaire","packages","entities","next-steps","status","resources"].includes(String(v.previousTopic))))return null;
+ if(v.discovery!==undefined&&(v.topic!=="conversation"||!validDiscovery(v.discovery)))return null;
  if(v.consent!==undefined&&typeof v.consent!=="boolean")return null;
  return v as AssistantRequest;
 }
 export function publicAssistantAnswer(q:AssistantRequest):AssistantAnswer{
  const name=STATES.find(([id])=>id===q.state)?.[1],entity=q.entity;
  if(q.topic==="packages")return {mode:"data",sources:[],text:PACKAGE_NAMES.map(n=>n+": "+money(Number(PACKAGE_DETAILS[n].price))+" — "+PACKAGE_DETAILS[n].tagline+" "+PACKAGE_DETAILS[n].supportDescription+".").join("\n")+"\nThese are base package prices; the itemized quote determines remaining mandatory charges.",links:[{label:"Compare packages and fees",href:"/"}]};
- if(q.topic==="entities")return guide("LLC: flexible ownership and management. Corporation: shares, directors and corporate governance. Nonprofit: organized for a qualifying mission rather than private ownership distributions; tax exemption is a separate determination. Consider your owners, financing, operating location and professional advice before deciding.",[{label:"Choose your entity",href:"/"}]);
+ if(q.topic==="entities")return {...discoveryAnswer({},"",q.state,false).answer,conversation:{selection:{state:q.state,entity:q.entity,packageName:q.packageName},topic:"entities",discovery:{}}};
  if(q.topic==="next-steps")return guide("Choose your jurisdiction and entity, compare packages, review the itemized quote, complete checkout and account setup, complete the state-specific application, and submit for staff review. Staff confirm required signatures and documents before filing. The preview does not collect real payments.",[{label:"Start formation",href:"/"},{label:"Open dashboard",href:"/dashboard"}]);
  if(q.topic==="pricing"){
   if(!name)return {...guide("Which state or territory are you forming in?"),selectionPrompt:"state"};

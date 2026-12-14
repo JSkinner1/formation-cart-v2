@@ -22,3 +22,7 @@ Official identity: Cody, Form Flow Guide. A visible opt-in launcher, 520px respo
 
 
 Interactive Cody quote refinement: visible opt-in quote shortcut, inline state/entity/package replies, sequential server-derived fee fact prompts, typed answers to the current approved field (strict selection/boolean/numeric parsing), comparison cards with explicit package recalculation, and unchanged review-only handoff. Missing or uncertain rates still require staff review; no client-generated prices or paid AI calls. Existing 459 baseline and 30 variable-fact parity tests retained; added conversational Arizona, Kentucky, Louisiana and Puerto Rico examples and package switches. Browser validation pending.
+
+
+## Adaptive business discovery
+Entity choice now starts with a short guided conversation instead of definitions. Non-sensitive structured answers determine the next question and a cautious comparison of LLC, corporation or nonprofit. The result uses the selected jurisdiction's existing filing questionnaire topics and official references when available. No entity is automatically selected, and no legal or tax determination is made. Typed answers and buttons share the same validated discovery state. User can move directly to the existing quote engine. Coverage includes sole/multiple owners, purpose, financing, management and goals, with nonprofit-specific branching. This is deterministic adaptive guidance, not public generative AI.

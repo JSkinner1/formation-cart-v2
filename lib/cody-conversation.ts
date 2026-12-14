@@ -2,11 +2,12 @@ import {STATES,ENTITY_TYPES,PACKAGE_NAMES, isEntityType,isPackageName} from "./p
 import {buildAssistantQuote,type QuoteQuestion} from "./assistant-quote";
 import type {StateEntityFeeRecord} from "./fee-matrix";
 import feeRegister from "../data/formation-fees.json";
+import {discoveryAnswer,discoveryIntent,type Discovery} from "./cody-discovery";
 import {getFormationRequirements} from "./formation-requirements";
 import {guide,type AssistantRequest,type AssistantAnswer,type Topic} from "./business-assistant";
 
 export type CodySelection={state?:string;entity?:string;packageName?:string};
-export type CodyContext={selection:CodySelection;topic?:Topic};
+export type CodyContext={selection:CodySelection;topic?:Topic;discovery?:Discovery};
 export type CodyIntent={request:AssistantRequest;context:CodyContext}|{answer:AssistantAnswer;context:CodyContext};
 const normalize=(s:string)=>s.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
 const words=(s:string,term:string)=>(" "+s+" ").includes(" "+term+" ");
@@ -49,6 +50,12 @@ export function resolveCodyMessage(q:AssistantRequest):CodyIntent{
  const entities=ENTITY_TYPES.filter(e=>words(s,normalize(e))||(e==="Nonprofit"&&words(s,"non profit"))||(e==="Corporation"&&words(s,"corp")));
  const packages=PACKAGE_NAMES.filter(p=>words(s,normalize(p))||(p==="Creator & Influencer"&&/\b(creator|influencer|elite)\b/.test(s)));
  if(entities.length===1)selection.entity=entities[0];if(packages.length===1)selection.packageName=packages[0];
+ const discoveryActive=q.previousTopic==="entities"&&q.discovery!==undefined;
+ const explicitOther=/\\b(cost|costs|price|pricing|quote|fees|fee|how much|status|progress|resource|resources|templates|questionnaire|filing requirements)\\b/.test(s);
+ if(discoveryIntent(raw)||(discoveryActive&&!explicitOther)){
+  const result=discoveryAnswer(discoveryActive?q.discovery??{}:{},raw,selection.state,discoveryActive);
+  return {answer:result.answer,context:{selection:{...selection,entity:undefined},topic:"entities",discovery:result.discovery}};
+ }
  const mentionsSelection=Boolean(state||entities.length===1||packages.length===1);
  let topic:Topic|undefined;
  if(/\b(my|our)\b.*\b(status|progress|application|order|filing)\b|\btrack\b.*\b(application|order|formation)\b/.test(s)&&!/\b(cost|price|fee|requirements|questions)\b/.test(s))topic="status";
@@ -73,6 +80,7 @@ export function resolveCodyMessage(q:AssistantRequest):CodyIntent{
    if(matches.length===1){topic="questionnaire";context.topic=topic;return {request:{topic,...selection,fieldId:matches[0].id},context};}
   }
  }
+ if(topic==="entities"){const result=discoveryAnswer({},"",selection.state,false);return {answer:result.answer,context:{selection:{...selection,entity:undefined},topic:"entities",discovery:{}}};}
  if(topic==="resources")return {request:{topic,...selection,question:raw},context};
  return {request:{topic,...selection,...(topic==="pricing"&&selection.state===q.state&&selection.entity===q.entity?q.feeFacts?{feeFacts:q.feeFacts}:{}:{})},context};
 }

@@ -221,6 +221,16 @@ async function testBusinessAssistant(){
   process.env.VERCEL_ENV="preview";process.env.FORM_FLOW_AI_STAFF_PREVIEW="false";newSession(null);
   const ask=(body,requestOrigin=origin)=>route.POST(make("POST","/api/business-assistant",body,requestOrigin));
   const chat=async(question,context={})=>(await result(await ask({topic:"conversation",question,...context}),200)).answer;
+  const d1=await chat("I want to start a stabusines but im not sure if it should be llc or corp");assert.equal(d1.discoveryPrompt.key,"owners");
+  const nextDiscovery=(answer,text)=>chat(text,{...answer.conversation.selection,previousTopic:answer.conversation.topic,discovery:answer.conversation.discovery});
+  const d2=await nextDiscovery(d1,"just me");assert.equal(d2.discoveryPrompt.key,"purpose");assert.match(d2.text,/one owner/);
+  const d3=await nextDiscovery(d2,"For-profit business");assert.equal(d3.discoveryPrompt.key,"funding");
+  const d4=await nextDiscovery(d3,"Self-funded or loans");assert.equal(d4.discoveryPrompt.key,"management");
+  const d5=await nextDiscovery(d4,"Owners manage the business");assert.equal(d5.discoveryPrompt.key,"goals");
+  const d6=await nextDiscovery(d5,"Flexible ownership and operations");assert.equal(d6.discoveryComplete,true);assert.match(d6.text,/LLC is worth exploring/);
+  const i4=await nextDiscovery(d3,"Outside equity investors");const i5=await nextDiscovery(i4,"Appointed managers or board");const i6=await nextDiscovery(i5,"Issue shares and raise equity");assert.match(i6.text,/corporation is worth examining/);
+  const n3=await nextDiscovery(d2,"Nonprofit mission");assert.equal(n3.discoveryPrompt.key,"management");const n4=await nextDiscovery(n3,"Appointed managers or board");assert.match(n4.text,/nonprofit corporation is worth exploring/);
+  await result(await ask({topic:"conversation",question:"hello",discovery:{owners:"invalid"}}),400);
   const startChat=await chat("How much will it cost to form an LLC?");assert.equal(startChat.conversation.topic,"pricing");assert.match(startChat.text,/Which state/);assert.equal(startChat.selectionPrompt,"state");
   const stateChat=await chat("California",{...startChat.conversation.selection,previousTopic:startChat.conversation.topic});assert.match(stateChat.text,/Which package/);assert.equal(stateChat.selectionPrompt,"package");
   const finalChat=await chat("Starter",{...stateChat.conversation.selection,previousTopic:stateChat.conversation.topic});assert.equal(finalChat.quoteView.quote.total,189);assert.equal(finalChat.conversation.selection.state,"CA");
