@@ -1,14 +1,14 @@
 # Form Flow progress
 
-Filing questionnaires: 153 combinations, 153 mapped, 146 verified, 7 mapped and gated, 0 unmapped.
+Filing questionnaires: 153 combinations, 153 mapped, 146 source-verified, 7 available with supplemental staff review, 0 gated, 0 unmapped. 153/153 available for intake.
 
-Verified paths can accept intake for staff review. Gated paths accept selection and contact drafts.
+All available paths accept intake for staff review; supplemental paths require separate staff attestation before approval or filing. Source verification and final fee approval remain distinct.
 
 | Jurisdiction | LLC | Corporation | Nonprofit |
 | --- | --- | --- | --- |
 | AL | Verified | Verified | Verified |
 | AK | Verified | Verified | Verified |
-| AZ | Verified | Gated | Gated |
+| AZ | Verified | Staff review | Staff review |
 | AR | Verified | Verified | Verified |
 | CA | Verified | Verified | Verified |
 | CO | Verified | Verified | Verified |
@@ -19,7 +19,7 @@ Verified paths can accept intake for staff review. Gated paths accept selection 
 | HI | Verified | Verified | Verified |
 | ID | Verified | Verified | Verified |
 | IL | Verified | Verified | Verified |
-| IN | Gated | Gated | Gated |
+| IN | Staff review | Staff review | Staff review |
 | IA | Verified | Verified | Verified |
 | KS | Verified | Verified | Verified |
 | KY | Verified | Verified | Verified |
@@ -45,7 +45,7 @@ Verified paths can accept intake for staff review. Gated paths accept selection 
 | OR | Verified | Verified | Verified |
 | PA | Verified | Verified | Verified |
 | RI | Verified | Verified | Verified |
-| SC | Verified | Gated | Gated |
+| SC | Verified | Staff review | Staff review |
 | SD | Verified | Verified | Verified |
 | TN | Verified | Verified | Verified |
 | TX | Verified | Verified | Verified |
@@ -66,10 +66,11 @@ Backend: member-owned draft, revision checks, source-aware submission validation
 
 ## Final website completion checklist
 
-- [ ] Finish all remaining state/entity formation questionnaires and resolve supplemental filing requirements.
+- [x] Open all 153 formation questionnaires for staff-reviewed intake.
+- [ ] Resolve remaining supplemental filing requirements, actual signed documents and secure separate handling before filing.
 - [ ] Complete conditional fee approval flow and remaining Puerto Rico registry-fee confirmations.
 - [ ] Build Form Flow AI Business Assistant before final end-to-end testing: public website chat and authenticated customer dashboard assistance, grounded in the existing formation requirements, fee matrix, packages and business resources. Support questionnaire guidance and read-only, member-scoped order tracking; apply package entitlements, privacy controls, rate limits, spending limits and staff escalation. Confirm AI provider credentials, Wix integration and exact access tiers before release. Never invent fees or expose another customer's data.
 - [ ] Complete customer and administrator end-to-end preview testing, including test checkout, post-payment account creation, intake, dashboard, status tracker, documents, email notifications and AI assistant.
 - [ ] Review production readiness and retain test-only payment safeguards until live payment activation is explicitly approved.
 
-Regenerate with `npm run test:intake -- --write-manifest`. Run `npm run test:intake -- --require-all` to check the full verification gate.
+Regenerate with `npm run test:intake -- --write-manifest`. Run `npm run test:intake -- --require-all` to check that all intake routes are available.
