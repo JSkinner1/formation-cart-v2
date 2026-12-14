@@ -56,7 +56,7 @@ export default function FilingManagement(){
  return <div className="ff-staff-workspace"><aside className="ff-staff-sidebar">
  <a className="ff-staff-brand" href="/admin/filings">Form Flow<span>STAFF WORKSPACE</span></a>
  <p className="ff-staff-nav-label">OPERATIONS</p>
- <nav aria-label="Staff navigation"><a href="/admin/filings" aria-current="page"><Icon name="queue"/> Filing management</a><a href="/admin/documents"><Icon name="file"/> Document delivery</a><a href="/admin/demo-checkout"><Icon name="wallet"/> Checkout testing</a></nav>
+ <nav aria-label="Staff navigation"><a href="/admin/filings" aria-current="page"><Icon name="queue"/> Filing management</a><a href="/admin/documents"><Icon name="file"/> Document delivery</a><a href="/admin/demo-checkout"><Icon name="wallet"/> Checkout testing</a><a href="/admin/variable-quotes"><Icon name="wallet"/> Conditional quotes</a></nav>
  <div className="ff-staff-side-footer"><div><Icon name="shield"/> Restricted staff access</div><a href="/dashboard">Customer dashboard <Icon name="arrow"/></a><a href="/api/auth/logout?returnTo=%2Fadmin%2Flogin">Sign out / Switch account</a></div></aside>
  <main className="ff-filing-workspace">
  <header className="ff-filing-top"><span>Operations <span aria-hidden="true">/</span> Filing management</span><span className="ff-staff-env"><i/> ADMIN · Staff portal</span></header>
