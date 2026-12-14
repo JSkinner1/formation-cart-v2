@@ -1,9 +1,12 @@
 import "server-only";
 import {testAccountDesignation} from "@/lib/formation-orders";
 import { staffAccess } from "@/lib/staff-access";
-import { randomUUID } from "node:crypto";
-import { asRecord, IntakeError, findMemberIntake, requireIntakeMember, queryIntakeItems, stableIntakeId, wixDate, readIntakeAnswers } from "@/lib/formation-cms";
+import { randomUUID,createHash } from "node:crypto";
+import { asRecord, IntakeError, findMemberIntake, requireIntakeMember, queryIntakeItems, stableIntakeId, wixDate, readIntakeAnswers, intakeRevision, patchIntake, type IntakeItem } from "@/lib/formation-cms";
 
+import {checkoutPreviewEnabled} from "@/lib/checkout-handoff";
+import {portfolioZip,type ArchiveEntry} from "@/lib/portfolio-zip";
+import {hasUnresolvedFollowUp} from "@/lib/application-follow-up";
 const collection = "customerBusinessDocuments";
 const origin = "https://www.wixapis.com";
 const maxBytes = 3 * 1024 * 1024;
@@ -332,4 +335,95 @@ export async function notificationDocuments(memberId:string, applicationId:strin
     catch(error){if(error instanceof IntakeError&&error.status===409)return null;throw error;}
   }));
   return ready.filter(row=>row!==null);
+}
+
+
+// Portfolio release is separate from government status and individual PDF publication.
+const portfolioMaxDocuments=20;
+function requirePortfolioPreview(){if(!checkoutPreviewEnabled())throw new IntakeError("Formation portfolio preview is unavailable.",404);}
+function acceptance(app:IntakeItem){
+ return app.data.intakeStatus==="SUBMITTED"&&app.data.reviewStatus==="APPROVED"&&app.data.formationStatus==="ACCEPTED"&&typeof app.data.filingConfirmation==="string"&&!!app.data.filingConfirmation.trim()&&typeof app.data.businessName==="string"&&!!app.data.businessName.trim()&&!hasUnresolvedFollowUp(app);
+}
+async function portfolioRows(app:IntakeItem){
+ const member=String(app.data.memberId);
+ await assertDocumentScope(app);
+ const rows=await queryDocuments({memberId:member,applicationId:app.id,customerVisible:true,status:"ACTIVE"},portfolioMaxDocuments+1);
+ if(rows.length>portfolioMaxDocuments)throw new IntakeError("Too many documents for automatic portfolio release. Staff must reconcile the inventory.",409);
+ if(rows.some(r=>!ownsDocument(r,member,app.id)||typeof r.data.fileId!=="string"||r.data.pendingFileId))throw new IntakeError("Portfolio documents require review.",409);
+ return rows;
+}
+const fingerprint=(rows:DocumentItem[])=>createHash("sha256").update(JSON.stringify(rows.map(r=>[r.id,r.data.fileId,r.data.title,r.data.category]).sort((a,b)=>String(a[0]).localeCompare(String(b[0]))))).digest("hex");
+const acceptanceFingerprint=(app:IntakeItem)=>createHash("sha256").update(JSON.stringify([app.data.businessName,app.data.formationState,app.data.legalBusinessType,app.data.filingConfirmation,app.data.formationCompletedAt])).digest("hex");
+function portfolioView(app:IntakeItem,rows:DocumentItem[],releasedAt:string,id:string){
+ return {id,releasedAt,test:true,businessName:String(app.data.businessName),jurisdiction:String(app.data.formationState??""),entity:String(app.data.legalBusinessType??""),documents:rows.map(documentView),nextSteps:["Keep your original formation documents in a secure location.","Review applicable federal tax registration, permits and state reporting requirements. Formation does not establish tax exemption, licensing or banking approval.","Visit your Form Flow dashboard and resource library for the resources available to your account. Ask Cody about your next business steps."]};
+}
+export async function releasedPortfolio(app:IntakeItem){
+ if(!checkoutPreviewEnabled()||process.env.FORM_FLOW_DOCUMENTS_ENABLED!=="true"||!acceptance(app))return null;
+ const release=asRecord(readIntakeAnswers(app).formationPortfolio);
+ if(!release||release.version!==1||release.test!==true||typeof release.id!=="string"||typeof release.at!=="string"||release.acceptanceHash!==acceptanceFingerprint(app))return null;
+ const rows=await portfolioRows(app);
+ if(!rows.some(r=>r.data.category==="State formation")||release.documentHash!==fingerprint(rows))return null;
+ for(const row of rows){try{await verifyPrivateFile(String(row.data.fileId));}catch(e){if(e instanceof IntakeError&&e.status===409)return null;throw e;}}
+ return {view:portfolioView(app,rows,release.at,release.id),rows};
+}
+export async function clientPortfolio(){
+ requirePortfolioPreview();const app=await findMemberIntake(await requireIntakeMember());
+ if(!app)return {portfolio:null};
+ return {portfolio:(await releasedPortfolio(app))?.view??null};
+}
+async function portfolioStaffApp(applicationId:string){
+ requirePortfolioPreview();await requireDocumentStaff();
+ const owner=await staffApplication(applicationId),app=await findMemberIntake(owner.memberId);
+ if(!app||app.id!==applicationId)throw new IntakeError("Application not found.",404);
+ return app;
+}
+export async function staffPortfolio(applicationId:string){
+ const app=await portfolioStaffApp(applicationId),rows=await portfolioRows(app);
+ const release=await releasedPortfolio(app);
+ return {revision:intakeRevision(app),inventory:fingerprint(rows),acceptanceRecorded:acceptance(app),documents:rows.map(documentView),hasStateDocument:rows.some(r=>r.data.category==="State formation"),released:Boolean(release),releasedAt:release?.view.releasedAt??null};
+}
+export async function releaseStaffPortfolio(body:Record<string,unknown>){
+ const staff=await requireDocumentStaff();
+ if(typeof body.applicationId!=="string"||Object.keys(body).some(k=>!["applicationId","revision","inventory","confirmed"].includes(k)))throw new IntakeError("Invalid portfolio release.",400);
+ const app=await portfolioStaffApp(body.applicationId);
+ if(body.revision!==intakeRevision(app))throw new IntakeError("The application changed. Refresh the portfolio.",409);
+ if(body.confirmed!==true||!acceptance(app))throw new IntakeError("Verify government acceptance and all required official documents before release.",409);
+ const rows=await portfolioRows(app),hash=fingerprint(rows);
+ if(body.inventory!==hash||!rows.some(r=>r.data.category==="State formation"))throw new IntakeError("Publish and review the complete document inventory first.",409);
+ for(const row of rows)await verifyPrivateFile(String(row.data.fileId));
+ const prior=readIntakeAnswers(app),existing=await releasedPortfolio(app);
+ if(existing)return {portfolio:existing.view};
+ const record={version:1,id:randomUUID(),at:new Date().toISOString(),test:true,staffId:staff,documentHash:hash,acceptanceHash:acceptanceFingerprint(app)};
+ const saved=await patchIntake(app,{memberId:app.data.memberId,intakeStatus:"SUBMITTED",formationStatus:"ACCEPTED",reviewStatus:"APPROVED"},{intakeAnswers:JSON.stringify({...prior,formationPortfolio:record}),updatedBy:staff});
+ return {portfolio:portfolioView(saved,rows,record.at,record.id)};
+}
+function htmlEscape(v:unknown){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]!));}
+function safeName(s:string){return s.normalize("NFKD").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,75)||"Document";}
+async function pdfBytes(row:DocumentItem){
+ const data=await wix("/site-media/v1/files/generate-file-download-url","media",{fileId:row.data.fileId,downloadFileName:"FormFlow-document.pdf",expirationInMinutes:2,assetKeys:["src"],contentDisposition:"ATTACHMENT"});
+ const u=new URL(secureUrl(data.downloadUrls?.find((entry:{assetKey?:string})=>entry.assetKey==="src")?.url));
+ if(!["download-files.wixmp.com","download-files.wixstatic.com"].includes(u.hostname)||u.port||u.hash)throw new IntakeError("Private download host requires verification.",502);
+ const res=await fetch(u.toString(),{cache:"no-store",redirect:"error",signal:AbortSignal.timeout(10000)});
+ if(!res.ok||!res.body)throw new IntakeError("Document download unavailable.",502);
+ const reader=res.body.getReader(),chunks:Uint8Array[]=[];let length=0;
+ try{while(true){const {done,value}=await reader.read();if(done)break;length+=value.length;if(length>maxBytes)throw new IntakeError("Document exceeds the archive limit. Download it individually.",413);chunks.push(value);}}
+ finally{await reader.cancel().catch(()=>{});}
+ const bytes=Buffer.concat(chunks);if(bytes.subarray(0,5).toString()!=="%PDF-")throw new IntakeError("Document format requires review.",409);
+ return bytes;
+}
+export async function clientPortfolioArchive(){
+ requirePortfolioPreview();const member=await requireIntakeMember(),app=await findMemberIntake(member);
+ if(!app)throw new IntakeError("Portfolio unavailable.",404);
+ const release=await releasedPortfolio(app);if(!release)throw new IntakeError("Portfolio is not ready. Check your individual documents.",409);
+ const v=release.view,entries:ArchiveEntry[]=[];
+ const manifest=release.rows.map((r,i)=>({title:String(r.data.title),category:String(r.data.category),file:(String(i+1).padStart(2,"0")+"-"+safeName(String(r.data.title))+".pdf")}));
+ const summary='<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Form Flow Business Portfolio</title><style>body{margin:0;background:#eeeae3;color:#354630;font:16px/1.6 Arial,sans-serif}main{max-width:760px;margin:30px auto;padding:48px;background:#fffdf7;border:1px solid #c4b17d}h1,h2{font-family:Georgia,serif}h1{font-size:38px}header{letter-spacing:.2em;color:#657451;border-bottom:2px solid #b6a16c;padding-bottom:18px}li{margin:8px 0}small{color:#5d6658}@media print{body{background:white}main{border:0;margin:0;padding:20px}}</style><main><header>FORM FLOW · BUSINESS PORTFOLIO</header><p>SIMULATION — NO REAL GOVERNMENT FORMATION</p><h1>Congratulations, '+htmlEscape(v.businessName)+'</h1><p>Your test formation portfolio is ready.</p><h2>Business summary</h2><p>'+htmlEscape(v.jurisdiction)+' · '+htmlEscape(v.entity)+'</p><p>Prepared by Form Flow · '+htmlEscape(v.releasedAt)+'</p><h2>Document inventory</h2><ol>'+manifest.map(m=>'<li>'+htmlEscape(m.title)+' · '+htmlEscape(m.category)+'<br><small>'+htmlEscape(m.file)+'</small></li>').join("")+'</ol><h2>Your next steps</h2><ul>'+v.nextSteps.map(s=>'<li>'+htmlEscape(s)+'</li>').join("")+'</ul><p>This summary is prepared by Form Flow and is not an official government certificate. Original PDFs are supplied unchanged.</p></main></html>';
+ entries.push({name:"00-Form-Flow-Portfolio.html",bytes:Buffer.from(summary)},{name:"00-Document-Inventory.json",bytes:Buffer.from(JSON.stringify({test:true,documents:manifest},null,2))});
+ let bytesTotal=entries.reduce((n,e)=>n+e.bytes.length,0);
+ for(let i=0;i<release.rows.length;i++){const bytes=await pdfBytes(release.rows[i]);bytesTotal+=bytes.length;if(bytesTotal>3_700_000)throw new IntakeError("This portfolio exceeds the combined download limit. Download the individual PDFs instead.",413);entries.push({name:manifest[i].file,bytes});}
+ // Recheck after downloading: hide/replacement/release changes invalidate the archive.
+ const current=await findMemberIntake(member),latest=current?.id===app.id?await releasedPortfolio(current):null;
+ if(!latest||latest.view.id!==v.id||fingerprint(latest.rows)!==fingerprint(release.rows))throw new IntakeError("Portfolio changed during preparation. Try again.",409);
+ const zip=portfolioZip(entries);
+ return new Response(new Uint8Array(zip),{headers:{"Content-Type":"application/zip","Content-Disposition":'attachment; filename="Form-Flow-Business-Portfolio.zip"',"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
 }

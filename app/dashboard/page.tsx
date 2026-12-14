@@ -6,6 +6,7 @@ import { PACKAGE_NAMES, STATES } from "@/lib/pricing";
 import CustomerWorkspace from "@/app/customer-workspace";
 import FormationExample from "@/app/formation-example";
 import RecoverTestOrder from "@/app/recover-test-order";
+import {FormationPortfolio} from "@/app/formation-portfolio";
 import BusinessBuilding from "@/app/business-building";
 import AddressInputs from "@/app/address-inputs";
 import FollowUpPanel from "@/app/follow-up-panel";
@@ -312,7 +313,7 @@ export default function Dashboard() {
     {application&&<>
      {simulated&&<p className="notice" role="status"><strong>{application.accountDesignation==="TEST_CUSTOMER"?"TEST CUSTOMER · SIMULATION":"Simulation — link verification pending"}:</strong> Your test checkout is recorded. No real payment was collected or receipt emailed.</p>}
      <BusinessBuilding input={{accountReady:true,checkoutStatus:application.checkout?.status??"NOT_COLLECTED",applicationStatus:application.status,reviewStatus:application.reviewStatus,formationStatus:application.formationStatus}}/>
-     {application.status==="SUBMITTED"&&<FollowUpPanel key={application.id} onUpdated={()=>void refreshSubmitted()}/>}
+     {application.formationStatus==="ACCEPTED"&&<FormationPortfolio key={application.id+"-portfolio"} compact/>}{application.status==="SUBMITTED"&&<FollowUpPanel key={application.id} onUpdated={()=>void refreshSubmitted()}/>}
      <div className="ff-overview-grid">
       <section id="compliance" className="ff-overview-section"><h2>Next Requirement</h2><div className="ff-overview-item"><h3>{nextAction}</h3><p>{application.status==="DRAFT"?"Continue where you left off.":application.formationStatus==="ACCEPTED"?"Official compliance dates are not yet recorded in this portal.":application.formationStatus==="REJECTED"||application.reviewStatus==="NEEDS_INFORMATION"?"Check account updates for the current status.":"Your application has been received. We will review your information and update your account."}</p></div><a className="ff-portal-button" href={application.status==="DRAFT"?"#application":application.reviewStatus==="NEEDS_INFORMATION"?"#action-required":application.formationStatus==="ACCEPTED"?"/documents":"/notifications"}>{application.status==="DRAFT"?"Continue Application":application.reviewStatus==="NEEDS_INFORMATION"?"View Request":application.formationStatus==="ACCEPTED"?"View Documents":"View Updates"}</a></section>
       <section className="ff-overview-section"><h2>Important Documents</h2>{docsState==="loading"?<p role="status">Loading documents…</p>:docsState==="unavailable"?<p>Documents temporarily unavailable.</p>:!previewDocs.length?<p>No documents delivered yet.</p>:previewDocs.map(doc=><div className="ff-overview-document" key={doc.id}><div><h3>{doc.title}</h3><p>{doc.category}{doc.uploadedAt&&Number.isFinite(Date.parse(doc.uploadedAt))?" · "+new Date(doc.uploadedAt).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}):""}</p></div><a className="ff-portal-button outline" href={"/api/documents?id="+encodeURIComponent(doc.id)}>Download</a></div>)}<a className="ff-portal-text-link" href="/documents">View all documents</a></section>

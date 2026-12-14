@@ -3,7 +3,7 @@ import {createHash} from "node:crypto";
 import {asRecord,findMemberIntake,IntakeError,patchIntake,readIntakeAnswers,requireIntakeMember,type IntakeItem} from "@/lib/formation-cms";
 import {customerTestNotificationHistory} from "@/lib/formation-orders";
 import {testEventLabels} from "@/lib/test-notification-policy";
-import {notificationDocuments} from "@/lib/client-documents";
+import {notificationDocuments,releasedPortfolio} from "@/lib/client-documents";
 type Notice={id:string;title:string;message:string;destination:"/dashboard"|"/documents"|"/checkout";date:string|null;read:boolean};
 const key=(...parts:string[])=>createHash("sha256").update(JSON.stringify(parts)).digest("hex");
 const date=(value:unknown)=>{const d=typeof value==="string"?value:asRecord(value)?.$date;return typeof d==="string"&&Number.isFinite(Date.parse(d))?d:null;};
@@ -25,7 +25,7 @@ export async function buildNotifications(item:IntakeItem){
  }
  let documentsUnavailable=false;
  if(data.intakeStatus==="SUBMITTED"){
-  try{for(const doc of await notificationDocuments(String(data.memberId),item.id))add(key(item.id,"document",doc.id,doc.revision),"Business document available",doc.title+" is available in your secure document portal.","/documents",doc.availableAt);}
+  try{const portfolio=await releasedPortfolio(item);if(portfolio)add(key(item.id,"portfolio",portfolio.view.id),"Your test business portfolio is ready","Your premium Form Flow portfolio is available in the secure document portal. This is a simulation; no email or real formation.","/documents",portfolio.view.releasedAt);for(const doc of await notificationDocuments(String(data.memberId),item.id))add(key(item.id,"document",doc.id,doc.revision),"Business document available",doc.title+" is available in your secure document portal.","/documents",doc.availableAt);}
   catch{documentsUnavailable=true;}
  }
  notices.sort((a,b)=>(b.date??"").localeCompare(a.date??""));
