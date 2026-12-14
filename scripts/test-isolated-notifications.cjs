@@ -1,7 +1,7 @@
 const assert=require("node:assert/strict"),fs=require("node:fs"),ts=require("typescript"),Module=require("node:module"),path=require("node:path");
 const file=path.join(__dirname,"../lib/isolated-notification-policy.ts");
 const m=new Module(file,module);m.filename=file;m._compile(ts.transpileModule(fs.readFileSync(file,"utf8"),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,file);
-const {approvedTestMail,officialPuertoRicoEvidence,lifecycleEventKey}=m.exports;
+const {approvedTestMail,officialPuertoRicoEvidence,lifecycleEventKey,assignedSimulationAttempt}=m.exports;
 const id="aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",contact="bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",site="234363f8-e614-4be8-bace-d44acccb3a8d";
 const url="https://manage.wix.com/_api/webhook-trigger/report/"+site+"/cccccccc-cccc-4ccc-8ccc-cccccccccccc";
 const env={VERCEL_ENV:"preview",FORM_FLOW_TEST_EMAILS_ENABLED:"true",WIX_SITE_ID:site,FORM_FLOW_TEST_EMAIL_ORDER_ID:id,FORM_FLOW_TEST_EMAIL_RECIPIENT:"test@example.invalid",FORM_FLOW_TEST_EMAIL_CONTACT_ID:contact,WIX_CONTACT_READ_API_KEY:"synthetic",FORM_FLOW_TEST_RECEIPT_WEBHOOK:url,FORM_FLOW_TEST_ADMIN_REGISTRATION_WEBHOOK:url};
@@ -39,3 +39,15 @@ assert.equal(lifecycleEventKey("FORMATION_COMPLETE",completeApp,answers,contact)
 assert.equal(lifecycleEventKey("FORMATION_COMPLETE",completeApp,{...portfolio,customerFollowUp:{id, status:"OPEN"}},contact),null);
 assert.equal(lifecycleEventKey("FORMATION_COMPLETE",baseApp,portfolio,contact),null);
 console.log("16 additional lifecycle policy assertions passed.");
+
+const owner={...env,FORM_FLOW_OWNER_SIMULATION_ENABLED:"true"};
+assert.equal(assignedSimulationAttempt(owner,"TEST@example.invalid",contact),id);
+assert.equal(assignedSimulationAttempt(owner,"other@example.invalid",contact),contact);
+assert.equal(assignedSimulationAttempt({...owner,VERCEL_ENV:"production"},"test@example.invalid",contact),contact);
+assert.equal(assignedSimulationAttempt({...owner,FORM_FLOW_TEST_EMAILS_ENABLED:"false"},"test@example.invalid",contact),contact);
+assert.equal(assignedSimulationAttempt({...owner,FORM_FLOW_TEST_EMAIL_ORDER_ID:"bad"},"test@example.invalid",contact),contact);
+const fallback={...env,WIX_CONTACT_READ_API_KEY:undefined,WIX_CMS_API_KEY:"synthetic-existing-key",WIX_CMS_LOCKED:"true",FORM_FLOW_TEST_USE_EXISTING_CMS_CONTACT_READ:"true"};
+assert.equal(approvedTestMail(fallback,row,"RECEIPT").key,"synthetic-existing-key");
+assert.equal(approvedTestMail({...fallback,FORM_FLOW_TEST_USE_EXISTING_CMS_CONTACT_READ:"false"},row,"RECEIPT"),null);
+assert.equal(approvedTestMail({...fallback,WIX_CMS_LOCKED:"false"},row,"RECEIPT"),null);
+console.log("Owner simulation binding and contact-read fallback policy fixtures passed.");

@@ -9,14 +9,15 @@ const email=(v:unknown)=>typeof v==="string"?v.trim().toLowerCase():"";
 export function approvedTestMail(env:Record<string,string|undefined>,row:{id:string;data:Record<string,unknown>},kind:TestMailKind){
  if(env.VERCEL_ENV!=="preview"||env.FORM_FLOW_TEST_EMAILS_ENABLED!=="true"||env.WIX_SITE_ID!==site||row.data.mode!=="TEST"||row.data.paymentStatus!=="SIMULATED"||!uuid.test(row.id)||env.FORM_FLOW_TEST_EMAIL_ORDER_ID!==row.id||row.data.title!=="TEST-"+row.id)return null;
  const recipient=email(env.FORM_FLOW_TEST_EMAIL_RECIPIENT),contactId=env.FORM_FLOW_TEST_EMAIL_CONTACT_ID;
- if(!recipient||!recipient.includes("@")||recipient!==email(row.data.customerEmail)||!contactId||!uuid.test(contactId)||!env.WIX_CONTACT_READ_API_KEY)return null;
+ const key=env.WIX_CONTACT_READ_API_KEY||(env.FORM_FLOW_TEST_USE_EXISTING_CMS_CONTACT_READ==="true"&&env.WIX_CMS_LOCKED==="true"?env.WIX_CMS_API_KEY:undefined);
+ if(!recipient||!recipient.includes("@")||recipient!==email(row.data.customerEmail)||!contactId||!uuid.test(contactId)||!key)return null;
  if(kind!=="RECEIPT"&&(row.data.registrationStatus!=="REGISTERED"||!row.data.memberId||!row.data.applicationId))return null;
  if(kind!=="RECEIPT"&&kind!=="ADMIN_REGISTRATION"&&(env.FORM_FLOW_TEST_CUSTOMER_LIFECYCLE_EMAILS_ENABLED!=="true"||row.data.applicationStatus!=="SUBMITTED"))return null;
  const keys:Record<TestMailKind,string>={RECEIPT:"FORM_FLOW_TEST_RECEIPT_WEBHOOK",ADMIN_REGISTRATION:"FORM_FLOW_TEST_ADMIN_REGISTRATION_WEBHOOK",APPLICATION_SUBMITTED:"FORM_FLOW_TEST_APPLICATION_SUBMITTED_WEBHOOK",ACTION_REQUIRED:"FORM_FLOW_TEST_ACTION_REQUIRED_WEBHOOK",FORMATION_COMPLETE:"FORM_FLOW_TEST_FORMATION_COMPLETE_WEBHOOK"};
  const raw=env[keys[kind]];
  try{const url=new URL(raw??"");const p=url.pathname.split("/");
  if(url.origin!=="https://manage.wix.com"||url.username||url.password||url.search||url.hash||p.length!==6||p[1]!=="_api"||p[2]!=="webhook-trigger"||p[3]!=="report"||p[4]!==site||!uuid.test(p[5]))return null;
- return {url:url.toString(),recipient,contactId,site,key:env.WIX_CONTACT_READ_API_KEY};
+ return {url:url.toString(),recipient,contactId,site,key};
  }catch{return null;}
 }
 export function officialPuertoRicoEvidence(url:URL){
@@ -44,4 +45,12 @@ export function lifecycleEventKey(kind:LifecycleMailKind,data:Record<string,unkn
  if(follow&&follow.status!=="RESOLVED")return null;
  // One completion notification per business, even if a portfolio is re-released.
  return kind;
+}
+
+// Bind the owner-selected simulator inbox to a single server-assigned test order.
+// No user-supplied order identifier can widen email dispatch authorization.
+export function assignedSimulationAttempt(env:Record<string,string|undefined>,receiptEmail:unknown,attempt:string){
+ const configured=env.FORM_FLOW_TEST_EMAIL_ORDER_ID;
+ if(env.VERCEL_ENV==="preview"&&env.WIX_SITE_ID===site&&env.FORM_FLOW_TEST_EMAILS_ENABLED==="true"&&env.FORM_FLOW_OWNER_SIMULATION_ENABLED==="true"&&configured&&uuid.test(configured)&&email(receiptEmail)&&email(receiptEmail)===email(env.FORM_FLOW_TEST_EMAIL_RECIPIENT))return configured;
+ return attempt;
 }

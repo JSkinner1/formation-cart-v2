@@ -1,4 +1,5 @@
 import { acceptedVariableCheckout } from "@/lib/variable-quote-register";
+import {assignedSimulationAttempt} from "@/lib/isolated-notification-policy";
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { orderIdPattern, recordSimulatedOrder, isolatedTestEmailStatus } from "@/lib/formation-orders";
@@ -53,7 +54,8 @@ export async function POST(request: Request) {
       return json({ error: "A complete verified quote is required." }, 409);
     const cents = Math.round(quote.total * 100);
     if (!Number.isSafeInteger(cents) || cents <= 0) return json({ error: "Invalid quote amount." }, 409);
-    const attemptId=typeof body.attemptId==="string"?body.attemptId:randomUUID();
+    const requestedAttempt=typeof body.attemptId==="string"?body.attemptId:randomUUID();
+    const attemptId=assignedSimulationAttempt(process.env,email,requestedAttempt);
     if(!orderIdPattern.test(attemptId))return json({error:"Invalid checkout attempt."},400);
     const testReference = "TEST-" + attemptId;
     let testNotificationStatus="NOT_DISPATCHED";
