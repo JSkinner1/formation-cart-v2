@@ -16,6 +16,7 @@ Module._extensions['.ts'] = function (mod, filename) {
 const cookies = new Map();
 const rows = [];
 const orderRows=[];
+const variableQuoteRows=[];
 const member1 = 'member-one';
 const member2 = 'member-two';
 let patches = 0;
@@ -51,8 +52,8 @@ global.fetch = async (url, options) => {
   assert.equal(options.headers.Authorization, 'mock-api-key');
   assert.equal(options.headers['wix-site-id'], 'mock-site-id');
   const payload = JSON.parse(options.body);
-  assert.ok(['customerIntakeRecords','formationOrderRegister'].includes(payload.dataCollectionId));
-  const targetRows=payload.dataCollectionId==='formationOrderRegister'?orderRows:rows;
+  assert.ok(['customerIntakeRecords','formationOrderRegister','formationQuoteRequests'].includes(payload.dataCollectionId));
+  const targetRows=payload.dataCollectionId==='formationQuoteRequests'?variableQuoteRows:payload.dataCollectionId==='formationOrderRegister'?orderRows:rows;
   if (url.endsWith('/query')) return json({ dataItems: targetRows.filter(row => match(row, payload.query.filter)).slice(payload.query.paging.offset, payload.query.paging.offset + payload.query.paging.limit) });
   if (options.method === 'POST') {
     const row = payload.dataItem;
@@ -89,6 +90,74 @@ process.env.FORM_FLOW_DOCUMENTS_ENABLED='false';
 const origin = 'https://formflow.invalid';
 function make(method, resource, body, requestOrigin = origin) { return new Request(origin + resource, { method, headers: { origin: requestOrigin, 'content-type': 'application/json' }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) }); }
 async function result(response, expected) { const body = await response.json(); assert.equal(response.status, expected, JSON.stringify(body)); assert.equal(response.headers.get('cache-control'), 'private, no-store'); return body; }
+function testVariableQuoteRules(){
+const {prepareVariableRequest,resolveVariableRequest,reviewFeeFields}=require(path.join(root,"lib/conditional-fee-review.ts"));
+const {PACKAGE_FEE_ALLOWANCES}=require(path.join(root,"lib/fee-matrix.ts"));
+const incomplete=JSON.parse(fs.readFileSync(path.join(root,"data/formation-fees.json"),"utf8")).records.filter(r=>r.status==="incomplete");
+const azLLC=incomplete.find(r=>r.stateCode==="AZ"&&r.entityType==="LLC");
+const evidence={reference:"FIXTURE-001",sourceUrl:"https://example.invalid/quote",expiresAt:"2026-12-20T00:00:00Z"};
+const now=Date.parse("2026-12-13T00:00:00Z");
+for(const r of incomplete){
+ let facts={},review={};
+ if(r.stateCode==="AZ"){facts={county:"Pinal"};review={"newspaper-publication-quote":120};}
+ if(r.stateCode==="DE"){facts={details:{"stock-structure":"no-par-value","no-par-stock-count":20000}};review={"stock-par-value-type":"no-par-value","authorized-stock-details":JSON.stringify({shares:20000}),"certificate-page-count":2,"official-calculator-result":303};}
+ if(r.stateCode==="LA"){facts={county:"Orleans"};review={"recorded-document-page-count":6,"parish-recorder-fee-quote":200};}
+ if(r.stateCode==="NY"){facts={county:"Albany"};review={"weekly-newspaper-quote":100,"daily-newspaper-quote":200};}
+ if(r.stateCode==="PA"){facts={county:"Allegheny",details:{"registered-office-method":"CROP"}};review={"general-circulation-newspaper-quote":100,"legal-journal-quote":75,"single-newspaper-county-confirmation":false};}
+ if(r.stateCode==="PR"){facts=r.entityType==="Nonprofit"?{details:{"nonprofit-purpose-category":"charitable"}}:{};review={"pr-registry-fee-outcome":"additional-charge-confirmed","pr-registry-fee-quote":12,...(r.entityType==="Nonprofit"?{"pr-nonprofit-filing-route":"statutory-waiver-confirmed"}:{})};}
+ const prep=prepareVariableRequest(r,{...facts,manualQuotes:{"fake":1}});
+ assert.equal(prep.facts.manualQuotes,undefined);
+ assert.ok(reviewFeeFields(r).length);
+ for(const plan of Object.keys(PACKAGE_FEE_ALLOWANCES)){
+  const result=resolveVariableRequest(r,plan,prep.facts,review,evidence,now);
+  assert.equal(result.quote.ready,true);
+  assert.equal(result.quote.provisional,true,"Staff quote is not a globally verified tariff or checkout authorization");
+  assert.equal(result.quote.total,Number((result.quote.packagePrice+result.quote.remainingGovernmentFee).toFixed(2)));
+ }
+ assert.throws(()=>resolveVariableRequest(r,"Starter",prep.facts,{},evidence,now),"Missing confirmation cannot become zero");
+ assert.throws(()=>resolveVariableRequest(r,"Starter",prep.facts,{...review,county:"spoof"},evidence,now),"Staff input cannot replace frozen facts");
+ assert.throws(()=>resolveVariableRequest(r,"Starter",prep.facts,review,{...evidence,expiresAt:"2026-12-12T00:00:00Z"},now));
+}
+const freeStaff=resolveVariableRequest(azLLC,"Starter",{county:"Pima"},{},evidence,now);
+assert.equal(freeStaff.quote.governmentFee,50);
+assert.throws(()=>resolveVariableRequest(azLLC,"Starter",{county:"Pima"},{"newspaper-publication-quote":120},evidence,now));
+console.log("Conditional quote staff resolver: all 11 routes x 3 packages, immutable customer facts, evidence expiration, missing and inapplicable inputs, provisional checkout separation passed.");
+
+}
+async function testVariableQuoteRoutes(){
+ const guest=require(path.join(root,"app/api/variable-quote/route.ts")),staff=require(path.join(root,"app/api/admin/variable-quotes/route.ts"));
+ const oldEnv={...process.env};
+ try{
+  process.env.VERCEL_ENV="preview";process.env.FORM_FLOW_VARIABLE_QUOTE_PREVIEW_ENABLED="true";process.env.FORM_FLOW_QUOTE_STORAGE_LOCKED="true";
+  newSession(null);
+  const create=body=>guest.POST(make("POST","/api/variable-quote",body));
+  const base={action:"create",stateCode:"NY",entityType:"LLC",packageName:"Starter",email:"fixture@example.invalid",inputs:{county:"Albany",manualQuotes:{"county-newspaper-publication":0}}};
+  const created=await result(await create(base),201);
+  const id=created.request.id,accessToken=created.accessToken;
+  assert.equal(created.request.status,"REQUESTED");assert.equal(created.request.checkoutEnabled,false);
+  assert.equal(created.request.facts.manualQuotes,undefined);assert.equal(created.request.quote,null);
+  assert.equal(variableQuoteRows.length,1);
+  assert.equal(variableQuoteRows[0].data.accessHash===accessToken,false);
+  await result(await create({action:"read",id,accessToken:"0".repeat(64)}),404);
+  await result(await create({action:"accept",id,accessToken,revision:created.request.revision,confirmed:true}),409);
+  newSession(member1);await result(await staff.GET(make("GET","/api/admin/variable-quotes")),403);
+  newSession(member2);
+  const list=await result(await staff.GET(make("GET","/api/admin/variable-quotes")),200);
+  assert.equal(list.requests[0].id,id);assert.ok(!("accessHash" in list.requests[0]));
+  const approval={action:"approve",id,revision:created.request.revision,confirmed:true,details:{"weekly-newspaper-quote":100,"daily-newspaper-quote":200},evidence:{reference:"FIXTURE-NY",sourceUrl:"https://example.invalid/quote",expiresAt:new Date(Date.now()+86400000).toISOString()}};
+  const approved=await result(await staff.POST(make("POST","/api/admin/variable-quotes",approval)),200);
+  assert.equal(approved.request.status,"APPROVED");assert.equal(approved.request.quote.governmentFee,550);
+  assert.equal(approved.request.checkoutEnabled,false);
+  await result(await staff.POST(make("POST","/api/admin/variable-quotes",approval)),409);
+  newSession(null);
+  const read=await result(await create({action:"read",id,accessToken}),200);assert.equal(read.request.quote.total,approved.request.quote.total);assert.ok(!("review" in read.request));
+  await result(await create({action:"accept",id,accessToken,revision:created.request.revision,confirmed:true}),409);
+  const accepted=await result(await create({action:"accept",id,accessToken,revision:read.request.revision,confirmed:true}),200);
+  assert.equal(accepted.request.status,"ACCEPTED");assert.equal(accepted.request.realPayment,false);
+  process.env.VERCEL_ENV="production";await result(await create(base),404);
+  console.log("Conditional quote request, admin authorization, stale approval, bearer isolation, customer acceptance and production gate passed.");
+ }finally{for(const k of Object.keys(process.env))if(!(k in oldEnv))delete process.env[k];Object.assign(process.env,oldEnv);newSession(null);variableQuoteRows.length=0;}
+}
 async function testStaffAuthentication() {
   const staff = require(path.join(root, 'app/api/auth/staff/route.ts'));
   const callback = require(path.join(root, 'app/api/auth/callback/route.ts'));
@@ -165,6 +234,8 @@ async function testStaffAuthentication() {
   }
 }
 (async function () {
+  testVariableQuoteRules();
+  await testVariableQuoteRoutes();
   await testStaffAuthentication();
   await result(await app.GET(), 401);
   await result(await account.GET(),401);
