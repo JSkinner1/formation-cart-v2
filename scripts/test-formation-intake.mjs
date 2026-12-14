@@ -17,13 +17,13 @@ try {
   ], { cwd: root, stdio: "inherit" });
 
   const {
-    formationRequirements: records, getResearchQueue, isFilingQuestionnaireReady, validateFilingAnswers,
+    formationRequirements: records, getResearchQueue, isFilingQuestionnaireReady, validateFilingAnswers, supplementalFilingTasks, supplementalClearanceValid, SUPPLEMENTAL_REVIEW_VERSION,
   } = require(join(output, "lib/formation-requirements.js"));
   const { validateFields } = require(join(output, "lib/filing-validation.js"));
   assert.equal(records.length, 153);
   for(const entity of ["LLC","Corporation","Nonprofit"]){
     for(const state of ["AK","CT"])assert.equal(isFilingQuestionnaireReady(state,entity),true,`${state}/${entity} reviewed official form`);
-    assert.equal(isFilingQuestionnaireReady("IN",entity),false,"Indiana current forms remain gated");
+    assert.equal(isFilingQuestionnaireReady("IN",entity),true,"Indiana intake available for supplemental staff review");
     const ak=records.find(r=>r.jurisdiction==="AK"&&r.entity===entity);
     for(const id of ["naics","agentAddress","agentMailingAddress"])assert.ok(ak.fields.some(f=>f.id===id));
   }
@@ -163,10 +163,10 @@ try {
   assert.ok(validateFields(formRecord("MS","Nonprofit").fields,{perpetual:false},true).errors.duration);
   for (const entity of ["Corporation","Nonprofit"]) {
     assertFields(formRecord("AZ",entity),["disclosureAcknowledged"]);
-    assert.equal(isFilingQuestionnaireReady("AZ",entity),false);
+    assert.equal(isFilingQuestionnaireReady("AZ",entity),true);
     assert.ok(validateFields(formRecord("AZ",entity).fields,{},true).errors.disclosureAcknowledged);
     assertFields(formRecord("SC",entity),["separateCL1Acknowledged"]);
-    assert.equal(isFilingQuestionnaireReady("SC",entity),false);
+    assert.equal(isFilingQuestionnaireReady("SC",entity),true);
   }
   assert.ok(validateFields(formRecord("SC","Nonprofit").fields,{politicalAssociation:true},true).errors.separateCL1Acknowledged);
   assert.ok(!validateFields(formRecord("SC","Nonprofit").fields,{politicalAssociation:false},true).errors.separateCL1Acknowledged);
@@ -177,6 +177,7 @@ try {
   assert.ok(validateFields(formRecord("IN","Corporation").fields,{usesCmra:true},true).errors.cmraDisclosureAcknowledged);
   const verified = [];
   const pending = [];
+  const supplemental = [];
   for (const record of records) {
     const key = `${record.jurisdiction}/${record.entity}`;
     const ready = isFilingQuestionnaireReady(record.jurisdiction, record.entity);
@@ -210,12 +211,29 @@ try {
       assert.ok(ready, `${key}: incomplete verified config`);
       assert.match(record.reviewedAt, /^\d{4}-\d{2}-\d{2}$/, `${key}: invalid review date`);
       verified.push(key);
+    } else if (record.intakeMode === "supplemental-staff-review") {
+      assert.equal(ready,true,`${key}: supplemental intake ready`);
+      assert.ok(!validateFilingAnswers(record.jurisdiction,record.entity,{}, {complete:true}).errors.questionnaire);
+      assert.ok(supplementalFilingTasks(record.jurisdiction,record.entity,{}).length);
+      supplemental.push(key);
     } else {
       assert.equal(ready, false, `${key}: unverified intake must remain gated`);
       assert.ok(validateFilingAnswers(record.jurisdiction, record.entity, {}, { complete: true }).errors.questionnaire);
       pending.push(key);
     }
   }
+  assert.equal(supplemental.length,7);
+  const remote=supplementalFilingTasks("IN","Corporation",{fullyRemote:true,usesCmra:true});
+  assert.deepEqual(remote.map(t=>t.id),["in-private-review","in-remote-disclosure","in-cmra-disclosure"]);
+  assert.equal(supplementalFilingTasks("IN","Corporation",{fullyRemote:false,usesCmra:false}).length,1);
+  assert.equal(supplementalFilingTasks("SC","Nonprofit",{politicalAssociation:false}).length,1);
+  assert.equal(supplementalFilingTasks("SC","Nonprofit",{}).length,2);
+  assert.equal(supplementalClearanceValid(remote,null),false);
+  const clearance={version:SUPPLEMENTAL_REVIEW_VERSION,staffId:"test-staff",at:"2026-12-13T00:00:00Z",reference:"CASE-123",taskIds:remote.map(t=>t.id)};
+  assert.equal(supplementalClearanceValid(remote,clearance),true);
+  assert.equal(supplementalClearanceValid(remote,{...clearance,taskIds:["in-private-review"]}),false);
+  assert.equal(supplementalClearanceValid(remote,{...clearance,version:"old"}),false);
+  assert.equal(isFilingQuestionnaireReady("XX","LLC"),false);
   for(const entity of ["LLC","Corporation","Nonprofit"]){
     const nc=records.find(r=>r.jurisdiction==="NC"&&r.entity===entity);
     assert.ok(isFilingQuestionnaireReady("NC",entity));
@@ -274,15 +292,15 @@ try {
   const manifest = [
     "# Form Flow progress",
     "",
-    `Filing questionnaires: ${records.length} combinations, ${mapped} mapped, ${verified.length} verified, ${mapped - verified.length} mapped and gated, ${records.length - mapped} unmapped.`,
+    `Filing questionnaires: ${records.length} combinations, ${mapped} mapped, ${verified.length} source-verified, ${supplemental.length} available with supplemental staff review, ${pending.length} gated, ${records.length - mapped} unmapped. ${verified.length+supplemental.length}/${records.length} available for intake.`,
     "",
-    "Verified paths can accept intake for staff review. Gated paths accept selection and contact drafts.",
+    "All available paths accept intake for staff review; supplemental paths require separate staff attestation before approval or filing. Source verification and final fee approval remain distinct.",
     "",
     "| Jurisdiction | LLC | Corporation | Nonprofit |",
     "| --- | --- | --- | --- |",
     ...[...new Set(records.map(record => record.jurisdiction))].map(jurisdiction => {
       const statuses = records.filter(record => record.jurisdiction === jurisdiction).map(record =>
-        record.status === "verified" ? "Verified" : record.fields.length ? "Gated" : "Unmapped",
+        record.status === "verified" ? "Verified" : record.intakeMode==="supplemental-staff-review" ? "Staff review" : record.fields.length ? "Gated" : "Unmapped",
       );
       return `| ${jurisdiction} | ${statuses.join(" | ")} |`;
     }),
@@ -296,13 +314,13 @@ try {
     "",
     "## Final website completion checklist",
     "",
-    "- [ ] Finish all remaining state/entity formation questionnaires and resolve supplemental filing requirements.",
+    "- [x] Open all 153 formation questionnaires for staff-reviewed intake.\n- [ ] Resolve remaining supplemental filing requirements, actual signed documents and secure separate handling before filing.",
     "- [ ] Complete conditional fee approval flow and remaining Puerto Rico registry-fee confirmations.",
     "- [ ] Build Form Flow AI Business Assistant before final end-to-end testing: public website chat and authenticated customer dashboard assistance, grounded in the existing formation requirements, fee matrix, packages and business resources. Support questionnaire guidance and read-only, member-scoped order tracking; apply package entitlements, privacy controls, rate limits, spending limits and staff escalation. Confirm AI provider credentials, Wix integration and exact access tiers before release. Never invent fees or expose another customer's data.",
     "- [ ] Complete customer and administrator end-to-end preview testing, including test checkout, post-payment account creation, intake, dashboard, status tracker, documents, email notifications and AI assistant.",
     "- [ ] Review production readiness and retain test-only payment safeguards until live payment activation is explicitly approved.",
     "",
-    "Regenerate with `npm run test:intake -- --write-manifest`. Run `npm run test:intake -- --require-all` to check the full verification gate.",
+    "Regenerate with `npm run test:intake -- --write-manifest`. Run `npm run test:intake -- --require-all` to check that all intake routes are available.",
     "",
   ].join("\n");
   if (process.argv.includes("--write-manifest")) writeFileSync(join(root, "FORMATION-PROGRESS.md"), manifest);
@@ -314,7 +332,7 @@ try {
   assert.ok(al.errors.reservationName && al.errors.hasMember && al.errors.effectiveTime);
   assert.equal(isFilingQuestionnaireReady("AL", "LLC"), true);
 
-  console.log(`Intake checks passed. ${verified.length}/153 filing questionnaires verified, ${pending.length} gated.`);
+  console.log(`Intake checks passed. ${verified.length}/153 source-verified, ${supplemental.length} supplemental staff-review routes, ${pending.length} gated.`);
   if (process.argv.includes("--require-all")) assert.deepEqual(pending, [], "The filing registry is incomplete");
 } finally {
   rmSync(output, { recursive: true, force: true });
