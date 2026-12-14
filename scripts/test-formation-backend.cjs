@@ -224,7 +224,13 @@ async function testBusinessAssistant(){
   const d1=await chat("I want to start a stabusines but im not sure if it should be llc or corp");assert.equal(d1.discoveryPrompt.key,"owners");
   const nextDiscovery=(answer,text)=>chat(text,{...answer.conversation.selection,previousTopic:answer.conversation.topic,discovery:answer.conversation.discovery});
   const d2=await nextDiscovery(d1,"just me");assert.equal(d2.discoveryPrompt.key,"purpose");assert.match(d2.text,/one owner/);
-  const d3=await nextDiscovery(d2,"For-profit business");assert.equal(d3.discoveryPrompt.key,"funding");
+  const interrupted=await nextDiscovery(d2,"How is an LLC taxed?");assert.match(interrupted.text,/single-owner default/);assert.ok(interrupted.sources.some(s=>s.includes("irs.gov")));assert.equal(interrupted.conversation.discovery.owners,"Just me");
+  const ein=await chat("How much does an EIN cost?");assert.match(ein.text,/free/);assert.ok(ein.sources.some(s=>s.includes("irs.gov")));
+  const agent=await chat("What is a registered agent?");assert.match(agent.text,/official notices/);
+  const permits=await chat("Do I need business licenses after formation?");assert.match(permits.text,/separate/);
+  const multi=await chat("Can I form in one state and operate in another state?");assert.match(multi.text,/foreign qualification/);
+  const directQuote=await nextDiscovery(d2,"Quote a CA LLC Starter");assert.equal(directQuote.quoteView.quote.total,189);
+  const d3=await nextDiscovery(interrupted,"For-profit business");assert.equal(d3.discoveryPrompt.key,"funding");
   const d4=await nextDiscovery(d3,"Self-funded or loans");assert.equal(d4.discoveryPrompt.key,"management");
   const d5=await nextDiscovery(d4,"Owners manage the business");assert.equal(d5.discoveryPrompt.key,"goals");
   const d6=await nextDiscovery(d5,"Flexible ownership and operations");assert.equal(d6.discoveryComplete,true);assert.match(d6.text,/LLC is worth exploring/);

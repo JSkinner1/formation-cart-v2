@@ -1,0 +1,22 @@
+import type {AssistantAnswer} from "./business-assistant";
+import type {Discovery} from "./cody-discovery";
+const irsEin="https://www.irs.gov/businesses/small-businesses-self-employed/get-an-employer-identification-number";
+const irsLLC="https://www.irs.gov/businesses/small-businesses-self-employed/limited-liability-company-llc";
+const sbaRegister="https://www.sba.gov/business-guide/launch-your-business/register-your-business";
+const sbaLicenses="https://www.sba.gov/business-guide/launch-your-business/apply-licenses-permits";
+function answer(text:string,url:string,label:string):AssistantAnswer{return {mode:"data",text,sources:[url],links:[{label,href:url}]};}
+export function officialGuidance(raw:string,entity?:string,discovery?:Discovery):AssistantAnswer|null{
+ const s=raw.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+ if(/\b(my|our)\b.*\b(status|progress|order|application|receipt|document|confirmation)\b/.test(s)||/\b(package|starter|pro|creator|influencer|sponsorship|template|worksheet|download|quote|form flow)\b/.test(s))return null;
+ if(/\b(ein|employer identification number)\b/.test(s)&&/\b(what|how|when|need|free|cost|fee|apply|after|before|where|obtain|get)\b/.test(s))return answer("An EIN is a federal tax identifier for a business. Applying directly with the IRS is free. If you are forming an LLC or corporation, complete state formation first. The IRS provides an online application for eligible applicants and other application methods when necessary. Keep the confirmation for your records. Do not enter tax identifiers or other private information in Cody. Eligibility and whether you need an EIN depend on your circumstances.",irsEin,"IRS: Get an EIN");
+ if((entity==="LLC"||/\bllc\b/.test(s))&&/\b(tax|taxes|taxed|taxation|tax classification|disregarded entity)\b/.test(s)&&!/\b(state tax|sales tax|payroll tax|how much|save|deduct|deduction|rate|refund)\b/.test(s)){
+  let text="An LLC is a state-law entity, while its federal income-tax classification depends on ownership and elections. A domestic LLC with one owner generally has a disregarded-entity default; a domestic LLC with multiple owners generally has a partnership default unless a corporate classification is elected.";
+  if(discovery?.owners==="Just me")text+=" Since you mentioned one owner, the single-owner default is the relevant starting point, but employment and certain excise tax rules differ.";
+  if(discovery?.owners==="Two or more owners")text+=" Since you mentioned multiple owners, the partnership default is the relevant starting point unless an election applies.";
+  return answer(text+" This does not determine your actual tax liability or best election. Review your options with a qualified tax professional.",irsLLC,"IRS: LLC tax classification");
+ }
+ if(/^(what (is|does) (a |the )?registered agent( do)?|registered agent meaning|explain (a |the )?registered agent)$/.test(s))return answer("A registered agent receives official notices and legal papers for a business. State requirements determine who can serve and the required in-state address. If you tell me your formation state and entity type, I can show the applicable filing questionnaire topics. Do not share a private address here.",sbaRegister,"SBA: Register your business");
+ if(/\b(another state|other states|foreign qualification|out of state|multiple states|different state)\b/.test(s)&&/\b(form|forming|business|register|registration|operate|operating|llc|corporation|qualification)\b/.test(s)&&!/\b(cost|price|fee|fees)\b/.test(s))return answer("Forming in one state does not automatically authorize every activity in other states. Depending on where your business operates, you may need additional registration (foreign qualification), taxes or reports. Which state will you form in, and where will you actually operate? Confirm the obligations with those state agencies or a qualified adviser before selecting a state.",sbaRegister,"SBA: Register your business");
+ if(/\b(license|licenses|permit|permits)\b/.test(s)&&/\b(need|required|what|after|apply|business)\b/.test(s)&&!/\b(cost|price|fee|fees|renewal date)\b/.test(s))return answer("Formation and operating licenses are separate. Licenses and permits depend on your activities and location, including federal, state and local rules. Start by identifying your business activity and operating city/state, then confirm the requirements with the issuing agencies. I cannot determine that you are licensed just because formation is complete.",sbaLicenses,"SBA: Licenses and permits");
+ return null;
+}

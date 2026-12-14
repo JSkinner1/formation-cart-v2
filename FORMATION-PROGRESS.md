@@ -77,3 +77,7 @@ Backend: member-owned draft, revision checks, source-aware submission validation
 - [ ] Review production readiness and retain test-only payment safeguards until live payment activation is explicitly approved.
 
 Regenerate with `npm run test:intake -- --write-manifest`. Run `npm run test:intake -- --require-all` to check that all intake routes are available.
+
+## Active launch addition — premium formation delivery
+
+- [ ] Deliver a premium branded completion screen and organized formation portfolio for every package, only after verified government acceptance and required document publication. Include the gold building completion celebration, business summary, unchanged official records, individually accessible files, secure downloadable bundle, authorized resources, personalized Cody next steps and document-ready notification. Validate authorization, test/real separation, manifest and browser presentation. See `docs/deferred-business-expansion.md` (premium delivery is ACTIVE; website-development expansion is DEFERRED).
