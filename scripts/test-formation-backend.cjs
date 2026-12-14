@@ -126,12 +126,12 @@ console.log("Conditional quote staff resolver: all 11 routes x 3 packages, immut
 }
 async function testVariableQuoteRoutes(){
  const guest=require(path.join(root,"app/api/variable-quote/route.ts")),staff=require(path.join(root,"app/api/admin/variable-quotes/route.ts"));
- const oldEnv={...process.env};
+ const oldEnv={...process.env},oldPatches=patches,oldInsertions=insertions,oldRows=rows.slice(),oldOrders=orderRows.slice();
  try{
   process.env.VERCEL_ENV="preview";process.env.FORM_FLOW_VARIABLE_QUOTE_PREVIEW_ENABLED="true";process.env.FORM_FLOW_QUOTE_STORAGE_LOCKED="true";
   newSession(null);
   const create=body=>guest.POST(make("POST","/api/variable-quote",body));
-  const base={action:"create",stateCode:"NY",entityType:"LLC",packageName:"Starter",email:"fixture@example.invalid",inputs:{county:"Albany",manualQuotes:{"county-newspaper-publication":0}}};
+  const base={action:"create",stateCode:"NY",entityType:"LLC",packageName:"Starter",email:member1+"@example.invalid",inputs:{county:"Albany",manualQuotes:{"county-newspaper-publication":0}}};
   const created=await result(await create(base),201);
   const id=created.request.id,accessToken=created.accessToken;
   assert.equal(created.request.status,"REQUESTED");assert.equal(created.request.checkoutEnabled,false);
@@ -154,9 +154,33 @@ async function testVariableQuoteRoutes(){
   await result(await create({action:"accept",id,accessToken,revision:created.request.revision,confirmed:true}),409);
   const accepted=await result(await create({action:"accept",id,accessToken,revision:read.request.revision,confirmed:true}),200);
   assert.equal(accepted.request.status,"ACCEPTED");assert.equal(accepted.request.realPayment,false);
-  process.env.VERCEL_ENV="production";await result(await create(base),404);
+  const sim=require(path.join(root,"app/api/checkout/simulate/route.ts"));
+  const testCheckout=body=>sim.POST(make("POST","/api/checkout/simulate",body));
+  const simBody={variableQuoteId:id,accessToken,revision:accepted.request.revision,outcome:"success",inputs:{manualQuotes:{"county-newspaper-publication":0}},totalCents:1,email:"forged@example.invalid"};
+  await result(await testCheckout({...simBody,revision:created.request.revision}),409);
+  await result(await testCheckout({...simBody,accessToken:"0".repeat(64)}),404);
+  const checkoutResult=await result(await testCheckout(simBody),200);
+  assert.equal(checkoutResult.realPayment,false);assert.equal(checkoutResult.receiptEmail,member1+"@example.invalid");assert.equal(checkoutResult.totalCents,Math.round(accepted.request.quote.total*100));assert.equal(checkoutResult.testReference,"TEST-"+id);
+  await result(await testCheckout(simBody),200);
+  assert.equal(orderRows.filter(r=>r.id===id).length,1);
+  const h=await require(path.join(root,"lib/checkout-handoff.ts")).readCheckoutHandoff();
+  assert.equal(h.variableQuoteRevision,accepted.request.revision);
+  const v=require(path.join(root,"lib/variable-quote-register.ts"));
+  assert.equal(await v.verifyVariableHandoff(h),true);
+  assert.equal(await v.verifyVariableHandoff({...h,totalCents:1}),false);
+  newSession(member2);await result(await POST(make("POST","/api/intake",{claimSimulation:true})),403);
+  newSession(member1);const linked=await result(await POST(make("POST","/api/intake",{claimSimulation:true})),200);
+  assert.equal(linked.simulationLinked,true);assert.equal(linked.accountDesignation,"TEST_CUSTOMER");
+  const saved=rows.find(r=>r.id===linked.recordId);assert.ok(saved);assert.equal(JSON.parse(saved.data.intakeAnswers).pricingSnapshot.variableQuoteId,id);
+  assert.equal(JSON.parse(saved.data.intakeAnswers).pricingSnapshot.quote.total,accepted.request.quote.total);
+  const recovered=await require(path.join(root,"lib/formation-orders.ts")).recoverSimulatedOrder("TEST-"+id,member1,member1+"@example.invalid");
+  assert.equal(recovered.variableQuoteRevision,accepted.request.revision);assert.equal(await v.verifyVariableHandoff(recovered),true);
+  const p=JSON.parse(variableQuoteRows[0].data.payload);p.review.evidence.expiresAt=new Date(Date.now()-1000).toISOString();variableQuoteRows[0].data.payload=JSON.stringify(p);
+  await result(await testCheckout(simBody),409);
+  process.env.VERCEL_ENV="production";await result(await create(base),404);await result(await testCheckout(simBody),404);
+  console.log("Accepted quote test checkout passed: recomputed price, tamper rejection, idempotency, account linkage, recovery, expiry and production gate.");
   console.log("Conditional quote request, admin authorization, stale approval, bearer isolation, customer acceptance and production gate passed.");
- }finally{for(const k of Object.keys(process.env))if(!(k in oldEnv))delete process.env[k];Object.assign(process.env,oldEnv);newSession(null);variableQuoteRows.length=0;}
+ }finally{for(const k of Object.keys(process.env))if(!(k in oldEnv))delete process.env[k];Object.assign(process.env,oldEnv);newSession(null);cookies.clear();variableQuoteRows.length=0;rows.splice(0,rows.length,...oldRows);orderRows.splice(0,orderRows.length,...oldOrders);patches=oldPatches;insertions=oldInsertions;}
 }
 async function testStaffAuthentication() {
   const staff = require(path.join(root, 'app/api/auth/staff/route.ts'));
