@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "Existing Form Flow application workflows; preview-only copy, not imported Wix marketing or legal terms.",
+  "source": "Existing Form Flow application workflows and owner-defined mission/launch scope; preview-only copy, not imported Wix marketing or legal terms.",
   "entries": [
     {
       "id": "process",
@@ -118,6 +118,93 @@
       ],
       "answer": "Formation acceptance does not establish an EIN, tax-exempt status, business licensing or banking approval. Only separately verified and published documents should be represented as complete. Review your next steps and the relevant official requirements.",
       "href": "/documents"
+    },
+    {
+      "id": "mission",
+      "question": "What is Form Flow?",
+      "aliases": [
+        "what is skinner one",
+        "what is form flow's mission",
+        "what is skinner one's mission",
+        "is form flow only a formation service"
+      ],
+      "answer": "Form Flow is building a mission-driven business development and technology platform to make entrepreneurship more accessible through knowledge, technology, infrastructure and professional resources. The initial service is business formation; additional business development and technology services are planned, not currently offered through this checkout. Skinner One is a proposed future brand.",
+      "href": "/"
+    },
+    {
+      "id": "coverage",
+      "question": "What types of businesses can I form?",
+      "aliases": [
+        "which business types do you support",
+        "which states do you support",
+        "do you support puerto rico",
+        "what entities can i form"
+      ],
+      "answer": "The formation intake supports LLCs, corporations and nonprofit corporations in all 50 states and Puerto Rico. Some routes require staff review or confirmation of mandatory charges before a final quote or filing. The current checkout is a simulation, not a real filing.",
+      "href": "/"
+    },
+    {
+      "id": "packages",
+      "question": "How much does business formation cost?",
+      "aliases": [
+        "what are the package prices",
+        "how much are your packages",
+        "what formation packages do you have"
+      ],
+      "answer": "The current preview packages are Starter ($149), Pro ($299), and Creator & Influencer ($399). Each includes a defined filing-fee allowance; charges above that allowance are included in the final quote once verified. Preview checkout does not charge customers.",
+      "href": "/"
+    },
+    {
+      "id": "timing",
+      "question": "How long does business formation take?",
+      "aliases": [
+        "how long will it take to form my business",
+        "when will my business be formed"
+      ],
+      "answer": "Timing varies by jurisdiction, entity type, government processing schedules and completeness of the application. Form Flow does not guarantee a government processing date. The dashboard shows recorded progress; current preview milestones are simulated.",
+      "href": "/"
+    },
+    {
+      "id": "questionnaire",
+      "question": "Are application questions specific to my state?",
+      "aliases": [
+        "is my questionnaire state specific",
+        "are formation questions specific to my state"
+      ],
+      "answer": "The intake questionnaire is tailored to the chosen jurisdiction and entity type. Certain routes require additional staff review to verify official requirements. Completing intake alone does not authorize a government filing.",
+      "href": "/"
+    },
+    {
+      "id": "portfolio",
+      "question": "What is the Form Flow Business Portfolio?",
+      "aliases": [
+        "what is the business portfolio",
+        "can i download all my documents together"
+      ],
+      "answer": "The premium portfolio is designed to organize released original formation PDFs, a branded business summary, an inventory and recommended next steps. In the protected preview, it is available after verified simulated acceptance and staff release. A combined ZIP is subject to download limits. It is not a government-issued certificate.",
+      "href": "/documents"
+    },
+    {
+      "id": "independent",
+      "question": "Is Form Flow a government agency?",
+      "aliases": [
+        "are you a government agency",
+        "do you provide legal or tax advice"
+      ],
+      "answer": "No. Form Flow is an independent business development and technology platform. Cody provides general educational guidance, not individualized legal or tax advice. Official acceptance is determined by the relevant government authority.",
+      "href": "/"
+    },
+    {
+      "id": "future-services",
+      "question": "Does Form Flow offer websites or sponsored business services?",
+      "aliases": [
+        "do you build websites",
+        "do you offer sponsored formations",
+        "can my organization partner with form flow",
+        "do you have free business formation"
+      ],
+      "answer": "Website development, branding, commercial services and institutional sponsorship are part of the future business strategy. They are not available through the current formation checkout. No sponsorship, free formation or funding approval is promised.",
+      "href": "/"
     }
   ]
 }
