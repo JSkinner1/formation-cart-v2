@@ -95,6 +95,23 @@ export default function Home() {
     const incomingEntity = ENTITY_TYPES.find(type => type.toLowerCase() === rawEntity);
     if (incomingEntity && ENTITY_TYPES.includes(incomingEntity as typeof ENTITY_TYPES[number])) setEntityType(incomingEntity);
 
+    // Assistant handoff restores only business selections and non-sensitive fee facts.
+    // Never use a client total, approval, payment reference, or manual quote from this handoff.
+    if(params.get("assistantQuote")==="1"&&incomingState&&incomingEntity&&incomingPackage){
+      setStep(2);
+      try{
+        const raw=sessionStorage.getItem("form-flow:assistant-quote:v1");
+        sessionStorage.removeItem("form-flow:assistant-quote:v1");
+        if(raw){const saved=JSON.parse(raw);
+          if(saved.expiresAt>Date.now()&&saved.stateCode===incomingState&&saved.entityType===incomingEntity&&saved.packageName===incomingPackage){
+            const strings=(v:unknown):Record<string,string>=>v&&typeof v==="object"&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).filter(([k,x])=>/^[a-zA-Z][a-zA-Z0-9-]{0,99}$/.test(k)&&typeof x==="string"&&x.length<=100)):{};
+            setQuoteInputs({...emptyQuoteInputs,...Object.fromEntries(Object.entries(strings(saved.quoteInputs)).filter(([k])=>Object.hasOwn(emptyQuoteInputs,k)))});
+            setDetailInputs(strings(saved.detailInputs));
+          }
+        }
+      }catch{/* The review page recalculates and asks for missing facts. */}
+    }
+
     // Restore only a short-lived, explicitly requested same-tab sign-in handoff.
     if (params.get("resumeQuote") === "1") {
       setStep(3);

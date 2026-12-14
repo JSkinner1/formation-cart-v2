@@ -34,7 +34,9 @@ export async function POST(request:Request){try{
   const catalog=await getResourceCatalog();
   return intakeJson({answer:guide("Available preview resources:\n"+catalog.resources.filter(r=>r.available).map(r=>r.title).join("\n")+"\nPaid resources remain locked until verified payment access is enabled.",[{label:"Dashboard and resources",href:"/dashboard"}])});
  }
- if(q.topic!=="general")return intakeJson({answer:publicAssistantAnswer(q)});
+ if(q.topic!=="general"){
+  try{return intakeJson({answer:publicAssistantAnswer(q)});}catch(e){if(q.topic==="pricing")throw new IntakeError(e instanceof Error?e.message:"Invalid quote details.",422);throw e;}
+ }
  if(!aiReady())return intakeJson({answer:guide("Generative AI is not enabled yet. Use the guided formation, price and questionnaire topics.")});
  const member=await requireIntakeMember();if(staffAccess(member).role!=="administrator")throw new IntakeError("Generative AI is restricted to authorized preview staff.",403);
  if(!q.consent||likelySensitive(q.question!)||!approvedSyntheticQuestion(q.question!))throw new IntakeError("Use a generic synthetic question and confirm external AI processing. Do not include private information.",422);

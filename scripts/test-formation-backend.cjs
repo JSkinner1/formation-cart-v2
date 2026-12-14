@@ -191,10 +191,34 @@ async function testBusinessAssistant(){
   const p=await result(await ask({topic:"packages"}),200);assert.ok(p.answer.text.includes("Creator & Influencer: $399"));
   for(const [state] of require(path.join(root,"lib/pricing.ts")).STATES)for(const entity of ["LLC","Corporation","Nonprofit"]){
    const a=await result(await ask({topic:"requirements",state,entity}),200);assert.ok(a.answer.sources.length);assert.ok(a.answer.fields.length);
-   for(const packageName of ["Starter","Pro","Creator & Influencer"]){const q=await result(await ask({topic:"pricing",state,entity,packageName}),200);assert.ok(q.answer.text.includes("$"));}
+   for(const packageName of ["Starter","Pro","Creator & Influencer"]){const q=await result(await ask({topic:"pricing",state,entity,packageName}),200);assert.ok(q.answer.text.includes("$"));const website=await require(path.join(root,"app/api/quote/route.ts")).POST(make("POST","/api/quote",{stateCode:state,entityType:entity,packageName,inputs:{}}));const w=await website.json();assert.deepEqual(q.answer.quoteView.quote,w.quote);}
   }
   assert.match((await result(await ask({topic:"pricing",state:"PR",entity:"LLC",packageName:"Starter"}),200)).answer.text,/Final total not confirmed/);
   assert.match((await result(await ask({topic:"questionnaire",state:"IN",entity:"LLC",fieldId:"fullyRemote"}),200)).answer.text,/staff verification/);
+  const fixtures=[
+   ["CA","LLC",{},{}],
+   ["AZ","LLC",{"registered-office-county":"Maricopa"},{county:"Maricopa",details:{"registered-office-county":"Maricopa"}}],
+   ["AZ","LLC",{"registered-office-county":"Pinal"},{county:"Pinal",details:{"registered-office-county":"Pinal"}}],
+   ["DE","Corporation",{"stock-structure":"no-par-value","no-par-stock-count":"20000"},{details:{"stock-structure":"no-par-value","no-par-stock-count":20000}}],
+   ["IL","Corporation",{"paid-in-capital":"100000","allocation-method":"entire-capital"},{details:{"paid-in-capital":100000,"allocation-method":"entire-capital"}}],
+   ["KY","Corporation",{authorizedShares:"1000"},{authorizedShares:1000}],
+   ["LA","LLC",{laSupplementalInitialReportRequired:"no"},{laSupplementalInitialReportRequired:true}],
+   ["TN","LLC",{members:"4",documentPages:"6",tnCountyDataProcessingFeeApplies:"yes"},{members:4,documentPages:6,tnCountyDataProcessingFeeApplies:true}],
+   ["PR","Nonprofit",{"nonprofit-purpose-category":"charitable"},{details:{"nonprofit-purpose-category":"charitable"}}],
+   ["PA","Corporation",{"registered-office-method":"CROP","initial-registered-office-county":"Allegheny"},{county:"Allegheny",details:{"registered-office-method":"CROP","initial-registered-office-county":"Allegheny"}}]
+  ];
+  for(const [state,entity,feeFacts,inputs] of fixtures)for(const packageName of ["Starter","Pro","Creator & Influencer"]){
+   const a=(await result(await ask({topic:"pricing",state,entity,packageName,feeFacts}),200)).answer.quoteView;
+   const w=await (await require(path.join(root,"app/api/quote/route.ts")).POST(make("POST","/api/quote",{stateCode:state,entityType:entity,packageName,inputs}))).json();
+   assert.deepEqual(a.quote,w.quote);assert.deepEqual(a.plan,w.feePlan);assert.ok(a.href.includes("assistantQuote=1"));assert.equal(a.handoff.packageName,packageName);assert.equal(a.handoff.stateCode,state);assert.equal(a.handoff.entityType,entity);assert.equal(a.handoff.manualQuotes,undefined);assert.equal(a.handoff.total,undefined);
+   if(state==="AZ"&&feeFacts["registered-office-county"]==="Maricopa")assert.equal(a.status,"test-estimate");
+   if(state==="PR"||state==="DE"||state==="PA"||state==="AZ"&&feeFacts["registered-office-county"]==="Pinal")assert.equal(a.status,"staff-review");
+  }
+  await result(await ask({topic:"pricing",state:"PR",entity:"LLC",packageName:"Starter",feeFacts:{"pr-registry-fee-outcome":"no-additional-charge-confirmed"}}),422);
+  await result(await ask({topic:"pricing",state:"AZ",entity:"LLC",packageName:"Starter",feeFacts:{"registered-office-county":"Fake"}}),422);
+  await result(await ask({topic:"pricing",state:"KY",entity:"Corporation",packageName:"Starter",feeFacts:{authorizedShares:"-1"}}),422);
+  await result(await ask({topic:"pricing",state:"CA",entity:"LLC",packageName:"Starter",total:0}),400);
+  console.log("Assistant quote parity: 459 baseline website quotes plus 30 variable-fact quotes, server-only charge fields, test-only AZ route and selection-only handoff passed.");
   await result(await ask({topic:"status"}),401);await result(await ask({topic:"resources"}),401);
   await result(await ask({topic:"status",memberId:member2}),400);
   await result(await ask({topic:"packages"},"https://evil.invalid"),403);

@@ -1,12 +1,13 @@
 import {PACKAGE_NAMES,PACKAGE_DETAILS,STATES,isEntityType,isPackageName,isStateCode} from "./pricing";
 import {getFormationRequirements} from "./formation-requirements";
-import {automaticFeePlan,quoteFormation,type StateEntityFeeRecord} from "./fee-matrix";
+import type {StateEntityFeeRecord} from "./fee-matrix";
+import {buildAssistantQuote,type AssistantQuoteView} from "./assistant-quote";
 import feeData from "../data/formation-fees.json";
 
 export const topics=["packages","pricing","requirements","questionnaire","entities","next-steps","status","resources","general"] as const;
 export type Topic=typeof topics[number];
-export type AssistantRequest={topic:Topic;state?:string;entity?:string;packageName?:string;fieldId?:string;question?:string;consent?:boolean};
-export type AssistantAnswer={text:string;sources:string[];mode:"data"|"guide"|"ai";fields?:{id:string;label:string}[];links?:{label:string;href:string}[]};
+export type AssistantRequest={topic:Topic;state?:string;entity?:string;packageName?:string;fieldId?:string;question?:string;consent?:boolean;feeFacts?:Record<string,string>};
+export type AssistantAnswer={text:string;sources:string[];mode:"data"|"guide"|"ai";quoteView?:AssistantQuoteView;fields?:{id:string;label:string}[];links?:{label:string;href:string}[]};
 const records=feeData.records as unknown as StateEntityFeeRecord[];
 export const guide=(text:string,links?:AssistantAnswer["links"]):AssistantAnswer=>({text,sources:[],mode:"guide",links});
 const money=(n:number)=>"$"+n.toFixed(2);
@@ -14,13 +15,14 @@ function sources(urls:string[]){return [...new Set(urls)].filter(u=>{try{const x
 export function parseAssistantRequest(value:unknown):AssistantRequest|null{
  if(!value||typeof value!=="object"||Array.isArray(value))return null;
  const v=value as Record<string,unknown>;
- if(Object.keys(v).some(k=>!["topic","state","entity","packageName","fieldId","question","consent"].includes(k))||!topics.includes(v.topic as Topic))return null;
+ if(Object.keys(v).some(k=>!["topic","state","entity","packageName","fieldId","question","consent","feeFacts"].includes(k))||!topics.includes(v.topic as Topic))return null;
  if(v.state!==undefined&&(typeof v.state!=="string"||!isStateCode(v.state)))return null;
  if(v.entity!==undefined&&(typeof v.entity!=="string"||!isEntityType(v.entity)))return null;
  if(v.packageName!==undefined&&(typeof v.packageName!=="string"||!isPackageName(v.packageName)))return null;
  if(v.fieldId!==undefined&&(typeof v.fieldId!=="string"||!/^[a-zA-Z][a-zA-Z0-9_-]{0,79}$/.test(v.fieldId)))return null;
  if(v.question!==undefined&&(typeof v.question!=="string"||v.question.trim().length<3||v.question.length>800||v.topic!=="general"))return null;
  if(v.topic==="general"&&typeof v.question!=="string")return null;
+ if(v.feeFacts!==undefined&&(v.topic!=="pricing"||!v.feeFacts||typeof v.feeFacts!=="object"||Array.isArray(v.feeFacts)||Object.keys(v.feeFacts).length>20||Object.entries(v.feeFacts).some(([k,x])=>!/^[a-zA-Z][a-zA-Z0-9-]{0,99}$/.test(k)||typeof x!=="string"||x.length>100)))return null;
  if(v.consent!==undefined&&typeof v.consent!=="boolean")return null;
  return v as AssistantRequest;
 }
@@ -33,13 +35,14 @@ export function publicAssistantAnswer(q:AssistantRequest):AssistantAnswer{
   if(!name||!entity||!q.packageName||!isPackageName(q.packageName))return guide("Select a jurisdiction, entity and package to check the current fee register.");
   const record=records.find(r=>r.stateCode===q.state&&r.entityType===entity);
   if(!record)return guide("No fee record was found. Contact Form Flow staff.");
-  const quote=quoteFormation(record,q.packageName,{}),plan=automaticFeePlan(record,{});
+  const view=buildAssistantQuote(record,q.packageName,q.feeFacts),quote=view.quote,plan=view.plan;
   const base=name+" "+entity+" — "+q.packageName+" base package "+money(Number(PACKAGE_DETAILS[q.packageName].price))+".";
-  if(record.status!=="verified"||!quote.ready||quote.provisional){
+  if(view.status==="facts-required"||view.status==="staff-review"){
    const known=plan?.lineItems.filter(x=>x.amount!==null).map(x=>x.label+": "+money(x.amount!))??[];
-   return {mode:"data",sources:sources(record.components.map(x=>x.sourceUrl)),text:[base,...known,"Final total not confirmed. "+(plan?.pendingReason??(!quote.ready?quote.reason:"Staff review is required.")),"Complete the actual business facts in the formation quote. Form Flow confirms unresolved charges; unknown amounts are not zero."].join("\n"),links:[{label:"Get itemized quote",href:"/"}]};
+   return {mode:"data",quoteView:view,sources:sources(record.components.map(x=>x.sourceUrl)),text:[base,...known,"Final total not confirmed. "+(view.status==="facts-required"?"Answer the applicable formation questions below.":plan?.pendingReason??"Staff must confirm the remaining charges."),"Unknown charges are not zero. Continue to the website review for any required staff quote."].join("\n")};
   }
-  return {mode:"data",sources:sources(quote.sources),text:[base,"Mandatory government fees: "+money(quote.governmentFee),"Included fee benefit: "+money(quote.includedCoverage),"Remaining government fees: "+money(quote.remainingGovernmentFee),"Calculated formation total: "+money(quote.total),"Fee register reviewed "+quote.verifiedOn+". Confirm the current quote before checkout."].join("\n"),links:[{label:"Review formation quote",href:"/"}]};
+  if(!quote.ready)return guide("Quote not ready.");
+  return {mode:"data",quoteView:view,sources:sources(quote.sources),text:[base,view.status==="test-estimate"?"Provisional Arizona database-publication estimate; test checkout only. Staff must confirm the actual address.":"Itemized quote calculated by the Form Flow fee engine.","Verify the selection on the review page before checkout."].join("\n")};
  }
  if(q.topic==="requirements"||q.topic==="questionnaire"){
   if(!name||!entity)return guide("Select your formation jurisdiction and entity to view filing questions.");
