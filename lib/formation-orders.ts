@@ -44,9 +44,10 @@ async function patch(row:Order,changes:Record<string,unknown>){
  if(!r.ok||!validRow(data?.dataItem)||data.dataItem.id!==row.id||data.dataItem.data.mode!==row.data.mode||!Object.entries(values).every(([k,v])=>same(data.dataItem.data[k],v)))throw new IntakeError("Order changed or update was not confirmed. Retry safely.",409);
  return data.dataItem as Order;
 }
+function variableRevision(row:Order):string|undefined{try{const e=JSON.parse(String(row.data.providerEvidence));return typeof e.variableQuoteRevision==="string"?e.variableQuoteRevision:undefined;}catch{return undefined;}}
 function checkoutMatches(row:Order,h:CheckoutHandoff){
  const d=row.data;
- return row.id===h.testReference.slice(5)&&d.title===h.testReference&&d.mode==="TEST"&&d.paymentStatus==="SIMULATED"&&d.customerEmail===h.email&&d.formationState===h.stateCode&&d.entityType===h.entityType&&d.packageName===h.packageName&&d.totalCents===h.totalCents&&d.currency==="USD"&&d.quoteInputs===encode(h.inputs);
+ return variableRevision(row)===h.variableQuoteRevision&&row.id===h.testReference.slice(5)&&d.title===h.testReference&&d.mode==="TEST"&&d.paymentStatus==="SIMULATED"&&d.customerEmail===h.email&&d.formationState===h.stateCode&&d.entityType===h.entityType&&d.packageName===h.packageName&&d.totalCents===h.totalCents&&d.currency==="USD"&&d.quoteInputs===encode(h.inputs);
 }
 export async function recordSimulatedOrder(h:CheckoutHandoff,quote:unknown){
  if(!checkoutPreviewEnabled()||!orderIdPattern.test(h.testReference.slice(5))||h.mode!=="simulation-only")throw new IntakeError("Test order unavailable.",403);
@@ -56,7 +57,7 @@ export async function recordSimulatedOrder(h:CheckoutHandoff,quote:unknown){
   if(!checkoutMatches(current,h)||current.data.quoteSnapshot!==encode(quote))throw new IntakeError("Checkout attempt conflicts with an existing test order.",409);
   return current;
  }
- const values={title:h.testReference,mode:"TEST",paymentStatus:"SIMULATED",registrationStatus:"AWAITING_REGISTRATION",applicationStatus:"NOT_STARTED",customerEmail:h.email,formationState:h.stateCode,entityType:h.entityType,packageName:h.packageName,totalCents:h.totalCents,currency:"USD",quoteInputs:encode(h.inputs),quoteSnapshot:encode(quote),memberId:"",applicationId:"",providerOrderId:"",providerEvidence:JSON.stringify({realPayment:false,receiptDelivery:"simulated"}),reminderHistory:JSON.stringify(addTestEvent(addTestEvent({},"RECEIPT",new Date().toISOString()),"ADMIN_ORDER",new Date().toISOString())),createdAt:wixDate(new Date().toISOString()),revisionToken:randomUUID()};
+ const values={title:h.testReference,mode:"TEST",paymentStatus:"SIMULATED",registrationStatus:"AWAITING_REGISTRATION",applicationStatus:"NOT_STARTED",customerEmail:h.email,formationState:h.stateCode,entityType:h.entityType,packageName:h.packageName,totalCents:h.totalCents,currency:"USD",quoteInputs:encode(h.inputs),quoteSnapshot:encode(quote),memberId:"",applicationId:"",providerOrderId:"",providerEvidence:JSON.stringify({realPayment:false,receiptDelivery:"simulated",...(h.variableQuoteRevision?{variableQuoteRevision:h.variableQuoteRevision}:{})}),reminderHistory:JSON.stringify(addTestEvent(addTestEvent({},"RECEIPT",new Date().toISOString()),"ADMIN_ORDER",new Date().toISOString())),createdAt:wixDate(new Date().toISOString()),revisionToken:randomUUID()};
  const {r,data}=await call("","POST",{dataItem:{id,data:values}});
  if(r.ok&&validRow(data?.dataItem)&&checkoutMatches(data.dataItem,h)&&data.dataItem.data.quoteSnapshot===values.quoteSnapshot)return data.dataItem as Order;
  const saved=await getOrder(id,"TEST");
@@ -81,7 +82,7 @@ export async function recoverSimulatedOrder(reference:unknown,memberId:string,lo
  if(typeof state!=="string"||!isStateCode(state)||typeof entity!=="string"||!isEntityType(entity)||typeof plan!=="string"||!isPackageName(plan)||typeof total!=="number"||!Number.isSafeInteger(total)||total<=0||d.currency!=="USD")throw unavailable();
  let inputs:QuoteInputs;
  try{inputs=JSON.parse(String(d.quoteInputs));if(validateQuoteInputs(inputs).length)throw Error("invalid inputs");}catch{throw unavailable();}
- const h:CheckoutHandoff={mode:"simulation-only",email,stateCode:state,entityType:entity,packageName:plan,inputs,totalCents:total,testReference:ref,expiresAt:Date.now()+60*60*1000};
+ const h:CheckoutHandoff={mode:"simulation-only",email,stateCode:state,entityType:entity,packageName:plan,inputs,totalCents:total,testReference:ref,...(variableRevision(row)?{variableQuoteRevision:variableRevision(row)}:{}),expiresAt:Date.now()+60*60*1000};
  if(!checkoutMatches(row,h))throw unavailable();
  return h;
 }
