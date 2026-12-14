@@ -340,7 +340,7 @@ async function testStaffAuthentication() {
   forceConflict = false;
   await result(await write({ ...changes, revision: saved.revision, filingAnswers: {}, reviewConfirmed: true, submit: true }), 422);
   await result(await write({ ...changes, revision: saved.revision, reviewConfirmed: false, submit: true }), 422);
-  row.data.formationState = require(path.join(root, 'lib/formation-requirements.ts')).formationRequirements.find(r => r.status === 'unverified' && r.entity === 'LLC').jurisdiction;
+  row.data.formationState = 'XX';
   await result(await write({ ...changes, revision: saved.revision, reviewConfirmed: true, submit: true }), 409);
   row.data.formationState = 'CA';
   const submit = { ...changes, revision: saved.revision, reviewConfirmed: true, submit: true };
@@ -488,6 +488,24 @@ async function testStaffAuthentication() {
   assert.equal(filing.internalNotes, 'private');
   assert.equal(filing.staffHistory.length,1);assert.equal(filing.staffHistory[0].staffId,member2);assert.equal(filing.staffHistory[0].formationStatus,'FILED');
   await result(await adm({ ...update, filingConfirmation: 'duplicate' }), 409);
+  // Isolated synthetic case: supplemental routes require staff evidence, not customer acknowledgement.
+  const beforeSupplemental=structuredClone(row.data);
+  try {
+    row.data.formationState="IN";row.data.legalBusinessType="LLC";row.data.reviewStatus="PENDING_REVIEW";row.data.formationStatus="NOT_FILED";
+    const prior=JSON.parse(row.data.intakeAnswers);
+    row.data.intakeAnswers=JSON.stringify({...prior,filingAnswers:{fullyRemote:true,remoteDisclosureAcknowledged:true}});
+    const supp=(await result(await admin.GET(make('GET','/api/admin/filings?applicationId='+receipt.applicationId)),200)).filing;
+    assert.equal(supp.supplementalCleared,false);
+    assert.deepEqual(supp.supplementalTasks.map(t=>t.id),["in-private-review","in-remote-disclosure"]);
+    const s={applicationId:receipt.applicationId,revision:supp.revision,reviewStatus:"APPROVED"};
+    await result(await adm(s),409);
+    await result(await adm({...s,supplementalClearance:{confirmed:false,reference:"CASE-123"}}),422);
+    const cleared=(await result(await adm({...s,supplementalClearance:{confirmed:true,reference:"CASE-123"}}),200)).filing;
+    assert.equal(cleared.supplementalCleared,true);
+    assert.equal(cleared.supplementalClearance.staffId,member2);
+    assert.equal(cleared.reviewStatus,"APPROVED");
+  } finally {row.data=beforeSupplemental;}
+
   newSession(member1);
   const inbox=await result(await notifications.GET(),200);
   assert.equal(inbox.unreadCount,2);assert.equal(inbox.notices.some(n=>n.title==="Filing submitted"),true);
