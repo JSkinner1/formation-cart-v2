@@ -7,7 +7,7 @@ import feeData from "../data/formation-fees.json";
 export const topics=["packages","pricing","requirements","questionnaire","entities","next-steps","status","resources","general","conversation","personalize"] as const;
 export type Topic=typeof topics[number];
 export type AssistantRequest={topic:Topic;state?:string;entity?:string;packageName?:string;fieldId?:string;question?:string;consent?:boolean;feeFacts?:Record<string,string>;previousTopic?:Topic};
-export type AssistantAnswer={text:string;sources:string[];mode:"data"|"guide"|"ai";businessName?:string;conversation?:{selection:{state?:string;entity?:string;packageName?:string};topic?:Topic};quoteView?:AssistantQuoteView;fields?:{id:string;label:string}[];links?:{label:string;href:string}[]};
+export type AssistantAnswer={text:string;sources:string[];mode:"data"|"guide"|"ai";businessName?:string;selectionPrompt?:"state"|"entity"|"package";conversation?:{selection:{state?:string;entity?:string;packageName?:string};topic?:Topic};quoteView?:AssistantQuoteView;fields?:{id:string;label:string}[];links?:{label:string;href:string}[]};
 const records=feeData.records as unknown as StateEntityFeeRecord[];
 export const guide=(text:string,links?:AssistantAnswer["links"]):AssistantAnswer=>({text,sources:[],mode:"guide",links});
 const money=(n:number)=>"$"+n.toFixed(2);
@@ -20,7 +20,7 @@ export function parseAssistantRequest(value:unknown):AssistantRequest|null{
  if(v.entity!==undefined&&(typeof v.entity!=="string"||!isEntityType(v.entity)))return null;
  if(v.packageName!==undefined&&(typeof v.packageName!=="string"||!isPackageName(v.packageName)))return null;
  if(v.fieldId!==undefined&&(typeof v.fieldId!=="string"||!/^[a-zA-Z][a-zA-Z0-9_-]{0,79}$/.test(v.fieldId)))return null;
- if(v.question!==undefined&&(typeof v.question!=="string"||v.question.trim().length<3||v.question.length>800||!["general","conversation"].includes(String(v.topic))))return null;
+ if(v.question!==undefined&&(typeof v.question!=="string"||v.question.trim().length<(v.topic==="conversation"?1:3)||v.question.length>800||!["general","conversation"].includes(String(v.topic))))return null;
  if((v.topic==="general"||v.topic==="conversation")&&typeof v.question!=="string")return null;
  if(v.feeFacts!==undefined&&(!["pricing","conversation"].includes(String(v.topic))||!v.feeFacts||typeof v.feeFacts!=="object"||Array.isArray(v.feeFacts)||Object.keys(v.feeFacts).length>20||Object.entries(v.feeFacts).some(([k,x])=>!/^[a-zA-Z][a-zA-Z0-9-]{0,99}$/.test(k)||typeof x!=="string"||x.length>100)))return null;
  if(v.previousTopic!==undefined&&(v.topic!=="conversation"||!["pricing","requirements","questionnaire","packages","entities","next-steps","status","resources"].includes(String(v.previousTopic))))return null;
@@ -33,14 +33,16 @@ export function publicAssistantAnswer(q:AssistantRequest):AssistantAnswer{
  if(q.topic==="entities")return guide("LLC: flexible ownership and management. Corporation: shares, directors and corporate governance. Nonprofit: organized for a qualifying mission rather than private ownership distributions; tax exemption is a separate determination. Consider your owners, financing, operating location and professional advice before deciding.",[{label:"Choose your entity",href:"/"}]);
  if(q.topic==="next-steps")return guide("Choose your jurisdiction and entity, compare packages, review the itemized quote, complete checkout and account setup, complete the state-specific application, and submit for staff review. Staff confirm required signatures and documents before filing. The preview does not collect real payments.",[{label:"Start formation",href:"/"},{label:"Open dashboard",href:"/dashboard"}]);
  if(q.topic==="pricing"){
-  if(!name||!entity||!q.packageName||!isPackageName(q.packageName))return guide("Select a jurisdiction, entity and package to check the current fee register.");
+  if(!name)return {...guide("Which state or territory are you forming in?"),selectionPrompt:"state"};
+  if(!entity)return {...guide("Are you forming an LLC, corporation or nonprofit?"),selectionPrompt:"entity"};
+  if(!q.packageName||!isPackageName(q.packageName))return {...guide("Which package would you like to quote?"),selectionPrompt:"package"};
   const record=records.find(r=>r.stateCode===q.state&&r.entityType===entity);
   if(!record)return guide("No fee record was found. Contact Form Flow staff.");
   const view=buildAssistantQuote(record,q.packageName,q.feeFacts),quote=view.quote,plan=view.plan;
   const base=name+" "+entity+" — "+q.packageName+" base package "+money(Number(PACKAGE_DETAILS[q.packageName].price))+".";
   if(view.status==="facts-required"||view.status==="staff-review"){
    const known=plan?.lineItems.filter(x=>x.amount!==null).map(x=>x.label+": "+money(x.amount!))??[];
-   return {mode:"data",quoteView:view,sources:sources(record.components.map(x=>x.sourceUrl)),text:[base,...known,"Final total not confirmed. "+(view.status==="facts-required"?"Answer the applicable formation questions below.":plan?.pendingReason??"Staff must confirm the remaining charges."),"Unknown charges are not zero. Continue to the website review for any required staff quote."].join("\n")};
+   return {mode:"data",quoteView:view,sources:sources(record.components.map(x=>x.sourceUrl)),text:[base,...known,"Final total not confirmed. "+(view.status==="facts-required"?view.nextQuestion?view.nextQuestion.label+" You can answer here or use the quote controls below.":"Answer the applicable formation questions below.":plan?.pendingReason??"Staff must confirm the remaining charges."),"Unknown charges are not zero. Continue to the website review for any required staff quote."].join("\n")};
   }
   if(!quote.ready)return guide("Quote not ready.");
   return {mode:"data",quoteView:view,sources:sources(quote.sources),text:[base,view.status==="test-estimate"?"Provisional Arizona database-publication estimate; test checkout only. Staff must confirm the actual address.":"Itemized quote calculated by the Form Flow fee engine.","Verify the selection on the review page before checkout."].join("\n")};

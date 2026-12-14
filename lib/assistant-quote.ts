@@ -3,7 +3,7 @@ import { automaticFeePlan, customerFeeFacts, quoteFormation, simulationQuoteElig
 
 export type QuoteQuestion={id:string;label:string;type:"select"|"boolean"|"integer"|"decimal";options?:string[];minimum?:number;requiredWhen?:string;help?:string;target:"base"|"detail";invert?:boolean};
 export type AssistantQuoteHandoff={stateCode:string;entityType:string;packageName:PackageName;quoteInputs:Record<string,string>;detailInputs:Record<string,string>};
-export type AssistantQuoteView={fields:QuoteQuestion[];values:Record<string,string>;handoff:AssistantQuoteHandoff;href:string;quote:QuoteResult;plan:ReturnType<typeof automaticFeePlan>;status:"ready"|"facts-required"|"staff-review"|"test-estimate";alternatives:{packageName:PackageName;packagePrice:number;total:number|null;provisional:boolean}[]};
+export type AssistantQuoteView={fields:QuoteQuestion[];nextQuestion?:QuoteQuestion;values:Record<string,string>;handoff:AssistantQuoteHandoff;href:string;quote:QuoteResult;plan:ReturnType<typeof automaticFeePlan>;status:"ready"|"facts-required"|"staff-review"|"test-estimate";alternatives:{packageName:PackageName;packagePrice:number;total:number|null;provisional:boolean}[]};
 
 const units:Record<string,{id:string;label:string;type:"integer"|"decimal"}>={members:{id:"members",label:"Number of LLC members",type:"integer"},authorized_shares:{id:"authorizedShares",label:"Total authorized shares across all classes",type:"integer"},authorized_capital:{id:"authorizedCapital",label:"Aggregate authorized capital ($)",type:"decimal"},document_pages:{id:"documentPages",label:"Number of document pages for county recording",type:"integer"}};
 const conditions:Record<string,{label:string;help?:string;invert?:boolean}>={
@@ -62,9 +62,10 @@ export function assistantQuoteInput(record:StateEntityFeeRecord,raw:unknown){
 }
 export function buildAssistantQuote(record:StateEntityFeeRecord,packageName:PackageName,raw:unknown):AssistantQuoteView{
  const input=assistantQuoteInput(record,raw),quote=quoteFormation(record,packageName,input.facts),plan=automaticFeePlan(record,input.facts);
- const unanswered=input.fields.some(f=>questionVisible(f,input.values)&&input.values[f.id]===undefined);
+ const nextQuestion=input.fields.find(f=>questionVisible(f,input.values)&&input.values[f.id]===undefined);
+ const unanswered=Boolean(nextQuestion);
  const status=quote.ready?(quote.provisional?(simulationQuoteEligible(record,quote,input.facts)?"test-estimate":"staff-review"):"ready"):(unanswered||Boolean(plan?.missingFacts.length)?"facts-required":"staff-review");
  const href="/?"+new URLSearchParams({state:record.stateCode,entityType:record.entityType,package:packageName,assistantQuote:"1"});
  const alternatives=PACKAGE_NAMES.map(name=>{const q=quoteFormation(record,name,input.facts);return {packageName:name,packagePrice:Number(PACKAGE_DETAILS[name].price),total:q.ready&&(!q.provisional||simulationQuoteEligible(record,q,input.facts))?q.total:null,provisional:q.ready&&q.provisional};});
- return {fields:input.fields,values:input.values,handoff:{stateCode:record.stateCode,entityType:record.entityType,packageName,quoteInputs:input.quoteInputs,detailInputs:input.detailInputs},href,quote,plan,status,alternatives};
+ return {fields:input.fields,...(status==="facts-required"&&nextQuestion?{nextQuestion}:{}),values:input.values,handoff:{stateCode:record.stateCode,entityType:record.entityType,packageName,quoteInputs:input.quoteInputs,detailInputs:input.detailInputs},href,quote,plan,status,alternatives};
 }
