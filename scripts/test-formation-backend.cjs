@@ -182,6 +182,38 @@ async function testVariableQuoteRoutes(){
   console.log("Conditional quote request, admin authorization, stale approval, bearer isolation, customer acceptance and production gate passed.");
  }finally{for(const k of Object.keys(process.env))if(!(k in oldEnv))delete process.env[k];Object.assign(process.env,oldEnv);newSession(null);cookies.clear();variableQuoteRows.length=0;rows.splice(0,rows.length,...oldRows);orderRows.splice(0,orderRows.length,...oldOrders);patches=oldPatches;insertions=oldInsertions;}
 }
+async function testCustomerFollowUp(){
+ const memberRoute=require(path.join(root,"app/api/application/follow-up/route.ts")),staffRoute=require(path.join(root,"app/api/admin/filings/follow-up/route.ts"));
+ const prior=process.env.VERCEL_ENV,fixture={id:"fixture-follow-up",data:{memberId:member1,createdBy:"form-flow-server",intakeStatus:"SUBMITTED",reviewStatus:"PENDING_REVIEW",formationStatus:"NOT_FILED",formationState:"CA",legalBusinessType:"LLC",internalNotes:"internal-only-fixture",intakeAnswers:JSON.stringify({filingAnswers:{businessName:"Synthetic LLC"},pricingSnapshot:{quote:{total:189}}})}};
+ addDate(fixture.data);rows.push(fixture);
+ const staffGet=()=>staffRoute.GET(make("GET","/api/admin/filings/follow-up?applicationId="+fixture.id));
+ const staffPost=body=>staffRoute.POST(make("POST","/api/admin/filings/follow-up",{applicationId:fixture.id,...body}));
+ const respond=body=>memberRoute.POST(make("POST","/api/application/follow-up",body));
+ try{
+  process.env.VERCEL_ENV="preview";newSession(null);await result(await memberRoute.GET(),401);await result(await staffGet(),401);
+  newSession(member1);await result(await staffGet(),403);
+  newSession(member2);const start=await result(await staffGet(),200);assert.equal(start.followUp,null);
+  await result(await staffPost({action:"open",revision:start.revision,category:"QUESTIONNAIRE",instructions:"user@example.invalid"}),422);
+  const open=await result(await staffPost({action:"open",revision:start.revision,category:"SUPPLEMENTAL_DOCUMENT",instructions:"Confirm readiness for a separate secure signature process."}),200);
+  assert.equal(open.reviewStatus,"NEEDS_INFORMATION");assert.equal(open.followUp.status,"OPEN");assert.ok(!JSON.stringify(open).includes(member2));assert.ok(!JSON.stringify(open).includes("internal-only-fixture"));
+  await result(await staffPost({action:"open",revision:open.revision,category:"ADDRESS"}),409);
+  await result(await admin.PATCH(make("PATCH","/api/admin/filings",{applicationId:fixture.id,revision:open.revision,reviewStatus:"APPROVED"})),409);
+  await result(await memberRoute.GET(),404);
+  newSession(member1);const owned=await result(await memberRoute.GET(),200);assert.deepEqual(owned,open);
+  await result(await respond({action:"respond",revision:start.revision,requestId:open.followUp.id,response:"READY"}),409);
+  await result(await respond({action:"respond",revision:open.revision,requestId:open.followUp.id,response:"READY",filingAnswers:{businessName:"forged"}}),400);
+  const response=await result(await respond({action:"respond",revision:open.revision,requestId:open.followUp.id,response:"SECURE_CONTACT"}),200);
+  assert.equal(response.followUp.status,"RESPONDED");assert.equal(response.reviewStatus,"NEEDS_INFORMATION");
+  await result(await respond({action:"respond",revision:response.revision,requestId:open.followUp.id,response:"READY"}),409);
+  await result(await app.PATCH(make("PATCH","/api/application",{revision:response.revision,businessName:"forged"})),409);
+  newSession(member2);await result(await staffPost({action:"resolve",revision:response.revision,requestId:open.followUp.id,confirmed:false}),422);
+  const resolved=await result(await staffPost({action:"resolve",revision:response.revision,requestId:open.followUp.id,confirmed:true}),200);assert.equal(resolved.followUp.status,"RESOLVED");assert.equal(resolved.reviewStatus,"PENDING_REVIEW");assert.equal(resolved.formationStatus,"NOT_FILED");
+  const second=await result(await staffPost({action:"open",revision:resolved.revision,category:"ADDRESS"}),200);assert.notEqual(second.followUp.id,open.followUp.id);
+  const saved=JSON.parse(fixture.data.intakeAnswers);assert.equal(saved.filingAnswers.businessName,"Synthetic LLC");assert.equal(saved.pricingSnapshot.quote.total,189);assert.equal(saved.customerFollowUpHistory.length,1);assert.equal(saved.customerFollowUpHistory[0].status,"RESOLVED");
+  process.env.VERCEL_ENV="production";await result(await staffGet(),404);newSession(member1);await result(await memberRoute.GET(),404);
+  console.log("Customer follow-up: staff authorization, owner isolation, revision checks, preserved submitted answers and price, approval block, explicit resolution, history and preview isolation passed.");
+ }finally{rows.splice(rows.indexOf(fixture),1);newSession(null);if(prior===undefined)delete process.env.VERCEL_ENV;else process.env.VERCEL_ENV=prior;}
+}
 async function testBusinessAssistant(){
  const route=require(path.join(root,"app/api/business-assistant/route.ts"));
  const old=process.env.VERCEL_ENV,oldAI=process.env.FORM_FLOW_AI_STAFF_PREVIEW;
@@ -328,6 +360,7 @@ async function testStaffAuthentication() {
 }
 (async function () {
   await testBusinessAssistant();
+  await testCustomerFollowUp();
   testVariableQuoteRules();
   await testVariableQuoteRoutes();
   await testStaffAuthentication();

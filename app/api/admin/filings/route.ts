@@ -1,3 +1,4 @@
+import {hasUnresolvedFollowUp} from "@/lib/application-follow-up";
 import {testAccountDesignation} from "@/lib/formation-orders";
 import { staffAccess } from "@/lib/staff-access";
 import { checkoutSummary } from "@/lib/checkout-summary";
@@ -149,6 +150,7 @@ export async function PATCH(request: Request) {
     if (!Object.keys(changes).length && body.supplementalClearance === undefined) throw new IntakeError("No filing updates were supplied.", 400);
     const nextReview=changes.reviewStatus ?? item.data.reviewStatus;
     const nextFiling=changes.formationStatus ?? item.data.formationStatus;
+    if(hasUnresolvedFollowUp(item)&&(nextReview!=="NEEDS_INFORMATION"||nextFiling!==item.data.formationStatus))throw new IntakeError("Resolve the open customer follow-up before changing review or filing status.",409);
     if (tasks.length && (nextReview==="APPROVED" || nextFiling==="FILED" || nextFiling==="ACCEPTED") && !supplementalClearanceValid(tasks,clearance)) {
       throw new IntakeError("Complete and attest to all applicable supplemental filing requirements before approval or filing.",409);
     }

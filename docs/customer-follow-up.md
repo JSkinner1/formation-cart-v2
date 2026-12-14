@@ -1,0 +1,7 @@
+# Customer and administrator follow-up preview
+
+Staff create one customer-visible follow-up at a time using six defined categories and optional short non-sensitive instructions. The server moves the review to NEEDS_INFORMATION without changing the submitted answers, formation status, price or payment. The customer sees the request in their member-owned dashboard and can indicate readiness, need for guidance or need for a secure contact process. Responses are intentionally fixed options: this is not an upload, chat inbox, signature tool or mechanism to transmit private identifiers.
+
+Customer response does not clear a request, authorize payment, or satisfy a filing requirement. Staff must attest separately to actual information received and reviewed, then resolve the request and return it to PENDING_REVIEW. Existing filing status updates cannot bypass an unresolved request. Resolved requests are retained in the private application data, with a bounded history and revision-checked updates. Staff identities and internal notes are not exposed in customer responses. Legacy NEEDS_INFORMATION applications can use a new follow-up without migrating existing answers.
+
+Both new routes are preview-only, no-store, role/ownership scoped and same-origin for writes. No live email, new CMS collection, payment or government filing is triggered. Still required: authenticated preview browser testing, secure separate handling for actual signed documents and restricted disclosures, staff notification routing and policy approval.
