@@ -326,13 +326,13 @@ const arizona = [
     ac("purpose", "Character of business initially to be conducted", "text", "4"),
     ac("shareClasses", "For each class, list its name and number of authorized shares", "text", "5"),
     ...arizonaCorporation(arizonaProfit, 6, 7, 8, 10),
-  ], ["C003 reviewed December 13, 2026. Obtain the signed certificate from all incorporators; any affirmative answer in items 2.1–2.3 requires C004, and an affirmative item 3.1 requires C005. Use C084 if extra signature space is needed. Check the supplemental-certificate requirement for changes within 60 days of delivery. Keep gated until an appropriate separate document handling and staff verification workflow is implemented. Follow the ACC approval notice for publication."], "unverified"),
+  ], ["C003 reviewed December 13, 2026. Obtain the signed certificate from all incorporators; any affirmative answer in items 2.1–2.3 requires C004, and an affirmative item 3.1 requires C005. Use C084 if extra signature space is needed. Check the supplemental-certificate requirement for changes within 60 days of delivery. Intake is available for staff review; do not approve or file until actual signed disclosures and applicable attachments are verified separately. Follow the ACC approval notice for publication."], "unverified"),
   config("AZ", "Nonprofit", "Nonprofit Articles of Incorporation (C011)", arizonaNonprofit, [
     an("businessName", "Nonprofit corporation legal name", "text", "1"),
     an("purpose", "Character of affairs initially to be conducted", "text", "2"),
     an("hasMembers", "Will the nonprofit corporation have members?", "boolean", "3"),
     ...arizonaCorporation(arizonaNonprofit, 4, 5, 6, 8),
-  ], ["C003 reviewed December 13, 2026. Obtain the signed certificate from all incorporators; any affirmative answer in items 2.1–2.3 requires C004, and an affirmative item 3.1 requires C005. Use C084 if extra signature space is needed. Check the supplemental-certificate requirement for changes within 60 days of delivery. Keep gated until an appropriate separate document handling and staff verification workflow is implemented. Follow the ACC approval notice for publication."], "unverified"),
+  ], ["C003 reviewed December 13, 2026. Obtain the signed certificate from all incorporators; any affirmative answer in items 2.1–2.3 requires C004, and an affirmative item 3.1 requires C005. Use C084 if extra signature space is needed. Check the supplemental-certificate requirement for changes within 60 days of delivery. Intake is available for staff review; do not approve or file until actual signed disclosures and applicable attachments are verified separately. Follow the ACC approval notice for publication."], "unverified"),
 ];
 
 const washingtonInstructions = "https://www.sos.wa.gov/corporations-charities/business-entities/online-filing-instructions/";
