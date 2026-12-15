@@ -10,7 +10,7 @@ import {FormationPortfolio} from "@/app/formation-portfolio";
 import BusinessBuilding from "@/app/business-building";
 import AddressInputs from "@/app/address-inputs";
 import FollowUpPanel from "@/app/follow-up-panel";
-import type { FilingAddress } from "@/lib/address-entry";
+import type { FilingAddress, AddressSource } from "@/lib/address-entry";
 
 const businessFields = [
   ["businessName", "Proposed business name"],
@@ -82,7 +82,9 @@ const addressParts = [
   ["country", "Country"],
 ] as const;
 
-function QuestionInput({ field, value, onChange }: {
+function QuestionInput({ field, value, onChange, sources, lookupEnabled }: {
+  sources: AddressSource[];
+  lookupEnabled: boolean;
   field: FilingField;
   value?: FilingAnswer;
   onChange: (value: FilingAnswer) => void;
@@ -102,7 +104,7 @@ function QuestionInput({ field, value, onChange }: {
         <option value="false">No</option>
       </select>;
     case "address":
-      return <AddressInputs value={value && typeof value === "object" && !Array.isArray(value) ? value : undefined} onChange={onChange} addressState={field.addressState} streetOnly={field.streetOnly} />;
+      return <AddressInputs sources={sources} lookupEnabled={lookupEnabled} value={value && typeof value === "object" && !Array.isArray(value) ? value : undefined} onChange={onChange} addressState={field.addressState} streetOnly={field.streetOnly} />;
     case "people": {
       const people = Array.isArray(value) ? value : [];
       return <>
@@ -114,7 +116,7 @@ function QuestionInput({ field, value, onChange }: {
               <label>Full legal name<input maxLength={200} value={person.name || ""} onChange={event => update({ name: event.target.value })} /></label>
               {field.personTitle && <label>Title<input maxLength={100} value={person.title || ""} onChange={event => update({ title: event.target.value })} /></label>}
             </div>
-            {field.personAddress && <AddressInputs value={person.address} onChange={address => update({ address })} addressState={field.addressState} streetOnly={field.streetOnly} />}
+            {field.personAddress && <AddressInputs sources={sources} lookupEnabled={lookupEnabled} value={person.address} onChange={address => update({ address })} addressState={field.addressState} streetOnly={field.streetOnly} />}
             <button type="button" className="secondary-action" onClick={() => onChange(people.filter((_, i) => i !== index))}>Remove person {index + 1}</button>
           </fieldset>;
         })}
@@ -166,6 +168,20 @@ export default function Dashboard() {
   const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
   const [step, setStep] = useState<Step>("BUSINESS_DETAILS");
+  const [lookupEnabled, setLookupEnabled] = useState(false);
+  useEffect(() => {
+    if (step !== "FILING_DETAILS") return;
+    const controller = new AbortController();
+    setLookupEnabled(false);
+    fetch("/api/address-lookup", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({action: "availability"}), signal: controller.signal
+    }).then(async response => {
+      const enabled = response.ok && (await response.json()).enabled === true;
+      if (!controller.signal.aborted) setLookupEnabled(enabled);
+    }).catch(() => { /* Manual entry and local reuse remain available. */ });
+    return () => controller.abort();
+  }, [step]);
   const [confirmed, setConfirmed] = useState(false);
   const [questionnaire, setQuestionnaire] = useState<Questionnaire | null>(null);
   const [questionnaireError, setQuestionnaireError] = useState("");
@@ -228,6 +244,17 @@ export default function Dashboard() {
   const activeFields = getActiveFields(questionnaire?.fields || [], answers);
   const businessNameField = activeFields.find(field => field.id === "businessName");
   const filingFields = activeFields.filter(field => field.id !== "businessName");
+  const sources: AddressSource[] = [];
+  for (const field of filingFields) {
+    const answer = answers[field.id];
+    if (field.type === "address" && answer && typeof answer === "object" && !Array.isArray(answer)) {
+      sources.push({label: field.label, address: answer});
+    } else if (field.type === "people" && field.personAddress && Array.isArray(answer)) {
+      answer.forEach((person, index) => sources.push({
+        label: field.label + " — Person " + (index + 1), address: person.address
+      }));
+    }
+  }
   const earlierDetails = {
     businessPurpose: application?.businessPurpose,
     ownershipStructure: application?.ownershipStructure,
@@ -359,7 +386,7 @@ export default function Dashboard() {
             <fieldset className="dashboard-fields" disabled={locked}>
               {filingFields.map(field => <fieldset key={field.id} className="dashboard-question">
                 <legend>{field.label} {field.required && <span className="required-indicator">(required)</span>}</legend>
-                <QuestionInput field={field} value={answers[field.id]} onChange={value => changeAnswer(field.id, value)} />
+                <QuestionInput sources={sources} lookupEnabled={lookupEnabled} field={field} value={answers[field.id]} onChange={value => changeAnswer(field.id, value)} />
                 {field.help && <small>{field.help}</small>}
                 {fieldErrors[field.id] && <small role="alert">{fieldErrors[field.id]}</small>}
                 <small><a href={field.sourceUrl} target="_blank" rel="noreferrer">{field.sourceSection}</a></small>

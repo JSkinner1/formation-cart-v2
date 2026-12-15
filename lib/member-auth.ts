@@ -42,7 +42,7 @@ export function policies(previewCheckout=false){
  function valid(v:string|undefined){try{const u=new URL(v??"");return u.protocol==="https:"&&!u.username&&!u.password&&!u.port?u.toString():null;}catch{return null;}}
  const terms=valid(process.env.FORM_FLOW_TERMS_URL),privacy=valid(process.env.FORM_FLOW_PRIVACY_URL);
  const simulationRegistration=checkoutPreviewEnabled()&&previewCheckout;
- return {terms,privacy,simulationRegistration,ownerSimulation:process.env.VERCEL_ENV==="preview"&&process.env.FORM_FLOW_OWNER_SIMULATION_ENABLED==="true",registrationEnabled:simulationRegistration||(process.env.VERCEL_ENV!=="production"&&!!terms&&!!privacy&&process.env.FORM_FLOW_CUSTOM_REGISTRATION_ENABLED==="true")};
+ return {terms,privacy,simulationRegistration,ownerSimulation:process.env.VERCEL_ENV==="preview"&&process.env.FORM_FLOW_OWNER_SIMULATION_ENABLED==="true",registrationEnabled:simulationRegistration};
 }
 export function customEnabled(){return process.env.VERCEL_ENV!=="production"||process.env.FORM_FLOW_CUSTOM_AUTH_ENABLED==="true";}
 // Never log the upstream response, email, password, tokens or identity.
@@ -80,7 +80,8 @@ export async function memberAction(origin:string,body:Record<string,unknown>,sco
  if(action==="register"){
   const handoff=await readCheckoutHandoff();
   const simulation=checkoutPreviewEnabled()&&!!handoff;
-  if(handoff&&normalizeCheckoutEmail(email)!==handoff.email)throw new IntakeError("Use your checkout email to register.",403);
+  if(!handoff)throw new IntakeError("Complete checkout before creating your account.",403);
+  if(normalizeCheckoutEmail(email)!==handoff.email)throw new IntakeError("Use your checkout email to register.",403);
   if(!policies(simulation).registrationEnabled||body.accepted!==true)throw new IntakeError("Complete checkout and accept the registration notice first.",409);
  }
  if(action==="recover"){

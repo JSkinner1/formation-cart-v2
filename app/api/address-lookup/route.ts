@@ -8,10 +8,11 @@ function allowed(id:string){const now=Date.now();for(const [k,v] of budget)if(no
 export async function POST(request:Request){
  try{
   verifyIntakeOrigin(request);const member=await requireIntakeMember();
-  if(!addressLookupConfigured())return intakeJson({error:"Address search is not enabled. Enter your address manually for staff review."},503);
   if(!allowed(member))return intakeJson({error:"Too many address lookups. Try again shortly."},429);
   const parsed=await readJsonBody(request);if(!parsed.ok)return intakeJson({error:"Invalid address request."},parsed.status);
   const body=obj(parsed.value),state=typeof body.state==="string"?body.state:"";
+  if(body.action==="availability")return intakeJson({enabled:addressLookupConfigured()});
+  if(!addressLookupConfigured())return intakeJson({error:"Address search is not enabled. Enter your address manually for staff review."},503);
   if(state&&!US_REGIONS.some(([c])=>c===state))return intakeJson({error:"Select a valid state."},422);
   if(body.action==="suggest"){
    const q=typeof body.query==="string"?body.query.trim():"";

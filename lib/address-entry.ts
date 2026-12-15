@@ -41,3 +41,30 @@ export function applicableFeeAddress(state:string,entity:string,answers:Record<s
  if(state==="PA"&&entity!=="LLC"&&answers.registeredOfficeMethod==="Pennsylvania street address")field="registeredOfficeAddress";
  if(!field)return null;return {field,address:obj(answers[field])};
 }
+
+export type AddressSource = { label: string; address?: FilingAddress };
+
+// Copy only complete address fields. Never transfer person data or verification status.
+export function reusableAddresses(sources: AddressSource[], current?: FilingAddress, addressState?: string, streetOnly = false) {
+  const seen = new Set<string>();
+  const options: { label: string; address: FilingAddress }[] = [];
+  for (const {label, address} of sources) {
+    if (!address || address === current) continue;
+    const street = address.street?.trim(), line2 = address.line2?.trim() || "";
+    const city = address.city?.trim(), postalCode = address.postalCode?.trim();
+    const country = normalizeCountry(address.country || "US");
+    const state = country === "US" ? normalizeRegion(address.state || "") : address.state?.trim();
+    if (!street || !city || !state || !postalCode) continue;
+    if (streetOnly && physicalBox.test(street + " " + line2)) continue;
+    if (addressState && (country !== "US" || state !== normalizeRegion(addressState))) continue;
+    if (country === "US") {
+      if (!US_REGIONS.some(([code]) => code === state) || !/^\d{5}(?:-\d{4})?$/.test(postalCode)) continue;
+    } else if (!COUNTRIES.some(([code]) => code === country)) continue;
+    const copy = {street, line2, city, state, postalCode, country};
+    const key = JSON.stringify(copy).toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    options.push({label, address: copy});
+  }
+  return options;
+}

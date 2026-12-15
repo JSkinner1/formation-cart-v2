@@ -8,9 +8,22 @@ import { ENTITY_TYPES, PACKAGE_NAMES, PACKAGE_DETAILS, STATES, type PackageName 
 import type { FeeAutomation } from "@/lib/fee-matrix";
 
 const resourceCopy: Record<PackageName, string[]> = {
-  Starter: ["Foundational business templates", "Essential contracts and compliance guides", "Business credit and banking education"],
-  Pro: ["Everything in Starter", "Expanded contracts, templates and compliance resources", "Business operations and growth library"],
-  "Creator & Influencer": ["Everything in Pro", "Brand partnership and influencer agreements", "Content, streaming and creator-business resources"],
+  Starter: [
+    "Plan ownership and management responsibilities",
+    "Prepare service agreement terms for clients or vendors",
+    "Organize business banking and credit questions",
+  ],
+  Pro: [
+    "Everything in Starter",
+    "Track filing deadlines with a compliance calendar",
+    "Build an operations playbook and plan monthly cash flow",
+  ],
+  "Creator & Influencer": [
+    "Everything in Pro",
+    "Outline sponsorship deliverables, fees and usage rights with a brand partnership brief",
+    "Plan music credits and revenue splits with collaborators",
+    "Track campaign income, content revenue and unpaid invoices",
+  ],
 };
 
 function buildQuoteInputs(values: Record<string, string>, manualQuotes: Record<string, string>, detailValues: Record<string, string>, record?: { requiredInputs?: Array<{ id: string; type: string }>; automation?: FeeAutomation }, stateCode?: string, entityType?: string) {
@@ -262,6 +275,7 @@ export default function Home() {
 
       {step === 1 && <fieldset>
         <legend>Choose your package</legend>
+        <p className="package-description">Explore the Resource Library by package. Only preview worksheets are available during simulation. Package downloads require verified payment.</p>
         <div className="packages">
           {PACKAGE_NAMES.map(name => (
             <label className={`package-card ${packageName === name ? "selected" : ""}`} key={name}>
@@ -272,7 +286,7 @@ export default function Home() {
               <span className="package-description">{PACKAGE_DETAILS[name].tagline}</span>
               <ul>{resourceCopy[name].map(item => <li key={item}>{item}</li>)}</ul>
               <span className="package-description">{PACKAGE_DETAILS[name].supportDescription}</span>
-              <span className="ff-coverage">State Filing Fees Included: Up to ${name === "Starter" ? 50 : name === "Pro" ? 100 : 150}<br/>Your package includes this amount toward required state filing fees. Any remaining amount is displayed separately before checkout.</span>
+              <span className="ff-coverage">State filing fee allowance: Up to ${name === "Starter" ? 50 : name === "Pro" ? 100 : 150}<br/>Your package includes this amount toward required state filing fees. Any remaining amount is displayed separately before checkout.</span>
               <span className="ff-choice" aria-hidden="true">{packageName === name ? "Selected" : "Choose " + name}</span>
             </label>
           ))}
@@ -367,7 +381,7 @@ export default function Home() {
             ? savedIntake
               ? <><p className="pricing-ready">Your draft selection has been saved to your account.</p><p className="pricing-status">Record reference: {savedIntake.recordId}</p><p><a className="ff-primary-link" href="/dashboard">Continue to your formation application</a></p></>
               : <><p>Save your selected state, business type, and package to your signed-in account before continuing.</p><button onClick={saveSelection} disabled={savingIntake}>{savingIntake ? "Saving to your account…" : "Save selection to my account"}</button></>
-            : <><p>Sign in or create your Form Flow account to save this selection and continue your formation application.</p><a className="ff-primary-link" id="formation-sign-in" onClick={rememberQuote} href={"/login?returnTo=" + encodeURIComponent("/?" + new URLSearchParams({state: stateCode, entityType, package: packageName,resumeQuote:"1"}).toString())}>Sign in / Create account</a></>}
+            : <><p>Returning customers can sign in to save this selection. New customers can set up an account after successful checkout.</p><a className="ff-primary-link" id="formation-sign-in" onClick={rememberQuote} href={"/login?returnTo=" + encodeURIComponent("/?" + new URLSearchParams({state: stateCode, entityType, package: packageName,resumeQuote:"1"}).toString())}>Sign in</a></>}
         {intakeSaveError && <p className="pricing-warning" role="alert">{intakeSaveError}</p>}
       </section>
 

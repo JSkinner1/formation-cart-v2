@@ -1,0 +1,22 @@
+import {stripTypeScriptTypes} from 'node:module';
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+let handoff=null;
+delete process.env.NEXT_PUBLIC_WIX_CLIENT_ID; delete process.env.WIX_SITE_ID;
+globalThis.fetch=async()=>{throw Error("Unexpected network request")};
+Object.assign(process.env,{VERCEL_ENV:'preview',FORM_FLOW_CUSTOM_REGISTRATION_ENABLED:'true',FORM_FLOW_TERMS_URL:'https://test.example/terms',FORM_FLOW_PRIVACY_URL:'https://test.example/privacy'});
+let code=readFileSync('lib/member-auth.ts','utf8').replace(/^import .*$/gm,'').replace(/^export /gm,'');
+const {memberAction,policies}=Function('readCheckoutHandoff','normalizeCheckoutEmail','checkoutPreviewEnabled','cookies','safeReturnTo','IntakeError',stripTypeScriptTypes(code)+';return {memberAction,policies}')(async()=>handoff,x=>x.toLowerCase(),()=>true,async()=>({}),()=>'/dashboard',Error);
+let email='example@example.org',body={action:'register',email,confirmEmail:email,password:'fake-pass',firstName:'Test',lastName:'User',accepted:true};
+const run=(extra={})=>memberAction('https://test.example',{...body,...extra});
+assert.equal(policies().registrationEnabled,false);
+await assert.rejects(run(),/Complete checkout before/);
+for(const action of ['login','recover'])await assert.rejects(run({action}),/Wix sign-in is not configured/);
+handoff={email};
+assert.equal(policies(true).registrationEnabled,true);
+await assert.rejects(run({email:'other@example.org'}),/checkout email/);
+await assert.rejects(run({accepted:false}),/accept the registration/);
+await assert.rejects(run(),/Wix sign-in is not configured/);
+process.env.VERCEL_ENV='production';process.env.FORM_FLOW_CUSTOM_AUTH_ENABLED='true';
+await assert.rejects(run(),/verified formation purchase/);
+console.log('9 passed')
