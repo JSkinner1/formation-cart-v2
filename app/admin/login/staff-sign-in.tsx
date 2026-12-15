@@ -60,7 +60,7 @@ export default function StaffSignIn() {
       const response = await fetch("/api/auth/staff", {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({...payload,...(mode==="login"&&captchaToken?{captchaToken}:{})}),
       });
-      const result = await response.json();
+      const result = await response.json().catch(() => { throw new Error("Staff authentication returned an unexpected response. Use secure Wix sign-in."); });
       if (!response.ok) {
         if(typeof result.error==="string"&&result.error.startsWith("Security check required.")){setCaptchaRequired(true);setCaptchaToken("");setCaptchaAttempt(v=>v+1);throw new Error(result.error);}
         if(captchaRequired){setCaptchaToken("");setCaptchaAttempt(v=>v+1);}
@@ -98,7 +98,7 @@ export default function StaffSignIn() {
       <details><summary>Account diagnostics</summary><p>Signed in as {account.email || "Email unavailable"}</p><p>Wix member ID <code>{account.memberId}</code></p></details>
       <a className="ff-staff-action" href={switchAccount}>Switch accounts</a>
     </div> : <>
-      <form onSubmit={submit} key={mode}>
+      <form method="post" action="/api/auth/staff" onSubmit={submit} key={mode}>
         {mode === "verify" ? <label>Verification code<input name="code" autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{4,10}" maxLength={10} required disabled={busy}/></label>
           : <label>Staff email<input name="email" type="email" autoComplete="username" value={email} onChange={event => setEmail(event.target.value)} maxLength={254} placeholder="you@example.com" required disabled={busy}/></label>}
         {mode === "login" && <>
@@ -115,7 +115,7 @@ export default function StaffSignIn() {
       {mode !== "login" && <button type="button" className="ff-staff-text-button ff-staff-back" onClick={() => changeMode("login")} disabled={busy}>Back to staff sign-in</button>}
       {error && <p className="ff-staff-feedback" role="alert">{error}</p>}
       {message && <p className="ff-staff-feedback" role="status">{message}</p>}
-      {(showHosted || mode === "verify") && <p><a href={hostedSignIn}>Continue to secure Wix sign-in</a></p>}
+      {(mode === "login" || showHosted || mode === "verify") && <p><a href={hostedSignIn}>Continue to secure Wix sign-in</a></p>}
     </>}
     <footer>
       <p>Access is restricted to authorized Form Flow staff.</p>
