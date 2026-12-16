@@ -33,3 +33,22 @@ body.skinner-one {
 .skinner-one .dashboard .secondary-action {background:#ffffff15;color:#fff!important;}
 @media(max-width:780px){.skinner-one .ff-header{border-radius:24px;gap:10px;padding:14px;}.skinner-one main:not(.ff-formation):not(.ff-login-page):not(.ff-register-page){margin:16px 12px;padding:22px 16px;}}
 @media(prefers-reduced-transparency:reduce){.skinner-one .ff-header,.skinner-one main,.skinner-one .package-card,.skinner-one .summary{backdrop-filter:none;background:#292b2e;}}
+
+/* Spatial formation workspace: preserve DOM reading and keyboard order. */
+.skinner-one main.ff-formation {max-width:1600px;padding-inline:clamp(16px,3vw,48px);}
+.skinner-one .obsidian-workspace {display:grid;grid-template-columns:minmax(150px, .65fr) minmax(0,3fr) minmax(190px,.85fr);gap:18px;align-items:start;}
+.skinner-one .obsidian-stage,.skinner-one .obsidian-rail,.skinner-one .obsidian-window {min-width:0;background:var(--glass);border:1px solid var(--ff-line);border-radius:26px;box-shadow:0 16px 48px #0003;backdrop-filter:blur(24px);padding:clamp(16px,2vw,28px);}
+.skinner-one .obsidian-rail,.skinner-one .obsidian-context {position:sticky;top:20px;}
+.skinner-one .obsidian-rail .journey-steps {display:flex;flex-direction:column;align-items:stretch;gap:10px;margin:16px 0 0;padding:0;list-style:none;background:transparent;border:0;}
+.skinner-one .obsidian-rail .journey-steps li {display:flex;align-items:center;gap:10px;padding:10px;border:0;border-radius:14px;background:transparent;color:#d0d1d5;}
+.skinner-one .obsidian-rail .journey-steps li.current {background:#ffffff19;color:#fff;}
+.skinner-one .obsidian-rail .journey-steps li span {background:#ffffff15;color:#fff;border:0;border-radius:50%;padding:5px;}
+.skinner-one .obsidian-window dl div {flex-wrap:wrap;gap:4px;}
+.skinner-one .obsidian-window dd {overflow-wrap:anywhere;}
+.skinner-one .obsidian-stage .journey-panel {background:transparent;border:0;box-shadow:none;padding:0;}
+.skinner-one .obsidian-stage .journey-controls {display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;}
+.skinner-one .obsidian-stage .journey-controls button {width:auto;max-width:100%;}
+.skinner-one .obsidian-stage .packages {grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+.skinner-one .obsidian-stage .package-card {padding-inline:16px;}
+@media(max-width:1200px){.skinner-one .obsidian-stage .packages{grid-template-columns:1fr;}.skinner-one .obsidian-workspace{grid-template-columns:150px minmax(0,1fr) 190px;}}
+@media(max-width:850px){.skinner-one .obsidian-workspace{grid-template-columns:minmax(0,1fr);}.skinner-one .obsidian-rail,.skinner-one .obsidian-context{position:static;}.skinner-one .obsidian-rail .journey-steps{flex-direction:row;flex-wrap:wrap;}.skinner-one .obsidian-rail .journey-steps li{flex:1 1 auto;}.skinner-one .obsidian-stage .form-grid{grid-template-columns:1fr;}}
