@@ -1,10 +1,10 @@
-/* Reference image visual specification: measured desktop proportions, neutral architectural lighting and optical glass. Presentation only. */
+/* Approved reference: low-pigment optical glass. The reference-derived interior is already softened, so use a single outer optical pass; inner surfaces transmit that light without another tint or blur. Presentation only. */
 .scene{
- --ink:#222528;--muted:#42484d;--material:rgba(242,245,246,.37);--inset:rgba(255,255,255,.16);--edge:rgba(255,255,255,.36);--shine:rgba(255,255,255,.60);--control:rgba(255,255,255,.25);--active:rgba(255,255,255,.75);--activeInk:#222528;--solid:#e2e5e7;--shadow:rgba(22,25,28,.13);--canvas:#d0d3d5;
+ --ink:#222528;--muted:#42484d;--material:rgba(255,255,255,.20);--inset:rgba(255,255,255,.035);--edge:rgba(255,255,255,.30);--shine:rgba(255,255,255,.43);--control:rgba(255,255,255,.12);--optics:blur(9px) saturate(95%);--glass-rim:rgba(255,255,255,.08);--glass-hover:rgba(255,255,255,.15);--glass-selected:rgba(255,255,255,.19);--active:rgba(255,255,255,.75);--activeInk:#222528;--solid:#e2e5e7;--shadow:rgba(22,25,28,.13);--canvas:#d0d3d5;
  position:relative;isolation:isolate;min-height:100dvh;padding:clamp(18px,2.4vh,28px) 0 24px;color:var(--ink);font:400 14px/1.35 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;background:var(--canvas);color-scheme:light;
 }
-:global(html[data-appearance="dark"]) .scene{--ink:#f4f5f6;--muted:#d6d9db;--material:rgba(20,23,24,.29);--inset:rgba(255,255,255,.055);--edge:rgba(255,255,255,.21);--shine:rgba(255,255,255,.30);--control:rgba(255,255,255,.10);--active:rgba(241,243,244,.8);--activeInk:#202325;--solid:#35393c;--shadow:rgba(0,0,0,.22);--canvas:#383d40;color-scheme:dark}
-@media(prefers-color-scheme:dark){:global(html:not([data-appearance])) .scene{--ink:#f4f5f6;--muted:#d6d9db;--material:rgba(20,23,24,.29);--inset:rgba(255,255,255,.055);--edge:rgba(255,255,255,.21);--shine:rgba(255,255,255,.30);--control:rgba(255,255,255,.10);--active:rgba(241,243,244,.8);--activeInk:#202325;--solid:#35393c;--shadow:rgba(0,0,0,.22);--canvas:#383d40;color-scheme:dark}}
+:global(html[data-appearance="dark"]) .scene{--ink:#f4f5f6;--muted:#d6d9db;--material:rgba(0,0,0,.13);--inset:rgba(255,255,255,.025);--edge:rgba(255,255,255,.20);--shine:rgba(255,255,255,.32);--control:rgba(255,255,255,.065);--optics:blur(9px) saturate(90%) brightness(1.055);--glass-rim:rgba(255,255,255,.06);--glass-hover:rgba(255,255,255,.115);--glass-selected:rgba(255,255,255,.14);--active:rgba(241,243,244,.8);--activeInk:#202325;--solid:#35393c;--shadow:rgba(0,0,0,.22);--canvas:#383d40;color-scheme:dark}
+@media(prefers-color-scheme:dark){:global(html:not([data-appearance])) .scene{--ink:#f4f5f6;--muted:#d6d9db;--material:rgba(0,0,0,.13);--inset:rgba(255,255,255,.025);--edge:rgba(255,255,255,.20);--shine:rgba(255,255,255,.32);--control:rgba(255,255,255,.065);--optics:blur(9px) saturate(90%) brightness(1.055);--glass-rim:rgba(255,255,255,.06);--glass-hover:rgba(255,255,255,.115);--glass-selected:rgba(255,255,255,.14);--active:rgba(241,243,244,.8);--activeInk:#202325;--solid:#35393c;--shadow:rgba(0,0,0,.22);--canvas:#383d40;color-scheme:dark}}
 .environment{
  position:absolute;z-index:-1;inset:0;pointer-events:none;overflow:hidden;
  background:#333532 url("/skinner-one-environment.webp") center top/cover no-repeat fixed;
@@ -15,7 +15,7 @@
 .scene a{color:inherit;text-decoration:none}
 .scene :is(button,select,input,a):focus-visible{outline:2px solid currentColor;outline-offset:3px}
 .scene .icon{width:20px;height:20px;flex:0 0 auto;display:inline-block;vertical-align:middle}
-.scene .dock,.scene .mainWindow,.scene .window,.scene :global(.so-cody:not(.ff-ai-open)){background:linear-gradient(145deg,var(--inset),transparent 60%),var(--material);border:1px solid var(--edge);border-top-color:var(--shine);border-radius:26px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 12px 36px var(--shadow);backdrop-filter:blur(14px) saturate(108%);-webkit-backdrop-filter:blur(14px) saturate(108%)}
+.scene .dock,.scene .mainWindow,.scene .window,.scene :global(.so-cody:not(.ff-ai-open)){background:linear-gradient(158deg,var(--glass-rim),transparent 25%,transparent 84%,var(--inset)),var(--material);border:1px solid var(--edge);border-top-color:var(--shine);border-radius:26px;box-shadow:inset 0 1px 0 var(--glass-rim),inset 0 -1px 0 rgba(255,255,255,.025),0 8px 28px var(--shadow);backdrop-filter:var(--optics);-webkit-backdrop-filter:var(--optics)}
 .scene .dock{display:flex;align-items:center;justify-content:center;gap:clamp(14px,2.2vw,32px);width:66.5%;max-width:1320px;margin:0 auto clamp(18px,3vh,27px);padding:clamp(12px,1.1vw,18px) 19px;border-radius:999px;font-size:12px}
 .dock a{display:flex;gap:6px;align-items:center;white-space:nowrap}
 .dock .icon{width:17px;height:17px}
@@ -30,7 +30,7 @@
 .brand small{font:inherit;display:block;margin:3px 0 0;color:var(--muted);font-size:clamp(10px,.96vw,14px)}
 .serviceList{display:grid;gap:3px}
 .serviceList a{display:flex;align-items:center;gap:clamp(12px,1.7vw,26px);padding:10px 20px;border-radius:14px;min-height:clamp(36px,3.3vw,49px);line-height:1.3;font-size:clamp(13px,1.2vw,18px);font-weight:400}
-.serviceList a .icon{width:clamp(20px,1.9vw,28px);height:clamp(20px,1.9vw,28px)}.serviceList a[aria-current]{background:linear-gradient(115deg,rgba(255,255,255,.22),rgba(255,255,255,.12));box-shadow:inset 0 1px 0 rgba(255,255,255,.10)}.serviceList a:hover{background:var(--control)}
+.serviceList a .icon{width:clamp(20px,1.9vw,28px);height:clamp(20px,1.9vw,28px)}.serviceList a[aria-current]{background:linear-gradient(115deg,rgba(255,255,255,.22),rgba(255,255,255,.12));box-shadow:inset 0 1px 0 rgba(255,255,255,.10)}.serviceList a:hover{background:var(--glass-hover)}
 .account{display:flex;align-items:flex-start;gap:clamp(12px,1.7vw,26px);margin:14px 20px 0;padding:19px 4px 0;border-top:1px solid var(--edge)}
 .scene .account :global(.account-access){display:flex;flex-direction:column;align-items:flex-start;gap:6px;max-width:none;margin:0;padding:0;color:inherit;font:inherit;font-size:clamp(13px,1.2vw,18px);overflow-wrap:anywhere}
 .scene .account :global(.account-access a){display:block;width:auto;padding:0;background:none;border:0;color:inherit;font:inherit;font-size:clamp(13px,1.2vw,18px)}
@@ -40,31 +40,31 @@
 .apps a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:clamp(74px,6.8vw,102px);padding:10px 9px;border:1px solid var(--edge);border-top-color:var(--shine);border-radius:15px;background:linear-gradient(145deg,var(--inset),transparent);text-align:center;font-size:clamp(11px,.98vw,15px);line-height:1.16}
 .apps a .icon{width:clamp(24px,2.25vw,34px);height:clamp(24px,2.25vw,34px)}
 .apps a[aria-current]{background:var(--active);color:var(--activeInk);font-weight:600}
-.apps a:not([aria-current]):hover{background:var(--control)}
-.stage{flex:1;min-width:0;padding:clamp(16px,1.5vw,23px) clamp(15px,2.1vw,32px) clamp(12px,1.1vw,17px);border-radius:23px;border:1px solid var(--edge);border-top-color:var(--shine);background:linear-gradient(155deg,var(--inset),rgba(12,16,19,.07));box-shadow:inset 0 0 22px rgba(255,255,255,.035)}
+.apps a:not([aria-current]):hover{background:var(--glass-hover)}
+.stage{flex:1;min-width:0;padding:clamp(16px,1.5vw,23px) clamp(15px,2.1vw,32px) clamp(12px,1.1vw,17px);border-radius:23px;border:1px solid var(--edge);border-top-color:var(--shine);background:linear-gradient(160deg,var(--inset),transparent 36%,transparent 83%,var(--inset));box-shadow:inset 0 1px 0 var(--glass-rim)}
 .heading{margin:0 0 clamp(12px,1.15vw,17px);padding:0;text-align:left}
 .heading p{margin:0 0 7px;color:var(--muted);font-size:clamp(10px,.95vw,14px);letter-spacing:.22em;font-weight:550}
 .scene .heading h1{margin:0 0 4px;font:650 clamp(23px,2.45vw,36px)/1.2 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.025em;color:var(--ink)}
 .heading>div{font-size:clamp(13px,1.2vw,18px);line-height:1.35;color:var(--muted)}
 .form{display:grid;gap:clamp(8px,.7vw,11px)}
 .field label,.scene .packages legend{font:550 clamp(12px,1.08vw,16px)/1.3 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;color:var(--ink);margin:0 0 3px;display:block}
-.capsule{position:relative;display:flex;align-items:center;gap:clamp(9px,1.3vw,19px);border-radius:15px;border:1px solid var(--edge);background:linear-gradient(145deg,var(--control),var(--inset));min-height:clamp(32px,2.85vw,43px);padding:0 16px;box-shadow:inset 0 1px 2px rgba(255,255,255,.035)}
+.capsule{position:relative;display:flex;align-items:center;gap:clamp(9px,1.3vw,19px);border-radius:15px;border:1px solid var(--edge);background:linear-gradient(155deg,var(--control),var(--inset));min-height:clamp(32px,2.85vw,43px);padding:0 16px;box-shadow:inset 0 1px 2px rgba(255,255,255,.035)}
 .capsule .icon{width:clamp(17px,1.65vw,24px);height:clamp(17px,1.65vw,24px);pointer-events:none}
 .scene .capsule select{appearance:none;-webkit-appearance:none;width:100%;min-width:0;margin:0;padding:7px 22px 7px 0;min-height:clamp(32px,2.85vw,43px);border:0;border-radius:0;background:transparent;color:var(--ink);font:400 clamp(12px,1.1vw,16px)/1.35 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;box-shadow:none}
 .capsule .icon:last-child{position:absolute;right:14px;width:19px;height:19px}
 .capsule option{background:var(--solid);color:var(--ink)}
 .scene .packages{border:0;padding:0;margin:0;min-width:0}
 .packages>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
-.scene .package{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:5px;min-width:0;min-height:clamp(61px,5.5vw,83px);padding:10px 14px;border:1px solid var(--edge);border-top-color:var(--shine);border-radius:15px;background:linear-gradient(145deg,var(--control),var(--inset));cursor:pointer;font-weight:400}
+.scene .package{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:5px;min-width:0;min-height:clamp(61px,5.5vw,83px);padding:10px 14px;border:1px solid var(--edge);border-top-color:var(--shine);border-radius:15px;background:linear-gradient(155deg,var(--control),var(--inset));cursor:pointer;font-weight:400}
 .package>span{grid-column:1/-1;display:flex;align-items:center;gap:clamp(7px,.8vw,12px);font-size:clamp(11px,1.03vw,15px);line-height:1.15;min-height:22px}
 .package .icon{width:clamp(18px,1.7vw,25px);height:clamp(18px,1.7vw,25px)}
 .package strong{font-size:clamp(16px,1.5vw,22px);line-height:1.15;font-weight:600;letter-spacing:-.01em}
 .scene .package input{width:17px;height:17px;margin:0;appearance:none;-webkit-appearance:none;border:1px solid var(--muted);border-radius:50%;background:transparent;cursor:pointer}
 .scene .package input:checked{background:var(--ink);box-shadow:inset 0 0 0 3px var(--solid)}
-.package[data-selected="true"]{background:linear-gradient(135deg,var(--control),var(--inset));border-color:var(--shine);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 3px 10px var(--shadow)}
+.package[data-selected="true"]{background:linear-gradient(135deg,var(--glass-selected),var(--inset));border-color:var(--shine);box-shadow:inset 0 1px 0 var(--glass-rim),0 3px 10px var(--shadow)}
 .actions{display:flex;justify-content:flex-end;padding-top:8px}
-.scene .actions button{display:flex;align-items:center;justify-content:center;gap:8px;width:auto;min-height:clamp(30px,2.7vw,40px);margin:0;padding:7px clamp(24px,2.5vw,37px);border:1px solid var(--edge);border-top-color:var(--shine);border-radius:999px;background:linear-gradient(180deg,var(--control),var(--inset));color:var(--ink);font:500 clamp(12px,1.1vw,16px)/1.4 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;box-shadow:none}
-.actions .icon{width:15px;height:15px}
+.scene .actions button{display:flex;align-items:center;justify-content:center;gap:8px;width:auto;min-height:clamp(30px,2.7vw,40px);margin:0;padding:7px clamp(24px,2.5vw,37px);border:1px solid var(--edge);border-top-color:var(--shine);border-radius:999px;background:linear-gradient(180deg,var(--glass-selected),var(--control));color:var(--ink);font:500 clamp(12px,1.1vw,16px)/1.4 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;box-shadow:none}
+.actions .icon{width:15px;height:15px}.scene .actions button:hover:not(:disabled),.scene .package:not([data-selected="true"]):hover,.scene .capsule:hover{background:var(--glass-hover)}
 .context{display:grid;align-content:start;gap:clamp(13px,1.35vw,20px);min-width:0}
 .scene .window{padding:clamp(15px,1.6vw,24px) clamp(19px,2vw,30px);border-radius:24px}
 .scene .window h2{display:flex;align-items:center;gap:14px;margin:0 0 clamp(12px,1.5vw,22px);font:600 clamp(16px,1.5vw,22px)/1.3 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.01em;color:var(--ink)}
@@ -112,9 +112,7 @@
 
 /* The scene is derived from the approved reference, without its baked-in interface. */
 .scene .workspace{gap:clamp(12px,.95vw,17px)}
-.scene .mainWindow{box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 20px 48px rgba(0,0,0,.12)}
-.scene .window{background:linear-gradient(155deg,rgba(255,255,255,.07),transparent 75%),var(--material)}
-.scene .stage{background:linear-gradient(145deg,var(--inset),rgba(0,0,0,.035))}
+.scene .mainWindow{box-shadow:inset 0 1px 0 var(--glass-rim),0 12px 36px rgba(0,0,0,.10)}
 @media(min-width:1101px){
  .scene .dock{min-height:clamp(48px,4.1vw,68px);margin-bottom:clamp(20px,1.7vw,28px)}
  .scene .workspace{width:85.5%}
