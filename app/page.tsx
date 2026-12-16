@@ -253,8 +253,8 @@ export default function Home() {
           <div className="obsidian-brand"><span aria-hidden="true">S1</span><div><strong>Skinner One</strong><small>Business Formation Platform</small></div></div>
           <nav className="obsidian-services">
             <a href="/" aria-current="page"><span aria-hidden="true">▤</span>Business Formation</a>
-            <span aria-disabled="true"><i aria-hidden="true">▣</i>Website &amp; Branding</span>
-            <span aria-disabled="true"><i aria-hidden="true">◇</i>Compliance Center</span>
+            <a href="/faq#future-services" title="Learn about planned website and branding services"><span aria-hidden="true">▣</span>Website &amp; Branding</a>
+            <a href="/dashboard#compliance"><span aria-hidden="true">◇</span>Compliance Center</a>
             <a href="/resources"><span aria-hidden="true">▧</span>Contract Library</a>
             <a href="/resources"><span aria-hidden="true">▥</span>Growth Resources</a>
             <a href="/dashboard"><span aria-hidden="true">♧</span>My Businesses</a>
@@ -264,8 +264,8 @@ export default function Home() {
         <div className="obsidian-center">
           <nav className="obsidian-apps" aria-label="Platform services">
             <a href="/" aria-current="page"><span aria-hidden="true">▱</span>Form a Business</a>
-            <span aria-disabled="true"><i aria-hidden="true">▣</i>Build a Website</span>
-            <span aria-disabled="true"><i aria-hidden="true">◇</i>Brand Assets</span>
+            <a href="/faq#future-services" title="Learn about planned website services"><span aria-hidden="true">▣</span>Build a Website</a>
+            <a href="/faq#future-services" title="Learn about planned branding services"><span aria-hidden="true">◇</span>Brand Assets</a>
             <a href="/documents"><span aria-hidden="true">▤</span>Documents</a>
             <a href="/resources"><span aria-hidden="true">⊞</span>Resources</a>
           </nav>
