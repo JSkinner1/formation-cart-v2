@@ -257,7 +257,13 @@ export default function Home() {
         <strong>Development preview.</strong> The simulator saves a private test order record. No real orders, payments or paid entitlements are created.
       </div>
 
+      <div className="obsidian-workspace">
+        <aside className="obsidian-rail" aria-label="Your formation journey">
+          <p className="eyebrow">YOUR JOURNEY</p>
       <ol className="journey-steps" aria-label="Formation progress">{["Business", "Package", "Review", "Checkout"].map((label, i) => <li key={label} aria-current={step === i ? "step" : undefined} className={i === step ? "current" : i < step ? "complete" : ""}><span>{String(i + 1).padStart(2, "0")}</span>{label}</li>)}</ol>
+        </aside>
+        <div className="obsidian-stage">
+
       {step === 0 && <section className="form-grid journey-panel" aria-label="Formation selections">
         <div>
           <label htmlFor="state">Formation jurisdiction</label>
@@ -387,6 +393,11 @@ export default function Home() {
 
       </details>}
       {simulation !== "success" && <nav className="journey-controls" aria-label="Step navigation">{step > 0 && <button type="button" className="journey-secondary" disabled={simulationBusy} onClick={() => {setSimulation(null);setSimulationError("");setTestReference("");setStep(v => v - 1);window.scrollTo({top:0,behavior:"auto"});}}>Back</button>}{step < 3 && <button type="button" disabled={step === 2 && !checkoutReadyForSelection} onClick={() => {setSimulation(null);setStep(v => v + 1);window.scrollTo({top:0,behavior:"auto"});}}>{["Continue to packages", "Continue to review", "Continue to checkout"][step]}</button>}</nav>}
+        </div>
+        <aside className="obsidian-context" aria-label="Current selection">
+          <section className="obsidian-window"><p className="eyebrow">YOUR BUSINESS</p><dl><div><dt>Jurisdiction</dt><dd>{STATES.find(([code]) => code === stateCode)?.[1]}</dd></div><div><dt>Entity</dt><dd>{entityType}</dd></div><div><dt>Package</dt><dd>{packageName}</dd></div></dl></section>
+        </aside>
+      </div>
     </main>
   );
 }
