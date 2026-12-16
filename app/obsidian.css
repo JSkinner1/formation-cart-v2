@@ -1,0 +1,35 @@
+/* Presentation only. Existing routes, forms and event handlers remain authoritative. */
+body.skinner-one {
+ --ff-bg:#17181a; --ff-card:#292b2e; --ff-ink:#f4f4f5; --ff-dark:#e2e3e5; --ff-olive:#b9bdc2; --ff-line:#ffffff20;
+ --glass:linear-gradient(145deg,#ffffff14,#ffffff06);
+ color-scheme:dark; color:var(--ff-ink); font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ background:radial-gradient(ellipse at 18% 0%,#4a4b4e 0%,transparent 55%),radial-gradient(ellipse at 95% 80%,#38393c 0%,transparent 55%),#17181a;
+ background-attachment:fixed; min-height:100dvh;
+}
+.skinner-one .ff-header {display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:16px; width:fit-content; max-width:calc(100% - 32px); margin:24px auto; padding:12px 22px; border-radius:36px; background:var(--glass); backdrop-filter:blur(24px); border:1px solid var(--ff-line); box-shadow:0 12px 40px #0003;}
+.skinner-one .ff-wordmark {font:500 24px/1.3 system-ui,sans-serif; letter-spacing:-.04em;color:#fff;}
+.skinner-one .ff-return {margin:0;font:14px/1.5 system-ui,sans-serif;color:#e0e0e3;}
+.skinner-one .ff-header .account-access {margin:0;padding:0;}
+.skinner-one main:not(.ff-formation):not(.ff-login-page):not(.ff-register-page),.skinner-one .summary,.skinner-one .result,.skinner-one .auth-callback,.skinner-one .ff-account-grid a,.skinner-one .ff-resource-card {background:var(--glass);border:1px solid var(--ff-line);border-radius:26px;box-shadow:0 18px 55px #0003;backdrop-filter:blur(22px);color:var(--ff-ink);}
+.skinner-one h1,.skinner-one h2,.skinner-one h3 {font-family:inherit;letter-spacing:-.035em;font-weight:500;}
+.skinner-one .intro,.skinner-one small,.skinner-one .package-description,.skinner-one dt,.skinner-one .pricing-ready,.skinner-one .pricing-status,.skinner-one .account-access,.skinner-one .ff-muted-label,.skinner-one .ff-journey li span {color:#d0d1d5;}
+.skinner-one select,.skinner-one input:not([type=radio]):not([type=checkbox]),.skinner-one textarea,.skinner-one .ff-formation select,.skinner-one .ff-formation input:not([type=radio]):not([type=checkbox]) {background:#17181bcc;color:#f4f4f5;border:1px solid #ffffff30;border-radius:14px;font-family:inherit;}
+.skinner-one select option {background:#252629;color:#fff;}
+.skinner-one button:not([disabled]),.skinner-one .ff-formation .ff-primary-link,.skinner-one .ff-action-link {background:#e2e3e5;color:#18191b!important;border-radius:999px;}
+.skinner-one button:hover:not(:disabled),.skinner-one .ff-formation .ff-primary-link:hover {background:#fff;color:#18191b;}
+.skinner-one a {color:#e5e5e8;}
+.skinner-one :focus-visible {outline:3px solid #e5e5e8;outline-offset:3px;}
+.skinner-one .ff-formation .package-card,.skinner-one .ff-formation .package-card.selected {background:var(--glass);border:1px solid #ffffff20;border-radius:24px;box-shadow:0 12px 32px #0002;backdrop-filter:blur(20px);}
+.skinner-one .ff-formation .package-card.selected {background:linear-gradient(145deg,#ffffff24,#ffffff0b);border-color:#ffffff80;}
+.skinner-one .ff-formation .package-card .ff-choice,.skinner-one .ff-formation .package-card .ff-popular {background:#d7d8da;color:#17181a;}
+.skinner-one .ff-formation .package-card .package-price {color:#f4f4f5;}
+.skinner-one .ff-formation .summary,.skinner-one .ff-formation .result {background:var(--glass);border-color:var(--ff-line);border-radius:24px;}
+.skinner-one .ff-formation dl div,.skinner-one dl div {border-color:#ffffff20;}
+.skinner-one .notice,.skinner-one .ff-formation .notice {background:#514329;border-color:#b99a62;color:#fff1d1;}
+.skinner-one .pricing-warning,.skinner-one .ff-formation .pricing-warning {color:#ffcf91;}
+.skinner-one .account-access-link {background:#ffffff10;border-color:#ffffff30;}
+.skinner-one .dashboard-question {border:0;padding:12px 0;}
+.skinner-one .dashboard .person {border-color:#ffffff20;}
+.skinner-one .dashboard .secondary-action {background:#ffffff15;color:#fff!important;}
+@media(max-width:780px){.skinner-one .ff-header{border-radius:24px;gap:10px;padding:14px;}.skinner-one main:not(.ff-formation):not(.ff-login-page):not(.ff-register-page){margin:16px 12px;padding:22px 16px;}}
+@media(prefers-reduced-transparency:reduce){.skinner-one .ff-header,.skinner-one main,.skinner-one .package-card,.skinner-one .summary{backdrop-filter:none;background:#292b2e;}}
