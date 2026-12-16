@@ -409,7 +409,7 @@ export default function Home() {
           </div>
         </div>
         <aside className="obsidian-context" aria-label="Order information">
-          <section className="obsidian-window" aria-live="polite"><h2>Your Order</h2><dl><div><dt>Formation Package</dt><dd>${packageInfo.price.toFixed(2)}</dd></div><div><dt>State Filing Fee</dt><dd>{quoteReadyForSelection ? "$"+Number(quoteData!.quote.remainingGovernmentFee).toFixed(2) : "Pending"}</dd></div><div className="total"><dt>Total</dt><dd>{quoteReadyForSelection ? "$"+Number(quoteData!.quote.total).toFixed(2) : "Pending"}</dd></div></dl></section>
+          <section className="obsidian-window" aria-live="polite"><h2>Your Order</h2><dl><div><dt>Formation Package</dt><dd>${Number(packageInfo.price).toFixed(2)}</dd></div><div><dt>State Filing Fee</dt><dd>{quoteReadyForSelection ? "$"+Number(quoteData!.quote.remainingGovernmentFee).toFixed(2) : "Pending"}</dd></div><div className="total"><dt>Total</dt><dd>{quoteReadyForSelection ? "$"+Number(quoteData!.quote.total).toFixed(2) : "Pending"}</dd></div></dl></section>
           <section className="obsidian-window"><h2>What's Included</h2><ul><li>Business formation service</li><li>State filing fee allowance</li><li>Essential startup resources</li></ul></section>
           <section className="obsidian-window obsidian-help"><button type="button" onClick={() => document.querySelector<HTMLButtonElement>(".ff-ai-launch")?.click()}><span aria-hidden="true">◉</span><span>Need Assistance?<strong>Ask Cody</strong></span><span aria-hidden="true">›</span></button></section>
         </aside>
