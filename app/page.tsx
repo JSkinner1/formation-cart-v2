@@ -248,22 +248,34 @@ export default function Home() {
 
   return (
     <main className="ff-formation premium-journey">
-      <header>
-        <p className="eyebrow">FORMATION SERVICES</p>
-        <h1>{["Make your next move official.", "Choose your formation experience.", "Know exactly what you’ll pay.", "Complete your formation purchase."][step]}</h1>
-        <p className="intro">{["Start with the essentials. We’ll guide you from here.", "Choose the support that fits the business you’re building.", "Review your state-specific requirements and transparent pricing.", "Review your order and explore the branded guest checkout in test mode."][step]}</p>
-      </header>
-      <div className="notice" role="note">
-        <strong>Development preview.</strong> The simulator saves a private test order record. No real orders, payments or paid entitlements are created.
-      </div>
-
       <div className="obsidian-workspace">
-        <aside className="obsidian-rail" aria-label="Your formation journey">
-          <p className="eyebrow">YOUR JOURNEY</p>
-      <ol className="journey-steps" aria-label="Formation progress">{["Business", "Package", "Review", "Checkout"].map((label, i) => <li key={label} aria-current={step === i ? "step" : undefined} className={i === step ? "current" : i < step ? "complete" : ""}><span>{String(i + 1).padStart(2, "0")}</span>{label}</li>)}</ol>
+        <aside className="obsidian-rail" aria-label="Service navigation">
+          <div className="obsidian-brand"><span aria-hidden="true">S1</span><div><strong>Skinner One</strong><small>Business Formation Platform</small></div></div>
+          <nav className="obsidian-services">
+            <a href="/" aria-current="page"><span aria-hidden="true">▤</span>Business Formation</a>
+            <span aria-disabled="true"><i aria-hidden="true">▣</i>Website &amp; Branding</span>
+            <span aria-disabled="true"><i aria-hidden="true">◇</i>Compliance Center</span>
+            <a href="/resources"><span aria-hidden="true">▧</span>Contract Library</a>
+            <a href="/resources"><span aria-hidden="true">▥</span>Growth Resources</a>
+            <a href="/dashboard"><span aria-hidden="true">♧</span>My Businesses</a>
+            <a href="/faq"><span aria-hidden="true">ⓘ</span>Help Center</a>
+          </nav>
         </aside>
-        <div className="obsidian-stage">
-
+        <div className="obsidian-center">
+          <nav className="obsidian-apps" aria-label="Platform services">
+            <a href="/" aria-current="page"><span aria-hidden="true">▱</span>Form a Business</a>
+            <span aria-disabled="true"><i aria-hidden="true">▣</i>Build a Website</span>
+            <span aria-disabled="true"><i aria-hidden="true">◇</i>Brand Assets</span>
+            <a href="/documents"><span aria-hidden="true">▤</span>Documents</a>
+            <a href="/resources"><span aria-hidden="true">⊞</span>Resources</a>
+          </nav>
+          <div className="obsidian-stage">
+            <header className="obsidian-heading">
+              <p className="eyebrow">BUSINESS FORMATION</p>
+              <h1>{["Start Your Business", "Choose your formation experience.", "Know exactly what you’ll pay.", "Complete your formation purchase."][step]}</h1>
+              <p className="intro">{["Select a state, entity type, and package to get started.", "Choose the support that fits the business you’re building.", "Review your state-specific requirements and transparent pricing.", "Review your order and explore the branded guest checkout in test mode."][step]}</p>
+            </header>
+            {step > 0 && <ol className="journey-steps" aria-label="Formation progress">{["Business", "Package", "Review", "Checkout"].map((label, i) => <li key={label} aria-current={step === i ? "step" : undefined} className={i === step ? "current" : i < step ? "complete" : ""}><span>{String(i + 1).padStart(2, "0")}</span>{label}</li>)}</ol>}
       {step === 0 && <section className="form-grid journey-panel" aria-label="Formation selections">
         <div>
           <label htmlFor="state">Formation jurisdiction</label>
@@ -279,6 +291,7 @@ export default function Home() {
         </div>
       </section>}
 
+      {step === 0 && <fieldset className="obsidian-quick-packages"><legend>Formation Package</legend><div className="obsidian-package-options">{PACKAGE_NAMES.map(name => <label key={name} className={packageName === name ? "selected" : ""}><span>{name}</span><strong>${PACKAGE_DETAILS[name].price}</strong><input type="radio" name="quick-package" value={name} checked={packageName === name} disabled={savingIntake || !!savedIntake} onChange={() => {setSimulation(null);setPackageName(name);}} /></label>)}</div></fieldset>}
       {step === 1 && <fieldset>
         <legend>Choose your package</legend>
         <p className="package-description">Explore the Resource Library by package. Only preview worksheets are available during simulation. Package downloads require verified payment.</p>
@@ -393,11 +406,15 @@ export default function Home() {
 
       </details>}
       {simulation !== "success" && <nav className="journey-controls" aria-label="Step navigation">{step > 0 && <button type="button" className="journey-secondary" disabled={simulationBusy} onClick={() => {setSimulation(null);setSimulationError("");setTestReference("");setStep(v => v - 1);window.scrollTo({top:0,behavior:"auto"});}}>Back</button>}{step < 3 && <button type="button" disabled={step === 2 && !checkoutReadyForSelection} onClick={() => {setSimulation(null);setStep(v => v + 1);window.scrollTo({top:0,behavior:"auto"});}}>{["Continue to packages", "Continue to review", "Continue to checkout"][step]}</button>}</nav>}
+          </div>
         </div>
-        <aside className="obsidian-context" aria-label="Current selection">
-          <section className="obsidian-window"><p className="eyebrow">YOUR BUSINESS</p><dl><div><dt>Jurisdiction</dt><dd>{STATES.find(([code]) => code === stateCode)?.[1]}</dd></div><div><dt>Entity</dt><dd>{entityType}</dd></div><div><dt>Package</dt><dd>{packageName}</dd></div></dl></section>
+        <aside className="obsidian-context" aria-label="Order information">
+          <section className="obsidian-window" aria-live="polite"><h2>Your Order</h2><dl><div><dt>Formation Package</dt><dd>${packageInfo.price.toFixed(2)}</dd></div><div><dt>State Filing Fee</dt><dd>{quoteReadyForSelection ? "$"+Number(quoteData!.quote.remainingGovernmentFee).toFixed(2) : "Pending"}</dd></div><div className="total"><dt>Total</dt><dd>{quoteReadyForSelection ? "$"+Number(quoteData!.quote.total).toFixed(2) : "Pending"}</dd></div></dl></section>
+          <section className="obsidian-window"><h2>What's Included</h2><ul><li>Business formation service</li><li>State filing fee allowance</li><li>Essential startup resources</li></ul></section>
+          <section className="obsidian-window obsidian-help"><button type="button" onClick={() => document.querySelector<HTMLButtonElement>(".ff-ai-launch")?.click()}><span aria-hidden="true">◉</span><span>Need Assistance?<strong>Ask Cody</strong></span><span aria-hidden="true">›</span></button></section>
         </aside>
       </div>
+      <div className="notice" role="note"><strong>Development preview.</strong> The simulator saves a private test order record. No real orders, payments or paid entitlements are created.</div>
     </main>
   );
 }
