@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, useRef, type FormEvent } from "react";
+import useVisibleRefresh from "@/app/use-visible-refresh";
 import { isFieldVisible, type FilingField } from "@/lib/filing-schema";
 import { PACKAGE_NAMES, STATES } from "@/lib/pricing";
 import CustomerWorkspace from "@/app/customer-workspace";
@@ -157,6 +158,7 @@ function getActiveFields(fields: FilingField[], answers: FilingAnswers): FilingF
 
 export default function Dashboard() {
   const [portfolioReadyFor,setPortfolioReadyFor]=useState<string|null>(null);
+  const refreshSequence=useRef(0);
   const [previewDocs,setPreviewDocs]=useState<{id:string;title:string;category:string;uploadedAt?:string}[]>([]);
   const [activity,setActivity]=useState<{id:string;title:string;message:string;date:string|null;destination:string}[]>([]);
   const [docsState,setDocsState]=useState<"loading"|"ready"|"unavailable">("loading");
@@ -333,7 +335,21 @@ export default function Dashboard() {
     void save(step);
   }
 
-  async function refreshSubmitted(){try{const r=await fetch("/api/application",{cache:"no-store"});const d=await r.json();if(r.ok&&d.application?.id===application?.id)setApplication(d.application);}catch{/* Refresh the request panel or reload the dashboard. */}}
+  async function refreshSubmitted(signal?:AbortSignal){
+    const id=application?.id;
+    if(!id||application?.status!=="SUBMITTED")return;
+    const sequence=++refreshSequence.current;
+    try{
+      const r=await fetch("/api/application",{cache:"no-store",signal});
+      if(signal?.aborted||sequence!==refreshSequence.current)return;
+      if(r.status===401||r.status===403){setApplication(null);setPortfolioReadyFor(null);setPreviewDocs([]);setActivity([]);setSignedOut(true);window.location.replace("/login?returnTo=%2Fdashboard");return;}
+      const data=await r.json();
+      if(!r.ok||signal?.aborted||sequence!==refreshSequence.current)return;
+      if(data.application?.id!==id){setApplication(null);setPortfolioReadyFor(null);setPreviewDocs([]);setActivity([]);return;}
+      setApplication(current=>current?.id===id&&current.status==="SUBMITTED"&&data.application.revision!==current.revision?data.application:current);
+    }catch{/* Do not overwrite any draft or hide a saved application during a transient read failure. */}
+  }
+  useVisibleRefresh(application?.status==="SUBMITTED",refreshSubmitted,30000,false);
   const simulated=application?.checkout?.status==="SIMULATED";
   const nextAction=application?.status==="DRAFT"?"Complete your formation application":application?.reviewStatus==="NEEDS_INFORMATION"?"Additional information requested":application?.formationStatus==="ACCEPTED"?"Review your official formation documents":application?.formationStatus==="FILED"?"Await government confirmation":application?.formationStatus==="REJECTED"?"Review filing updates":application?.reviewStatus==="APPROVED"?"Our team is preparing your formation":"Await application review";
   return <CustomerWorkspace section="dashboard"><main className="dashboard ff-portal-page">
@@ -344,7 +360,7 @@ export default function Dashboard() {
     {application&&<>
      {simulated&&<p className="notice" role="status"><strong>{application.accountDesignation==="TEST_CUSTOMER"?"TEST CUSTOMER · SIMULATION":"Simulation — link verification pending"}:</strong> Your test checkout is recorded. No real payment was collected. Review account updates for notification status.</p>}
      <div className="phase7-customer-layout"><aside className="phase7-progress-rail"><BusinessBuilding signature compact input={{accountReady:true,checkoutStatus:application.checkout?.status??"NOT_COLLECTED",applicationStatus:application.status,reviewStatus:application.reviewStatus,formationStatus:application.formationStatus,portfolioReady:application.formationStatus==="ACCEPTED"?portfolioReadyFor===application.id:undefined}}/></aside><div className="phase7-customer-main">
-     {application.formationStatus==="ACCEPTED"&&<FormationPortfolio key={application.id+"-portfolio"} compact onReady={ready=>setPortfolioReadyFor(ready?application.id:null)}/>}{application.status==="SUBMITTED"&&<FollowUpPanel key={application.id} onUpdated={()=>void refreshSubmitted()}/>}
+     {application.formationStatus==="ACCEPTED"&&<FormationPortfolio key={application.id+"-portfolio"} compact onReady={ready=>setPortfolioReadyFor(ready?application.id:null)}/>}{application.status==="SUBMITTED"&&<FollowUpPanel key={application.id} refreshRevision={application.revision} onUpdated={()=>void refreshSubmitted()}/>}
      <div className="ff-overview-grid">
       <section id="compliance" className="ff-overview-section"><h2>Next Requirement</h2><div className="ff-overview-item"><h3>{nextAction}</h3><p>{application.status==="DRAFT"?"Continue where you left off.":application.formationStatus==="ACCEPTED"?"Official compliance dates are not yet recorded in this portal.":application.formationStatus==="REJECTED"||application.reviewStatus==="NEEDS_INFORMATION"?"Check account updates for the current status.":"Your application has been received. We will review your information and update your account."}</p></div><a className="ff-portal-button" href={application.status==="DRAFT"?"#application":application.reviewStatus==="NEEDS_INFORMATION"?"#action-required":application.formationStatus==="ACCEPTED"?"/documents":"/notifications"}>{application.status==="DRAFT"?"Continue Application":application.reviewStatus==="NEEDS_INFORMATION"?"View Request":application.formationStatus==="ACCEPTED"?"View Documents":"View Updates"}</a></section>
       <section className="ff-overview-section"><h2>Important Documents</h2>{docsState==="loading"?<p role="status">Loading documents…</p>:docsState==="unavailable"?<p>Documents temporarily unavailable.</p>:!previewDocs.length?<p>No documents delivered yet.</p>:previewDocs.map(doc=><div className="ff-overview-document" key={doc.id}><div><h3>{doc.title}</h3><p>{doc.category}{doc.uploadedAt&&Number.isFinite(Date.parse(doc.uploadedAt))?" · "+new Date(doc.uploadedAt).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}):""}</p></div><a className="ff-portal-button outline" href={"/api/documents?id="+encodeURIComponent(doc.id)}>Download</a></div>)}<a className="ff-portal-text-link" href="/documents">View all documents</a></section>

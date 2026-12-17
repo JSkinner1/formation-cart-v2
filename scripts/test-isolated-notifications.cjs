@@ -60,3 +60,15 @@ assert.ok(approvedTestMail(adminEnv,submitted,"ADMIN_APPLICATION"));
 assert.equal(approvedTestMail({...adminEnv,VERCEL_ENV:"production"},submitted,"ADMIN_APPLICATION"),null);
 assert.equal(approvedTestMail({...adminEnv,FORM_FLOW_TEST_EMAIL_RECIPIENT:"other@example.invalid"},submitted,"ADMIN_APPLICATION"),null);
 console.log("Isolated administrator order and application alert policy fixtures passed.");
+
+// New Phase 7 direct-email adapter must remain strictly limited to the isolated branch, site and order.
+const {phase7Mail}=m.exports;
+const p7={VERCEL_ENV:"preview",VERCEL_GIT_COMMIT_REF:"obsidian-phase7-integration",NEXT_PUBLIC_PHASE7_ISOLATED:"true",WIX_SITE_ID:"07296dba-b0ce-4e8f-a78a-328c809ca5c4",FORM_FLOW_LIVE_CHECKOUT_ENABLED:"false",FORM_FLOW_PAID_ACTIVATION_ENABLED:"false",WIX_CMS_LOCKED:"true",WIX_CMS_API_KEY:"synthetic",PHASE7_TEST_MAIL:JSON.stringify({customer:"qa-customer@example.invalid",admin:"qa-staff@example.invalid",order:id})};
+assert.equal(phase7Mail(p7)?.order,id);
+for(const change of [{VERCEL_ENV:"production"},{VERCEL_GIT_COMMIT_REF:"main"},{NEXT_PUBLIC_PHASE7_ISOLATED:"false"},{WIX_SITE_ID:site},{FORM_FLOW_LIVE_CHECKOUT_ENABLED:"true"},{FORM_FLOW_PAID_ACTIVATION_ENABLED:"true"},{WIX_CMS_LOCKED:"false"},{WIX_CMS_API_KEY:undefined},{PHASE7_TEST_MAIL_ENABLED:"false"},{PHASE7_TEST_MAIL:"{}"},{PHASE7_TEST_MAIL:"not json"},{PHASE7_TEST_MAIL:JSON.stringify({customer:"a@example.invalid",admin:"a@example.invalid",order:id})},{PHASE7_TEST_MAIL:JSON.stringify({customer:"a@example.invalid,b@example.invalid",admin:"staff@example.invalid",order:id})},{PHASE7_TEST_MAIL:JSON.stringify({customer:"a@example.invalid",admin:"staff@example.invalid",order:"bad"})}])assert.equal(phase7Mail({...p7,...change}),null);
+assert.equal(assignedSimulationAttempt(p7,"QA-CUSTOMER@example.invalid",contact),id);
+assert.equal(assignedSimulationAttempt(p7,"other@example.invalid",contact),contact);
+assert.equal(assignedSimulationAttempt({...p7,PHASE7_TEST_MAIL_ENABLED:"false"},"qa-customer@example.invalid",contact),contact);
+const mf=path.join(__dirname,"../lib/phase7-mail.ts"),mm=new Module(mf,module);mm.filename=mf;mm._compile(ts.transpileModule(fs.readFileSync(mf,"utf8"),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,mf);
+for(const kind of Object.keys(mm.exports.messages)){const address=kind.startsWith("ADMIN_")?"qa-staff@example.invalid":"qa-customer@example.invalid",message=mm.exports.buildMail(kind,address,"<script>unsafe</script>");assert.match(message.emailSubject,/^TEST — /);assert.deepEqual(message.toRecipients,[{emailAddress:address}]);assert.ok(!message.emailHtmlContent.includes("<script>"));assert.match(message.emailHtmlContent,/No real payment or government filing/);assert.ok(message.emailHtmlContent.includes(kind.startsWith("ADMIN_")?"/admin/login":kind==="DOCUMENT_READY"?"/documents":"https://formation-cart-v2-git-obsidian-phase7-integration-form-flow3.vercel.app"));}
+console.log("Phase 7 direct email gate and all 13 branded message fixtures passed. No messages sent.");

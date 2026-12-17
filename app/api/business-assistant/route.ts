@@ -2,6 +2,7 @@ import {readJsonBody} from "@/lib/api-request";
 import {asRecord,findMemberIntake,IntakeError,intakeError,intakeJson,requireIntakeMember,verifyIntakeOrigin} from "@/lib/formation-cms";
 import {checkoutPreviewEnabled} from "@/lib/checkout-handoff";
 import {businessProgress} from "@/lib/business-progress";
+import {releasedPortfolio} from "@/lib/client-documents";
 import {testAccountDesignation} from "@/lib/formation-orders";
 import {resolveCodyMessage,type CodyContext} from "@/lib/cody-conversation";
 import {getResourceCatalog,getCodyResourceAnswer} from "@/lib/resource-library";
@@ -41,7 +42,9 @@ export async function POST(request:Request){try{
   if(!item)return reply(guide("No linked formation application was found. Open your dashboard for next steps.",[{label:"Dashboard",href:"/dashboard"}]));
   const d=item.data,designation=await testAccountDesignation(item);
   const str=(v:unknown)=>typeof v==="string"?v:undefined;
-  const progress=businessProgress({accountReady:true,checkoutStatus:designation==="TEST_CUSTOMER"?"SIMULATED":"NOT_COLLECTED",applicationStatus:str(d.intakeStatus),reviewStatus:str(d.reviewStatus),formationStatus:str(d.formationStatus)});
+  let portfolioReady:boolean|undefined;
+  if(d.formationStatus==="ACCEPTED"){try{portfolioReady=Boolean(await releasedPortfolio(item));}catch{portfolioReady=false;}}
+  const progress=businessProgress({accountReady:true,checkoutStatus:designation==="TEST_CUSTOMER"?"SIMULATED":"NOT_COLLECTED",applicationStatus:str(d.intakeStatus),reviewStatus:str(d.reviewStatus),formationStatus:str(d.formationStatus),portfolioReady});
   return reply({...guide(["Status: "+progress.status,...progress.milestones.map(m=>m.label+": "+m.detail+" ("+m.state+")"),designation==="TEST_CUSTOMER"?"Verified test account; no real payment.":"Payment not confirmed by this assistant.","Open your dashboard for details or contact staff."].join("\n"),[{label:"Dashboard",href:"/dashboard"}]),mode:"data"});
  }
  if(q.topic==="resources"){

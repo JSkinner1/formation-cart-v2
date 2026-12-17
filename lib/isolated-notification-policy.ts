@@ -60,7 +60,7 @@ export function assignedSimulationAttempt(env:Record<string,string|undefined>,re
 
 // The private preview has its own site, a single simulated checkout and two fixed recipients.
 export function phase7Mail(env:Record<string,string|undefined>){
- if(env.VERCEL_ENV!=="preview"||env.VERCEL_GIT_COMMIT_REF!=="obsidian-phase7-integration"||env.NEXT_PUBLIC_PHASE7_ISOLATED!=="true"||env.WIX_SITE_ID!=="07296dba-b0ce-4e8f-a78a-328c809ca5c4"||env.FORM_FLOW_LIVE_CHECKOUT_ENABLED!=="false"||env.FORM_FLOW_PAID_ACTIVATION_ENABLED!=="false"||env.WIX_CMS_LOCKED!=="true"||!env.WIX_CMS_API_KEY)return null;
+ if(env.PHASE7_TEST_MAIL_ENABLED==="false"||env.VERCEL_ENV!=="preview"||env.VERCEL_GIT_COMMIT_REF!=="obsidian-phase7-integration"||env.NEXT_PUBLIC_PHASE7_ISOLATED!=="true"||env.WIX_SITE_ID!=="07296dba-b0ce-4e8f-a78a-328c809ca5c4"||env.FORM_FLOW_LIVE_CHECKOUT_ENABLED!=="false"||env.FORM_FLOW_PAID_ACTIVATION_ENABLED!=="false"||env.WIX_CMS_LOCKED!=="true"||!env.WIX_CMS_API_KEY)return null;
  try{
  const {customer,admin,order}=JSON.parse(env.PHASE7_TEST_MAIL||"{}") as Record<string,string>;
  if(!customer||!admin||admin===customer||![customer,admin].every(v=>/^[^\s@,;]+@[^\s@,;]+$/.test(v))||!uuid.test(order))return null;
