@@ -14,3 +14,6 @@ Follow-up: the customer navigation uses a compact expandable rail without changi
 - public/obsidian-phase7/classic-hq-cutout.png: 64d4066f0b731765dfa5defdd420fc89c78000b1d93b72581b8bc4a06baf1897
 
 Hosted initial candidate build succeeded. Anonymous application, document, portfolio, admin filing, quote and order requests returned authentication-required responses. Public formation/help/login render requests succeeded. Pricing register 153 records, 142 verified, 11 incomplete; checkout disabled. CMS readiness endpoint returned false. Do not connect preview credentials to production data merely to make readiness pass. Configure an isolated test CMS and synthetic accounts before mutation testing.
+
+## Approved asset recovery
+All three approved artwork blobs were installed byte-for-byte from the owner-approved archive. Git blob hashes verified against the local originals: water-dark.jpg c5f46b6e2c3443f42d9c2d557e6d0d29574e1d75; water-light.jpg 25980aa18f486fa96cf314c512f3cbf35b2a85fd; classic-hq-cutout.png 69a61b986274d2aa3c5e74961ecbd62a9dd180f8. This supersedes earlier missing-asset notes. Preview visual and authenticated validation remain separate gates.
