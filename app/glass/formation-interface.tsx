@@ -1,4 +1,5 @@
 "use client";
+import {publicWebsite} from "./phase7-site";
 import {useState,type ReactNode} from "react";
 import {packageBenefits} from "./phase7-package-benefits";
 import {STATES,ENTITY_TYPES,PACKAGE_NAMES,PACKAGE_DETAILS,type PackageName} from "@/lib/pricing";
@@ -40,7 +41,7 @@ export default function FormationGlass(p:Props){
  const [expanded,setExpanded]=useState(false);
  return <div className={"so-native "+styles.scene}>
    
-   <div className={styles.dock}><a href="https://theskinnerenterpri.wixsite.com/form-flow"><Icon name="home"/>Website</a><a href="/faq"><Icon name="help"/>Help</a><a href="/documents"><Icon name="file"/>Documents</a><AppearanceSwitch/></div>
+   <div className={styles.dock}><a href={publicWebsite}><Icon name="home"/>Website</a><a href="/faq"><Icon name="help"/>Help</a><a href="/documents"><Icon name="file"/>Documents</a><AppearanceSwitch/></div>
    <main className={styles.workspace}>
      <div className={styles.mainWindow}>
        <aside className={styles.sidebar} data-expanded={expanded} aria-label="Service navigation"><button type="button" className={styles.railToggle} aria-expanded={expanded} aria-label={expanded?"Collapse service menu":"Expand service menu"} onClick={()=>setExpanded(v=>!v)}><Icon name="grid"/></button>
