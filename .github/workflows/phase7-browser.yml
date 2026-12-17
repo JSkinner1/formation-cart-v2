@@ -1,0 +1,42 @@
+name: Phase 7 isolated browser regression
+on:
+  push:
+    branches: [obsidian-phase7-integration]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    if: github.ref == 'refs/heads/obsidian-phase7-integration'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      VERCEL_ENV: preview
+      NEXT_PUBLIC_PHASE7_ISOLATED: "true"
+      NEXT_TELEMETRY_DISABLED: "1"
+      WIX_CMS_LOCKED: "false"
+      FORM_FLOW_LIVE_CHECKOUT_ENABLED: "false"
+      FORM_FLOW_TEST_EMAILS_ENABLED: "false"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Run browser checks against local branch build
+        run: |
+          npm start > /tmp/phase7-server.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          for i in $(seq 1 45); do curl -fsS http://127.0.0.1:3000/api/health >/dev/null && break; sleep 1; done
+          node scripts/phase7-browser-regression.mjs
+      - name: Upload browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase7-browser-evidence
+          path: phase7-browser-evidence/
+          if-no-files-found: ignore
+          retention-days: 7
