@@ -392,6 +392,7 @@ export async function releaseStaffPortfolio(body:Record<string,unknown>){
  if(body.inventory!==hash||!rows.some(r=>r.data.category==="State formation"))throw new IntakeError("Publish and review the complete document inventory first.",409);
  for(const row of rows)await verifyPrivateFile(String(row.data.fileId));
  const prior=readIntakeAnswers(app),existing=await releasedPortfolio(app);
+ if(!existing&&process.env.VERCEL_ENV==="preview"&&process.env.WIX_SITE_ID==="07296dba-b0ce-4e8f-a78a-328c809ca5c4"&&process.env.NEXT_PUBLIC_PHASE7_ISOLATED==="true"&&prior.staffFormationChecklist){const {initializedChecklistGate}=await import("@/lib/formation-checklist");if(!initializedChecklistGate(prior.staffFormationChecklist,["filing","acceptance"]))throw new IntakeError("Complete filing and acceptance checklist evidence before portfolio release.",409);}
  if(existing){try{await dispatchCommittedLifecycleEmail(app,"FORMATION_COMPLETE",existing.view.id);}catch{}return {portfolio:existing.view};}
  const record={version:1,id:randomUUID(),at:new Date().toISOString(),test:true,staffId:staff,documentHash:hash,acceptanceHash:acceptanceFingerprint(app)};
  const saved=await patchIntake(app,{memberId:app.data.memberId,intakeStatus:"SUBMITTED",formationStatus:"ACCEPTED",reviewStatus:"APPROVED"},{intakeAnswers:JSON.stringify({...prior,formationPortfolio:record}),updatedBy:staff});

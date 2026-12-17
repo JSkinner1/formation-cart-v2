@@ -1,3 +1,4 @@
+import {initializedChecklistGate} from "@/lib/formation-checklist";
 import {hasUnresolvedFollowUp} from "@/lib/application-follow-up";
 import {testAccountDesignation} from "@/lib/formation-orders";
 import { staffAccess } from "@/lib/staff-access";
@@ -150,6 +151,11 @@ export async function PATCH(request: Request) {
     if (!Object.keys(changes).length && body.supplementalClearance === undefined) throw new IntakeError("No filing updates were supplied.", 400);
     const nextReview=changes.reviewStatus ?? item.data.reviewStatus;
     const nextFiling=changes.formationStatus ?? item.data.formationStatus;
+    // Isolated initialized cases only; legacy and production workflows are unchanged.
+    if(process.env.VERCEL_ENV==="preview"&&process.env.WIX_SITE_ID==="07296dba-b0ce-4e8f-a78a-328c809ca5c4"&&process.env.NEXT_PUBLIC_PHASE7_ISOLATED==="true"&&answers.staffFormationChecklist){
+      if((nextReview==="APPROVED"||nextFiling==="FILED"||nextFiling==="ACCEPTED")&&!initializedChecklistGate(answers.staffFormationChecklist,["intake","agent","quote"]))throw new IntakeError("Complete the core intake, registered-agent and quote checklist with evidence before approval or filing.",409);
+      if(changes.formationStatus==="ACCEPTED"&&item.data.formationStatus!=="ACCEPTED"&&(item.data.formationStatus!=="FILED"||!initializedChecklistGate(answers.staffFormationChecklist,["filing"])))throw new IntakeError("Record filing and complete its checklist evidence before acceptance.",409);
+    }
     if(hasUnresolvedFollowUp(item)&&(nextReview!=="NEEDS_INFORMATION"||nextFiling!==item.data.formationStatus))throw new IntakeError("Resolve the open customer follow-up before changing review or filing status.",409);
     if (tasks.length && (nextReview==="APPROVED" || nextFiling==="FILED" || nextFiling==="ACCEPTED") && !supplementalClearanceValid(tasks,clearance)) {
       throw new IntakeError("Complete and attest to all applicable supplemental filing requirements before approval or filing.",409);

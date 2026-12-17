@@ -71,6 +71,38 @@ try{
   portfolio=null;await focus();await completed(5);assert.equal(await lifecycle.locator(".ff-building-finished").count(),0);
  });
  await lifecycleCtx.close();
+ // Real page rendering with synthetic project API responses. No live project, payment, or email.
+ const studioCtx=await browser.newContext({viewport:{width:1440,height:900},colorScheme:"dark",reducedMotion:"reduce"});
+ const studio=await studioCtx.newPage(),staffStudio=await studioCtx.newPage();
+ let projectView=null;const projectId="aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",accessCode="a".repeat(64);
+ await studioCtx.route("**/api/**",async route=>{
+  const req=route.request(),url=new URL(req.url()),path=url.pathname;let result={};
+  if(path==="/api/website-studio"&&req.method()==="GET")result=url.searchParams.has("mine")?{projects:projectView?[projectView]:[]}:{enabled:true,livePayments:false};
+  else if(path==="/api/website-studio"&&req.method()==="POST"){
+   const body=req.postDataJSON();
+   if(body.action==="create"){projectView={id:projectId,reference:"WEB-TEST-"+projectId,status:"REQUESTED",revision:"qa-1",linkedToFormation:body.formationAddOn,project:{brief:{kind:body.kind,relationship:body.relationship,formationAddOn:body.formationAddOn,business:body.business,goals:body.goals,audience:body.audience,pages:body.pages,features:body.features,style:body.style,assets:body.assets,sponsor:body.sponsor},proposal:"",proposalVersion:0,previewUrl:"",revisionRequest:"",handoff:"",history:[{stage:"REQUESTED",at:"QA",actor:"customer"}]}};result={view:projectView,accessToken:accessCode};}
+   else if(body.action==="approveScope"){assert.equal(body.proposalVersion,1);assert.equal(body.confirmed,true);projectView={...projectView,status:"SCOPE_APPROVED",revision:"qa-3"};result=projectView;}
+   else result=projectView;
+  }else if(path==="/api/admin/website-studio"){
+   if(req.method()==="GET")result={projects:projectView?[projectView]:[],next:null};
+   else{const body=req.postDataJSON();if(body.action==="propose"){projectView={...projectView,status:"PROPOSED",revision:"qa-2",project:{...projectView.project,proposal:body.proposal,proposalVersion:1,history:[...projectView.project.history,{stage:"PROPOSED",at:"QA",actor:"staff",proposalVersion:1,scope:body.proposal}]}};}result=projectView;}
+  }else if(path==="/api/registered-agent")result={state:url.searchParams.get("state"),available:false,interestOnly:true,firstYearServiceFee:null};
+  else if(path==="/api/auth/account")result={email:"qa@example.invalid",memberId:"qa-member",filingStaff:false,accountDesignation:"TEST_CUSTOMER"};
+  await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(result)});
+ });
+ await check("Website Studio standalone/add-on inquiry form (synthetic API)",async()=>{
+  await studio.goto(origin+"/website-studio",{waitUntil:"domcontentloaded"});
+  await studio.getByLabel("Website type").selectOption("Creator website");await studio.getByLabel("Customer relationship").selectOption("B2B2C");await studio.getByLabel(/Formation add-on interest/).check();
+  await studio.getByLabel("Business / project name").fill("Synthetic Website QA");await studio.getByLabel("Goals and intended outcomes").fill("Test website brief");await studio.getByLabel("Sponsoring organization, if applicable").fill("Synthetic sponsor");
+  await studio.getByRole("button",{name:"Save test project brief"}).click();await studio.getByRole("heading",{name:"Synthetic Website QA"}).waitFor();assert.equal(projectView.project.brief.relationship,"B2B2C");assert.equal(projectView.linkedToFormation,true);
+ });
+ await check("Administrator website project proposal and customer scope approval (synthetic API)",async()=>{
+  await staffStudio.goto(origin+"/admin/website-studio",{waitUntil:"domcontentloaded"});await staffStudio.getByRole("button",{name:"Load projects"}).click();await staffStudio.getByRole("button",{name:/Synthetic Website QA/}).click();
+  await staffStudio.getByLabel("Scope, deliverables, exclusions and unpriced terms").fill("QA scope without charges");await staffStudio.getByRole("button",{name:"Save proposed scope"}).click();await staffStudio.getByRole("heading",{name:/Proposed scope/}).waitFor();
+  await studio.getByRole("button",{name:"Refresh project"}).click();await studio.getByLabel("I confirm this test-only action.").check();await studio.getByRole("button",{name:"Approve this scope version"}).click();await studio.waitForFunction(()=>Array.from(document.querySelectorAll("li[aria-current=step]")).some(e=>e.textContent?.includes("Scope approved")));assert.equal(projectView.status,"SCOPE_APPROVED");
+ });
+ await check("Registered agent unverified eligibility disclosure (synthetic API)",async()=>{await studio.goto(origin+"/registered-agent",{waitUntil:"domcontentloaded"});await studio.getByLabel("Formation jurisdiction").selectOption("NY");await studio.getByText(/Service availability is not yet verified/).waitFor();assert.equal(await studio.getByText(/No appointment, renewal or charge/).count(),1);});
+ await studioCtx.close();
  const reduced=await browser.newContext({reducedMotion:"reduce",colorScheme:"dark",viewport:{width:1280,height:800}});const p=await reduced.newPage();await check("Reduced motion uses static background",async()=>{await p.goto(origin);assert.equal(await p.locator(".phase7-water canvas").evaluate(el=>getComputedStyle(el).display),"none");assert.equal(await p.locator(".phase7-motion").evaluate(el=>getComputedStyle(el).display),"none");});await reduced.close();
 }finally{await browser.close();await writeFile(out+"/results.json",JSON.stringify({engine,scope:"Local browser against actual branch source; no real account, payment or email actions",checks,failed},null,2));}
 assert.equal(failed,0,failed+" browser checks failed");

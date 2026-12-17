@@ -14,8 +14,8 @@ export function formationChecklist(state:string,entity:string,plan:string,answer
  const p=automaticFeePlan(fee,validateQuoteInputs(facts).length?{}:customerFeeFacts(fee,facts));
  add("quote","review","Reconcile the saved quote with official fees and verify required evidence; unresolved charges must not be treated as zero",r.feeResearch?.sources??[]);
  for(const t of supplementalFilingTasks(state,entity,answers))add("supplemental-"+t.id,"review",t.label,[t.sourceUrl]);
- for(const [i,t] of (r.additionalRequirements??[]).entries())add("requirement-"+i,"review",t,r.officialSources);
- for(const t of p?.tasks??[]){add("conditional-"+t.id,"review",t.label,[t.sourceUrl]);if(t.deadline)rows[rows.length-1].deadlineRule=t.deadline;}
+ for(const [i,t] of (r.additionalRequirements??[]).entries())add("requirement-"+i,"review",t,r.officialSources,false);
+ for(const t of p?.tasks??[]){add("conditional-"+t.id,t.deadline||t.id==="pa-proof"?"post-formation":"review",t.label,[t.sourceUrl],false);if(t.deadline)rows[rows.length-1].deadlineRule=t.deadline;}
  for(const line of p?.lineItems??[])add("fee-"+line.id,"review",line.label+(line.amount===null?" — verify rate and evidence":""),[line.sourceUrl],true,line.amount);
  add("filing","filing","Verify filing authorization and record filing reference; no real filing in preview",r.officialSources);
  add("acceptance","filing","Verify government acceptance evidence and original state document",r.officialSources);
@@ -37,6 +37,16 @@ export function validateTaskEntry(task:Task,input:Record<string,unknown>,staffId
  if(dueDate&&(!/^\d{4}-\d{2}-\d{2}$/.test(dueDate)||!Number.isFinite(Date.parse(dueDate))||new Date(dueDate).toISOString().slice(0,10)!==dueDate))throw Error("Use a verified calendar date.");
  if(status==="COMPLETE"&&!evidence)throw Error("Evidence is required.");
  if((status==="NOT_APPLICABLE"||status==="BLOCKED")&&!note)throw Error("Explain the reason.");
- if(status==="NOT_APPLICABLE"&&["intake","agent","quote","filing","acceptance","portfolio","resources","deadlines"].includes(task.id))throw Error("Core tasks cannot be skipped.");
+ if(status==="NOT_APPLICABLE"&&task.mandatory)throw Error("Core tasks cannot be skipped.");
  return {status,note,evidence,dueDate,assignee,staffId,at};
+}
+
+/** Existing legacy cases retain their previously approved workflow until a checklist is initialized. */
+export function initializedChecklistGate(value:unknown,ids:string[]):boolean{
+ if(value===undefined||value===null)return true;
+ if(typeof value!=="object"||Array.isArray(value))return false;
+ const r=value as {version?:unknown;tasks?:unknown;entries?:unknown};
+ if(r.version!==CHECKLIST_VERSION||!Array.isArray(r.tasks)||!r.entries||typeof r.entries!=="object"||Array.isArray(r.entries))return false;
+ const entries=r.entries as Record<string,Partial<TaskEntry>>;
+ return ids.every(id=>r.tasks instanceof Array&&r.tasks.some(t=>t&&t.id===id)&&entries[id]?.status==="COMPLETE"&&typeof entries[id]?.evidence==="string"&&!!entries[id].evidence?.trim());
 }
