@@ -48,6 +48,7 @@ type Application = Record<BusinessKey, string> & {
   businessPurpose?: string;
   ownershipStructure?: string;
   registeredAgentPreference?: string;
+  registeredAgentInterest?:boolean;
   einStatus?: string;
   id: string;
   state: string;
@@ -305,6 +306,7 @@ export default function Dashboard() {
         body: JSON.stringify({
           ...Object.fromEntries(businessFields.map(([key]) => [key, application[key]])),
           revision: application.revision,
+          registeredAgentInterest:application.registeredAgentInterest===true,
           applicationStep: nextStep,
           ...(questionnaire?.ready ? {
             filingAnswers: Object.fromEntries(activeFields
@@ -395,6 +397,7 @@ export default function Dashboard() {
             })}
           </fieldset>
         </>}
+        {step === "BUSINESS_DETAILS"&&<fieldset disabled={locked} className="summary"><legend>Registered agent service interest</legend><label><input type="checkbox" checked={application.registeredAgentInterest===true} onChange={e=>setApplication(current=>current?{...current,registeredAgentInterest:e.target.checked}:current)}/> I am interested in Form Flow’s planned first-year registered-agent benefit.</label><p>Eligibility, actual legal agent, physical address, consent and terms must be verified. This does not appoint Form Flow. Complete all official agent fields with an eligible agent.</p><a href="/registered-agent" target="_blank" rel="noreferrer">Check availability</a></fieldset>}
         {step === "FILING_DETAILS" && <>
           <h2>{stateName} {entity} filing questionnaire</h2>
           {questionnaireError && <p role="alert">{questionnaireError}</p>}

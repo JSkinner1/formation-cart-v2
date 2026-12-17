@@ -3,7 +3,7 @@ export const relationshipKinds=["B2C","B2B","B2B2C"] as const;
 export const websiteStages=["REQUESTED","PROPOSED","SCOPE_APPROVED","BUILDING","REVIEW","REVISION_REQUESTED","ACCEPTED","HANDOFF_READY","COMPLETE"] as const;
 export type WebsiteStage=typeof websiteStages[number];
 export type Brief={kind:string;relationship:string;formationAddOn:boolean;business:string;goals:string;audience:string;pages:string;features:string;style:string;assets:string;sponsor:string};
-export type Project={brief:Brief;proposal:string;proposalVersion:number;previewUrl:string;revisionRequest:string;handoff:string;history:{stage:WebsiteStage;at:string;actor:"staff"|"customer"}[]};
+export type Project={brief:Brief;proposal:string;proposalVersion:number;previewUrl:string;revisionRequest:string;handoff:string;history:{stage:WebsiteStage;at:string;actor:"staff"|"customer";proposalVersion?:number;scope?:string;preview?:string;revisionRequest?:string}[]};
 function field(v:unknown,max:number,required=false){if(typeof v!=="string"||v.length>max||(required&&!v.trim()))throw Error("Complete the required fields within the character limits.");return v.trim();}
 export function parseWebsiteBrief(b:Record<string,unknown>):Brief{
  if(!websiteKinds.includes(b.kind as typeof websiteKinds[number])||!relationshipKinds.includes(b.relationship as typeof relationshipKinds[number])||typeof b.formationAddOn!=="boolean")throw Error("Choose a valid service and customer type.");
@@ -23,5 +23,5 @@ export function transitionWebsiteProject(status:WebsiteStage,p:Project,actor:"st
  else if(actor==="customer"&&action==="acknowledge"&&status==="HANDOFF_READY"&&b.confirmed===true){next="COMPLETE";}
  else throw Error("This action is not available at the current project stage.");
  if(p.history.length>=100)throw Error("Project history requires staff review.");
- return {status:next,project:{...p,...update,history:[...p.history,{stage:next,at,actor}]}};
+ return {status:next,project:{...p,...update,history:[...p.history,{stage:next,at,actor,...(action==="propose"?{proposalVersion:update.proposalVersion,scope:update.proposal}:action==="approveScope"?{proposalVersion:p.proposalVersion}:action==="preview"?{preview:update.previewUrl}:action==="requestRevision"?{revisionRequest:update.revisionRequest}:{})}]}};
 }

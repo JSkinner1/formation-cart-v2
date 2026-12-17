@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto";
+import {checklistSnapshot} from "@/lib/formation-checklist";
+import type {QuoteInputs} from "@/lib/fee-matrix";
 import { syncSubmittedOrder,testAccountDesignation,dispatchCommittedLifecycleEmail } from "@/lib/formation-orders";
 import { checkoutSummary } from "@/lib/checkout-summary";
 import { newSubmissionAlert, dispatchSubmissionAlert } from "@/lib/admin-application-alert";
@@ -46,6 +48,7 @@ async function applicationView(item: IntakeItem) {
     checkout: checkoutSummary(item),
     accountDesignation: await testAccountDesignation(item),
     filingAnswers: asRecord(prior.filingAnswers) ?? {},
+    registeredAgentInterest: asRecord(prior.registeredAgentInterest)?.requested===true,
     entityDetails: Object.fromEntries(["management", "owners", "address", "agent", "governance"].map(key => [
       key, typeof details?.[key] === "string" ? details[key] : "",
     ])),
@@ -137,6 +140,7 @@ export async function PATCH(request: Request) {
 
     const links = { customerId: memberId, applicationId: item.id, businessId: stableIntakeId("business", item.id) };
     const updatedAnswers: Record<string, unknown> = { ...prior, ...links, filingAnswers };
+    if(body.registeredAgentInterest!==undefined){if(typeof body.registeredAgentInterest!=="boolean")throw new IntakeError("Invalid registered agent interest.",422);updatedAnswers.registeredAgentInterest={requested:body.registeredAgentInterest,state:jurisdiction,status:"INTEREST_ONLY",appointed:false,at:new Date().toISOString()};}
     const requiredVisible = requirements?.fields.filter(field => field.required && isFieldVisible(field, filingAnswers)) ?? [];
     const missing = ready ? validateFilingAnswers(jurisdiction, entity, filingAnswers, { complete: true }).errors : {};
     const completedFilingFields = requiredVisible.filter(field => !Object.hasOwn(missing, field.id)).length;
@@ -152,6 +156,7 @@ export async function PATCH(request: Request) {
         updatedAnswers.feeAddressCheck={field:applicable.field,...result,checkedAt:new Date().toISOString()};
       }
       const now = new Date();
+      if(process.env.VERCEL_ENV==="preview"&&process.env.WIX_SITE_ID==="07296dba-b0ce-4e8f-a78a-328c809ca5c4"&&process.env.NEXT_PUBLIC_PHASE7_ISOLATED==="true"&&!prior.staffFormationChecklist){const facts=(asRecord(asRecord(prior.feeSelection)?.facts)??asRecord(asRecord(prior.pricingSnapshot)?.inputs)??{}) as QuoteInputs;updatedAnswers.staffFormationChecklist=checklistSnapshot(jurisdiction,entity,String(data.packageIdSnapshot),filingAnswers,facts,now.toISOString());}
       const filingId = stableIntakeId("filing", item.id);
       const confirmation = `FF-${now.getUTCFullYear()}-${randomUUID().toUpperCase()}`;
       updatedAnswers.administratorSubmissionAlert = newSubmissionAlert(item, confirmation, now.toISOString());

@@ -1,9 +1,9 @@
 import {getFormationRequirements,supplementalFilingTasks} from "./formation-requirements";
-import {automaticFeePlan,type StateEntityFeeRecord,type QuoteInputs} from "./fee-matrix";
+import {automaticFeePlan,customerFeeFacts,validateQuoteInputs,type StateEntityFeeRecord,type QuoteInputs} from "./fee-matrix";
 import {PACKAGE_NAMES} from "./pricing";
 import feeData from "../data/formation-fees.json";
 export const CHECKLIST_VERSION="2026-12-17-v1";
-export type Task={id:string;phase:"review"|"filing"|"delivery"|"post-formation";label:string;sources:string[];mandatory:boolean;amount:number|null};
+export type Task={id:string;phase:"review"|"filing"|"delivery"|"post-formation";label:string;sources:string[];mandatory:boolean;amount:number|null;deadlineRule?:{anchor:string;days?:number}};
 export function formationChecklist(state:string,entity:string,plan:string,answers:Record<string,unknown>={},facts:QuoteInputs={}):Task[]{
  const r=getFormationRequirements(state,entity);if(!r)throw Error("Unknown formation route");
  const rows:Task[]=[];
@@ -11,10 +11,11 @@ export function formationChecklist(state:string,entity:string,plan:string,answer
  add("intake","review","Verify submitted questionnaire, legal name, authorized persons and official filing instructions",r.officialSources);
  add("agent","review","Verify legal registered agent, physical address, eligibility and documented consent",r.officialSources);
  const fee=(feeData.records as unknown as StateEntityFeeRecord[]).find(x=>x.stateCode===state&&x.entityType===entity);
- const p=automaticFeePlan(fee,facts);
+ const p=automaticFeePlan(fee,validateQuoteInputs(facts).length?{}:customerFeeFacts(fee,facts));
  add("quote","review","Reconcile the saved quote with official fees and verify required evidence; unresolved charges must not be treated as zero",r.feeResearch?.sources??[]);
  for(const t of supplementalFilingTasks(state,entity,answers))add("supplemental-"+t.id,"review",t.label,[t.sourceUrl]);
  for(const [i,t] of (r.additionalRequirements??[]).entries())add("requirement-"+i,"review",t,r.officialSources);
+ for(const t of p?.tasks??[]){add("conditional-"+t.id,"review",t.label,[t.sourceUrl]);if(t.deadline)rows[rows.length-1].deadlineRule=t.deadline;}
  for(const line of p?.lineItems??[])add("fee-"+line.id,"review",line.label+(line.amount===null?" — verify rate and evidence":""),[line.sourceUrl],true,line.amount);
  add("filing","filing","Verify filing authorization and record filing reference; no real filing in preview",r.officialSources);
  add("acceptance","filing","Verify government acceptance evidence and original state document",r.officialSources);
@@ -26,6 +27,7 @@ export function formationChecklist(state:string,entity:string,plan:string,answer
  add("deadlines","post-formation","Confirm actual post-formation deadlines from official sources; do not infer dates",r.officialSources);
  return rows;
 }
+export function checklistSnapshot(state:string,entity:string,plan:string,answers:Record<string,unknown>,facts:QuoteInputs,at:string){return {version:CHECKLIST_VERSION,createdAt:at,tasks:formationChecklist(state,entity,plan,answers,facts),entries:{},history:[]};}
 export type TaskEntry={status:"PENDING"|"COMPLETE"|"BLOCKED"|"NOT_APPLICABLE";note:string;evidence:string;dueDate:string;assignee:string;staffId:string;at:string};
 export function validateTaskEntry(task:Task,input:Record<string,unknown>,staffId:string,at:string):TaskEntry{
  const status=input.status;
