@@ -1,5 +1,5 @@
 "use client";
-import {useState,useRef,useEffect} from "react";
+import {useState,useRef,useEffect,type ReactNode} from "react";
 import {websiteKinds,relationshipKinds,type Brief} from "@/lib/website-studio-policy";
 import s from "./studio.module.css";
 const stages=["Project","Goals","Features","Design","Review"];
@@ -43,7 +43,7 @@ export function spatialStepIds(brief:Brief){
  return ["goals","kind","business","relationship",...(brief.relationship==="B2B2C"?["sponsor"]:[]),"formationAddOn","audience","pages","features","style","assets","review"] as string[];
 }
 const spatialTitles:Record<string,string>={goals:"What are you building?",kind:"What type of website do you need?",business:"What is your project called?",relationship:"Who are we building for?",sponsor:"Who is sponsoring your project?",formationAddOn:"Do you also need to form a business?",audience:"Who is your website for?",pages:"What pages do you need?",features:"What should your website do?",style:"How should it look and feel?",assets:"What materials do you already have?",review:"Review your project"};
-export function SpatialIntake({brief,onChange,onSave,busy,enabled,onStepChange}:{brief:Brief;onChange:(b:Brief)=>void;onSave:()=>void;busy:boolean;enabled:boolean|null;onStepChange?:(step:number)=>void}){
+export function SpatialIntake({brief,onChange,onSave,busy,enabled,onStepChange,status}:{brief:Brief;onChange:(b:Brief)=>void;onSave:()=>void;busy:boolean;enabled:boolean|null;onStepChange?:(step:number)=>void;status?:ReactNode}){
  const [id,setId]=useState("goals"),[error,setError]=useState("");const head=useRef<HTMLHeadingElement>(null),moved=useRef(false);
  const steps=spatialStepIds(brief),step=Math.max(0,steps.indexOf(id)),total=steps.length;
  useEffect(()=>{if(moved.current)head.current?.focus({preventScroll:true});},[id]);
@@ -73,6 +73,7 @@ export function SpatialIntake({brief,onChange,onSave,busy,enabled,onStepChange}:
    {id==="review"&&<><dl className={s.review}>{(Object.keys(fieldLabels) as (keyof Brief)[]).filter(k=>k!=="sponsor"||brief.relationship==="B2B2C"||brief.sponsor.trim()).map(k=><div key={k}><dt>{fieldLabels[k]}</dt><dd>{k==="relationship"?relationLabels[brief.relationship]:typeof brief[k]==="boolean"?(brief[k]?"Interested":"Not selected"):brief[k]||"Not supplied"}</dd></div>)}</dl><p className={s.spatialNote}>Use synthetic information only. The studio saves a private test brief; pricing and actual development are not authorized.</p></>}
    {error&&<p role="alert" className={s.spatialNote}>{error}</p>}
    <div className={s.spatialActions}>{step>0&&<button className={s.spatialBack} type="button" disabled={busy} onClick={()=>go(steps[step-1])}>← Back</button>}<button className={s.spatialContinue} disabled={busy||(id==="review"&&!enabled)} type="submit">{id==="review"?"Save test project brief":"Continue →"}</button></div>
+   {status}
   </form>
  </div>;
 }
