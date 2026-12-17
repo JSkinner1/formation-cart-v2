@@ -1,9 +1,10 @@
 // Port of the owner-approved Code Reveal prototype. Only tone and code spacing are refined.
-// No user data, actual project code, autonomous text animation or new UI.
+// Only non-sensitive, genuine client-side source excerpts. No user data or autonomous text animation.
 type Ring={x:number;y:number;at:number;strength:number};
 type Front={y:number;dir:number;at:number};
 type Point={x:number;y:number};
-const snippets=['const studio = create();','return <Website />;','const layout = compose();','await design.resolve();','render(experience);','const project = createBrief();','export default Studio;','const site = build(vision);','const theme = "obsidian";','await preview.ready();','const pages = defineRoutes();','const motion = ripple();','design.system.load();','const canvas = createSurface();','return experience;','await deploy.preview();','const content = compose();','const flow = createJourney();'];
+type TraceBounds={left:number;top:number;right:number;bottom:number};
+const snippets=["box-sizing:border-box;","align-items:center;","justify-content:center;","border-radius:999px;","backdrop-filter:blur(2px);","font-variant-numeric:tabular-nums","background:transparent;","color:var(--ink);","transition:width .2s ease","flex-direction:column;","font-family:inherit;","const canvas=canvasRef.current;","<AppearanceSwitch/>","<BusinessAssistant embedded/>","<Icon name=\"grid\"/>","setMode(next); apply(next);","<option value=\"dark\">Dark</option>","const [expanded,setExpanded]=useState(false);"];
 const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(b,v));
 const smooth=(a:number,b:number,v:number)=>{const q=clamp((v-a)/(b-a),0,1);return q*q*(3-2*q);};
 export function attachStudioCodeWater(canvas:HTMLCanvasElement,paused:boolean){
@@ -13,6 +14,7 @@ export function attachStudioCodeWater(canvas:HTMLCanvasElement,paused:boolean){
  const tc=tex.getContext("2d",{alpha:false}),cc=code.getContext("2d"),rc=revealed.getContext("2d"),mc=mask.getContext("2d");
  if(!tc||!cc||!rc||!mc)return ()=>{};
  let pix:ImageData|undefined,raf=0,phase=0,energy=0,last=0,dir=1,lastY=scrollY,gesture=-Infinity,prev:Point|null=null,touch:Point|null=null,frames=0,W=0,H=0,scale=1,pulses:Ring[]=[],scrolls:Front[]=[],lastEmit=-Infinity,ready=false,disposed=false,sequence=0;
+ let traces:TraceBounds[]=[];
  const blocked=()=>disposed||paused||reduced.matches||document.hidden;
  function textures(){if(!ready)return;tex.width=W+48;tex.height=H+48;const s=Math.max(tex.width/im.naturalWidth,tex.height/im.naturalHeight)*1.025;tc!.fillStyle="#000";tc!.fillRect(0,0,tex.width,tex.height);tc!.filter="grayscale(1)";tc!.drawImage(im,(tex.width-im.naturalWidth*s)/2,(tex.height-im.naturalHeight*s)/2,im.naturalWidth*s,im.naturalHeight*s);tc!.filter="none";
   // Remove broad photographic lighting, retaining local ripple contrast. Same approved asset.
@@ -21,14 +23,26 @@ export function attachStudioCodeWater(canvas:HTMLCanvasElement,paused:boolean){
   const ambient=document.createElement("canvas");ambient.width=tex.width;ambient.height=tex.height;const ac=ambient.getContext("2d",{alpha:false})!;ac.fillStyle="#000";ac.fillRect(0,0,ambient.width,ambient.height);
   if(typeof ac.filter==="string"){ac.filter=`blur(${Math.max(12,tex.width*.035)}px)`;ac.drawImage(tex,0,0);}else{const small=document.createElement("canvas");small.width=Math.max(6,Math.round(tex.width/72));small.height=Math.max(6,Math.round(tex.height/72));small.getContext("2d")!.drawImage(tex,0,0,small.width,small.height);ac.imageSmoothingEnabled=true;ac.imageSmoothingQuality="high";ac.drawImage(small,0,0,ambient.width,ambient.height);}
   const low=ac.getImageData(0,0,tex.width,tex.height).data;for(let j=0;j<src.data.length;j+=4){const v=Math.round(Math.max(0,src.data[j]-.88*low[j])*.42);src.data[j]=src.data[j+1]=src.data[j+2]=v;}tc!.putImageData(src,0,0);
-  code.width=revealed.width=W;code.height=revealed.height=H;const font=Math.max(9,Math.min(14,13*scale));cc!.font=`${font}px ui-monospace,SFMono-Regular,Consolas,monospace`;cc!.fillStyle="#bbc3ce";cc!.textBaseline="middle";let i=0;const row=67*scale,col=405*scale;for(let y=26*scale;y<H+row;y+=row){for(let x=-((i%3)*42*scale);x<W;x+=col){cc!.fillText(snippets[(i*3+Math.floor((x+col)/col))%snippets.length],x+8*scale,y);}i++;}
+  code.width=revealed.width=W;code.height=revealed.height=H;const font=Math.max(9,Math.min(14,13*scale));cc!.font=`${font}px ui-monospace,SFMono-Regular,Consolas,monospace`;cc!.fillStyle="#bbc3ce";cc!.textBaseline="middle";traces=[];let i=0;const row=67*scale,col=405*scale;for(let y=26*scale;y<H+row;y+=row){for(let x=-((i%3)*42*scale);x<W;x+=col){const text=snippets[(i*3+Math.floor((x+col)/col))%snippets.length],tx=x+8*scale;cc!.fillText(text,tx,y);traces.push({left:Math.floor(tx-2),top:Math.floor(y-font),right:Math.ceil(tx+cc!.measureText(text).width+2),bottom:Math.ceil(y+font)});}i++;}
   mask.width=Math.max(1,Math.min(320,Math.round(W/3)));mask.height=Math.max(70,Math.round(mask.width*H/W));pix=mc!.createImageData(mask.width,mask.height);
  }
  function resize(){scale=Math.min(1,1000/innerWidth,800/innerHeight);W=canvas.width=Math.max(1,Math.round(innerWidth*scale));H=canvas.height=Math.max(1,Math.round(innerHeight*scale));pulses=[];scrolls=[];textures();draw(performance.now());}
+ // Clear intersecting code traces, not the water surface; follow the live question on every reveal.
+ function clearQuestionnaireCode(){
+  const q=document.querySelector("[data-spatial-question]");if(!q)return;
+  const heading=q.querySelector(":scope > h2"),form=q.querySelector(":scope > form"),progress=q.firstElementChild;if(!heading||!form||!progress)return;
+  const range=document.createRange();range.selectNodeContents(heading);
+  const rects=[range.getBoundingClientRect(),form.getBoundingClientRect(),progress.getBoundingClientRect()].filter(r=>r.width>0&&r.height>0);if(!rects.length)return;
+  const surface=canvas.getBoundingClientRect();if(!surface.width||!surface.height)return;
+  const sx=W/surface.width,sy=H/surface.height,margin=24;
+  const bounds={left:Math.floor((Math.min(...rects.map(r=>r.left))-margin-surface.left)*sx),top:Math.floor((Math.min(...rects.map(r=>r.top))-margin-surface.top)*sy),right:Math.ceil((Math.max(...rects.map(r=>r.right))+margin-surface.left)*sx),bottom:Math.ceil((Math.max(...rects.map(r=>r.bottom))+margin-surface.top)*sy)};
+  for(const t of traces)if(t.left<bounds.right&&t.right>bounds.left&&t.top<bounds.bottom&&t.bottom>bounds.top)rc!.clearRect(t.left,t.top,t.right-t.left,t.bottom-t.top);
+  rc!.clearRect(bounds.left,bounds.top,bounds.right-bounds.left,bounds.bottom-bounds.top);
+ }
  function draw(now:number){if(!ready||!W||!pix||disposed)return;const strength=(1.65+energy*1.5)*scale,band=Math.max(2,Math.round(H/100));for(let y=0;y<H;y+=band){const z=y/H,dx=(Math.sin(z*27+phase)*.64+Math.sin(z*56-phase*.72)*.36)*strength,dy=Math.sin(z*19-phase*.9)*.18*strength,bh=Math.min(band,H-y);ctx!.drawImage(tex,24+dx,24+y+dy,W,bh,0,y,W,bh);}
   let count=0,alphaMax=0;const mw=mask.width,mh=mask.height,data=pix.data;const rings=pulses.map(p=>({...p,age:(now-p.at)/1000})).filter(p=>p.age<1.6),fronts=scrolls.map(p=>({...p,age:(now-p.at)/1000})).filter(p=>p.age<1.6);
   if(rings.length||fronts.length){let idx=0;for(let j=0;j<mh;j++){const y=j*H/mh;for(let i=0;i<mw;i++){const x=i*W/mw;let a=0;for(const p of rings){const age=p.age,r=12*scale+age*190*scale,dist=Math.hypot(x-p.x,(y-p.y)*1.12),w=(19+age*14)*scale;const edge=Math.exp(-(((dist-r)/w)**2)),wake=Math.exp(-(((dist-r+18*scale)/(w*1.25))**2))*.35;const fade=(1-smooth(.38,1.55,age));a=Math.max(a,(edge+wake)*fade*p.strength);}for(const p of fronts){const age=p.age,cy=p.y+p.dir*age*240*scale+Math.sin(x/W*7+age*2.5)*22*scale,w=(23+age*14)*scale;const v=Math.exp(-(((y-cy)/w)**2))*(1-smooth(.45,1.55,age));a=Math.max(a,v*.94);}const alpha=Math.round(clamp(a,0,1)*235);data[idx++]=255;data[idx++]=255;data[idx++]=255;data[idx++]=alpha;if(alpha>20)count++;alphaMax=Math.max(alphaMax,alpha);}}mc!.putImageData(pix,0,0);
-   rc!.globalCompositeOperation="source-over";rc!.clearRect(0,0,W,H);rc!.drawImage(code,0,0);rc!.globalCompositeOperation="destination-in";rc!.drawImage(mask,0,0,W,H);rc!.globalCompositeOperation="source-over";ctx!.drawImage(revealed,0,0);
+   rc!.globalCompositeOperation="source-over";rc!.clearRect(0,0,W,H);rc!.drawImage(code,0,0);rc!.globalCompositeOperation="destination-in";rc!.drawImage(mask,0,0,W,H);rc!.globalCompositeOperation="source-over";clearQuestionnaireCode();ctx!.drawImage(revealed,0,0);
   }
   canvas.dataset.revealPixels=String(count);canvas.dataset.revealAlpha=String(alphaMax);canvas.dataset.frames=String(++frames);canvas.dataset.phase=String(phase);canvas.dataset.ready="true";canvas.dataset.theme="dark";
  }

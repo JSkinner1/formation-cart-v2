@@ -12,6 +12,14 @@ const checks=[];let failed=0;
 async function check(name,run){try{const result=await run();checks.push({name,passed:true,result});console.log("PASS",name,result??"");}catch(e){failed++;checks.push({name,passed:false,error:String(e)});console.error("FAIL",name,String(e));}}
 for(const [file,hash] of Object.entries(expected))await check("Exact served asset "+file,async()=>{const r=await fetch(origin+"/obsidian-phase7/"+file);assert.equal(r.status,200);assert.equal(createHash("sha256").update(Buffer.from(await r.arrayBuffer())).digest("hex"),hash);});
 await check("Protected Code Reveal renderer matches approved source checkpoint",async()=>{const source=await readFile("app/glass/studio-code-water.ts","utf8");assert.ok(source.includes("row=67*scale,col=405*scale"));assert.ok(source.includes("src.data[j]-.88*low[j])*.42"));assert.ok(source.includes("Math.exp(-dt/225)"));assert.ok(source.includes("now-lastEmit>65"));assert.ok(source.includes("now-p.at<1600"));assert.ok(source.includes("destination-in"));});
+await check("All 18 background code traces are genuine, single-line frontend source excerpts",async()=>{
+ const source=await readFile("app/glass/studio-code-water.ts","utf8");
+ const snippets=JSON.parse(source.match(/^const snippets=(\[.*\]);$/m)[1]);
+ const excerpts=[["app/website-studio/studio.module.css","box-sizing:border-box;"],["app/website-studio/studio.module.css","align-items:center;"],["app/website-studio/studio.module.css","justify-content:center;"],["app/website-studio/studio.module.css","border-radius:999px;"],["app/website-studio/studio.module.css","backdrop-filter:blur(2px);"],["app/website-studio/studio.module.css","font-variant-numeric:tabular-nums"],["app/website-studio/studio.module.css","background:transparent;"],["app/website-studio/studio.module.css","color:var(--ink);"],["app/website-studio/studio.module.css","transition:width .2s ease"],["app/website-studio/studio.module.css","flex-direction:column;"],["app/website-studio/studio.module.css","font-family:inherit;"],["app/glass/phase7-water.tsx","const canvas=canvasRef.current;"],["app/glass/formation-interface.tsx","<AppearanceSwitch/>"],["app/glass/formation-interface.tsx","<BusinessAssistant embedded/>"],["app/glass/formation-interface.tsx","<Icon name=\"grid\"/>"],["app/appearance-switch.tsx","setMode(next); apply(next);"],["app/appearance-switch.tsx","<option value=\"dark\">Dark</option>"],["app/glass/formation-interface.tsx","const [expanded,setExpanded]=useState(false);"]];
+ assert.equal(snippets.length,18);assert.equal(new Set(snippets).size,18);
+ assert.deepEqual(snippets,excerpts.map(([,text])=>text));
+ for(const [path,text] of excerpts){assert.ok(!/[\r\n]/.test(text));assert.ok((await readFile(path,"utf8")).includes(text),text);}
+});
 const browser=await browserType.launch({headless:true});
 try{
  for(const [width,height] of [[1440,900],[768,1024],[390,844]]){
@@ -135,6 +143,44 @@ try{
  });await revealCtx.close();
  const touchCtx=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,colorScheme:"dark",reducedMotion:"no-preference"});const tp=await touchCtx.newPage();
  await check("Code Water mobile touch reveal and settlement",async()=>{await tp.goto(origin+"/website-studio",{waitUntil:"domcontentloaded"});await tp.waitForFunction(()=>document.querySelector(".phase7-water canvas")?.dataset.codeReveal==="true"&&document.querySelector(".phase7-water canvas")?.dataset.ready==="true");await tp.evaluate(()=>{for(const [type,y] of [["touchstart",180],["touchmove",275]]){const e=new Event(type);Object.defineProperty(e,"touches",{value:[{clientX:25,clientY:y}]});window.dispatchEvent(e);}});await tp.waitForFunction(()=>Number(document.querySelector(".phase7-water canvas")?.dataset.revealAlpha)>0);await tp.screenshot({path:out+"/code-reveal-mobile-active.png"});await tp.waitForFunction(()=>document.querySelector(".phase7-water canvas")?.dataset.revealAlpha==="0",null,{timeout:5000});});await touchCtx.close();
+ // Inspect the actual transparent code layer before it is composited over the unchanged water.
+ for(const [width,height] of [[1440,900],[390,844]]){
+  const ctx=await browser.newContext({viewport:{width,height},hasTouch:width===390,colorScheme:"dark",reducedMotion:"no-preference"});
+  await ctx.addInitScript(()=>{
+   const original=CanvasRenderingContext2D.prototype.drawImage;
+   CanvasRenderingContext2D.prototype.drawImage=function(...args){
+    const probe=window.__spatialCodeProbe;
+    if(probe?.armed&&this.canvas.dataset.codeReveal==="true"&&args.length===3&&args[0] instanceof HTMLCanvasElement){
+     const q=document.querySelector("[data-spatial-question]"),h=q?.querySelector(":scope > h2"),f=q?.querySelector(":scope > form"),p=q?.firstElementChild;
+     if(h&&f&&p){
+      const range=document.createRange();range.selectNodeContents(h);
+      const rects=[range.getBoundingClientRect(),f.getBoundingClientRect(),p.getBoundingClientRect()];
+      const layer=args[0],w=layer.width,ht=layer.height,surface=this.canvas.getBoundingClientRect();
+      const sx=w/surface.width,sy=ht/surface.height;
+      const l=Math.max(0,Math.floor((Math.min(...rects.map(r=>r.left))-24-surface.left)*sx)),r=Math.min(w,Math.ceil((Math.max(...rects.map(r=>r.right))+24-surface.left)*sx));
+      const t=Math.max(0,Math.floor((Math.min(...rects.map(r=>r.top))-24-surface.top)*sy)),b=Math.min(ht,Math.ceil((Math.max(...rects.map(r=>r.bottom))+24-surface.top)*sy));
+      const pixels=layer.getContext("2d").getImageData(0,0,w,ht).data;let inside=0,outside=0;
+      for(let y=0;y<ht;y++)for(let x=0;x<w;x++)if(pixels[(y*w+x)*4+3]){if(x>=l&&x<r&&y>=t&&y<b)inside++;else outside++;}
+      probe.inside=Math.max(probe.inside,inside);probe.outside=Math.max(probe.outside,outside);probe.frames++;
+     }
+    }
+    return original.apply(this,args);
+   };
+  });
+  const page=await ctx.newPage();
+  await check(width+" code layer stays clear around live question across steps, with reveal elsewhere",async()=>{
+   await page.goto(origin+"/website-studio",{waitUntil:"domcontentloaded"});await page.waitForFunction(()=>document.querySelector(".phase7-water canvas")?.dataset.codeReveal==="true"&&document.querySelector(".phase7-water canvas")?.dataset.ready==="true");
+   for(const step of ["goals","kind"]){
+    await page.locator("[data-spatial-question="+step+"]").waitFor();
+    await page.evaluate(()=>{window.__spatialCodeProbe={armed:true,inside:0,outside:0,frames:0};const h=document.querySelector("[data-spatial-question] h2").getBoundingClientRect();window.dispatchEvent(new WheelEvent("wheel",{deltaY:180,clientX:20,clientY:h.top+h.height/2}));window.dispatchEvent(new WheelEvent("wheel",{deltaY:180,clientX:20,clientY:70}));});
+    await page.waitForFunction(()=>window.__spatialCodeProbe?.frames>0&&window.__spatialCodeProbe.outside>0,null,{timeout:5000});
+    await page.waitForTimeout(160);
+    const result=await page.evaluate(()=>{window.__spatialCodeProbe.armed=false;return window.__spatialCodeProbe;});
+    assert.equal(result.inside,0,step+" code pixels inside protected question");assert.ok(result.outside>0);
+    if(step==="goals"){await page.getByLabel(/Goals and intended outcomes/).fill("QA protected title");await page.getByRole("button",{name:"Continue →"}).click();}
+   }
+  });await ctx.close();
+ }
  const reduced=await browser.newContext({reducedMotion:"reduce",colorScheme:"dark",viewport:{width:1280,height:800}});const p=await reduced.newPage();await check("Reduced motion uses static background",async()=>{await p.goto(origin);assert.equal(await p.locator(".phase7-water canvas").evaluate(el=>getComputedStyle(el).display),"none");assert.equal(await p.locator(".phase7-motion").evaluate(el=>getComputedStyle(el).display),"none");});await reduced.close();
 }finally{await browser.close();await writeFile(out+"/results.json",JSON.stringify({engine,scope:"Local browser against actual branch source; no real account, payment or email actions",checks,failed},null,2));}
 assert.equal(failed,0,failed+" browser checks failed");
