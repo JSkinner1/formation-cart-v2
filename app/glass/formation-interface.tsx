@@ -71,3 +71,24 @@ export default function FormationGlass(p:Props){
    <footer className={styles.safety} role="note"><strong>Development preview.</strong> The simulator saves a private test order record. No real orders, payments or paid entitlements are created.</footer>
  </div>;
 }
+
+/** Reuse the approved formation shell, glass materials, rail, dock and service navigation. */
+export function StudioGlassFrame({staff,children,context}:{staff:boolean;children:ReactNode;context:ReactNode}){
+ const [expanded,setExpanded]=useState(false);
+ return <div className={"so-native "+styles.scene}>
+  <div className={styles.dock}><a href={publicWebsite}><Icon name="home"/>Website</a><a href="/faq"><Icon name="help"/>Help</a><a href="/documents"><Icon name="file"/>Documents</a><AppearanceSwitch/></div>
+  <main className={styles.workspace}>
+   <div className={styles.mainWindow}>
+    <aside className={styles.sidebar} data-expanded={expanded} aria-label="Service navigation"><button type="button" className={styles.railToggle} aria-expanded={expanded} aria-label={expanded?"Collapse service menu":"Expand service menu"} onClick={()=>setExpanded(v=>!v)}><Icon name="grid"/></button>
+     <nav className={styles.serviceList}>{services.map(s=><a key={s.label} href={s.href} title={s.label} aria-label={s.label} aria-current={s.href==="/website-studio"?"page":undefined}><Icon name={s.icon}/><span>{s.label}</span></a>)}{staff&&<a href="/admin/filings" aria-label="Formation operations" title="Formation operations"><Icon name="shield"/><span>Formation operations</span></a>}</nav>
+     <div className={styles.account}><Icon name="person"/><AccountAccess compact/></div>
+    </aside>
+    <div className={styles.center}><nav className={styles.apps} aria-label="Platform services">{apps.map(a=><a key={a.label} href={a.href} aria-current={a.href==="/website-studio"?"page":undefined}><Icon name={a.icon}/><span>{a.label}</span></a>)}</nav>
+     <section className={styles.stage} aria-label={staff?"Administrator website studio":"Website design studio"}>{children}</section>
+    </div>
+   </div>
+   <aside className={styles.context} aria-label="Studio information"><section className={styles.window}>{context}</section><BusinessAssistant embedded/></aside>
+  </main>
+  <footer className={styles.safety} role="note"><strong>Development preview.</strong> Test projects only. No real charges, website publication or ownership transfers.</footer>
+ </div>;
+}
