@@ -1,4 +1,5 @@
 "use client";
+import {publicWebsite} from "@/app/glass/phase7-site";
 import {useEffect,useState,type FormEvent} from "react";
 import {safeReturnTo} from "@/lib/auth-return";
 import AuthCaptcha from "@/app/auth-captcha";
@@ -22,7 +23,7 @@ export default function AuthScreen({initial,policies,checkoutEmail}:{initial:"lo
  const register=mode==="register";
  const feedback=<>{message&&<p className="ff-auth-feedback" role="status">{message}</p>}{error&&<p className="ff-auth-feedback ff-auth-error" role="alert">{error}</p>}</>;
  return <main className={register?"ff-register-page":"ff-login-page"}>
- <header className="ff-auth-header"><a className="ff-auth-brand" href="https://theskinnerenterpri.wixsite.com/form-flow">Form Flow</a><a className="ff-auth-return" href="https://theskinnerenterpri.wixsite.com/form-flow">Back to website <span aria-hidden="true">↗</span></a></header>
+ <header className="ff-auth-header"><a className="ff-auth-brand" href={publicWebsite}>Form Flow</a><a className="ff-auth-return" href={publicWebsite}>Back to website <span aria-hidden="true">↗</span></a></header>
  {register?<><section className="ff-register-section"><div className="ff-register-panel">
   <h1>Create Your Form Flow<br/>Account</h1>{checkoutEmail&&<p className="ff-auth-note">Checkout email: <strong>{checkoutEmail}</strong>. Use this same email to create your account.</p>}<p className="ff-register-intro">Your checkout details are ready. Register using your checkout email to link your selections automatically.</p>
   <FormationExample registration/>

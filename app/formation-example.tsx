@@ -1,3 +1,4 @@
+import {publicWebsite} from "@/app/glass/phase7-site";
 export default function FormationExample({registration=false}:{registration?:boolean}){
  return <details className="ff-formation-help">
   <summary>{registration?"Need help creating your account?":"Need help completing your application?"}</summary>
@@ -11,6 +12,6 @@ export default function FormationExample({registration=false}:{registration?:boo
    <div><dt>Business address, owners and registered agent</dt><dd>Enter your actual information and follow the instructions for your state and entity. Do not use a fictitious address or agent.</dd></div>
   </dl>}
   <p>Not sure what a field means? Contact Form Flow customer service through our website before submitting. Do not send passwords, Social Security numbers or payment details by email.</p>
-  <a href="https://theskinnerenterpri.wixsite.com/form-flow" target="_blank" rel="noreferrer">Visit Form Flow for assistance</a>
+  <a href={publicWebsite} target="_blank" rel="noreferrer">Visit Form Flow for assistance</a>
  </details>;
 }
