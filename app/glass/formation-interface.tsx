@@ -75,7 +75,7 @@ export default function FormationGlass(p:Props){
 /** Reuse the approved formation shell, glass materials, rail, dock and service navigation. */
 export function StudioGlassFrame({staff,children,context}:{staff:boolean;children:ReactNode;context:ReactNode}){
  const [expanded,setExpanded]=useState(false);
- return <div className={"so-native "+styles.scene}>
+ return <div className={"so-native "+styles.scene+" "+styles.studioScene}>
   <div className={styles.dock}><a href={publicWebsite}><Icon name="home"/>Website</a><a href="/faq"><Icon name="help"/>Help</a><a href="/documents"><Icon name="file"/>Documents</a><AppearanceSwitch/></div>
   <main className={styles.workspace}>
    <div className={styles.mainWindow}>
