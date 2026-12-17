@@ -7,3 +7,10 @@ Batches:
 7.4 existing /admin/filings, /admin/documents, /admin/variable-quotes and /admin/demo-checkout remain existing authorized routes; launcher visible only within existing authorized condition; no new staff roles. Use actual loaded metrics.
 7.5 no authenticated mutations, payment or email sends on shared infrastructure. Validate in isolated preview with synthetic account and test-only environment, verify auth/permissions, all 153 questionnaire paths and quotes, docs/release/revision and notifications, Safari/Firefox and real-device motion; no production promotion or merge until owner explicitly authorizes.
 Known incomplete items: binary asset transfer, full pixel-parity and responsive/accessibility review, signed-in flow and Wix Harmony visual integration, production readiness. Do not treat preview as complete. 
+
+Follow-up: the customer navigation uses a compact expandable rail without changing existing destinations. The building includes read-only floor inspection and a mobile collapse control; floor selection never changes workflow state. The staff launcher and workload summary share the existing authorized filter. Assets required before visual acceptance (SHA-256):
+- public/obsidian-phase7/water-dark.jpg: e75e9c09fc645f2b3fbb7c7dcc53aa70a4735c9bd5721a412b016de786f5e957
+- public/obsidian-phase7/water-light.jpg: bbc646741aba7ffe78b21a0620e9520cd66bbf564f8fc70d93ae49080a3363db
+- public/obsidian-phase7/classic-hq-cutout.png: 64d4066f0b731765dfa5defdd420fc89c78000b1d93b72581b8bc4a06baf1897
+
+Hosted initial candidate build succeeded. Anonymous application, document, portfolio, admin filing, quote and order requests returned authentication-required responses. Public formation/help/login render requests succeeded. Pricing register 153 records, 142 verified, 11 incomplete; checkout disabled. CMS readiness endpoint returned false. Do not connect preview credentials to production data merely to make readiness pass. Configure an isolated test CMS and synthetic accounts before mutation testing.
