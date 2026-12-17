@@ -94,7 +94,7 @@ try{
  await check("Website Studio standalone/add-on inquiry form (synthetic API)",async()=>{
   await studio.goto(origin+"/website-studio",{waitUntil:"domcontentloaded"});
   const advance=()=>studio.getByRole("button",{name:"Continue →"}).click();
-   await studio.getByRole("heading",{name:"What are you building?"}).waitFor();await advance();await studio.getByRole("alert").waitFor();
+   await studio.getByRole("heading",{name:"What are you building?"}).waitFor();await advance();await studio.getByText("Tell us a little about the website you want to build.",{exact:true}).waitFor();
    await studio.getByLabel(/Goals and intended outcomes/).fill("Test website brief");await advance();
    await studio.getByLabel("Website type").selectOption("Creator website");await advance();
    await studio.getByLabel(/Business \/ project name/).fill("Synthetic Website QA");await studio.locator("details:has([data-live-brief]) > summary").click();await studio.locator("[data-live-brief]").getByText("Synthetic Website QA",{exact:true}).waitFor();await advance();
