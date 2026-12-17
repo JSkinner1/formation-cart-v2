@@ -316,6 +316,9 @@ async function testBusinessAssistant(){
   // Real member status uses the same display model as the building tracker.
   rows.push({id:"assistant-fixture",data:{memberId:member1,createdBy:"form-flow-server",intakeStatus:"SUBMITTED",reviewStatus:"NEEDS_INFORMATION",formationStatus:"NOT_FILED",internalNotes:"private-fixture",customerEmail:"private@example.invalid"}});
   try{const s=await result(await ask({topic:"status"}),200);assert.match(s.answer.text,/Status: Action required/);assert.ok(!JSON.stringify(s).includes("private-fixture"));assert.ok(!JSON.stringify(s).includes("private@example.invalid"));
+    const acceptedFixture=rows[rows.length-1];acceptedFixture.data.reviewStatus="APPROVED";acceptedFixture.data.formationStatus="ACCEPTED";
+    const pending=await result(await ask({topic:"status"}),200);assert.match(pending.answer.text,/Accepted — preparing your portfolio/);assert.ok(!pending.answer.text.includes("Status: Formation complete"));
+    console.log("Cody status verifies the same portfolio completion gate as the building.");
     newSession(member2);assert.match((await result(await ask({topic:"status"}),200)).answer.text,/No linked formation/);
   }finally{rows.pop();}
   const envNames=["FORM_FLOW_AI_STAFF_PREVIEW","FORM_FLOW_AI_BUDGET_CONFIRMED","AI_GATEWAY_API_KEY","VERCEL_OIDC_TOKEN","FORM_FLOW_AI_MODEL"];

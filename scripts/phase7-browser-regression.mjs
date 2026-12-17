@@ -30,6 +30,47 @@ try{
   await check(width+" no unhandled browser exceptions",async()=>assert.deepEqual(issues,[]));
   await ctx.close();
  }
+ // Browser-only synthetic API fixtures. No real identity, storage, email or payment calls.
+ const lifecycleCtx=await browser.newContext({viewport:{width:1440,height:900},colorScheme:"dark",reducedMotion:"reduce"});
+ const lifecycle=await lifecycleCtx.newPage();
+ let application={id:"qa-application",businessName:"Synthetic QA LLC",customerName:"Synthetic User",customerEmail:"qa@example.invalid",customerPhone:"",state:"CA",entity:"LLC",package:"starter",status:"SUBMITTED",progress:100,confirmation:"QA-SUBMISSION",accountDesignation:"TEST_CUSTOMER",checkout:{status:"SIMULATED",reference:"TEST-QA",totalCents:18900,realPayment:false},reviewStatus:"PENDING_REVIEW",formationStatus:"NOT_FILED",filingConfirmation:null,applicationStep:"SUBMITTED",filingAnswers:{},revision:"qa-1"};
+ let portfolio=null,followUp=null,applicationReads=0;
+ await lifecycle.route("**/api/**",async route=>{
+  const req=route.request(),path=new URL(req.url()).pathname;
+  let body={};
+  if(path==="/api/application"){applicationReads++;body={application};}
+  else if(path==="/api/application/follow-up"){body={revision:application.revision,reviewStatus:application.reviewStatus,formationStatus:application.formationStatus,followUp};}
+  else if(path==="/api/documents/portfolio"){body={portfolio};}
+  else if(path==="/api/documents"){body={documents:[]};}
+  else if(path==="/api/notifications"){body=req.method()==="POST"?{ok:true}:{notices:[]};}
+  else if(path==="/api/auth/account"){body={email:"qa@example.invalid",memberId:"qa-member",filingStaff:false,staffConfigured:true,accountDesignation:"TEST_CUSTOMER"};}
+  else if(path==="/api/formation-requirements"){body={ready:true,filingDocument:"Synthetic",fields:[],additionalRequirements:[],officialSources:[]};}
+  else if(path==="/api/address-lookup"){body={enabled:false};}
+  await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(body)});
+ });
+ const focus=async()=>{await lifecycle.waitForTimeout(200);await lifecycle.evaluate(()=>window.dispatchEvent(new Event("focus")));};
+ const completed=async n=>lifecycle.waitForFunction(n=>document.querySelector(".ff-building-count strong")?.textContent===String(n),n,{timeout:10000});
+ await check("Submitted dashboard refreshes staff follow-up on focus (synthetic API)",async()=>{
+  await lifecycle.goto(origin+"/dashboard",{waitUntil:"domcontentloaded"});await completed(3);
+  const before=applicationReads;
+  application={...application,reviewStatus:"NEEDS_INFORMATION",revision:"qa-2"};
+  followUp={id:"qa-follow-up",category:"QUESTIONNAIRE",status:"OPEN",instructions:"Synthetic staff request."};
+  await focus();await lifecycle.getByText("Synthetic staff request.",{exact:true}).waitFor({state:"visible",timeout:10000});
+  assert.ok(applicationReads>before);assert.equal(await lifecycle.locator(".ff-building-heading .ff-customer-status").textContent(),"Action required");
+ });
+ await check("Government acceptance waits for verified portfolio (synthetic API)",async()=>{
+  application={...application,reviewStatus:"APPROVED",formationStatus:"ACCEPTED",filingConfirmation:"QA-ACCEPTED",revision:"qa-3"};followUp=null;
+  await focus();await completed(5);assert.equal(await lifecycle.locator(".ff-building-finished").count(),0);
+  await lifecycle.getByRole("region",{name:"Portfolio preparation"}).waitFor({state:"visible"});
+ });
+ await check("Released portfolio updates gold building without reload (synthetic API)",async()=>{
+  portfolio={id:"qa-release",test:true,businessName:"Synthetic QA LLC",jurisdiction:"CA",entity:"LLC",releasedAt:"2026-12-16",documents:[],nextSteps:[]};
+  await focus();await completed(6);assert.equal(await lifecycle.locator(".ff-building-finished").count(),1);
+ });
+ await check("Revoked portfolio clears gold building without reload (synthetic API)",async()=>{
+  portfolio=null;await focus();await completed(5);assert.equal(await lifecycle.locator(".ff-building-finished").count(),0);
+ });
+ await lifecycleCtx.close();
  const reduced=await browser.newContext({reducedMotion:"reduce",colorScheme:"dark",viewport:{width:1280,height:800}});const p=await reduced.newPage();await check("Reduced motion uses static background",async()=>{await p.goto(origin);assert.equal(await p.locator(".phase7-water canvas").evaluate(el=>getComputedStyle(el).display),"none");assert.equal(await p.locator(".phase7-motion").evaluate(el=>getComputedStyle(el).display),"none");});await reduced.close();
 }finally{await browser.close();await writeFile(out+"/results.json",JSON.stringify({engine,scope:"Local browser against actual branch source; no real account, payment or email actions",checks,failed},null,2));}
 assert.equal(failed,0,failed+" browser checks failed");
