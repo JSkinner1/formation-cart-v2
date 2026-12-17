@@ -596,7 +596,7 @@ async function testStaffAuthentication() {
   const [one, two] = await Promise.all([start(), start()]).then(xs => Promise.all(xs.map(x => result(x, 200))));
   assert.equal(insertions, 1); assert.equal(one.recordId, two.recordId);
   const row = rows[0];
-  const library=await result(await resourceRequest(),200);assert.equal(library.selectedPackage,'Starter');assert.equal(library.resources.length,12);assert.equal(library.resources.filter(r=>r.available).length,3);assert.equal(library.paidAccessEnabled,false);assert.ok(library.resources.every(r=>!('body' in r)));
+  const library=await result(await resourceRequest(),200);assert.equal(library.selectedPackage,'Starter');assert.equal(library.resources.length,19);assert.equal(library.resources.filter(r=>r.available).length,3);assert.equal(library.paidAccessEnabled,false);assert.ok(library.resources.every(r=>!('body' in r)));
   const download=await resourceRequest('formation-preparation');assert.equal(download.status,200);assert.match(await download.text(),/Business formation preparation checklist/);assert.equal(download.headers.get('cache-control'),'private, no-store');
   await result(await resourceRequest('owner-decisions'),403);await result(await resourceRequest('missing'),404);
   await result(await checkout.GET(),409);

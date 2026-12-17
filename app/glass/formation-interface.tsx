@@ -27,10 +27,10 @@ const paths={
 type Glyph=keyof typeof paths;
 function Icon({name}:{name:Glyph}){return <svg className={styles.icon} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]}/></svg>}
 const services:{label:string;href:string;icon:Glyph}[]=[
- {label:"Form a Business",href:"/",icon:"layers"},{label:"Website & Branding",href:"/faq#future-services",icon:"monitor"},{label:"Compliance Center",href:"/dashboard#compliance",icon:"shield"},{label:"Contract Library",href:"/resources",icon:"file"},{label:"Growth Resources",href:"/resources",icon:"chart"},{label:"My Businesses",href:"/dashboard",icon:"layers"},{label:"Help Center",href:"/faq",icon:"help"}
+ {label:"Form a Business",href:"/",icon:"layers"},{label:"Website & Branding",href:"/website-studio",icon:"monitor"},{label:"Compliance Center",href:"/dashboard#compliance",icon:"shield"},{label:"Contract Library",href:"/resources",icon:"file"},{label:"Growth Resources",href:"/resources",icon:"chart"},{label:"My Businesses",href:"/dashboard",icon:"layers"},{label:"Help Center",href:"/faq",icon:"help"}
 ];
 const apps:{label:string;href:string;icon:Glyph}[]=[
- {label:"Form a Business",href:"/",icon:"layers"},{label:"Build a Website",href:"/faq#future-services",icon:"monitor"},{label:"Brand Assets",href:"/faq#future-services",icon:"layers"},{label:"Resources",href:"/resources",icon:"file"},{label:"More Services",href:"/faq#future-services",icon:"grid"}
+ {label:"Form a Business",href:"/",icon:"layers"},{label:"Build a Website",href:"/website-studio",icon:"monitor"},{label:"Brand Assets",href:"/faq#future-services",icon:"layers"},{label:"Resources",href:"/resources",icon:"file"},{label:"More Services",href:"/faq#future-services",icon:"grid"}
 ];
 function GlassSelect({id,label,icon,value,onChange,locked,children}:{id:string;label:string;icon:Glyph;value:string;onChange:(v:string)=>void;locked:boolean;children:ReactNode}){
  return <div className={styles.field}><label htmlFor={id}>{label}</label><div className={styles.capsule}><Icon name={icon}/><select id={id} value={value} disabled={locked} onChange={e=>onChange(e.target.value)}>{children}</select><Icon name="chevron"/></div></div>;

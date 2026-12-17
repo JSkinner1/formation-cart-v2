@@ -203,8 +203,41 @@
         "can my organization partner with form flow",
         "do you have free business formation"
       ],
-      "answer": "Website development, branding, commercial services and institutional sponsorship are part of the future business strategy. They are not available through the current formation checkout. No sponsorship, free formation or funding approval is promised.",
-      "href": "/"
+      "answer": "The website design and development studio is being tested separately from formation checkout. Customers and institutional sponsors may request a project scope. Pricing, sponsorship eligibility and live purchasing are not approved or enabled.",
+      "href": "/website-studio"
+    },
+    {
+      "id": "website-studio",
+      "question": "How do I request a website?",
+      "aliases": [
+        "build a website",
+        "how do i start a website project",
+        "website design services",
+        "request a website"
+      ],
+      "answer": "Use the separate website studio to submit a project brief, review a proposed scope, and track test previews and revisions. No payment or publication occurs in this preview. Existing formation checkout is unchanged.",
+      "href": "/website-studio"
+    },
+    {
+      "id": "agent-service",
+      "question": "Can Form Flow be my registered agent?",
+      "aliases": [
+        "free registered agent",
+        "do you offer registered agent service",
+        "can skinner one be my registered agent"
+      ],
+      "answer": "The planned benefit is a first year of eligible registered-agent service at no service fee. Actual availability requires a verified legal agent, physical address and consent in your formation jurisdiction. Do not select or appoint Form Flow until those arrangements are confirmed. Government fees and renewal terms are separate.",
+      "href": "/registered-agent"
+    },
+    {
+      "id": "creator-resources",
+      "question": "What creator resources are planned?",
+      "aliases": [
+        "creator package resources",
+        "creator sponsorship resources"
+      ],
+      "answer": "The Creator & Influencer collection includes educational planning materials for sponsorships, content revenue, licensing, music collaboration and media kits. Paid resources remain locked until verified payment access is enabled. Worksheets are not professionally reviewed legal contracts.",
+      "href": "/resources"
     }
   ]
 }

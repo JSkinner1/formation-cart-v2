@@ -11,6 +11,7 @@ import {FormationPortfolio} from "@/app/formation-portfolio";
 import BusinessBuilding from "@/app/business-building";
 import AddressInputs from "@/app/address-inputs";
 import FollowUpPanel from "@/app/follow-up-panel";
+import {reusablePeople,copyPerson} from "@/lib/person-reuse";
 import type { FilingAddress, AddressSource } from "@/lib/address-entry";
 
 const businessFields = [
@@ -83,7 +84,8 @@ const addressParts = [
   ["country", "Country"],
 ] as const;
 
-function QuestionInput({ field, value, onChange, sources, lookupEnabled }: {
+function QuestionInput({ field, value, onChange, sources, lookupEnabled, personOptions=[] }: {
+  personOptions?:ReturnType<typeof reusablePeople>;
   sources: AddressSource[];
   lookupEnabled: boolean;
   field: FilingField;
@@ -121,6 +123,7 @@ function QuestionInput({ field, value, onChange, sources, lookupEnabled }: {
             <button type="button" className="secondary-action" onClick={() => onChange(people.filter((_, i) => i !== index))}>Remove person {index + 1}</button>
           </fieldset>;
         })}
+        {personOptions.length>0&&<label>Reuse a person already entered<select aria-label={"Reuse person for "+field.label} value="" disabled={people.length>=(field.max??100)} onChange={e=>{const p=personOptions.find(p=>p.id===e.target.value);if(p)onChange([...people,copyPerson(p.person,!!field.personAddress)]);}}><option value="">Choose existing person</option>{personOptions.map(p=><option key={p.id} value={p.id}>{p.label}</option>)}</select></label>}
         <button type="button" className="secondary-action" disabled={people.length >= (field.max ?? 100)} onClick={() => onChange([...people, { name: "" }])}>Add person</button>
       </>;
     }
@@ -402,7 +405,7 @@ export default function Dashboard() {
             <fieldset className="dashboard-fields" disabled={locked}>
               {filingFields.map(field => <fieldset key={field.id} className="dashboard-question">
                 <legend>{field.label} {field.required && <span className="required-indicator">(required)</span>}</legend>
-                <QuestionInput sources={sources} lookupEnabled={lookupEnabled} field={field} value={answers[field.id]} onChange={value => changeAnswer(field.id, value)} />
+                <QuestionInput personOptions={reusablePeople(answers,field.id,activeFields.filter(f=>f.type==="people").map(f=>f.id))} sources={sources} lookupEnabled={lookupEnabled} field={field} value={answers[field.id]} onChange={value => changeAnswer(field.id, value)} />
                 {field.help && <small>{field.help}</small>}
                 {fieldErrors[field.id] && <small role="alert">{fieldErrors[field.id]}</small>}
                 <small><a href={field.sourceUrl} target="_blank" rel="noreferrer">{field.sourceSection}</a></small>

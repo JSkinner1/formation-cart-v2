@@ -1,0 +1,6 @@
+"use client";
+import {useState,useEffect} from "react";
+import {STATES} from "@/lib/pricing";
+export default function RegisteredAgent(){const [state,setState]=useState("CA"),[available,setAvailable]=useState<boolean|null>(null);
+ useEffect(()=>{const c=new AbortController();setAvailable(null);fetch("/api/registered-agent?state="+state,{signal:c.signal}).then(r=>r.json()).then(d=>{if(!c.signal.aborted)setAvailable(d.available===true);}).catch(()=>{});return()=>c.abort();},[state]);
+ return <main className="ff-portal-page"><h1>Registered agent services</h1><p>Our planned formation benefit is the first year of eligible registered-agent service at no service fee. Government charges and renewal terms are separate.</p><section className="summary"><label>Formation jurisdiction<select value={state} onChange={e=>setState(e.target.value)}>{STATES.map(([s,n])=><option key={s} value={s}>{n}</option>)}</select></label><p role="status">{available===null?"Checking eligibility…":available?"Verified service arrangement available. Confirm service terms with staff.":"Service availability is not yet verified for this jurisdiction. Use your own eligible agent or contact staff to discuss options."}</p><p>No appointment, renewal or charge is created here.</p><a href="/">Return to formation</a></section></main>}
