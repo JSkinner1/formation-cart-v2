@@ -36,3 +36,6 @@ body.skinner-one:not(:has(.so-native)) :is(.ff-workspace-sidebar,.ff-staff-sideb
 .ff-design-preview:has(.phase7-hq){color:var(--p7-ink);background:var(--p7-glass);border:1px solid var(--p7-edge);border-radius:24px;backdrop-filter:blur(var(--p7-blur))}
 .ff-design-preview .phase7-hq{width:min(100%,390px);max-height:500px}
 @media(prefers-reduced-motion:reduce){.phase7-motion{display:none}}
+
+/* Customer website intake only: black fallback, including reduced motion. */
+.phase7-water[data-code-reveal="true"]{background:#000}

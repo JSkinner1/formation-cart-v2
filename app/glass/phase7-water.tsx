@@ -1,10 +1,15 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
+import {usePathname} from "next/navigation";
+import {attachStudioCodeWater} from "./studio-code-water";
 export default function Phase7Water(){
  const canvasRef=useRef<HTMLCanvasElement>(null);
  const [paused,setPaused]=useState(false);
+ const pathname=usePathname(),[codeMode,setCodeMode]=useState(false);
+ useEffect(()=>{if(pathname!=="/website-studio"){setCodeMode(false);return;}const root=document.documentElement,media=matchMedia("(prefers-color-scheme: dark)");const sync=()=>{const dark=root.dataset.appearance==="dark"||(!root.dataset.appearance&&media.matches);setCodeMode(dark&&!!document.querySelector('[data-studio-code-water="true"]'));};const observer=new MutationObserver(sync);observer.observe(root,{attributes:true,attributeFilter:["data-appearance"]});observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["data-studio-code-water"]});media.addEventListener("change",sync);sync();return()=>{observer.disconnect();media.removeEventListener("change",sync);};},[pathname]);
  useEffect(()=>{
  const canvas=canvasRef.current;if(!canvas)return;
+ if(codeMode&&pathname==="/website-studio")return attachStudioCodeWater(canvas,paused);
  const ctx=canvas.getContext("2d",{alpha:false});if(!ctx)return;
  const root=document.documentElement,media=matchMedia("(prefers-color-scheme: dark)"),reduced=matchMedia("(prefers-reduced-motion: reduce)");
  const images={dark:new Image(),light:new Image()};const textures:Partial<Record<"dark"|"light",HTMLCanvasElement>>={};
@@ -30,6 +35,6 @@ export default function Phase7Water(){
  for(const t of ["dark","light"] as const){images[t].onload=()=>{if(theme()===t)refresh();};images[t].onerror=()=>{if(theme()===t)canvas!.dataset.ready="false";};images[t].src="/obsidian-phase7/water-"+t+".jpg";}
  window.addEventListener("wheel",wheel,{passive:true});window.addEventListener("scroll",scroll,{passive:true,capture:true});window.addEventListener("touchstart",start,{passive:true});window.addEventListener("touchmove",move,{passive:true});window.addEventListener("touchend",end,{passive:true});window.addEventListener("touchcancel",end,{passive:true});window.addEventListener("resize",resize,{passive:true});media.addEventListener("change",refresh);reduced.addEventListener("change",visibility);document.addEventListener("visibilitychange",visibility);resize();
  return()=>{disposed=true;stop();observer.disconnect();for(const t of ["dark","light"] as const){images[t].onload=null;images[t].onerror=null;}window.removeEventListener("wheel",wheel);window.removeEventListener("scroll",scroll,true);window.removeEventListener("touchstart",start);window.removeEventListener("touchmove",move);window.removeEventListener("touchend",end);window.removeEventListener("touchcancel",end);window.removeEventListener("resize",resize);media.removeEventListener("change",refresh);reduced.removeEventListener("change",visibility);document.removeEventListener("visibilitychange",visibility);};
- },[paused]);
- return <><div className="phase7-water" aria-hidden="true"><canvas ref={canvasRef}/></div><button className="phase7-motion" type="button" aria-pressed={paused} onClick={()=>setPaused(v=>!v)}>{paused?"Resume water motion":"Pause water motion"}</button></>;
+ },[paused,codeMode,pathname]);
+ return <><div className="phase7-water" data-code-reveal={codeMode&&pathname==="/website-studio"?"true":undefined} aria-hidden="true"><canvas ref={canvasRef}/></div><button className="phase7-motion" type="button" aria-pressed={paused} onClick={()=>setPaused(v=>!v)}>{paused?"Resume water motion":"Pause water motion"}</button></>;
 }
