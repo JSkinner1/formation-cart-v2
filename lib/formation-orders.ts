@@ -1,6 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import {approvedTestMail,lifecycleEventKey,type LifecycleMailKind,type TestMailKind,type TestMailState} from "@/lib/isolated-notification-policy";
+import {buildMail} from "@/lib/phase7-mail";
+import {phase7Mail,approvedTestMail,lifecycleEventKey,type LifecycleMailKind,type TestMailKind,type TestMailState} from "@/lib/isolated-notification-policy";
 import {addTestEvent,readTestHistory,simulateReminderHistory,type TestHistory} from "@/lib/test-notification-policy";
 import type {ReminderState} from "@/lib/reminder-policy";
 import { orderStage } from "@/lib/admin-workflow";
@@ -51,9 +52,39 @@ function checkoutMatches(row:Order,h:CheckoutHandoff){
  return variableRevision(row)===h.variableQuoteRevision&&row.id===h.testReference.slice(5)&&d.title===h.testReference&&d.mode==="TEST"&&d.paymentStatus==="SIMULATED"&&d.customerEmail===h.email&&d.formationState===h.stateCode&&d.entityType===h.entityType&&d.packageName===h.packageName&&d.totalCents===h.totalCents&&d.currency==="USD"&&d.quoteInputs===encode(h.inputs);
 }
 
+type PreviewEvent=TestMailKind|"WELCOME"|"DOCUMENT_READY"|"REGISTRATION_REMINDER"|"APPLICATION_REMINDER";
+async function sendPreviewNotice(row:Order,kind:PreviewEvent,eventKey:string):Promise<Order>{
+ const config=phase7Mail(process.env),d=row.data;
+ if(!config||row.id!==config.order||d.title!=="TEST-"+row.id||d.mode!=="TEST"||d.paymentStatus!=="SIMULATED"||d.customerEmail!==config.customer)return row;
+ if(kind==="REGISTRATION_REMINDER"&&(d.registrationStatus!=="AWAITING_REGISTRATION"||d.memberId||d.applicationId))return row;
+ if(!["RECEIPT","ADMIN_ORDER","REGISTRATION_REMINDER"].includes(kind)&&(d.registrationStatus!=="REGISTERED"||!d.memberId||!d.applicationId))return row;
+ if(["DOCUMENT_READY","APPLICATION_SUBMITTED","ADMIN_APPLICATION","FORMATION_COMPLETE","ACTION_REQUIRED"].includes(kind)&&d.applicationStatus!=="SUBMITTED")return row;
+ if(kind==="APPLICATION_REMINDER"&&d.applicationStatus!=="DRAFT")return row;
+ let evidence;
+ try{evidence=asRecord(JSON.parse(String(d.providerEvidence)));}catch{return row;}
+ if(!evidence||evidence.realPayment!==false||evidence.receiptDelivery!=="simulated")return row;
+ const existing=asRecord(evidence.testEmailDispatch)??{};
+ if(existing[eventKey]||Object.keys(existing).length>=100)return row;
+ const id=randomUUID(),event={kind,eventId:"FFTEST-"+id,status:"SENDING",triggeredAt:new Date().toISOString()};
+ const update=(status:string,transmissionId?:string)=>({providerEvidence:JSON.stringify({...evidence,testEmailDispatch:{...existing,[eventKey]:{...event,status,transmissionId}}})});
+ let reserved:Order;
+ try{reserved=await patch(row,update("SENDING"));}catch{return row;}
+ let status="REVIEW_REQUIRED",transmissionId:string|undefined;
+ try{
+ const detail=kind==="RECEIPT"||kind==="ADMIN_ORDER"?"Simulated total: $"+(Number(d.totalCents)/100).toFixed(2)+" USD · Charged: $0.00":"";
+ const emailTransmission=buildMail(kind,kind.startsWith("ADMIN_")?config.admin:config.customer,detail);
+ const response=await fetch("https://www.wixapis.com/emails/transmissions/v1/email-transmissions/send",{method:"POST",headers:{Authorization:config.key,"wix-site-id":config.site,"Content-Type":"application/json"},body:JSON.stringify({emailTransmission,idempotencyKey:id}),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(6000)});
+ const t=(await response.json().catch(()=>null))?.emailTransmission;
+ if(response.ok&&t?.id&&["ACCEPTED","PROCESSED"].includes(t.status)){status="ACCEPTED_BY_WIX";transmissionId=t.id;}
+ else console.warn("Test Site email requires review",kind,response.status);
+ }catch{/* Do not retry uncertain sends. */}
+ try{return await patch(reserved,update(status,transmissionId));}catch{return reserved;}
+}
+
 // Isolated notification test, separate from simulated order/payment history.
 // No dispatch unless the deployment has been explicitly armed for this one order.
 async function dispatchIsolatedTestEmail(row:Order,kind:TestMailKind,eventKey:string=kind):Promise<Order>{
+ if(process.env.NEXT_PUBLIC_PHASE7_ISOLATED==="true")return sendPreviewNotice(row,kind,eventKey);
  const config=approvedTestMail(process.env,row,kind);
  if(!config)return row;
  let evidence:Record<string,unknown>|null=null;
@@ -86,7 +117,7 @@ async function dispatchIsolatedTestEmail(row:Order,kind:TestMailKind,eventKey:st
  * in the order's existing revision-conditional evidence register.
  */
 export async function dispatchCommittedLifecycleEmail(item:IntakeItem,kind:LifecycleMailKind,expected:string):Promise<void>{
- if(process.env.VERCEL_ENV!=="preview"||process.env.FORM_FLOW_TEST_EMAILS_ENABLED!=="true"||process.env.FORM_FLOW_TEST_CUSTOMER_LIFECYCLE_EMAILS_ENABLED!=="true")return;
+ if(!phase7Mail(process.env)&&(process.env.VERCEL_ENV!=="preview"||process.env.FORM_FLOW_TEST_EMAILS_ENABLED!=="true"||process.env.FORM_FLOW_TEST_CUSTOMER_LIFECYCLE_EMAILS_ENABLED!=="true"))return;
  const memberId=item.data.memberId;
  if(typeof memberId!=="string"||!memberId||typeof expected!=="string")return;
  const current=await findMemberIntake(memberId);
@@ -98,7 +129,8 @@ export async function dispatchCommittedLifecycleEmail(item:IntakeItem,kind:Lifec
  const ref=typeof sim?.reference==="string"?sim.reference:"";
  const row=await getOrder(ref.slice(5),"TEST");
  if(!row||row.data.title!==ref||row.data.memberId!==memberId||row.data.applicationId!==current.id||row.data.registrationStatus!=="REGISTERED"||row.data.applicationStatus!=="SUBMITTED"||row.data.customerEmail!==sim?.email||normalizeCheckoutEmail(current.data.customerEmail)!==normalizeCheckoutEmail(row.data.customerEmail))return;
- await dispatchIsolatedTestEmail(row,kind,eventKey);
+ const notified=await dispatchIsolatedTestEmail(row,kind,eventKey);
+ if(kind==="FORMATION_COMPLETE")await sendPreviewNotice(notified,"DOCUMENT_READY","DOCUMENT_READY:"+expected);
  if(kind==="APPLICATION_SUBMITTED"){
   const fresh=await getOrder(row.id,"TEST");
   if(fresh&&fresh.data.memberId===memberId&&fresh.data.applicationId===current.id)await dispatchIsolatedTestEmail(fresh,"ADMIN_APPLICATION","ADMIN_APPLICATION:"+expected);
@@ -179,10 +211,10 @@ export async function reserveSimulatedOrder(h:CheckoutHandoff,memberId:string){
 export async function finishSimulatedOrder(h:CheckoutHandoff,memberId:string,item:IntakeItem){
  const row=await getOrder(h.testReference.slice(5),"TEST");
  if(!row||!checkoutMatches(row,h)||row.data.memberId!==memberId||row.data.applicationId!==item.id||item.data.memberId!==memberId||asRecord(readIntakeAnswers(item).checkoutSimulation)?.reference!==h.testReference)throw new IntakeError("Order linkage could not be confirmed.",409);
- if(row.data.registrationStatus==="REGISTERED"){await dispatchIsolatedTestEmail(row,"ADMIN_REGISTRATION");return;}
+ if(row.data.registrationStatus==="REGISTERED"){await sendPreviewNotice(await dispatchIsolatedTestEmail(row,"ADMIN_REGISTRATION"),"WELCOME","WELCOME");return;}
  if(row.data.registrationStatus!=="LINKING")throw new IntakeError("Order reservation is unavailable.",409);
  const registered=await patch(row,{registrationStatus:"REGISTERED",applicationStatus:item.data.intakeStatus==="SUBMITTED"?"SUBMITTED":"DRAFT",registeredAt:wixDate(new Date().toISOString()),reminderHistory:JSON.stringify(addTestEvent(readTestHistory(row.data.reminderHistory),"WELCOME",new Date().toISOString()))});
- await dispatchIsolatedTestEmail(registered,"ADMIN_REGISTRATION");
+ await sendPreviewNotice(await dispatchIsolatedTestEmail(registered,"ADMIN_REGISTRATION"),"WELCOME","WELCOME");
 }
 export async function syncSubmittedOrder(item:IntakeItem){
  if(!checkoutPreviewEnabled()||item.data.intakeStatus!=="SUBMITTED")return;

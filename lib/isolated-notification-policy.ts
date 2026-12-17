@@ -51,7 +51,19 @@ export function lifecycleEventKey(kind:LifecycleMailKind,data:Record<string,unkn
 // Bind the owner-selected simulator inbox to a single server-assigned test order.
 // No user-supplied order identifier can widen email dispatch authorization.
 export function assignedSimulationAttempt(env:Record<string,string|undefined>,receiptEmail:unknown,attempt:string){
+ const isolated=phase7Mail(env);
+ if(isolated&&email(receiptEmail)===isolated.customer)return isolated.order;
  const configured=env.FORM_FLOW_TEST_EMAIL_ORDER_ID;
  if(env.VERCEL_ENV==="preview"&&env.WIX_SITE_ID===site&&env.FORM_FLOW_TEST_EMAILS_ENABLED==="true"&&env.FORM_FLOW_OWNER_SIMULATION_ENABLED==="true"&&configured&&uuid.test(configured)&&email(receiptEmail)&&email(receiptEmail)===email(env.FORM_FLOW_TEST_EMAIL_RECIPIENT))return configured;
  return attempt;
+}
+
+// The private preview has its own site, a single simulated checkout and two fixed recipients.
+export function phase7Mail(env:Record<string,string|undefined>){
+ if(env.VERCEL_ENV!=="preview"||env.VERCEL_GIT_COMMIT_REF!=="obsidian-phase7-integration"||env.NEXT_PUBLIC_PHASE7_ISOLATED!=="true"||env.WIX_SITE_ID!=="07296dba-b0ce-4e8f-a78a-328c809ca5c4"||env.FORM_FLOW_LIVE_CHECKOUT_ENABLED!=="false"||env.FORM_FLOW_PAID_ACTIVATION_ENABLED!=="false"||env.WIX_CMS_LOCKED!=="true"||!env.WIX_CMS_API_KEY)return null;
+ try{
+ const {customer,admin,order}=JSON.parse(env.PHASE7_TEST_MAIL||"{}") as Record<string,string>;
+ if(!customer||!admin||admin===customer||![customer,admin].every(v=>/^[^\s@,;]+@[^\s@,;]+$/.test(v))||!uuid.test(order))return null;
+ return {customer,admin,order,site:env.WIX_SITE_ID,key:env.WIX_CMS_API_KEY};
+ }catch{return null;}
 }
