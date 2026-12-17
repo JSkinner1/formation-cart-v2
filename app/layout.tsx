@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./obsidian.css";
+import "./glass/phase7.css";
+import Phase7Water from "./glass/phase7-water";
 import SiteChrome from "./glass/site-chrome";
 
 export const metadata: Metadata = {
@@ -10,8 +12,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className="skinner-one"><SiteChrome>{children}</SiteChrome></body>
+    <html lang="en" data-appearance="dark" suppressHydrationWarning>
+      <body className="skinner-one"><Phase7Water/><SiteChrome>{children}</SiteChrome></body>
     </html>
   );
 }

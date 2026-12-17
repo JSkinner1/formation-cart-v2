@@ -343,7 +343,7 @@ export default function Dashboard() {
     {!loading&&!signedOut&&!application&&!error&&<section className="ff-portal-empty"><h2>No application in this account</h2><p>Check the signed-in email above if you have already created an application.</p><a className="ff-portal-button" href="/">Choose your formation package</a> <a href="/api/auth/logout?returnTo=%2Flogin">Switch account</a><RecoverTestOrder/></section>}
     {application&&<>
      {simulated&&<p className="notice" role="status"><strong>{application.accountDesignation==="TEST_CUSTOMER"?"TEST CUSTOMER · SIMULATION":"Simulation — link verification pending"}:</strong> Your test checkout is recorded. No real payment was collected. Review account updates for notification status.</p>}
-     <BusinessBuilding input={{accountReady:true,checkoutStatus:application.checkout?.status??"NOT_COLLECTED",applicationStatus:application.status,reviewStatus:application.reviewStatus,formationStatus:application.formationStatus,portfolioReady:application.formationStatus==="ACCEPTED"?portfolioReadyFor===application.id:undefined}}/>
+     <div className="phase7-customer-layout"><aside className="phase7-progress-rail"><BusinessBuilding signature compact input={{accountReady:true,checkoutStatus:application.checkout?.status??"NOT_COLLECTED",applicationStatus:application.status,reviewStatus:application.reviewStatus,formationStatus:application.formationStatus,portfolioReady:application.formationStatus==="ACCEPTED"?portfolioReadyFor===application.id:undefined}}/></aside><div className="phase7-customer-main">
      {application.formationStatus==="ACCEPTED"&&<FormationPortfolio key={application.id+"-portfolio"} compact onReady={ready=>setPortfolioReadyFor(ready?application.id:null)}/>}{application.status==="SUBMITTED"&&<FollowUpPanel key={application.id} onUpdated={()=>void refreshSubmitted()}/>}
      <div className="ff-overview-grid">
       <section id="compliance" className="ff-overview-section"><h2>Next Requirement</h2><div className="ff-overview-item"><h3>{nextAction}</h3><p>{application.status==="DRAFT"?"Continue where you left off.":application.formationStatus==="ACCEPTED"?"Official compliance dates are not yet recorded in this portal.":application.formationStatus==="REJECTED"||application.reviewStatus==="NEEDS_INFORMATION"?"Check account updates for the current status.":"Your application has been received. We will review your information and update your account."}</p></div><a className="ff-portal-button" href={application.status==="DRAFT"?"#application":application.reviewStatus==="NEEDS_INFORMATION"?"#action-required":application.formationStatus==="ACCEPTED"?"/documents":"/notifications"}>{application.status==="DRAFT"?"Continue Application":application.reviewStatus==="NEEDS_INFORMATION"?"View Request":application.formationStatus==="ACCEPTED"?"View Documents":"View Updates"}</a></section>
@@ -420,7 +420,7 @@ export default function Dashboard() {
           {step === "BUSINESS_DETAILS" && <button type="button" disabled={saving} onClick={() => void save("FILING_DETAILS")}>Save and continue</button>}
           {step === "FILING_DETAILS" && questionnaire?.ready && <button type="button" disabled={saving} onClick={() => void save("REVIEW")}>Save and review</button>}
         </div>}
-      </form></details></section>
+      </form></details></section></div></div>
     </>}
     {error && <div className="notice" role="alert">
       <p>{error}</p>

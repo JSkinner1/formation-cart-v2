@@ -1,5 +1,6 @@
 "use client";
-import type {ReactNode} from "react";
+import {useState,type ReactNode} from "react";
+import {packageBenefits} from "./phase7-package-benefits";
 import {STATES,ENTITY_TYPES,PACKAGE_NAMES,PACKAGE_DETAILS,type PackageName} from "@/lib/pricing";
 import AccountAccess from "../account-access";
 import AppearanceSwitch from "../appearance-switch";
@@ -36,14 +37,15 @@ function GlassSelect({id,label,icon,value,onChange,locked,children}:{id:string;l
 type Props={step:number;stateCode:string;entityType:string;packageName:PackageName;locked:boolean;onState:(v:string)=>void;onEntity:(v:string)=>void;onPackage:(v:PackageName)=>void;fee:number|null;total:number|null;onContinue:()=>void;children:ReactNode};
 const money=(v:number|null)=>v===null?"Pending":"$"+v.toFixed(2);
 export default function FormationGlass(p:Props){
+ const [expanded,setExpanded]=useState(false);
  return <div className={"so-native "+styles.scene}>
-   <div className={styles.environment} aria-hidden="true"/>
+   
    <div className={styles.dock}><a href="https://theskinnerenterpri.wixsite.com/form-flow"><Icon name="home"/>Website</a><a href="/faq"><Icon name="help"/>Help</a><a href="/documents"><Icon name="file"/>Documents</a><AppearanceSwitch/></div>
    <main className={styles.workspace}>
      <div className={styles.mainWindow}>
-       <aside className={styles.sidebar} aria-label="Service navigation">
+       <aside className={styles.sidebar} data-expanded={expanded} aria-label="Service navigation"><button type="button" className={styles.railToggle} aria-expanded={expanded} aria-label={expanded?"Collapse service menu":"Expand service menu"} onClick={()=>setExpanded(v=>!v)}><Icon name="grid"/></button>
          <div className={styles.brand}><span>S1</span><div><strong>Skinner One</strong><small>Business Formation Platform</small></div></div>
-         <nav className={styles.serviceList}>{services.map((s,i)=><a key={s.label} href={s.href} aria-current={i===0?"page":undefined}><Icon name={s.icon}/><span>{s.label}</span></a>)}</nav>
+         <nav className={styles.serviceList}>{services.map((s,i)=><a key={s.label} href={s.href} title={s.label} aria-label={s.label} aria-current={i===0?"page":undefined}><Icon name={s.icon}/><span>{s.label}</span></a>)}</nav>
          <div className={styles.account}><Icon name="person"/><AccountAccess compact/></div>
        </aside>
        <div className={styles.center}>
@@ -53,15 +55,15 @@ export default function FormationGlass(p:Props){
            {p.step===0?<div className={styles.form}>
              <GlassSelect id="state" label="State" icon="pin" value={p.stateCode} onChange={p.onState} locked={p.locked}>{STATES.map(([code,name])=><option key={code} value={code}>{name}</option>)}</GlassSelect>
              <GlassSelect id="entity" label="Entity Type" icon="layers" value={p.entityType} onChange={p.onEntity} locked={p.locked}>{ENTITY_TYPES.map(t=><option key={t} value={t}>{t}</option>)}</GlassSelect>
-             <fieldset className={styles.packages}><legend>Formation Package</legend><div>{PACKAGE_NAMES.map(name=><label key={name} className={styles.package} data-selected={p.packageName===name}><span><Icon name="layers"/>{name}</span><strong>${PACKAGE_DETAILS[name].price}</strong><input type="radio" name="quick-package" value={name} checked={p.packageName===name} disabled={p.locked} onChange={()=>p.onPackage(name)}/></label>)}</div></fieldset>
+             <fieldset className={styles.packages}><legend>Formation Package</legend><div>{PACKAGE_NAMES.map(name=><label key={name} className={styles.package} data-selected={p.packageName===name}><span><Icon name="layers"/>{name}</span><strong>${PACKAGE_DETAILS[name].price}</strong><input type="radio" name="quick-package" value={name} checked={p.packageName===name} disabled={p.locked} onChange={()=>p.onPackage(name)}/><ul className={styles.benefits}>{packageBenefits[name].map(item=><li key={item}>{item}</li>)}</ul></label>)}</div></fieldset>
              <div className={styles.actions}><button type="button" onClick={p.onContinue}>Continue <Icon name="arrow"/></button></div>
            </div>:<div className={styles.detail}><ol className={styles.steps} aria-label="Formation progress">{["Business","Package","Review","Checkout"].map((s,i)=><li key={s} aria-current={p.step===i?"step":undefined}>{s}</li>)}</ol>{p.children}</div>}
          </section>
        </div>
      </div>
      <aside className={styles.context} aria-label="Order information">
-       <section className={styles.window}><h2><Icon name="layers"/>Your Order</h2><dl><div><dt>Formation Package</dt><dd>{money(Number(PACKAGE_DETAILS[p.packageName].price))}</dd></div><div><dt>State Filing Fee</dt><dd>{money(p.fee)}</dd></div><div className={styles.total}><dt>Total</dt><dd>{money(p.total)}</dd></div></dl></section>
-       <section className={styles.window}><h2><Icon name="circlecheck"/>What's Included</h2><ul>{["Business formation service","State filing fee allowance","Essential startup resources"].map(t=><li key={t}><Icon name="check"/>{t}</li>)}</ul></section>
+       <section className={styles.window}><h2><Icon name="layers"/>Your Order</h2><dl><div><dt>{p.packageName}</dt><dd>{money(Number(PACKAGE_DETAILS[p.packageName].price))}</dd></div><div><dt>Remaining state filing fee</dt><dd>{money(p.fee)}</dd></div><div className={styles.total}><dt>Total</dt><dd>{money(p.total)}</dd></div></dl></section>
+       <section className={styles.window}><h2><Icon name="circlecheck"/>What's Included</h2><ul>{packageBenefits[p.packageName].map(t=><li key={t}><Icon name="check"/>{t}</li>)}</ul></section>
        <BusinessAssistant embedded/>
      </aside>
    </main>

@@ -1,6 +1,7 @@
 "use client";
 
 import FormationGlass from "./glass/formation-interface";
+import {packageBenefits} from "./glass/phase7-package-benefits";
 import BusinessBuilding from "@/app/business-building";
 import CustomCheckout from "@/app/custom-checkout";
 import VariableQuoteRequest from "@/app/variable-quote-request";
@@ -268,7 +269,7 @@ export default function Home() {
               <span className="package-title">{name}</span>
               <strong className="package-price">${PACKAGE_DETAILS[name].price}</strong>
               <span className="package-description">{PACKAGE_DETAILS[name].tagline}</span>
-              <ul>{resourceCopy[name].map(item => <li key={item}>{item}</li>)}</ul>
+              <ul>{packageBenefits[name].map(item => <li key={item}>{item}</li>)}</ul>
               <span className="package-description">{PACKAGE_DETAILS[name].supportDescription}</span>
               <span className="ff-coverage">State filing fee allowance: Up to ${name === "Starter" ? 50 : name === "Pro" ? 100 : 150}<br/>Your package includes this amount toward required state filing fees. Any remaining amount is displayed separately before checkout.</span>
               <span className="ff-choice" aria-hidden="true">{packageName === name ? "Selected" : "Choose " + name}</span>

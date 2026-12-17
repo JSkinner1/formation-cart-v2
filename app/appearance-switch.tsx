@@ -11,15 +11,15 @@ function apply(mode: Appearance) {
 }
 
 export default function AppearanceSwitch() {
-  const [mode, setMode] = useState<Appearance>("system");
+  const [mode, setMode] = useState<Appearance>("dark");
   useEffect(() => {
     try {
       const saved = localStorage.getItem(key);
-      if (valid(saved)) { setMode(saved); apply(saved); }
+      if (valid(saved)) { setMode(saved); apply(saved); } else { apply("dark"); }
     } catch { /* System preference remains usable without storage. */ }
     function sync(event: StorageEvent) {
       if (event.key !== key && event.key !== null) return;
-      const next = valid(event.newValue) ? event.newValue : "system";
+      const next = valid(event.newValue) ? event.newValue : "dark";
       setMode(next); apply(next);
     }
     window.addEventListener("storage", sync);
