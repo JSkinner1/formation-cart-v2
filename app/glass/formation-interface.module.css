@@ -145,3 +145,26 @@
 @media(max-width:620px){
  .scene.studioScene{padding:9px 0 18px}.scene.studioScene .dock{width:94%;max-width:94%;min-height:40px;padding:8px 12px;gap:7px 12px;margin:0 auto 10px;border-radius:24px}.scene.studioScene .dock :global(.so-appearance){font-size:11px}.scene.studioScene .workspace{gap:10px}.studioScene .mainWindow{gap:8px}.studioScene .sidebar{display:flex;justify-content:flex-start;flex-wrap:nowrap;padding:4px 10px;gap:8px;border-radius:999px}.studioScene .sidebar .railToggle{width:40px;height:40px;min-width:40px;margin:0}.studioScene .sidebar:not([data-expanded="true"]) .serviceList{display:none}.studioScene .sidebar .account{flex:1 1 auto;display:flex;justify-content:flex-end;align-items:center;margin:0;padding:0;border:0}.studioScene .sidebar[data-expanded="true"]{flex-wrap:wrap;border-radius:22px}.studioScene .sidebar[data-expanded="true"] .serviceList{order:3;width:100%;display:grid;grid-template-columns:1fr 1fr}.studioScene .sidebar[data-expanded="true"] .serviceList a{font-size:11px;min-width:0}.studioScene .center{gap:8px}.studioScene .apps{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding:2px 2px 5px;max-width:100%;gap:5px}.studioScene .apps a{flex:0 0 auto;min-width:0;min-height:40px!important;font-size:11px;white-space:nowrap;padding:8px 11px}.studioScene .apps a .icon{width:15px;height:15px}.scene.studioScene .stage{padding:14px}
 }
+
+
+/* Owner-approved spatial intake only. The shared water canvas and optics stay untouched. */
+.scene.spatialScene{padding:0;min-height:100dvh;position:relative;--spatial-rim:var(--p7-shine);--spatial-glass:var(--p7-glass)}
+.spatialScene .spatialWorkspace{width:100%;max-width:none;min-height:calc(100dvh - 55px);margin:0;padding:0;display:block;background:none;border:0;border-radius:0;box-shadow:none;color:inherit;font:inherit;position:relative}
+.spatialScene .spatialStage{width:100%;min-width:0;background:none;border:0;box-shadow:none;padding:0;backdrop-filter:none}
+.spatialScene .spatialContext{position:absolute;top:clamp(88px,13.8vh,150px);right:4.5vw;width:clamp(180px,17.25vw,290px);z-index:5}
+.spatialScene .spatialMenu{position:absolute;top:22px;left:4.5vw;z-index:12;font-size:12px;color:var(--muted)}
+.spatialScene .spatialMenu>summary{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;list-style:none}
+.spatialScene .spatialMenu>summary::-webkit-details-marker{display:none}
+.spatialScene .spatialMenuPanel{display:grid;gap:10px;width:min(300px,88vw);padding:16px;max-height:74dvh;overflow:auto;background:var(--solid);border:1px solid var(--edge);border-top-color:var(--shine);border-radius:20px;box-shadow:0 12px 30px var(--shadow);color:var(--ink)}
+.spatialScene .spatialMenuPanel nav{display:flex;flex-direction:column;gap:2px}
+.spatialScene .spatialMenuPanel nav a{display:flex;gap:8px;align-items:center;padding:7px 4px;min-height:36px}
+.spatialScene .spatialMenuPanel nav button{min-height:40px;padding:8px 12px;text-align:left;background:var(--control);border:1px solid var(--edge);border-radius:999px;color:var(--ink);font:inherit;cursor:pointer}
+.spatialScene .spatialMenuPanel nav button[aria-pressed=true]{border-color:var(--shine)}
+.spatialScene .spatialMenuPanel :global(.so-appearance){display:flex;gap:8px;align-items:center}
+.spatialScene .spatialMenuPanel :global(.so-appearance select){font:inherit;color:var(--ink);border:1px solid var(--edge);background:var(--solid);border-radius:999px;padding:7px}
+.spatialScene .spatialAssistant{position:fixed;right:14px;bottom:18px;z-index:10;width:min(230px,44vw)}
+.spatialScene .spatialAssistant :global(.so-cody:not(.ff-ai-open)){background:none;border:0;box-shadow:none;backdrop-filter:none}
+.spatialScene .spatialAssistant :global(.so-cody:not(.ff-ai-open) .ff-ai-launch){background:none;border:none;box-shadow:none;padding:8px;color:var(--muted)}
+.spatialScene .spatialSafety{font-size:11px;line-height:1.5;color:var(--muted);text-align:center;width:min(58%,850px);margin:0 auto;padding:10px 0 20px;background:none;border:0;box-shadow:none}
+@media(max-width:900px){.spatialScene .spatialContext{top:80px;right:4vw;width:190px}.spatialScene .spatialMenu{top:12px;left:4vw}}
+@media(max-width:620px){.scene.spatialScene{padding:0 0 10px}.spatialScene .spatialWorkspace{min-height:calc(100dvh - 95px)}.spatialScene .spatialContext{top:8px;right:4vw;width:45vw;max-width:180px}.spatialScene .spatialMenu{top:5px;left:4vw}.spatialScene .spatialAssistant{position:relative;right:auto;bottom:auto;margin:0 4vw 0 auto;width:160px}.spatialScene .spatialSafety{width:90%;padding:12px 0 8px}}

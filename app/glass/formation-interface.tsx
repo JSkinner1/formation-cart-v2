@@ -73,8 +73,20 @@ export default function FormationGlass(p:Props){
 }
 
 /** Reuse the approved formation shell, glass materials, rail, dock and service navigation. */
-export function StudioGlassFrame({staff,children,context}:{staff:boolean;children:ReactNode;context:ReactNode}){
+export function StudioGlassFrame({staff,children,context,spatial=false,navigation}:{staff:boolean;children:ReactNode;context:ReactNode;spatial?:boolean;navigation?:ReactNode}){
  const [expanded,setExpanded]=useState(false);
+ if(spatial&&!staff)return <div className={"so-native "+styles.scene+" "+styles.studioScene+" "+styles.spatialScene} data-spatial-intake="true">
+  <details className={styles.spatialMenu}><summary><Icon name="grid"/> Studio menu</summary><div className={styles.spatialMenuPanel}>
+   {navigation}
+   <nav aria-label="Service navigation">{services.map(a=><a key={a.label} href={a.href}><Icon name={a.icon}/>{a.label}</a>)}{apps.filter(a=>!services.some(s=>s.href===a.href&&s.label===a.label)).map(a=><a key={a.label} href={a.href}><Icon name={a.icon}/>{a.label}</a>)}</nav>
+   <nav aria-label="Studio links"><a href={publicWebsite}><Icon name="home"/>Website</a><a href="/faq"><Icon name="help"/>Help</a><a href="/documents"><Icon name="file"/>Documents</a></nav><AppearanceSwitch/><AccountAccess compact/>
+  </div></details>
+  <main className={styles.spatialWorkspace}><section className={styles.spatialStage} aria-label="Website design studio">{children}</section>
+   <aside className={styles.spatialContext} aria-label="Studio information">{context}</aside>
+  </main>
+  <div className={styles.spatialAssistant}><BusinessAssistant embedded/></div>
+  <footer className={styles.spatialSafety} role="note"><strong>Development preview.</strong> Test projects only. No real charges, website publication or ownership transfers.</footer>
+ </div>;
  return <div className={"so-native "+styles.scene+" "+styles.studioScene}>
   <div className={styles.dock}><a href={publicWebsite}><Icon name="home"/>Website</a><a href="/faq"><Icon name="help"/>Help</a><a href="/documents"><Icon name="file"/>Documents</a><AppearanceSwitch/></div>
   <main className={styles.workspace}>
