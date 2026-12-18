@@ -90,6 +90,31 @@ export function websiteDetailKeys(brief:Brief):WebsiteDetailKey[]{
   return true;
  });
 }
+// One deterministic, allowlisted presentation of the brief; shared by the live summary and saved record.
+const websiteBriefLabels:Record<keyof Brief,string>={
+ kind:"Website type",relationship:"Customer relationship",formationAddOn:"Formation add-on interest",business:"Project name",goals:"Website purpose and goals",audience:"Target audience",pages:"Requested pages",features:"Requested functionality",style:"Design direction",assets:"Available assets",sponsor:"Sponsoring organization",
+ ...(Object.fromEntries(Object.entries(websiteDetailDefinitions).map(([key,definition])=>[key,definition.label])) as Record<WebsiteDetailKey,string>)
+};
+const websiteBriefGroups:{title:string;keys:(keyof Brief)[]}[]=[
+ {title:"Your vision",keys:["goals","kind","business"]},
+ {title:"Your business",keys:["businessActivity","audience","relationship","sponsor","formationAddOn"]},
+ {title:"Website structure",keys:["pages","content"]},
+ {title:"Functionality",keys:["features","commerce","booking","accounts"]},
+ {title:"Creative direction",keys:["style","assets"]},
+ {title:"Infrastructure",keys:["domainHosting","integrations","accessibility"]},
+ {title:"Project expectations",keys:["budget","timeline","acceptance","handoffSupport"]}
+];
+export function websiteBriefSections(brief:Brief){
+ const applicable=new Set<keyof Brief>(websiteDetailKeys(brief));
+ return websiteBriefGroups.map(group=>({title:group.title,rows:group.keys.filter(key=>(key!=="sponsor"||brief.relationship==="B2B2C"||Boolean(brief.sponsor?.trim()))&&(!(key in websiteDetailDefinitions)||applicable.has(key))).map(key=>{
+  const value=brief[key];
+  const text=key==="relationship"?(({B2C:"My own business or project",B2B:"An established organization",B2B2C:"A sponsored participant"} as Record<string,string>)[String(value)]??""):key==="formationAddOn"?(value===true?"Interested":value===false?"Not requested":""):typeof value==="string"?value.trim():"";
+  return {key,label:websiteBriefLabels[key],value:text};
+ })}));
+}
+export function websiteBriefReceipt(brief:Brief,reference:string,submittedAt?:string){
+ return ["WEBSITE DESIGN & DEVELOPMENT STUDIO","PROJECT BRIEF — TEST RECORD","Reference: "+reference,...(submittedAt?["Submitted: "+submittedAt]:[]),"Customer-requested specification, not an approved scope, quote, contract or development authorization. No payment or publication has occurred.",...websiteBriefSections(brief).map(section=>section.title.toUpperCase()+"\n"+section.rows.map(row=>row.label+": "+(row.value||"Not supplied")).join("\n"))].join("\n\n")+"\n";
+}
 export type Project={brief:Brief;proposal:string;proposalVersion:number;previewUrl:string;revisionRequest:string;handoff:string;history:{stage:WebsiteStage;at:string;actor:"staff"|"customer";proposalVersion?:number;scope?:string;preview?:string;revisionRequest?:string}[]};
 function field(v:unknown,max:number,required=false){if(typeof v!=="string"||v.length>max||(required&&!v.trim()))throw Error("Complete the required fields within the character limits.");return v.trim();}
 export function parseWebsiteBrief(b:Record<string,unknown>):Brief{

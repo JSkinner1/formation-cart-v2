@@ -27,3 +27,12 @@ const detailed=parseWebsiteBrief({...brief,...extras});for(const key of Object.k
 assert.equal(parseWebsiteBrief(brief).business,brief.business);assert.ok(!("businessActivity" in parseWebsiteBrief(brief)));
 const saved=JSON.parse(JSON.stringify(newWebsiteProject(detailed,"now")));const proposed=transitionWebsiteProject("REQUESTED",saved,"staff",{action:"propose",proposal:"Synthetic scope"},"now");assert.deepEqual(proposed.project.brief,detailed);
 console.log("Website discovery: conditional branches, legacy compatibility, server field bounds, all supplemental answers retained through persistence and scope transition passed.");
+
+const {websiteBriefSections,websiteBriefReceipt}=require("../lib/website-studio-policy.ts");
+const rows=websiteBriefSections(detailed).flatMap(group=>group.rows);assert.equal(new Set(rows.map(row=>row.key)).size,rows.length);assert.equal(rows.length,Object.keys(detailed).length);
+assert.equal(rows.find(row=>row.key==="relationship").value,"A sponsored participant");assert.equal(rows.find(row=>row.key==="formationAddOn").value,"Interested");
+const record=websiteBriefReceipt({...detailed,accessToken:"LEAK-MUST-NOT-APPEAR",internalNote:"LEAK-MUST-NOT-APPEAR"},"WEB-TEST-reference","2026-12-17T00:00:00Z");
+assert.ok(record.includes("PROJECT BRIEF — TEST RECORD")&&record.includes("not an approved scope")&&record.includes("Submitted: 2026-12-17T00:00:00Z"));assert.ok(!record.includes("LEAK-MUST-NOT-APPEAR"));
+for(const row of rows)assert.ok(record.includes(row.label+": "+(row.value||"Not supplied")));
+const oldRecord=websiteBriefReceipt({...brief,relationship:"B2C",formationAddOn:false,sponsor:""},"LEGACY");assert.ok(oldRecord.includes("Not supplied")&&oldRecord.includes("Not requested")&&!oldRecord.includes("Sponsoring organization:")&&!oldRecord.includes("Online store requirements:"));
+console.log("Signature project brief: all applicable fields, legacy records, deterministic receipt, no non-brief properties or private access tokens exported.");
