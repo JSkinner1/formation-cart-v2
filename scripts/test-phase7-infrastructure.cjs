@@ -77,7 +77,7 @@ for(const kind of Object.keys(messages)){
  assert.equal(mail.emailSubject,"TEST — "+messages[kind][0]);assert.equal(mail.toRecipients[0].emailAddress,customer);
  assert.ok(mail.emailHtmlContent.includes("Form Flow")&&mail.emailHtmlContent.includes("&lt;unsafe&gt;&amp;")&&!mail.emailHtmlContent.includes("<unsafe>"));
  assert.ok(mail.emailHtmlContent.includes('bgcolor="#18222e"')&&mail.emailHtmlContent.includes('bgcolor="#263441"'));
- assert.ok(mail.emailHtmlContent.includes("/obsidian-phase7/water-dark.jpg")&&mail.emailHtmlContent.includes("background-color:rgba(15,23,32,.65)")&&mail.emailHtmlContent.includes("border-radius:999px"));
+ assert.ok(mail.emailHtmlContent.includes("/obsidian-phase7/water-dark.jpg")&&mail.emailHtmlContent.includes("data:image/jpeg;base64,")&&mail.emailHtmlContent.length<50000&&mail.emailHtmlContent.includes("background-color:rgba(15,23,32,.65)")&&mail.emailHtmlContent.includes("border-radius:999px"));
  assert.ok(!mail.emailHtmlContent.includes("#fbfcfd")&&!mail.emailHtmlContent.includes("#e7ebef"));
  assert.ok(!/<(?:img|script|form|iframe)\b/i.test(mail.emailHtmlContent));
  assert.equal((mail.emailHtmlContent.match(/href="/g)||[]).length,1);
