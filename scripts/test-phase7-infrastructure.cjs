@@ -15,3 +15,15 @@ const {validateAgentPlan}=require("../lib/registered-agent-plan.ts");const draft
 const {checklistSnapshot}=require("../lib/formation-checklist.ts");const snap=checklistSnapshot("NY","LLC","Starter",{},{},"now");assert.ok(snap.tasks.some(t=>t.id.startsWith("conditional-")));assert.equal(snap.createdAt,"now");assert.deepEqual(snap.entries,{});console.log("Checklist snapshot and conditional tasks, registered agent planning, and preserved website proposal history passed.");
 
 const {initializedChecklistGate}=require("../lib/formation-checklist.ts");assert.equal(initializedChecklistGate(undefined,["intake"]),true);assert.equal(initializedChecklistGate(snap,["intake"]),false);assert.equal(initializedChecklistGate({...snap,entries:{intake:{status:"COMPLETE",evidence:"QA reference"}}},["intake"]),true);assert.equal(initializedChecklistGate({...snap,entries:{intake:{status:"COMPLETE",evidence:""}}},["intake"]),false);assert.equal(initializedChecklistGate({...snap,version:"old"},["intake"]),false);assert.ok(snap.tasks.some(t=>t.id==="conditional-ny-publication"&&t.phase==="post-formation"));console.log("Initialized checklist progression gates and post-formation task timing passed.");
+
+const {websiteDetailDefinitions,websiteDetailKeys}=require("../lib/website-studio-policy.ts");
+const core=websiteDetailKeys({...brief,kind:"Business website",features:"",pages:""});assert.equal(core.length,9);assert.ok(!core.includes("commerce")&&!core.includes("booking")&&!core.includes("accounts"));
+assert.ok(websiteDetailKeys({...brief,kind:"E-commerce",features:""}).includes("commerce"));
+assert.ok(websiteDetailKeys({...brief,kind:"Booking website",features:""}).includes("booking"));
+assert.ok(websiteDetailKeys({...brief,features:"Member accounts"}).includes("accounts"));
+assert.ok(websiteDetailKeys({...brief,kind:"Business website",features:"",commerce:"Previously answered"}).includes("commerce"));
+const extras=Object.fromEntries(Object.keys(websiteDetailDefinitions).map(k=>[k,"  Synthetic "+k+"  "]));
+const detailed=parseWebsiteBrief({...brief,...extras});for(const key of Object.keys(extras)){assert.equal(detailed[key],extras[key].trim());assert.throws(()=>parseWebsiteBrief({...brief,[key]:123}));assert.throws(()=>parseWebsiteBrief({...brief,[key]:"x".repeat(websiteDetailDefinitions[key].max+1)}));}
+assert.equal(parseWebsiteBrief(brief).business,brief.business);assert.ok(!("businessActivity" in parseWebsiteBrief(brief)));
+const saved=JSON.parse(JSON.stringify(newWebsiteProject(detailed,"now")));const proposed=transitionWebsiteProject("REQUESTED",saved,"staff",{action:"propose",proposal:"Synthetic scope"},"now");assert.deepEqual(proposed.project.brief,detailed);
+console.log("Website discovery: conditional branches, legacy compatibility, server field bounds, all supplemental answers retained through persistence and scope transition passed.");

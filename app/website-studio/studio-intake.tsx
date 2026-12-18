@@ -1,10 +1,10 @@
 "use client";
 import {useState,useRef,useEffect,type ReactNode} from "react";
-import {websiteKinds,relationshipKinds,type Brief} from "@/lib/website-studio-policy";
+import {websiteKinds,relationshipKinds,websiteDetailDefinitions,websiteDetailKeys,type WebsiteDetailKey,type Brief} from "@/lib/website-studio-policy";
 import s from "./studio.module.css";
 const stages=["Project","Goals","Features","Design","Review"];
 const relationLabels:Record<string,string>={B2C:"My own business or project",B2B:"An established organization",B2B2C:"A sponsored participant"};
-const fieldLabels:Record<keyof Brief,string>={kind:"Website type",relationship:"Customer relationship",formationAddOn:"Formation add-on interest",business:"Business / project name",goals:"Goals and intended outcomes",audience:"Target audience",pages:"Requested pages",features:"Functionality and integrations",style:"Design preferences",assets:"Available assets (describe only)",sponsor:"Sponsoring organization, if applicable"};
+const fieldLabels:Record<keyof Brief,string>={kind:"Website type",relationship:"Customer relationship",formationAddOn:"Formation add-on interest",business:"Business / project name",goals:"Goals and intended outcomes",audience:"Target audience",pages:"Requested pages",features:"Functionality and integrations",style:"Design preferences",assets:"Available assets (describe only)",sponsor:"Sponsoring organization, if applicable",...(Object.fromEntries(Object.entries(websiteDetailDefinitions).map(([key,definition])=>[key,definition.label])) as Record<WebsiteDetailKey,string>)};
 const titles=["Let’s build something extraordinary.","What’s your vision for your website?","What should your website be able to do?","Let’s define your digital identity.","Review your project"];
 const descriptions=["Choose a service and tell us a little about your project.","Help us understand your audience and the outcome you want.","Choose a few starting points or describe a custom requirement.","Share your creative direction and the materials you have.","Confirm the brief before sending it to our test studio."];
 const pageOptions=["Home","About","Services","Contact","Portfolio","Shop","Booking","Blog"];
@@ -30,7 +30,7 @@ export default function StudioIntake({brief,onChange,onSave,busy,enabled,onStepC
    {step===1&&<>{area("goals",1200,"e.g. attract clients, showcase work, sell products",true)}{input("audience",500,"Who is your ideal visitor?")}</>}
    {step===2&&<><div>{suggestions("pages",pageOptions)}{area("pages",600,"Choose suggestions or list your own pages")}</div><div>{suggestions("features",featureOptions)}{area("features",600,"Choose suggestions or describe custom functionality")}</div></>}
    {step===3&&<><div>{suggestions("style",styleOptions)}{area("style",600,"Colors, mood, typography or design references")}</div>{area("assets",400,"Logo, photographs, copy, existing domain — describe only")}</>}
-   {step===4&&<><dl className={s.review}>{(Object.keys(fieldLabels) as (keyof Brief)[]).filter(k=>k!=="sponsor"||brief.sponsor.trim()).map(k=><div key={k}><dt>{fieldLabels[k]}</dt><dd>{k==="relationship"?relationLabels[brief.relationship]:typeof brief[k]==="boolean"?(brief[k]?"Interested":"Not selected"):brief[k]||"Not supplied"}</dd></div>)}</dl><p className={s.note}>Use synthetic information only. The studio saves a private test brief; pricing and actual development are not authorized.</p></>}
+   {step===4&&<><dl className={s.review}>{(Object.keys(fieldLabels) as (keyof Brief)[]).filter(k=>(k!=="sponsor"||brief.sponsor.trim())&&(!(k in websiteDetailDefinitions)||Boolean(brief[k]))).map(k=><div key={k}><dt>{fieldLabels[k]}</dt><dd>{k==="relationship"?relationLabels[brief.relationship]:typeof brief[k]==="boolean"?(brief[k]?"Interested":"Not selected"):brief[k]||"Not supplied"}</dd></div>)}</dl><p className={s.note}>Use synthetic information only. The studio saves a private test brief; pricing and actual development are not authorized.</p></>}
    {error&&<p role="alert" className={s.error}>{error}</p>}
    <div className={s.actions}>{step>0&&<button type="button" disabled={busy} onClick={()=>go(step-1)}>← Back</button>}<button className={s.primary} disabled={busy||(step===4&&!enabled)} type="submit">{step===4?"Save test project brief":"Continue →"}</button></div>
   </form>
@@ -40,12 +40,13 @@ export default function StudioIntake({brief,onChange,onSave,busy,enabled,onStepC
 
 /** Customer-only spatial presentation. Same Brief fields and submission action as the staff intake. */
 export function spatialStepIds(brief:Brief){
- return ["goals","kind","business","relationship",...(brief.relationship==="B2B2C"?["sponsor"]:[]),"formationAddOn","audience","pages","features","style","assets","review"] as string[];
+ return ["goals","kind","business","relationship",...(brief.relationship==="B2B2C"?["sponsor"]:[]),"formationAddOn","audience","pages","features","style","assets",...websiteDetailKeys(brief),"review"] as string[];
 }
 const spatialTitles:Record<string,string>={goals:"What are you building?",kind:"What type of website do you need?",business:"What is your project called?",relationship:"Who are we building for?",sponsor:"Who is sponsoring your project?",formationAddOn:"Do you also need to form a business?",audience:"Who is your website for?",pages:"What pages do you need?",features:"What should your website do?",style:"How should it look and feel?",assets:"What materials do you already have?",review:"Review your project"};
 export function SpatialIntake({brief,onChange,onSave,busy,enabled,onStepChange,status}:{brief:Brief;onChange:(b:Brief)=>void;onSave:()=>void;busy:boolean;enabled:boolean|null;onStepChange?:(step:number)=>void;status?:ReactNode}){
  const [id,setId]=useState("goals"),[error,setError]=useState("");const head=useRef<HTMLHeadingElement>(null),moved=useRef(false);
  const steps=spatialStepIds(brief),step=Math.max(0,steps.indexOf(id)),total=steps.length;
+ const detail=websiteDetailDefinitions[id as WebsiteDetailKey];
  useEffect(()=>{if(moved.current)head.current?.focus({preventScroll:true});},[id]);
  useEffect(()=>{onStepChange?.(step);},[step,onStepChange]);
  function set<K extends keyof Brief>(k:K,v:Brief[K]){onChange({...brief,[k]:v});setError("");}
@@ -57,7 +58,7 @@ export function SpatialIntake({brief,onChange,onSave,busy,enabled,onStepChange,s
  function suggestions(k:"pages"|"features"|"style",options:string[]){const selected=brief[k].split(",").map(v=>v.trim()).filter(Boolean);return <div className={s.chips} aria-label={"Suggestions for "+fieldLabels[k]}>{options.map(v=><button key={v} type="button" aria-pressed={selected.includes(v)} onClick={()=>{const next=(selected.includes(v)?selected.filter(x=>x!==v):[...selected,v]).join(", ");if(next.length<=600)set(k,next);}}>{selected.includes(v)?"✓ ":""}{v}</button>)}</div>;}
  return <div className={s.spatialQuestion} data-intake-step={step} data-spatial-question={id}>
   <div className={s.spatialProgress}><span aria-label={"Step "+(step+1)+" of "+total}>{String(step+1).padStart(2,"0")} <span>/ {String(total).padStart(2,"0")}</span></span><div className={s.spatialTrack} aria-hidden="true"><span style={{width:((step+1)/total*100)+"%"}}/></div></div>
-  <h2 ref={head} tabIndex={-1}>{spatialTitles[id]}</h2>
+  <h2 ref={head} tabIndex={-1}>{detail?.title??spatialTitles[id]}</h2>
   <form className={s.spatialForm} onSubmit={e=>{e.preventDefault();if(!busy)advance();}}>
    {id==="goals"&&input("goals",1200,"e.g., a business website, product site, or campaign site")}
    {id==="kind"&&<select className={s.spatialInput} aria-label="Website type" value={brief.kind} onChange={e=>set("kind",e.target.value)}>{websiteKinds.map(k=><option key={k}>{k}</option>)}</select>}
@@ -70,7 +71,8 @@ export function SpatialIntake({brief,onChange,onSave,busy,enabled,onStepChange,s
    {id==="features"&&<>{area("features",600,"Choose suggestions or describe custom functionality (optional)")}{suggestions("features",featureOptions)}</>}
    {id==="style"&&<>{area("style",600,"Colors, mood, typography or design references (optional)")}{suggestions("style",styleOptions)}</>}
    {id==="assets"&&area("assets",400,"Logo, photographs, copy, existing domain — describe only (optional)")}
-   {id==="review"&&<><dl className={s.review}>{(Object.keys(fieldLabels) as (keyof Brief)[]).filter(k=>k!=="sponsor"||brief.relationship==="B2B2C"||brief.sponsor.trim()).map(k=><div key={k}><dt>{fieldLabels[k]}</dt><dd>{k==="relationship"?relationLabels[brief.relationship]:typeof brief[k]==="boolean"?(brief[k]?"Interested":"Not selected"):brief[k]||"Not supplied"}</dd></div>)}</dl><p className={s.spatialNote}>Use synthetic information only. The studio saves a private test brief; pricing and actual development are not authorized.</p></>}
+   {detail&&<textarea className={s.spatialInput} id={"studio-"+id} aria-label={detail.label} rows={2} value={brief[id as WebsiteDetailKey]??""} maxLength={detail.max} placeholder={detail.placeholder} onChange={e=>set(id as WebsiteDetailKey,e.target.value)}/>}
+   {id==="review"&&<><dl className={s.review}>{(Object.keys(fieldLabels) as (keyof Brief)[]).filter(k=>(k!=="sponsor"||brief.relationship==="B2B2C"||brief.sponsor.trim())&&(!(k in websiteDetailDefinitions)||steps.includes(k))).map(k=><div key={k}><dt>{fieldLabels[k]}</dt><dd>{k==="relationship"?relationLabels[brief.relationship]:typeof brief[k]==="boolean"?(brief[k]?"Interested":"Not selected"):brief[k]||"Not supplied"}</dd></div>)}</dl><p className={s.spatialNote}>Use synthetic information only. The studio saves a private test brief; pricing and actual development are not authorized.</p></>}
    {error&&<p role="alert" className={s.spatialNote}>{error}</p>}
    <div className={s.spatialActions}>{step>0&&<button className={s.spatialBack} type="button" disabled={busy} onClick={()=>go(steps[step-1])}>← Back</button>}<button className={s.spatialContinue} disabled={busy||(id==="review"&&!enabled)} type="submit">{id==="review"?"Save test project brief":"Continue →"}</button></div>
    {status}

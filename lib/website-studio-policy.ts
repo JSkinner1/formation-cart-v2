@@ -2,12 +2,101 @@ export const websiteKinds=["Business website","E-commerce","Creator website","Po
 export const relationshipKinds=["B2C","B2B","B2B2C"] as const;
 export const websiteStages=["REQUESTED","PROPOSED","SCOPE_APPROVED","BUILDING","REVIEW","REVISION_REQUESTED","ACCEPTED","HANDOFF_READY","COMPLETE"] as const;
 export type WebsiteStage=typeof websiteStages[number];
-export type Brief={kind:string;relationship:string;formationAddOn:boolean;business:string;goals:string;audience:string;pages:string;features:string;style:string;assets:string;sponsor:string};
+// Supplemental discovery fields extend the existing brief payload; omitted fields on earlier records remain valid.
+export const websiteDetailDefinitions={
+ "businessActivity": {
+  "label": "Products, services and business activity",
+  "title": "What does your business offer?",
+  "max": 700,
+  "placeholder": "Describe your products, services or creative work (optional)."
+ },
+ "content": {
+  "label": "Website content and copy",
+  "title": "What content should we include?",
+  "max": 700,
+  "placeholder": "Page copy, product information, contact details, languages, or help needed with writing (optional)."
+ },
+ "commerce": {
+  "label": "Online store requirements",
+  "title": "How should your online store work?",
+  "max": 700,
+  "placeholder": "Product types, approximate catalog size, shipping, pickup, subscriptions or existing payment provider — no credentials."
+ },
+ "booking": {
+  "label": "Booking requirements",
+  "title": "How should customers book with you?",
+  "max": 650,
+  "placeholder": "Services, appointment durations, locations, availability, cancellations or deposits (optional)."
+ },
+ "accounts": {
+  "label": "Member account requirements",
+  "title": "What should members be able to do?",
+  "max": 650,
+  "placeholder": "User roles, gated content, memberships, customer dashboards or account access (optional)."
+ },
+ "integrations": {
+  "label": "Systems and integration requirements",
+  "title": "What systems should your site connect to?",
+  "max": 700,
+  "placeholder": "CRM, email, forms, analytics, calendars, inventory or existing tools — no passwords, tokens or API keys."
+ },
+ "domainHosting": {
+  "label": "Domain, hosting and existing website",
+  "title": "Do you already have a website or domain?",
+  "max": 650,
+  "placeholder": "Current public website URL, domain, host or preferred platform; new build or migration — no login details."
+ },
+ "accessibility": {
+  "label": "Accessibility, search and privacy needs",
+  "title": "How should people find and use your site?",
+  "max": 650,
+  "placeholder": "Search goals, languages, accessibility, geographic audience, privacy or consent requirements (optional)."
+ },
+ "budget": {
+  "label": "Estimated project budget",
+  "title": "What budget are you working with?",
+  "max": 200,
+  "placeholder": "An estimated range or “not sure yet” — this is not a quote or commitment."
+ },
+ "timeline": {
+  "label": "Target launch and project schedule",
+  "title": "When would you like to launch?",
+  "max": 300,
+  "placeholder": "Target launch date, deadline, important milestones or a flexible schedule (optional)."
+ },
+ "acceptance": {
+  "label": "Acceptance and revision expectations",
+  "title": "What would a successful website look like?",
+  "max": 650,
+  "placeholder": "Must-have outcomes, acceptance checks and revision expectations; scope will be agreed separately."
+ },
+ "handoffSupport": {
+  "label": "Handover and ongoing support",
+  "title": "What support will you need after launch?",
+  "max": 650,
+  "placeholder": "Account ownership, training, updates, ongoing support or maintenance preferences — no access credentials."
+ }
+} as const;
+export type WebsiteDetailKey=keyof typeof websiteDetailDefinitions;
+export type Brief={kind:string;relationship:string;formationAddOn:boolean;business:string;goals:string;audience:string;pages:string;features:string;style:string;assets:string;sponsor:string}&Partial<Record<WebsiteDetailKey,string>>;
+export function websiteDetailKeys(brief:Brief):WebsiteDetailKey[]{
+ const intent=brief.kind+" "+brief.features+" "+brief.pages;
+ return (Object.keys(websiteDetailDefinitions) as WebsiteDetailKey[]).filter(key=>{
+  // Retain a previously answered conditional question when the selected features change.
+  if(brief[key]?.trim())return true;
+  if(key==="commerce")return /e-commerce|online store|\bshop\b|\bpayments?\b|storefront|subscription/i.test(intent);
+  if(key==="booking")return /booking|appointments?|scheduling|reservations?/i.test(intent);
+  if(key==="accounts")return /member accounts?|memberships?|customer accounts?|user accounts?|login|log in|dashboard|gated content/i.test(intent);
+  return true;
+ });
+}
 export type Project={brief:Brief;proposal:string;proposalVersion:number;previewUrl:string;revisionRequest:string;handoff:string;history:{stage:WebsiteStage;at:string;actor:"staff"|"customer";proposalVersion?:number;scope?:string;preview?:string;revisionRequest?:string}[]};
 function field(v:unknown,max:number,required=false){if(typeof v!=="string"||v.length>max||(required&&!v.trim()))throw Error("Complete the required fields within the character limits.");return v.trim();}
 export function parseWebsiteBrief(b:Record<string,unknown>):Brief{
  if(!websiteKinds.includes(b.kind as typeof websiteKinds[number])||!relationshipKinds.includes(b.relationship as typeof relationshipKinds[number])||typeof b.formationAddOn!=="boolean")throw Error("Choose a valid service and customer type.");
- return {kind:String(b.kind),relationship:String(b.relationship),formationAddOn:b.formationAddOn,business:field(b.business,100,true),goals:field(b.goals,1200,true),audience:field(b.audience,500),pages:field(b.pages,600),features:field(b.features,600),style:field(b.style,600),assets:field(b.assets,400),sponsor:field(b.sponsor,200,b.relationship==="B2B2C")};
+ const details:Partial<Record<WebsiteDetailKey,string>>={};
+ for(const key of Object.keys(websiteDetailDefinitions) as WebsiteDetailKey[]){if(b[key]!==undefined)details[key]=field(b[key],websiteDetailDefinitions[key].max);}
+ return {kind:String(b.kind),relationship:String(b.relationship),formationAddOn:b.formationAddOn,business:field(b.business,100,true),goals:field(b.goals,1200,true),audience:field(b.audience,500),pages:field(b.pages,600),features:field(b.features,600),style:field(b.style,600),assets:field(b.assets,400),sponsor:field(b.sponsor,200,b.relationship==="B2B2C"),...details};
 }
 export function newWebsiteProject(brief:Brief,at:string):Project{return {brief,proposal:"",proposalVersion:0,previewUrl:"",revisionRequest:"",handoff:"",history:[{stage:"REQUESTED",at,actor:"customer"}]};}
 export function validPreviewUrl(value:unknown){const raw=field(value,500,true),u=new URL(raw);if(u.protocol!=="https:"||u.username||u.password||u.port||u.hash||u.search||!u.hostname.includes(".")||/^(localhost|127\.|10\.|192\.168\.|169\.254\.)/.test(u.hostname))throw Error("Use a safe HTTPS preview URL without credentials or tokens.");return u.toString();}
