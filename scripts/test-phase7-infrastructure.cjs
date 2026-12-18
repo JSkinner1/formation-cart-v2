@@ -76,6 +76,9 @@ for(const kind of Object.keys(messages)){
  const mail=buildFormationCorrespondence(kind,customer,"<unsafe>&");
  assert.equal(mail.emailSubject,"TEST — "+messages[kind][0]);assert.equal(mail.toRecipients[0].emailAddress,customer);
  assert.ok(mail.emailHtmlContent.includes("Form Flow")&&mail.emailHtmlContent.includes("&lt;unsafe&gt;&amp;")&&!mail.emailHtmlContent.includes("<unsafe>"));
+ assert.ok(mail.emailHtmlContent.includes('bgcolor="#18222e"')&&mail.emailHtmlContent.includes('bgcolor="#263441"'));
+ assert.ok(mail.emailHtmlContent.includes("/obsidian-phase7/water-dark.jpg")&&mail.emailHtmlContent.includes("background-color:rgba(15,23,32,.65)")&&mail.emailHtmlContent.includes("border-radius:999px"));
+ assert.ok(!mail.emailHtmlContent.includes("#fbfcfd")&&!mail.emailHtmlContent.includes("#e7ebef"));
  assert.ok(!/<(?:img|script|form|iframe)\b/i.test(mail.emailHtmlContent));
  assert.equal((mail.emailHtmlContent.match(/href="/g)||[]).length,1);
  const expected=kind.startsWith("ADMIN_")?"/admin/login":kind==="DOCUMENT_READY"?"/documents":kind==="RECEIPT"||kind==="REGISTRATION_REMINDER"?"/":"/dashboard";
@@ -89,6 +92,7 @@ for(const event of all){
  const to=event.audience==="admin"?admin:customer,mail=buildStudioCorrespondence(event,to);
  assert.equal(mail.toRecipients[0].emailAddress,to);assert.ok(mail.emailSubject.startsWith("TEST — "));
  assert.ok(mail.emailHtmlContent.includes("Website Studio")&&mail.emailHtmlContent.includes(record.reference)&&!mail.emailHtmlContent.includes(secret));
+ assert.ok(!mail.emailHtmlContent.includes("/obsidian-phase7/water-dark.jpg")&&mail.emailHtmlContent.includes('bgcolor="#101113"'));
  assert.equal((mail.emailHtmlContent.match(/href="/g)||[]).length,1);
  assert.ok(mail.emailHtmlContent.includes(event.audience==="admin"?"/admin/website-studio":"/website-studio?project="+project));
  assert.ok(!/<(?:img|script|form|iframe)\b/i.test(mail.emailHtmlContent));
@@ -117,3 +121,4 @@ console.log("7.7 correspondence: 13 Formation variants, 9 Studio stages, 5 staff
  console.log("7.7 dispatch: atomic reservation, concurrent duplicate suppression, ambiguous timeout, missing provider receipt and uncertain settlement passed; no transport used.");
 })().catch(e=>{console.error(e);process.exitCode=1});
 }
+
