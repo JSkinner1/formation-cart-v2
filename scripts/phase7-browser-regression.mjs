@@ -83,20 +83,24 @@ try{
  await lifecycleCtx.close();
  // Real page rendering with synthetic project API responses. No live project, payment, or email.
  const policy=await import("data:text/javascript;base64,"+Buffer.from(ts.transpileModule(await readFile("lib/website-studio-policy.ts","utf8"),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText).toString("base64"));
+ const {websiteProjectNotices}=await import("data:text/javascript;base64,"+Buffer.from(ts.transpileModule(await readFile("lib/website-studio-notifications.ts","utf8"),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText).toString("base64"));
  const studioCtx=await browser.newContext({viewport:{width:1440,height:900},colorScheme:"dark",reducedMotion:"reduce"});
  const studio=await studioCtx.newPage(),staffStudio=await studioCtx.newPage();
- let projectView=null;const projectId="aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",accessCode="a".repeat(64);
+ let projectView=null,projectReadIds=[],openNoticeRequests=[];const qaAt="2026-12-17T00:00:00.000Z";const projectId="aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",accessCode="a".repeat(64);
  await studioCtx.route("**/api/**",async route=>{
   const req=route.request(),url=new URL(req.url()),path=url.pathname;let result={};
   if(path==="/api/website-studio"&&req.method()==="GET")result=url.searchParams.has("mine")?{projects:projectView?[projectView]:[]}:{enabled:true,livePayments:false};
   else if(path==="/api/website-studio"&&req.method()==="POST"){
    const body=req.postDataJSON();
-   if(body.action==="create"){const parsed=policy.parseWebsiteBrief(body);projectView={id:projectId,reference:"WEB-TEST-"+projectId,status:"REQUESTED",revision:"qa-1",linkedToFormation:body.formationAddOn,project:policy.newWebsiteProject(parsed,"QA")};result={view:projectView,accessToken:accessCode};}
-   else if(body.action==="read")result=projectView;
-   else{assert.equal(body.revision,projectView.revision);const next=policy.transitionWebsiteProject(projectView.status,projectView.project,"customer",body,"QA");projectView={...projectView,...next,revision:"qa-"+next.project.history.length};result=projectView;}
+   if(body.action==="create"){const parsed=policy.parseWebsiteBrief(body);projectView={id:projectId,test:true,reference:"WEB-TEST-"+projectId,status:"REQUESTED",revision:"qa-1",linkedToFormation:body.formationAddOn,project:policy.newWebsiteProject(parsed,qaAt)};result={view:projectView,accessToken:accessCode};}
+   else if(body.action==="read"){openNoticeRequests.push(body);if(body.id!==projectId){await route.fulfill({status:404,contentType:"application/json",body:JSON.stringify({error:"Project not found."})});return;}result=projectView;}
+   else{assert.equal(body.revision,projectView.revision);const next=policy.transitionWebsiteProject(projectView.status,projectView.project,"customer",body,new Date(Date.parse(qaAt)+projectView.project.history.length*1000).toISOString());projectView={...projectView,...next,revision:"qa-"+next.project.history.length};result=projectView;}
   }else if(path==="/api/admin/website-studio"){
    if(req.method()==="GET")result={projects:projectView?[projectView]:[],next:null};
-   else{const body=req.postDataJSON();if(body.action!=="read"){assert.equal(body.revision,projectView.revision);const next=policy.transitionWebsiteProject(projectView.status,projectView.project,"staff",body,"QA");projectView={...projectView,...next,revision:"qa-"+next.project.history.length};}result=projectView;}
+   else{const body=req.postDataJSON();if(body.action!=="read"){assert.equal(body.revision,projectView.revision);const next=policy.transitionWebsiteProject(projectView.status,projectView.project,"staff",body,new Date(Date.parse(qaAt)+projectView.project.history.length*1000).toISOString());projectView={...projectView,...next,revision:"qa-"+next.project.history.length};}result=projectView;}
+  }else if(path==="/api/notifications"){
+   if(req.method()==="PATCH"){const body=req.postDataJSON();const ids=websiteProjectNotices(projectView?[projectView]:[]).map(n=>n.id);assert.ok(ids.includes(body.id));projectReadIds.push(body.id);}
+   const notices=websiteProjectNotices(projectView?[projectView]:[],projectReadIds);result={notices,unreadCount:notices.filter(n=>!n.read).length,documentsUnavailable:false,websiteUnavailable:false};
   }else if(path==="/api/registered-agent")result={state:url.searchParams.get("state"),available:false,interestOnly:true,firstYearServiceFee:null};
   else if(path==="/api/auth/account")result={email:"qa@example.invalid",memberId:"qa-member",filingStaff:false,accountDesignation:"TEST_CUSTOMER"};
   await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(result)});
@@ -124,12 +128,12 @@ try{
   await studio.getByRole("heading",{name:"Review your project"}).waitFor();assert.equal(await studio.locator("[data-studio-milestone]").count(),0);assert.equal(await live.locator("progress").getAttribute("max"),"8");await studio.waitForFunction(()=>document.querySelector("[data-live-brief] progress")?.getAttribute("value")==="8");for(const k of fields){await studio.locator("[data-spatial-question=review]").getByText("Synthetic "+k,{exact:true}).waitFor();await live.getByText("Synthetic "+k,{exact:true}).waitFor();}await live.getByText("Minimal",{exact:true}).waitFor();await studio.screenshot({path:out+"/studio-live-brief.png",fullPage:true});await studio.getByRole("button",{name:"Save test project brief"}).click();await studio.getByRole("heading",{name:"Your vision is in motion."}).waitFor();await studio.screenshot({path:out+"/studio-brief-received.png",fullPage:true});await studio.getByRole("button",{name:"View your project",exact:true}).click();assert.equal(await studio.locator("[data-studio-milestone]").count(),0);await studio.getByRole("heading",{name:"Synthetic Website QA"}).waitFor();assert.equal(projectView.project.brief.relationship,"B2B2C");assert.equal(projectView.linkedToFormation,true);for(const k of fields)assert.equal(projectView.project.brief[k],"Synthetic "+k);
  });
  await check("Signature project brief: submitted record matches saved brief and excludes private access code",async()=>{
-  const pending=studio.waitForEvent("download");await studio.getByRole("button",{name:"Download project brief",exact:true}).click();const file=await pending;assert.equal(file.suggestedFilename(),"Website-Studio-Project-Brief.txt");const receipt=await readFile(await file.path(),"utf8");assert.equal(receipt,policy.websiteBriefReceipt(projectView.project.brief,projectView.reference,"QA"));assert.ok(!receipt.includes(accessCode));assert.ok(receipt.includes("Synthetic domainHosting")&&receipt.includes("Synthetic acceptance")&&receipt.includes("not an approved scope"));
+  const pending=studio.waitForEvent("download");await studio.getByRole("button",{name:"Download project brief",exact:true}).click();const file=await pending;assert.equal(file.suggestedFilename(),"Website-Studio-Project-Brief.txt");const receipt=await readFile(await file.path(),"utf8");assert.equal(receipt,policy.websiteBriefReceipt(projectView.project.brief,projectView.reference,qaAt));assert.ok(!receipt.includes(accessCode));assert.ok(receipt.includes("Synthetic domainHosting")&&receipt.includes("Synthetic acceptance")&&receipt.includes("not an approved scope"));
  });
  await check("Administrator website project proposal and customer scope approval (synthetic API)",async()=>{
-  await staffStudio.goto(origin+"/admin/website-studio",{waitUntil:"domcontentloaded"});await staffStudio.getByRole("button",{name:"Load projects"}).click();await staffStudio.getByRole("button",{name:/Synthetic Website QA/}).click();
+  await staffStudio.goto(origin+"/admin/website-studio",{waitUntil:"domcontentloaded"});await staffStudio.getByRole("button",{name:"Load projects"}).click();await staffStudio.getByRole("button",{name:/Synthetic Website QA.*Review brief/}).click();
   for(const k of policy.websiteDetailKeys(projectView.project.brief))await staffStudio.getByText("Synthetic "+k,{exact:true}).waitFor();
-  const downloaded=staffStudio.waitForEvent("download");await staffStudio.getByRole("button",{name:"Download project brief",exact:true}).click();const receipt=await readFile(await (await downloaded).path(),"utf8");assert.equal(receipt,policy.websiteBriefReceipt(projectView.project.brief,projectView.reference,"QA"));
+  const downloaded=staffStudio.waitForEvent("download");await staffStudio.getByRole("button",{name:"Download project brief",exact:true}).click();const receipt=await readFile(await (await downloaded).path(),"utf8");assert.equal(receipt,policy.websiteBriefReceipt(projectView.project.brief,projectView.reference,qaAt));
   await staffStudio.getByLabel("Scope, deliverables, exclusions and unpriced terms").fill("QA scope without charges");await staffStudio.getByRole("button",{name:"Save proposed scope"}).click();await staffStudio.getByRole("heading",{name:/Proposed scope/}).waitFor();
   await studio.getByRole("button",{name:"Refresh project"}).click();await studio.getByLabel("I confirm this test-only action.").check();await studio.getByRole("button",{name:"Approve this scope version"}).click();await studio.waitForFunction(()=>Array.from(document.querySelectorAll("li[aria-current=step]")).some(e=>e.textContent?.includes("Scope approved")));assert.equal(projectView.status,"SCOPE_APPROVED");
  });
@@ -145,6 +149,18 @@ try{
   await refresh(studio);await studio.getByRole("button",{name:"Download test handoff portfolio"}).waitFor();const downloaded=studio.waitForEvent("download");await studio.getByRole("button",{name:"Download test handoff portfolio"}).click();assert.equal((await downloaded).suggestedFilename(),"Website-Studio-Test-Handoff.txt");
   await confirm(studio);await studio.getByRole("button",{name:"Acknowledge handoff"}).click();await studio.waitForFunction(()=>Array.from(document.querySelectorAll("li[aria-current=step]")).some(e=>e.textContent?.includes("Complete")));assert.equal(projectView.status,"COMPLETE");assert.equal(projectView.project.history.filter(h=>h.stage==="REVIEW").length,2);
   assert.equal(projectView.project.brief.domainHosting,"Synthetic domainHosting");assert.equal(projectView.project.brief.acceptance,"Synthetic acceptance");
+ });
+ await check("Website lifecycle account updates, read state, member-scoped project link and denied foreign ID (synthetic API)",async()=>{
+  const notices=await studioCtx.newPage();
+  await notices.goto(origin+"/notifications",{waitUntil:"domcontentloaded"});
+  await notices.getByRole("heading",{name:"Website project simulation complete"}).waitFor();
+  assert.equal(await notices.getByRole("heading",{name:"Website preview ready"}).count(),2);
+  await notices.getByText("10 unread",{exact:true}).waitFor();
+  const briefNotice=notices.locator("section.summary").filter({has:notices.getByRole("heading",{name:"Website brief received",exact:true})});
+  await briefNotice.getByRole("button",{name:"Mark as read"}).click();await briefNotice.getByText("Read",{exact:true}).waitFor();await notices.getByText("9 unread",{exact:true}).waitFor();
+  const link=briefNotice.getByRole("link",{name:"View details"});assert.equal(await link.getAttribute("href"),"/website-studio?project="+projectId);await link.click();await notices.getByRole("heading",{name:"Synthetic Website QA"}).waitFor();assert.equal(openNoticeRequests.at(-1).id,projectId);assert.ok(!("accessToken" in openNoticeRequests.at(-1)));
+  const foreignId="bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";await notices.goto(origin+"/website-studio?project="+foreignId,{waitUntil:"domcontentloaded"});await notices.getByText("Unable to open this project. Sign in with its test customer account or load your own projects.",{exact:true}).waitFor();assert.equal(await notices.getByRole("heading",{name:"Synthetic Website QA"}).count(),0);
+  await notices.close();
  });
  await check("Registered agent unverified eligibility disclosure (synthetic API)",async()=>{await studio.goto(origin+"/registered-agent",{waitUntil:"domcontentloaded"});await studio.getByLabel("Formation jurisdiction").selectOption("NY");await studio.getByText(/Service availability is not yet verified/).waitFor();assert.equal(await studio.getByText(/No appointment, renewal or charge/).count(),1);});
  await studioCtx.close();

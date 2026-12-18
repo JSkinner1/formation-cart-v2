@@ -2,6 +2,11 @@ export const websiteKinds=["Business website","E-commerce","Creator website","Po
 export const relationshipKinds=["B2C","B2B","B2B2C"] as const;
 export const websiteStages=["REQUESTED","PROPOSED","SCOPE_APPROVED","BUILDING","REVIEW","REVISION_REQUESTED","ACCEPTED","HANDOFF_READY","COMPLETE"] as const;
 export type WebsiteStage=typeof websiteStages[number];
+export const websiteProjectIdPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export function websiteStaffAction(status:WebsiteStage){
+ const next:Record<WebsiteStage,string>={REQUESTED:"Review brief",PROPOSED:"Awaiting scope approval",SCOPE_APPROVED:"Start simulated build",BUILDING:"Prepare preview",REVIEW:"Awaiting preview review",REVISION_REQUESTED:"Review revision request",ACCEPTED:"Prepare test handoff",HANDOFF_READY:"Awaiting handoff acknowledgement",COMPLETE:"Complete"};
+ return next[status]??"";
+}
 // Supplemental discovery fields extend the existing brief payload; omitted fields on earlier records remain valid.
 export const websiteDetailDefinitions={
  "businessActivity": {

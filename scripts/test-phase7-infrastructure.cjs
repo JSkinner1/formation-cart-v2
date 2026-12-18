@@ -49,3 +49,18 @@ assert.equal(applyWebsiteCodyProposals(baseBrief,websiteCodyReply("Website type:
 console.log("Eight-stage grouped intake and local Cody: conditional routing, conversation proposals, explicit selective approval, stale conflicts, bounds and sensitive input passed.");
 
 }
+
+{
+const {websiteProjectNotices}=require("../lib/website-studio-notifications.ts");
+const {websiteStaffAction}=require("../lib/website-studio-policy.ts");
+const {safeReturnTo}=require("../lib/auth-return.ts");
+const id="aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",ref="WEB-TEST-"+id,at="2026-12-17T00:00:00.000Z";
+const events=[["REQUESTED","customer"],["PROPOSED","staff"],["PROPOSED","staff"],["SCOPE_APPROVED","customer"],["BUILDING","staff"],["REVIEW","staff"],["REVISION_REQUESTED","customer"],["REVIEW","staff"],["ACCEPTED","customer"],["HANDOFF_READY","staff"],["COMPLETE","customer"]];
+const record={test:true,id,reference:ref,status:"COMPLETE",accessToken:"LEAK-MUST-NOT-APPEAR",project:{brief:{business:"LEAK-MUST-NOT-APPEAR"},history:events.map(([stage,actor],i)=>({stage,actor,at,scope:"LEAK-MUST-NOT-APPEAR",revisionRequest:"LEAK-MUST-NOT-APPEAR"}))}};
+const updates=websiteProjectNotices([record]);assert.equal(updates.length,11);assert.equal(new Set(updates.map(n=>n.id)).size,11);assert.ok(updates.every(n=>n.destination==="/website-studio?project="+id&&n.date===at&&!n.read));assert.ok(!JSON.stringify(updates).includes("LEAK-MUST-NOT-APPEAR"));assert.ok(websiteProjectNotices([record],[updates[0].id])[0].read);assert.equal(websiteProjectNotices([record],[updates[0].id]).filter(n=>n.read).length,1);
+assert.equal(websiteProjectNotices([{...record,test:false},{...record,reference:"different"},{...record,id:"invalid"}]).length,0);
+assert.equal(websiteProjectNotices([{...record,project:{history:[{stage:"REQUESTED",actor:"staff",at},{stage:"REVIEW",actor:"staff",at:"bad"},{stage:"__proto__",actor:"staff",at}]}}]).length,0);
+assert.equal(websiteStaffAction("REQUESTED"),"Review brief");assert.equal(websiteStaffAction("ACCEPTED"),"Prepare test handoff");
+const origin="https://preview.example.invalid";assert.equal(safeReturnTo("/website-studio",origin),"/website-studio");assert.equal(safeReturnTo("/website-studio?project="+id,origin),"/website-studio?project="+id);for(const bad of ["/website-studio?project=bad","/website-studio?project="+id+"&accessToken=secret","/website-studio?project="+id+"&project="+id,"//other.example/website-studio","/website-studio#fragment"])assert.equal(safeReturnTo(bad,origin),"/dashboard");
+console.log("Website Studio account updates: all nine states, unique repeated events, scoped read state, no secret/brief exposure, malformed event rejection and safe member login return passed.");
+}
