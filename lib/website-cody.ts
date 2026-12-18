@@ -91,7 +91,10 @@ export function websiteCodyReply(input:string,brief:Brief,focus:CodyField):CodyR
   if(asking&&/submit|build.* for me|process|what happens|ai/.test(lower))return no("Cody helps prepare the brief. You review and save it yourself; a human developer reviews your requested scope, proposes terms, builds, tests, and delivers the project. I do not authorize payment, publication or development.");
   if(asking)return no("I can help with the project brief and general website planning, but I do not have a live AI model or web search here. Try asking about pages, features, design, hosting, content, budget or support, or answer this question: "+codyFieldGuides[focus].prompt,focus);
   const name=text.match(/\b(?:my )?(?:business|brand|company|project)(?: name)?\s+(?:is called|is named|name is)\s+([^,;.!\n]+?)(?=\s+and\s+|[,;.!\n]|$)/i);
-  if(name&&focus==="goals"){const proposed=[proposal(brief,"goals",text),proposal(brief,"business",name[1])].filter((p):p is CodyProposal=>Boolean(p));return {text:"I’ve identified your stated project name and purpose. Review both before applying them.",proposals:proposed,focus:"goals"};}
+  if(focus==="goals"){
+   const inferredKind=/\b(e[ -]?commerce|online (?:store|shop))\b/i.test(text)?"E-commerce":/\bportfolio (website|site)\b/i.test(text)?"Portfolio":/\b(booking|appointment) (website|site)\b/i.test(text)?"Booking website":/\b(creator|influencer) (website|site)\b/i.test(text)?"Creator website":/\bwebsite redesign\b|\bredesign (?:my|our|the) website\b/i.test(text)?"Redesign":/\bcustom (platform|web app)\b/i.test(text)?"Custom platform":/\bbusiness (website|site)\b/i.test(text)?"Business website":null;
+   if(name||inferredKind){const proposed=[proposal(brief,"goals",text),inferredKind?proposal(brief,"kind",inferredKind):null,name?proposal(brief,"business",name[1]):null].filter((p):p is CodyProposal=>Boolean(p));return {text:proposed.length?"I’ve identified your stated project details. Review each proposed answer before applying it.":"Those details are already in your intake.",proposals:proposed,focus:"goals"};}
+  }
   return suggestion(brief,focus,text,"I’ve prepared that as your "+codyFieldGuides[focus].label.toLowerCase()+".");
  }catch(e){return no(e instanceof Error?e.message:"Please clarify your answer.",focus);}
 }
