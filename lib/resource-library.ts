@@ -1,7 +1,7 @@
 import "server-only";
 import {findMemberIntake,requireIntakeMember,IntakeError} from "@/lib/formation-cms";
 import {PACKAGE_NAMES} from "@/lib/pricing";
-type Tier="preview"|"starter"|"pro"|"creator";
+import {canAccessResource,lockedResourceEntitlement,type ResourceTier as Tier} from "@/lib/resource-entitlement-policy";
 type Resource={id:string;title:string;description:string;tier:Tier;category:string;body:string};
 const resources:Resource[]=[
  {id:"formation-preparation",title:"Business formation preparation checklist",description:"Organize the information needed to start your application.",tier:"preview",category:"Getting started",body:`# Business formation preparation checklist
@@ -161,13 +161,14 @@ export async function getResourceCatalog(){
  const selected=PACKAGE_NAMES.find(name=>name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"")===item?.data.packageIdSnapshot)??null;
  // No real order/payment reconciliation exists yet. Selection, submission, or
  // a demo order must NEVER unlock paid resources.
- return {selectedPackage:selected,paidAccessEnabled:false,resources:resources.map(({body,...entry})=>({...entry,available:entry.tier==="preview"}))};
+ const entitlement=lockedResourceEntitlement();
+ return {selectedPackage:selected,paidAccessEnabled:entitlement.paidAccessEnabled,resources:resources.map(({body,...entry})=>({...entry,available:canAccessResource(entry.tier,entitlement)}))};
 }
 export async function getResourceDownload(id:string){
  await requireIntakeMember();
  const resource=resources.find(r=>r.id===id);
  if(!resource)throw new IntakeError("Resource not found.",404);
- if(resource.tier!=="preview")throw new IntakeError("Package resources are not available until verified payment access is enabled.",403);
+ if(!canAccessResource(resource.tier,lockedResourceEntitlement()))throw new IntakeError("Package resources are not available until verified payment access is enabled.",403);
  return resource;
 }
 
@@ -185,3 +186,4 @@ export async function getCodyResourceAnswer(question:string){
  const allowed=await getResourceDownload(first.id);
  return {text:allowed.body,links:[{label:"Open resource library",href:"/resources"}]};
 }
+

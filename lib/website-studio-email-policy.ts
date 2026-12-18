@@ -5,7 +5,7 @@ export const correspondenceVersion="correspondence-v1";
 export type StudioMailAudience="customer"|"admin";
 type Copy={subject:string;title:string;message:string;action:string};
 const customer:Record<WebsiteStage,Copy>={
- REQUESTED:{subject:"We received your website brief",title:"Your vision is in motion.",message:"Your project brief has been received. The studio will review your goals and prepare a proposed scope. No development, charge or publication is authorized by this receipt.",action:"View your project"},
+ REQUESTED:{subject:"Welcome to Website Studio",title:"Welcome to the Studio.",message:"Your vision is in motion. We’ve received your project brief and look forward to bringing your vision to life. Next, the studio will review your goals and prepare a proposed scope for your approval. Use your secure workspace to follow progress, share feedback and review your deliverables when ready. No development, charge or publication is authorized by this receipt.",action:"View your project"},
  PROPOSED:{subject:"Your website scope is ready to review",title:"Your next step: review the scope.",message:"The studio has prepared a proposed scope. Review the current version and approve it only when you are satisfied.",action:"Review your scope"},
  SCOPE_APPROVED:{subject:"Your scope approval was recorded",title:"A clear direction.",message:"Your scope approval is recorded. The studio can prepare the simulated build.",action:"View your project"},
  BUILDING:{subject:"Your website development update",title:"Your project is taking shape.",message:"The studio has recorded the start of simulated development. Follow the project in your workspace.",action:"View project progress"},
@@ -44,3 +44,4 @@ export function phase7StudioMail(env:Record<string,string|undefined>){
 export function studioMailMatches(config:NonNullable<ReturnType<typeof phase7StudioMail>>,v:CommittedWebsiteMailProject,identity:{order:string;owner:string;customer:string;verified:boolean}){
  return v.test===true&&v.id===config.project&&v.reference==="WEB-TEST-"+v.id&&v.ownerMemberId===config.owner&&identity.verified===true&&identity.owner===config.owner&&identity.order===config.order&&identity.customer===config.customer;
 }
+

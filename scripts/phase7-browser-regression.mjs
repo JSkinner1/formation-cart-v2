@@ -307,7 +307,7 @@ try{
   await check(width+" separate Form Flow and Website Studio correspondence preview",async()=>{
    await page.goto(origin+"/design-preview/emails",{waitUntil:"domcontentloaded"});await page.getByRole("heading",{name:"Email design review"}).waitFor();
    assert.equal(await page.locator("iframe[title$='email design']").count(),4);
-   for(const [name,brand,bg,title] of [["Form Flow · Customer","Form Flow","rgb(24, 34, 46)","Ready for review"],["Website Studio · Customer","Website Studio","rgb(16, 17, 19)","Your vision is in motion."],["Form Flow · Administrator","Form Flow","rgb(24, 34, 46)","Review the application"],["Website Studio · Administrator","Website Studio","rgb(16, 17, 19)","A new brief is ready."]]){
+   for(const [name,brand,bg,title] of [["Form Flow · Customer","Form Flow","rgb(24, 34, 46)","Ready for review"],["Website Studio · Customer","Website Studio","rgb(16, 17, 19)","Welcome to the Studio."],["Form Flow · Administrator","Form Flow","rgb(24, 34, 46)","Review the application"],["Website Studio · Administrator","Website Studio","rgb(16, 17, 19)","A new brief is ready."]]){
     const selector='iframe[title="'+name+' email design"]',frame=page.frameLocator(selector);
     await frame.getByRole("heading",{name:title,exact:true}).waitFor();
     const measured=await frame.locator("body").evaluate(el=>({background:getComputedStyle(el).backgroundColor,scroll:el.scrollWidth,viewport:document.documentElement.clientWidth,text:el.innerText,links:el.querySelectorAll("a").length,images:el.querySelectorAll("img,script,form,iframe").length}));
@@ -322,4 +322,5 @@ try{
  const reduced=await browser.newContext({reducedMotion:"reduce",colorScheme:"dark",viewport:{width:1280,height:800}});const p=await reduced.newPage();await check("Reduced motion uses static background",async()=>{await p.goto(origin);assert.equal(await p.locator(".phase7-water canvas").evaluate(el=>getComputedStyle(el).display),"none");assert.equal(await p.locator(".phase7-motion").evaluate(el=>getComputedStyle(el).display),"none");});await reduced.close();
 }finally{await browser.close();await writeFile(out+"/results.json",JSON.stringify({engine,scope:"Local browser against actual branch source; no real account, payment or email actions",checks,failed},null,2));}
 assert.equal(failed,0,failed+" browser checks failed");
+
 

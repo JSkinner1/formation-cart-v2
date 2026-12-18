@@ -87,6 +87,7 @@ for(const kind of Object.keys(messages)){
 const timeline=[["REQUESTED","customer"],["PROPOSED","staff"],["PROPOSED","staff"],["SCOPE_APPROVED","customer"],["BUILDING","staff"],["REVIEW","staff"],["REVISION_REQUESTED","customer"],["REVIEW","staff"],["ACCEPTED","customer"],["HANDOFF_READY","staff"],["COMPLETE","customer"]];
 const record={id:project,reference:"WEB-TEST-"+project,test:true,ownerMemberId:owner,status:"COMPLETE",project:{history:timeline.map(([stage,actor])=>({stage,actor,at,scope:secret,preview:secret,revisionRequest:secret}))}};
 const all=timeline.flatMap((_,i)=>websiteEmailEvents(record,i));
+assert.equal(all[0].copy.subject,"Welcome to Website Studio");assert.equal(all[0].copy.title,"Welcome to the Studio.");assert.equal(all[0].audience,"customer");assert.equal(all[1].audience,"admin");
 assert.equal(all.filter(e=>e.audience==="customer").length,11);assert.equal(all.filter(e=>e.audience==="admin").length,5);assert.equal(new Set(all.map(e=>e.key)).size,16);assert.deepEqual(websiteEmailEvents(record,0),all.slice(0,2));
 for(const event of all){
  const to=event.audience==="admin"?admin:customer,mail=buildStudioCorrespondence(event,to);
@@ -123,3 +124,16 @@ console.log("7.7 correspondence: 13 Formation variants, 9 Studio stages, 5 staff
 })().catch(e=>{console.error(e);process.exitCode=1});
 }
 
+
+
+{
+const {canAccessResource,lockedResourceEntitlement}=require("../lib/resource-entitlement-policy.ts");
+const tiers=["preview","starter","pro","creator"];
+for(const [name,expected] of [["Starter",[true,true,false,false]],["Pro",[true,true,true,false]],["Creator & Influencer",[true,true,true,true]],[null,[true,false,false,false]],["creator",[true,false,false,false]],["__proto__",[true,false,false,false]]]){
+ assert.deepEqual(tiers.map(t=>canAccessResource(t,{paidAccessEnabled:true,verifiedPackage:name})),expected);
+ assert.deepEqual(tiers.map(t=>canAccessResource(t,{paidAccessEnabled:false,verifiedPackage:name})),[true,false,false,false]);
+}
+assert.deepEqual(tiers.map(t=>canAccessResource(t,lockedResourceEntitlement())),[true,false,false,false]);
+assert.equal(canAccessResource("unknown",{paidAccessEnabled:true,verifiedPackage:"Creator & Influencer"}),false);
+console.log("Resource access policy: cumulative package matrix, unknown package/tier, disabled verified-payment gate and actual default locked entitlement passed.");
+}
