@@ -61,7 +61,7 @@ try{
  const focus=async()=>{await lifecycle.waitForTimeout(200);await lifecycle.evaluate(()=>window.dispatchEvent(new Event("focus")));};
  const completed=async n=>lifecycle.waitForFunction(n=>document.querySelector(".ff-building-count strong")?.textContent===String(n),n,{timeout:10000});
  await check("Submitted dashboard refreshes staff follow-up on focus (synthetic API)",async()=>{
-  await lifecycle.goto(origin+"/dashboard",{waitUntil:"domcontentloaded"});await completed(3);
+  await lifecycle.goto(origin+"/dashboard",{waitUntil:"domcontentloaded"});await completed(3);assert.equal(await lifecycle.locator(".phase7-water").getAttribute("data-studio-water"),null);assert.equal(await lifecycle.locator(".phase7-water").getAttribute("data-code-reveal"),null);
   const before=applicationReads;
   application={...application,reviewStatus:"NEEDS_INFORMATION",revision:"qa-2"};
   followUp={id:"qa-follow-up",category:"QUESTIONNAIRE",status:"OPEN",instructions:"Synthetic staff request."};
@@ -131,11 +131,11 @@ try{
   const pending=studio.waitForEvent("download");await studio.getByRole("button",{name:"Download project brief",exact:true}).click();const file=await pending;assert.equal(file.suggestedFilename(),"Website-Studio-Project-Brief.txt");const receipt=await readFile(await file.path(),"utf8");assert.equal(receipt,policy.websiteBriefReceipt(projectView.project.brief,projectView.reference,qaAt));assert.ok(!receipt.includes(accessCode));assert.ok(receipt.includes("Synthetic domainHosting")&&receipt.includes("Synthetic acceptance")&&receipt.includes("not an approved scope"));
  });
  await check("Administrator website project proposal and customer scope approval (synthetic API)",async()=>{
-  await staffStudio.goto(origin+"/admin/website-studio",{waitUntil:"domcontentloaded"});await staffStudio.getByRole("button",{name:"Load projects"}).click();await staffStudio.getByRole("button",{name:/Synthetic Website QA.*Review brief/}).click();
+  await staffStudio.goto(origin+"/admin/website-studio",{waitUntil:"domcontentloaded"});await staffStudio.getByRole("button",{name:"Load projects"}).click();await staffStudio.getByRole("button",{name:/Synthetic Website QA.*Review brief/}).click();await dashboardSurface(staffStudio);
   for(const k of policy.websiteDetailKeys(projectView.project.brief))await staffStudio.getByText("Synthetic "+k,{exact:true}).waitFor();
   const downloaded=staffStudio.waitForEvent("download");await staffStudio.getByRole("button",{name:"Download project brief",exact:true}).click();const receipt=await readFile(await (await downloaded).path(),"utf8");assert.equal(receipt,policy.websiteBriefReceipt(projectView.project.brief,projectView.reference,qaAt));
   await staffStudio.getByLabel("Scope, deliverables, exclusions and unpriced terms").fill("QA scope without charges");await staffStudio.getByRole("button",{name:"Save proposed scope"}).click();await staffStudio.getByRole("heading",{name:/Proposed scope/}).waitFor();
-  await studio.getByRole("button",{name:"Refresh project"}).click();await studio.getByLabel("I confirm this test-only action.").check();await studio.getByRole("button",{name:"Approve this scope version"}).click();await studio.waitForFunction(()=>Array.from(document.querySelectorAll("li[aria-current=step]")).some(e=>e.textContent?.includes("Scope approved")));assert.equal(projectView.status,"SCOPE_APPROVED");
+  await dashboardSurface(studio);await studio.getByRole("button",{name:"Refresh project"}).click();await studio.getByLabel("I confirm this test-only action.").check();await studio.getByRole("button",{name:"Approve this scope version"}).click();await studio.waitForFunction(()=>Array.from(document.querySelectorAll("li[aria-current=step]")).some(e=>e.textContent?.includes("Scope approved")));assert.equal(projectView.status,"SCOPE_APPROVED");
  });
  await check("Website Studio build, two previews, revisions, acceptance and handoff (policy-backed synthetic API)",async()=>{
   const refresh=page=>page.getByRole("button",{name:"Refresh project"}).click();
@@ -237,6 +237,70 @@ try{
    }
   });await ctx.close();
  }
+
+ // Owner-approved theme separation: dark Studio workspaces share the intake optics without code.
+ async function readyStudioSurface(page,code=false){
+  await page.waitForFunction(expectCode=>{
+   const bg=document.querySelector(".phase7-water"),c=bg?.querySelector("canvas");
+   return bg?.dataset.studioWater==="true"&&c?.dataset.studioWater==="true"&&c.dataset.ready==="true"&&c.dataset.theme==="dark"&&(c.dataset.codeReveal==="true")===expectCode&&(bg.dataset.codeReveal==="true")===expectCode;
+  },code,{timeout:15000});
+ }
+ async function dashboardSurface(page){
+  await readyStudioSurface(page);
+  const result=await page.locator(".phase7-water canvas").evaluate(c=>{
+   const d=c.getContext("2d").getImageData(0,0,c.width,c.height).data;let max=0,sum=0,color=0;
+   for(let i=0;i<d.length;i+=4){max=Math.max(max,d[i],d[i+1],d[i+2]);sum+=d[i];color=Math.max(color,Math.abs(d[i]-d[i+1]),Math.abs(d[i]-d[i+2]));}
+   return {max,mean:sum/(d.length/4),color,reveal:c.dataset.revealAlpha,pixels:c.dataset.revealPixels,phase:c.dataset.phase,background:getComputedStyle(c.parentElement).backgroundColor};
+  });
+  assert.equal(result.background,"rgb(0, 0, 0)");
+  assert.ok(result.max>0&&result.max<110&&result.mean<35&&result.color<=1,JSON.stringify(result));
+  assert.equal(result.reveal,"0");assert.equal(result.pixels,"0");
+  return result;
+ }
+ async function dashboardMotion(page){
+  const before=await dashboardSurface(page);
+  await page.evaluate(()=>{window.dispatchEvent(new PointerEvent("pointermove",{pointerType:"mouse",clientX:40,clientY:120}));window.dispatchEvent(new PointerEvent("pointermove",{pointerType:"mouse",clientX:115,clientY:220}));window.dispatchEvent(new WheelEvent("wheel",{deltaY:185,clientX:90,clientY:210}));});
+  await page.waitForFunction(phase=>document.querySelector(".phase7-water canvas")?.dataset.phase!==phase,before.phase,{timeout:5000});
+  await dashboardSurface(page);
+ }
+ async function readyFormationSurface(page,theme){
+  await page.waitForFunction(target=>{const bg=document.querySelector(".phase7-water"),c=bg?.querySelector("canvas");return c?.dataset.ready==="true"&&c.dataset.theme===target&&!bg.dataset.studioWater&&!bg.dataset.codeReveal&&!c.dataset.studioWater&&!c.dataset.codeReveal;},theme,{timeout:15000});
+ }
+ for(const [width,height] of [[1440,900],[768,1024],[390,844]]){
+  const ctx=await browser.newContext({viewport:{width,height},colorScheme:"dark",reducedMotion:"no-preference"});
+  const page=await ctx.newPage();
+  await check(width+" Website Studio customer dashboard black water, motion without code and intake restoration",async()=>{
+   await page.goto(origin+"/website-studio",{waitUntil:"domcontentloaded"});await readyStudioSurface(page,true);
+   await page.getByText("Studio menu",{exact:true}).click();await page.getByRole("button",{name:"My projects",exact:true}).click();await page.getByRole("heading",{name:"My website projects"}).waitFor();await dashboardMotion(page);
+   await page.screenshot({path:out+"/"+width+"-studio-customer-dashboard-dark.png"});
+   await page.getByRole("button",{name:"Open project",exact:true}).click();await page.getByRole("heading",{name:"Open an existing project"}).waitFor();await dashboardMotion(page);
+   await page.locator("#so-appearance-select").selectOption("light");await readyFormationSurface(page,"light");
+   await page.locator("#so-appearance-select").selectOption("dark");await dashboardSurface(page);
+   await page.getByRole("button",{name:"New project",exact:true}).click();await readyStudioSurface(page,true);
+   await page.getByRole("heading",{name:"What are you building?"}).waitFor();
+  });
+  await check(width+" Website Studio admin dashboard black water, code-free staff intake, appearance and Formation isolation",async()=>{
+   await page.goto(origin+"/admin/website-studio",{waitUntil:"domcontentloaded"});await page.getByRole("heading",{name:"Website project queue"}).waitFor();await dashboardMotion(page);
+   await page.screenshot({path:out+"/"+width+"-studio-admin-dashboard-dark.png"});
+   await page.getByRole("button",{name:"New project",exact:true}).click();await dashboardMotion(page);
+   await page.getByRole("button",{name:"Project queue",exact:true}).click();await page.getByRole("heading",{name:"Website project queue"}).waitFor();await dashboardSurface(page);
+   await page.locator("#so-appearance-select").selectOption("system");await page.emulateMedia({colorScheme:"light"});await readyFormationSurface(page,"light");
+   await page.emulateMedia({colorScheme:"dark"});await dashboardSurface(page);
+   await page.locator("#so-appearance-select").selectOption("dark");
+   await page.getByRole("button",{name:"Pause water motion"}).click();await dashboardSurface(page);
+   await page.getByRole("button",{name:"Resume water motion"}).click();await dashboardMotion(page);
+   await page.goto(origin+"/",{waitUntil:"domcontentloaded"});await readyFormationSurface(page,"dark");
+   await page.goto(origin+"/admin/filings",{waitUntil:"domcontentloaded"});await readyFormationSurface(page,"dark");
+  });
+  await ctx.close();
+ }
+ const staticStudio=await browser.newContext({viewport:{width:390,height:844},colorScheme:"dark",reducedMotion:"reduce"});const staticPage=await staticStudio.newPage();
+ await check("Studio dashboard reduced motion stays black without code or animation",async()=>{
+  await staticPage.goto(origin+"/admin/website-studio",{waitUntil:"domcontentloaded"});
+  await staticPage.waitForFunction(()=>document.querySelector(".phase7-water")?.dataset.studioWater==="true");
+  const state=await staticPage.locator(".phase7-water").evaluate(bg=>({background:getComputedStyle(bg).backgroundColor,display:getComputedStyle(bg.querySelector("canvas")).display,code:bg.dataset.codeReveal}));
+  assert.equal(state.background,"rgb(0, 0, 0)");assert.equal(state.display,"none");assert.equal(state.code,undefined);
+ });await staticStudio.close();
  const reduced=await browser.newContext({reducedMotion:"reduce",colorScheme:"dark",viewport:{width:1280,height:800}});const p=await reduced.newPage();await check("Reduced motion uses static background",async()=>{await p.goto(origin);assert.equal(await p.locator(".phase7-water canvas").evaluate(el=>getComputedStyle(el).display),"none");assert.equal(await p.locator(".phase7-motion").evaluate(el=>getComputedStyle(el).display),"none");});await reduced.close();
 }finally{await browser.close();await writeFile(out+"/results.json",JSON.stringify({engine,scope:"Local browser against actual branch source; no real account, payment or email actions",checks,failed},null,2));}
 assert.equal(failed,0,failed+" browser checks failed");

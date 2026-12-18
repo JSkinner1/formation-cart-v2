@@ -37,5 +37,5 @@ body.skinner-one:not(:has(.so-native)) :is(.ff-workspace-sidebar,.ff-staff-sideb
 .ff-design-preview .phase7-hq{width:min(100%,390px);max-height:500px}
 @media(prefers-reduced-motion:reduce){.phase7-motion{display:none}}
 
-/* Customer website intake only: black fallback, including reduced motion. */
-.phase7-water[data-code-reveal="true"]{background:#000}
+/* Website Studio dark environment: black fallback, including reduced motion. */
+.phase7-water[data-studio-water="true"],.phase7-water[data-code-reveal="true"]{background:#000}
