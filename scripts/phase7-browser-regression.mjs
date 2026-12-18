@@ -312,9 +312,9 @@ try{
     await frame.getByRole("heading",{name:title,exact:true}).waitFor();
     const measured=await frame.locator("body").evaluate(el=>({background:getComputedStyle(el).backgroundColor,scroll:el.scrollWidth,viewport:document.documentElement.clientWidth,text:el.innerText,links:el.querySelectorAll("a").length,images:el.querySelectorAll("img,script,form,iframe").length}));
     assert.equal(measured.background,bg);assert.ok(measured.text.includes(brand)&&measured.text.includes("TEST ONLY"));assert.equal(measured.links,1);assert.equal(measured.images,0);assert.ok(measured.scroll<=measured.viewport+2,JSON.stringify(measured));
-    const surfaces=await frame.locator("body").evaluate(el=>({outer:el.querySelector("table").getAttribute("background"),panel:el.querySelector("table table[bgcolor]")?.getAttribute("style"),button:el.querySelector("a").style.borderRadius}));
+    const surfaces=await frame.locator("body").evaluate(el=>({outer:el.querySelector("table").getAttribute("background"),outerStyle:el.querySelector("table").getAttribute("style"),panel:el.querySelector("table table[bgcolor]")?.getAttribute("style"),button:el.querySelector("a").style.borderRadius}));
     if(brand==="Form Flow"){assert.ok(surfaces.outer?.endsWith("/obsidian-phase7/water-dark.jpg"));assert.ok(surfaces.panel?.includes("background-color:rgba(15,23,32,.65)"));assert.equal(surfaces.button,"999px");}
-    else{assert.equal(surfaces.outer,null);assert.equal(surfaces.button,"5px");}
+    else{assert.equal(surfaces.outer,null);assert.ok(surfaces.outerStyle?.includes("linear-gradient("));assert.ok(surfaces.panel?.includes("background-color:rgba(7,8,10,.68)")&&surfaces.panel?.includes("border-radius:26px"));assert.equal(surfaces.button,"999px");}
     await page.locator(selector).screenshot({path:out+"/"+width+"-email-"+name.replace(/[^a-z0-9]/gi,"-")+".png"});
    }
   });await ctx.close();

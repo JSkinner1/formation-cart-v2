@@ -92,7 +92,8 @@ for(const event of all){
  const to=event.audience==="admin"?admin:customer,mail=buildStudioCorrespondence(event,to);
  assert.equal(mail.toRecipients[0].emailAddress,to);assert.ok(mail.emailSubject.startsWith("TEST — "));
  assert.ok(mail.emailHtmlContent.includes("Website Studio")&&mail.emailHtmlContent.includes(record.reference)&&!mail.emailHtmlContent.includes(secret));
- assert.ok(!mail.emailHtmlContent.includes("/obsidian-phase7/water-dark.jpg")&&mail.emailHtmlContent.includes('bgcolor="#101113"'));
+ assert.ok(!mail.emailHtmlContent.includes("/obsidian-phase7/water-dark.jpg")&&!mail.emailHtmlContent.includes("data:image/")&&mail.emailHtmlContent.includes('bgcolor="#101113"'));
+ assert.ok(mail.emailHtmlContent.includes("background-color:rgba(7,8,10,.68)")&&mail.emailHtmlContent.includes("border-radius:26px")&&mail.emailHtmlContent.includes("border-radius:999px")&&mail.emailHtmlContent.includes("background-image:linear-gradient("));
  assert.equal((mail.emailHtmlContent.match(/href="/g)||[]).length,1);
  assert.ok(mail.emailHtmlContent.includes(event.audience==="admin"?"/admin/website-studio":"/website-studio?project="+project));
  assert.ok(!/<(?:img|script|form|iframe)\b/i.test(mail.emailHtmlContent));
