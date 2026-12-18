@@ -90,6 +90,25 @@ export function websiteDetailKeys(brief:Brief):WebsiteDetailKey[]{
   return true;
  });
 }
+// Eight stable topic stages. Split only long topics into short, context-linked screens.
+export const websiteIntakeStages=["Your vision","Your business","Website structure","Functionality","Creative direction","Infrastructure","Project expectations","Final review"] as const;
+export type WebsiteIntakeScreen={id:string;stage:number;title:string;keys:(keyof Brief)[]};
+export function websiteIntakeScreens(brief:Brief):WebsiteIntakeScreen[]{
+ const conditional=websiteDetailKeys(brief).filter(key=>["commerce","booking","accounts"].includes(key));
+ return [
+  {id:"goals",stage:0,title:"What are you building?",keys:["goals","kind","business"]},
+  {id:"business",stage:1,title:"Tell us about your business.",keys:["businessActivity","audience"]},
+  {id:"relationship",stage:1,title:"Who are we building for?",keys:["relationship",...(brief.relationship==="B2B2C"?["sponsor" as const]:[]),"formationAddOn"]},
+  {id:"structure",stage:2,title:"What should your website include?",keys:["pages","content"]},
+  {id:"features",stage:3,title:"What should your website do?",keys:["features"]},
+  ...(conditional.length?[{id:"feature-details",stage:3,title:"Let’s define how it works.",keys:conditional}]:[]),
+  {id:"creative",stage:4,title:"How should it look and feel?",keys:["style","assets"]},
+  {id:"infrastructure",stage:5,title:"What should your site connect to?",keys:["domainHosting","integrations","accessibility"]},
+  {id:"expectations",stage:6,title:"What are your project expectations?",keys:["budget","timeline"]},
+  {id:"handoff",stage:6,title:"What does success look like?",keys:["acceptance","handoffSupport"]},
+  {id:"review",stage:7,title:"Review your project",keys:[]}
+ ];
+}
 // One deterministic, allowlisted presentation of the brief; shared by the live summary and saved record.
 const websiteBriefLabels:Record<keyof Brief,string>={
  kind:"Website type",relationship:"Customer relationship",formationAddOn:"Formation add-on interest",business:"Project name",goals:"Website purpose and goals",audience:"Target audience",pages:"Requested pages",features:"Requested functionality",style:"Design direction",assets:"Available assets",sponsor:"Sponsoring organization",

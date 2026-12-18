@@ -73,7 +73,7 @@ export default function FormationGlass(p:Props){
 }
 
 /** Reuse the approved formation shell, glass materials, rail, dock and service navigation. */
-export function StudioGlassFrame({staff,children,context,spatial=false,navigation}:{staff:boolean;children:ReactNode;context:ReactNode;spatial?:boolean;navigation?:ReactNode}){
+export function StudioGlassFrame({staff,children,context,spatial=false,navigation,consultation}:{staff:boolean;children:ReactNode;context:ReactNode;spatial?:boolean;navigation?:ReactNode;consultation?:ReactNode}){
  const [expanded,setExpanded]=useState(false);
  if(spatial&&!staff)return <div className={"so-native "+styles.scene+" "+styles.studioScene+" "+styles.spatialScene} data-spatial-intake="true">
   <details className={styles.spatialMenu}><summary><Icon name="grid"/> Studio menu</summary><div className={styles.spatialMenuPanel}>
@@ -84,7 +84,7 @@ export function StudioGlassFrame({staff,children,context,spatial=false,navigatio
   <main className={styles.spatialWorkspace}><section className={styles.spatialStage} aria-label="Website design studio">{children}</section>
    <aside className={styles.spatialContext} aria-label="Studio information">{context}</aside>
   </main>
-  <div className={styles.spatialAssistant}><BusinessAssistant embedded/></div>
+  <div className={styles.spatialAssistant}>{consultation??<BusinessAssistant embedded/>}</div>
   <footer className={styles.spatialSafety} role="note"><strong>Development preview.</strong> Test projects only. No real charges, website publication or ownership transfers.</footer>
  </div>;
  return <div className={"so-native "+styles.scene+" "+styles.studioScene}>

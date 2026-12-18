@@ -1,6 +1,6 @@
 "use client";
 import {useState,useRef,useEffect,type ReactNode} from "react";
-import {websiteKinds,relationshipKinds,websiteDetailDefinitions,websiteDetailKeys,type WebsiteDetailKey,type Brief} from "@/lib/website-studio-policy";
+import {websiteKinds,relationshipKinds,websiteDetailDefinitions,websiteDetailKeys,websiteIntakeScreens,websiteIntakeStages,type WebsiteDetailKey,type Brief} from "@/lib/website-studio-policy";
 import s from "./studio.module.css";
 const stages=["Project","Goals","Features","Design","Review"];
 const relationLabels:Record<string,string>={B2C:"My own business or project",B2B:"An established organization",B2B2C:"A sponsored participant"};
@@ -38,43 +38,45 @@ export default function StudioIntake({brief,onChange,onSave,busy,enabled,onStepC
 }
 
 
-/** Customer-only spatial presentation. Same Brief fields and submission action as the staff intake. */
-export function spatialStepIds(brief:Brief){
- return ["goals","kind","business","relationship",...(brief.relationship==="B2B2C"?["sponsor"]:[]),"formationAddOn","audience","pages","features","style","assets",...websiteDetailKeys(brief),"review"] as string[];
-}
-const spatialTitles:Record<string,string>={goals:"What are you building?",kind:"What type of website do you need?",business:"What is your project called?",relationship:"Who are we building for?",sponsor:"Who is sponsoring your project?",formationAddOn:"Do you also need to form a business?",audience:"Who is your website for?",pages:"What pages do you need?",features:"What should your website do?",style:"How should it look and feel?",assets:"What materials do you already have?",review:"Review your project"};
+/** Customer-only spatial presentation. Same Brief fields, eight topical stages and existing submission action. */
+export function spatialStepIds(_brief:Brief){return [...websiteIntakeStages];}
 export function SpatialIntake({brief,onChange,onSave,busy,enabled,onStepChange,status}:{brief:Brief;onChange:(b:Brief)=>void;onSave:()=>void;busy:boolean;enabled:boolean|null;onStepChange?:(step:number)=>void;status?:ReactNode}){
  const [id,setId]=useState("goals"),[error,setError]=useState("");const head=useRef<HTMLHeadingElement>(null),moved=useRef(false);
- const steps=spatialStepIds(brief),step=Math.max(0,steps.indexOf(id)),total=steps.length;
- const detail=websiteDetailDefinitions[id as WebsiteDetailKey];
+ const screens=websiteIntakeScreens(brief),index=Math.max(0,screens.findIndex(page=>page.id===id)),screen=screens[index],step=screen.stage,total=websiteIntakeStages.length;
+ const siblings=screens.filter(page=>page.stage===step),part=siblings.findIndex(page=>page.id===screen.id)+1;
+ useEffect(()=>{if(!screens.some(page=>page.id===id))setId("features");},[id,brief]);
  useEffect(()=>{if(moved.current)head.current?.focus({preventScroll:true});},[id]);
  useEffect(()=>{onStepChange?.(step);},[step,onStepChange]);
  function set<K extends keyof Brief>(k:K,v:Brief[K]){onChange({...brief,[k]:v});setError("");}
  function go(next:string){moved.current=true;setId(next);setError("");window.scrollTo({top:0,behavior:"auto"});}
- function validate(key:string){if(key==="goals"&&!brief.goals.trim())return "Tell us a little about the website you want to build.";if(key==="business"&&!brief.business.trim())return "Enter your project name.";if(key==="sponsor"&&brief.relationship==="B2B2C"&&!brief.sponsor.trim())return "Enter the sponsoring organization.";return "";}
- function advance(){if(id==="review"){for(const key of steps){const problem=validate(key);if(problem){go(key);setError(problem);return;}}onSave();return;}const problem=validate(id);if(problem){setError(problem);return;}go(steps[step+1]);}
+ function validate(key:keyof Brief){if(key==="goals"&&!brief.goals.trim())return "Tell us a little about the website you want to build.";if(key==="business"&&!brief.business.trim())return "Enter your project name.";if(key==="sponsor"&&brief.relationship==="B2B2C"&&!brief.sponsor.trim())return "Enter the sponsoring organization.";return "";}
+ function advance(){if(screen.id==="review"){for(const page of screens){for(const key of page.keys){const problem=validate(key);if(problem){go(page.id);setError(problem);return;}}}onSave();return;}for(const key of screen.keys){const problem=validate(key);if(problem){setError(problem);return;}}go(screens[index+1].id);}
  function input(k:"business"|"sponsor"|"audience"|"goals",max:number,placeholder:string){return <input className={s.spatialInput} id={"studio-"+k} aria-label={fieldLabels[k]} value={brief[k]} maxLength={max} placeholder={placeholder} onChange={e=>set(k,e.target.value)}/>;}
  function area(k:"pages"|"features"|"style"|"assets",max:number,placeholder:string){return <textarea className={s.spatialInput} id={"studio-"+k} aria-label={fieldLabels[k]} rows={2} value={brief[k]} maxLength={max} placeholder={placeholder} onChange={e=>set(k,e.target.value)}/>;}
  function suggestions(k:"pages"|"features"|"style",options:string[]){const selected=brief[k].split(",").map(v=>v.trim()).filter(Boolean);return <div className={s.chips} aria-label={"Suggestions for "+fieldLabels[k]}>{options.map(v=><button key={v} type="button" aria-pressed={selected.includes(v)} onClick={()=>{const next=(selected.includes(v)?selected.filter(x=>x!==v):[...selected,v]).join(", ");if(next.length<=600)set(k,next);}}>{selected.includes(v)?"✓ ":""}{v}</button>)}</div>;}
- return <div className={s.spatialQuestion} data-intake-step={step} data-spatial-question={id}>
-  <div className={s.spatialProgress}><span aria-label={"Step "+(step+1)+" of "+total}>{String(step+1).padStart(2,"0")} <span>/ {String(total).padStart(2,"0")}</span></span><div className={s.spatialTrack} aria-hidden="true"><span style={{width:((step+1)/total*100)+"%"}}/></div></div>
-  <h2 ref={head} tabIndex={-1}>{detail?.title??spatialTitles[id]}</h2>
+ function control(k:keyof Brief){
+  if(k==="goals")return input("goals",1200,"e.g., a business website, product site, or campaign site");
+  if(k==="kind")return <select className={s.spatialInput} id="studio-kind" aria-label="Website type" value={brief.kind} onChange={e=>set("kind",e.target.value)}>{websiteKinds.map(k=><option key={k}>{k}</option>)}</select>;
+  if(k==="business")return input("business",100,"e.g., Studio North");
+  if(k==="relationship")return <select className={s.spatialInput} id="studio-relationship" aria-label="Customer relationship" value={brief.relationship} onChange={e=>set("relationship",e.target.value)}>{relationshipKinds.map(k=><option key={k} value={k}>{relationLabels[k]}</option>)}</select>;
+  if(k==="sponsor")return input("sponsor",200,"Organization name");
+  if(k==="formationAddOn")return <label className={s.spatialToggle}><input type="checkbox" checked={brief.formationAddOn} onChange={e=>set("formationAddOn",e.target.checked)}/><span>Formation add-on interest <small>Optional. No charge or commitment.</small></span></label>;
+  if(k==="audience")return input("audience",500,"Who is your ideal visitor? (optional)");
+  if(k==="pages")return area("pages",600,"Choose suggestions or list your own pages (optional)");
+  if(k==="features")return area("features",600,"Choose suggestions or describe custom functionality (optional)");
+  if(k==="style")return area("style",600,"Colors, mood, typography or design references (optional)");
+  if(k==="assets")return area("assets",400,"Logo, photographs, copy, existing domain — describe only (optional)");
+  const detail=websiteDetailDefinitions[k as WebsiteDetailKey];if(!detail)return null;
+  return <textarea className={s.spatialInput} id={"studio-"+k} aria-label={detail.label} rows={2} value={brief[k as WebsiteDetailKey]??""} maxLength={detail.max} placeholder={detail.placeholder} onChange={e=>set(k as WebsiteDetailKey,e.target.value)}/>;
+ }
+ return <div className={s.spatialQuestion+(screen.id!=="review"?" "+s.spatialGrouped:"")} data-intake-step={step} data-spatial-question={screen.id} data-stage-part={part}>
+  <div className={s.spatialProgress}><span aria-label={"Stage "+(step+1)+" of "+total}>{String(step+1).padStart(2,"0")} <span>/ {String(total).padStart(2,"0")}</span><small className={s.spatialStageLabel}>{websiteIntakeStages[step]}{siblings.length>1?" · "+part+"/"+siblings.length:""}</small></span><div className={s.spatialTrack} aria-hidden="true"><span style={{width:((step+1)/total*100)+"%"}}/></div></div>
+  <h2 ref={head} tabIndex={-1}>{screen.title}</h2>
   <form className={s.spatialForm} onSubmit={e=>{e.preventDefault();if(!busy)advance();}}>
-   {id==="goals"&&input("goals",1200,"e.g., a business website, product site, or campaign site")}
-   {id==="kind"&&<select className={s.spatialInput} aria-label="Website type" value={brief.kind} onChange={e=>set("kind",e.target.value)}>{websiteKinds.map(k=><option key={k}>{k}</option>)}</select>}
-   {id==="business"&&input("business",100,"e.g., Studio North")}
-   {id==="relationship"&&<select className={s.spatialInput} aria-label="Customer relationship" value={brief.relationship} onChange={e=>set("relationship",e.target.value)}>{relationshipKinds.map(k=><option key={k} value={k}>{relationLabels[k]}</option>)}</select>}
-   {id==="sponsor"&&input("sponsor",200,"Organization name")}
-   {id==="formationAddOn"&&<label className={s.spatialToggle}><input type="checkbox" checked={brief.formationAddOn} onChange={e=>set("formationAddOn",e.target.checked)}/><span>Formation add-on interest <small>Optional. No charge or commitment.</small></span></label>}
-   {id==="audience"&&input("audience",500,"Who is your ideal visitor? (optional)")}
-   {id==="pages"&&<>{area("pages",600,"Choose suggestions or list your own pages (optional)")}{suggestions("pages",pageOptions)}</>}
-   {id==="features"&&<>{area("features",600,"Choose suggestions or describe custom functionality (optional)")}{suggestions("features",featureOptions)}</>}
-   {id==="style"&&<>{area("style",600,"Colors, mood, typography or design references (optional)")}{suggestions("style",styleOptions)}</>}
-   {id==="assets"&&area("assets",400,"Logo, photographs, copy, existing domain — describe only (optional)")}
-   {detail&&<textarea className={s.spatialInput} id={"studio-"+id} aria-label={detail.label} rows={2} value={brief[id as WebsiteDetailKey]??""} maxLength={detail.max} placeholder={detail.placeholder} onChange={e=>set(id as WebsiteDetailKey,e.target.value)}/>}
-   {id==="review"&&<><dl className={s.review}>{(Object.keys(fieldLabels) as (keyof Brief)[]).filter(k=>(k!=="sponsor"||brief.relationship==="B2B2C"||brief.sponsor.trim())&&(!(k in websiteDetailDefinitions)||steps.includes(k))).map(k=><div key={k}><dt>{fieldLabels[k]}</dt><dd>{k==="relationship"?relationLabels[brief.relationship]:typeof brief[k]==="boolean"?(brief[k]?"Interested":"Not selected"):brief[k]||"Not supplied"}</dd></div>)}</dl><p className={s.spatialNote}>Use synthetic information only. The studio saves a private test brief; pricing and actual development are not authorized.</p></>}
+   {screen.keys.map(k=><div key={k} className={s.spatialField} data-studio-field={k}>{k==="formationAddOn"?control(k):<><label htmlFor={"studio-"+k}>{fieldLabels[k]}{["goals","business","sponsor"].includes(k)?" *":""}</label>{control(k)}{k==="pages"?suggestions("pages",pageOptions):k==="features"?suggestions("features",featureOptions):k==="style"?suggestions("style",styleOptions):null}</>}</div>)}
+   {screen.id==="review"&&<><dl className={s.review}>{(Object.keys(fieldLabels) as (keyof Brief)[]).filter(k=>(k!=="sponsor"||brief.relationship==="B2B2C"||brief.sponsor.trim())&&(!(k in websiteDetailDefinitions)||websiteDetailKeys(brief).includes(k as WebsiteDetailKey))).map(k=><div key={k}><dt>{fieldLabels[k]}</dt><dd>{k==="relationship"?relationLabels[brief.relationship]:typeof brief[k]==="boolean"?(brief[k]?"Interested":"Not selected"):brief[k]||"Not supplied"}</dd></div>)}</dl><p className={s.spatialNote}>Use synthetic information only. The studio saves a private test brief; pricing and actual development are not authorized.</p></>}
    {error&&<p role="alert" className={s.spatialNote}>{error}</p>}
-   <div className={s.spatialActions}>{step>0&&<button className={s.spatialBack} type="button" disabled={busy} onClick={()=>go(steps[step-1])}>← Back</button>}<button className={s.spatialContinue} disabled={busy||(id==="review"&&!enabled)} type="submit">{id==="review"?"Save test project brief":"Continue →"}</button></div>
+   <div className={s.spatialActions}>{index>0&&<button className={s.spatialBack} type="button" disabled={busy} onClick={()=>go(screens[index-1].id)}>← Back</button>}<button className={s.spatialContinue} disabled={busy||(screen.id==="review"&&!enabled)} type="submit">{screen.id==="review"?"Save test project brief":"Continue →"}</button></div>
    {status}
   </form>
  </div>;
