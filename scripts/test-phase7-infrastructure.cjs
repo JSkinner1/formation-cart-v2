@@ -37,6 +37,7 @@ for(const row of rows)assert.ok(record.includes(row.label+": "+(row.value||"Not 
 const oldRecord=websiteBriefReceipt({...brief,relationship:"B2C",formationAddOn:false,sponsor:""},"LEGACY");assert.ok(oldRecord.includes("Not supplied")&&oldRecord.includes("Not requested")&&!oldRecord.includes("Sponsoring organization:")&&!oldRecord.includes("Online store requirements:"));
 console.log("Signature project brief: all applicable fields, legacy records, deterministic receipt, no non-brief properties or private access tokens exported.");
 
+{
 const {websiteIntakeStages,websiteIntakeScreens}=require("../lib/website-studio-policy.ts");
 const {websiteCodyReply,applyWebsiteCodyProposals,codyFieldGuides,codyFieldsForStage}=require("../lib/website-cody.ts");
 const baseBrief=Object.freeze({...brief,kind:"Creator website",relationship:"B2C",sponsor:"",pages:"",features:"",formationAddOn:false});
@@ -46,3 +47,5 @@ const draft=websiteCodyReply("Budget: 1200; Timeline: March",baseBrief,"goals");
 assert.ok(websiteCodyReply("My business is called North Studio and I want a portfolio website",baseBrief,"goals").proposals.some(p=>p.key==="business"));assert.ok(websiteCodyReply("Recommend website features",baseBrief,"features").proposals.some(p=>p.key==="features"));assert.equal(websiteCodyReply("How much will it cost?",baseBrief,"goals").proposals.length,0);assert.ok(websiteCodyReply("password: private-example",baseBrief,"goals").blocked);assert.equal(websiteCodyReply("Project name: "+"x".repeat(101),baseBrief,"goals").proposals.length,0);
 assert.equal(applyWebsiteCodyProposals(baseBrief,websiteCodyReply("Website type: online store; Formation: yes",baseBrief,"goals").proposals).kind,"E-commerce");assert.equal(codyFieldsForStage(baseBrief,0).length,3);assert.equal(Object.keys(codyFieldGuides).length,23);
 console.log("Eight-stage grouped intake and local Cody: conditional routing, conversation proposals, explicit selective approval, stale conflicts, bounds and sensitive input passed.");
+
+}
