@@ -64,3 +64,56 @@ assert.equal(websiteStaffAction("REQUESTED"),"Review brief");assert.equal(websit
 const origin="https://preview.example.invalid";assert.equal(safeReturnTo("/website-studio",origin),"/website-studio");assert.equal(safeReturnTo("/website-studio?project="+id,origin),"/website-studio?project="+id);for(const bad of ["/website-studio?project=bad","/website-studio?project="+id+"&accessToken=secret","/website-studio?project="+id+"&project="+id,"//other.example/website-studio","/website-studio#fragment"])assert.equal(safeReturnTo(bad,origin),"/dashboard");
 console.log("Website Studio account updates: all nine states, unique repeated events, scoped read state, no secret/brief exposure, malformed event rejection and safe member login return passed.");
 }
+
+{
+const {messages}=require("../lib/phase7-mail.ts");
+const {buildFormationCorrespondence,buildStudioCorrespondence}=require("../lib/notification-correspondence.ts");
+const {websiteEmailEvents,phase7StudioMail,studioMailMatches}=require("../lib/website-studio-email-policy.ts");
+const {deliverWebsiteEvent}=require("../lib/website-studio-email-delivery.ts");
+const project="aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",owner="bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",order="cccccccc-cccc-4ccc-8ccc-cccccccccccc",customer="sample@example.invalid",admin="staff@example.invalid",at="2026-12-18T00:00:00.000Z";
+const secret="DO-NOT-EXPORT-THIS-SECRET";
+for(const kind of Object.keys(messages)){
+ const mail=buildFormationCorrespondence(kind,customer,"<unsafe>&");
+ assert.equal(mail.emailSubject,"TEST — "+messages[kind][0]);assert.equal(mail.toRecipients[0].emailAddress,customer);
+ assert.ok(mail.emailHtmlContent.includes("Form Flow")&&mail.emailHtmlContent.includes("&lt;unsafe&gt;&amp;")&&!mail.emailHtmlContent.includes("<unsafe>"));
+ assert.ok(!/<(?:img|script|form|iframe)\b/i.test(mail.emailHtmlContent));
+ assert.equal((mail.emailHtmlContent.match(/href="/g)||[]).length,1);
+ const expected=kind.startsWith("ADMIN_")?"/admin/login":kind==="DOCUMENT_READY"?"/documents":kind==="RECEIPT"||kind==="REGISTRATION_REMINDER"?"/":"/dashboard";
+ assert.ok(mail.emailHtmlContent.includes("https://formation-cart-v2-git-obsidian-phase7-integration-form-flow3.vercel.app"+expected+'"'));
+}
+const timeline=[["REQUESTED","customer"],["PROPOSED","staff"],["PROPOSED","staff"],["SCOPE_APPROVED","customer"],["BUILDING","staff"],["REVIEW","staff"],["REVISION_REQUESTED","customer"],["REVIEW","staff"],["ACCEPTED","customer"],["HANDOFF_READY","staff"],["COMPLETE","customer"]];
+const record={id:project,reference:"WEB-TEST-"+project,test:true,ownerMemberId:owner,status:"COMPLETE",project:{history:timeline.map(([stage,actor])=>({stage,actor,at,scope:secret,preview:secret,revisionRequest:secret}))}};
+const all=timeline.flatMap((_,i)=>websiteEmailEvents(record,i));
+assert.equal(all.filter(e=>e.audience==="customer").length,11);assert.equal(all.filter(e=>e.audience==="admin").length,5);assert.equal(new Set(all.map(e=>e.key)).size,16);assert.deepEqual(websiteEmailEvents(record,0),all.slice(0,2));
+for(const event of all){
+ const to=event.audience==="admin"?admin:customer,mail=buildStudioCorrespondence(event,to);
+ assert.equal(mail.toRecipients[0].emailAddress,to);assert.ok(mail.emailSubject.startsWith("TEST — "));
+ assert.ok(mail.emailHtmlContent.includes("Website Studio")&&mail.emailHtmlContent.includes(record.reference)&&!mail.emailHtmlContent.includes(secret));
+ assert.equal((mail.emailHtmlContent.match(/href="/g)||[]).length,1);
+ assert.ok(mail.emailHtmlContent.includes(event.audience==="admin"?"/admin/website-studio":"/website-studio?project="+project));
+ assert.ok(!/<(?:img|script|form|iframe)\b/i.test(mail.emailHtmlContent));
+}
+for(const wrong of [{test:false},{reference:"invalid"},{id:"bad"},{ownerMemberId:""},{status:"REQUESTED"},{project:{history:[{stage:"REQUESTED",actor:"staff",at}]}},{project:{history:[{stage:"COMPLETE",actor:"customer",at:"bad"}]}}])assert.equal(websiteEmailEvents({...record,...wrong},0).length,0);
+assert.deepEqual(websiteEmailEvents(record,-1),[]);assert.deepEqual(websiteEmailEvents(record,11),[]);
+const env={PHASE7_STUDIO_MAIL_ENABLED:"true",PHASE7_STUDIO_MAIL_DESIGN:"correspondence-v1",VERCEL_ENV:"preview",VERCEL_GIT_COMMIT_REF:"obsidian-phase7-integration",NEXT_PUBLIC_PHASE7_ISOLATED:"true",WIX_SITE_ID:"07296dba-b0ce-4e8f-a78a-328c809ca5c4",WIX_CMS_LOCKED:"true",FORM_FLOW_WEBSITE_STUDIO_ENABLED:"true",FORM_FLOW_LIVE_CHECKOUT_ENABLED:"false",FORM_FLOW_PAID_ACTIVATION_ENABLED:"false",WIX_CMS_API_KEY:"fixture-only",PHASE7_STUDIO_MAIL:JSON.stringify({project,owner,order,customer,admin})};
+const config=phase7StudioMail(env);assert.ok(config);
+for(const key of Object.keys(env))assert.equal(phase7StudioMail({...env,[key]:undefined}),null,key);
+for(const [key,value] of [["VERCEL_ENV","production"],["WIX_SITE_ID","other"],["PHASE7_STUDIO_MAIL_DESIGN","unapproved"],["FORM_FLOW_LIVE_CHECKOUT_ENABLED","true"],["FORM_FLOW_PAID_ACTIVATION_ENABLED","true"]])assert.equal(phase7StudioMail({...env,[key]:value}),null,key);
+for(const wrong of [{customer:"other@example.invalid",admin:"other@example.invalid"},{customer:"SAMPLE@example.invalid"},{admin:"fake"},{project:"bad"},{order:"bad"},{owner:"bad"}])assert.equal(phase7StudioMail({...env,PHASE7_STUDIO_MAIL:JSON.stringify({project,owner,order,customer,admin,...wrong})}),null);
+const identity={order,owner,customer,verified:true};assert.ok(studioMailMatches(config,record,identity));
+for(const wrong of [{verified:false},{order:owner},{owner:order},{customer:admin}])assert.equal(studioMailMatches(config,record,{...identity,...wrong}),false);
+assert.equal(studioMailMatches(config,{...record,ownerMemberId:""},identity),false);
+console.log("7.7 correspondence: 13 Formation variants, 9 Studio stages, 5 staff event types, repeated events, safe links, escaping, role and test scope passed.");
+(async()=>{
+ const events=new Map();let sends=0;
+ const port={async reserve(e){if(events.has(e.key))return {acquired:false,state:events.get(e.key)};events.set(e.key,"SENDING");return {acquired:true,token:"test-reservation"};},async send(){sends++;return {accepted:true,transmissionId:"mock-id"};},async settle(e,token,state){assert.equal(token,"test-reservation");events.set(e.key,state);return true;}};
+ const concurrent=await Promise.all([deliverWebsiteEvent(all[0],port),deliverWebsiteEvent(all[0],port)]);
+ assert.equal(sends,1);assert.ok(concurrent.includes("ACCEPTED_BY_WIX"));assert.equal(await deliverWebsiteEvent(all[0],port),"ACCEPTED_BY_WIX");assert.equal(sends,1);
+ const timeout={...port,async send(){sends++;throw Error("ambiguous timeout");}};
+ assert.equal(await deliverWebsiteEvent(all[1],timeout),"REVIEW_REQUIRED");assert.equal(await deliverWebsiteEvent(all[1],port),"REVIEW_REQUIRED");assert.equal(sends,2);
+ assert.equal(await deliverWebsiteEvent(all[2],{...port,async reserve(){throw Error("reservation uncertain");}}),"REVIEW_REQUIRED");assert.equal(sends,2);
+ assert.equal(await deliverWebsiteEvent(all[3],{...port,async settle(){return false;}}),"REVIEW_REQUIRED");assert.equal(await deliverWebsiteEvent(all[3],port),"SENDING");assert.equal(sends,3);
+ assert.equal(await deliverWebsiteEvent(all[4],{...port,async send(){return {accepted:true};}}),"REVIEW_REQUIRED");
+ console.log("7.7 dispatch: atomic reservation, concurrent duplicate suppression, ambiguous timeout, missing provider receipt and uncertain settlement passed; no transport used.");
+})().catch(e=>{console.error(e);process.exitCode=1});
+}

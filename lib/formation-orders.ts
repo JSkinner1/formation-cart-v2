@@ -1,6 +1,9 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import {buildMail} from "@/lib/phase7-mail";
+import {buildFormationCorrespondence,buildStudioCorrespondence} from "@/lib/notification-correspondence";
+import {correspondenceVersion,phase7StudioMail,studioMailMatches,websiteEmailEvents,type CommittedWebsiteMailProject} from "@/lib/website-studio-email-policy";
+import {deliverWebsiteEvent,type WebsiteMailPort,type WebsiteDeliveryState} from "@/lib/website-studio-email-delivery";
 import {phase7Mail,approvedTestMail,lifecycleEventKey,type LifecycleMailKind,type TestMailKind,type TestMailState} from "@/lib/isolated-notification-policy";
 import {addTestEvent,readTestHistory,simulateReminderHistory,type TestHistory} from "@/lib/test-notification-policy";
 import type {ReminderState} from "@/lib/reminder-policy";
@@ -72,7 +75,7 @@ async function sendPreviewNotice(row:Order,kind:PreviewEvent,eventKey:string):Pr
  let status="REVIEW_REQUIRED",transmissionId:string|undefined;
  try{
  const detail=kind==="RECEIPT"||kind==="ADMIN_ORDER"?"Simulated total: $"+(Number(d.totalCents)/100).toFixed(2)+" USD · Charged: $0.00":"";
- const emailTransmission=buildMail(kind,kind.startsWith("ADMIN_")?config.admin:config.customer,detail);
+ const emailTransmission=(process.env.PHASE7_FORMATION_MAIL_DESIGN===correspondenceVersion?buildFormationCorrespondence:buildMail)(kind,kind.startsWith("ADMIN_")?config.admin:config.customer,detail);
  const response=await fetch("https://www.wixapis.com/emails/transmissions/v1/email-transmissions/send",{method:"POST",headers:{Authorization:config.key,"wix-site-id":config.site,"Content-Type":"application/json"},body:JSON.stringify({emailTransmission,idempotencyKey:id}),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(6000)});
  const t=(await response.json().catch(()=>null))?.emailTransmission;
  if(response.ok&&t?.id&&["ACCEPTED","PROCESSED"].includes(t.status)){status="ACCEPTED_BY_WIX";transmissionId=t.id;}
@@ -392,4 +395,59 @@ export async function customerTestEmailEvidence(item:IntakeItem){
  const evidence=asRecord(JSON.parse(String(row.data.providerEvidence)))??{};
  const events=asRecord(evidence.testEmailDispatch)??{};
  return {receipt:asRecord(events.RECEIPT)?.status,submission:asRecord(events[submissionKey])?.status};
+}
+
+
+/** Independent Website Studio test dispatch. Only a selected project, member, order and two
+ * approved inboxes may use the already-established isolated Wix transmission route. */
+export async function dispatchWebsiteProjectMail(v:CommittedWebsiteMailProject,index:number){
+ const config=phase7StudioMail(process.env);
+ if(!config||v.id!==config.project||v.ownerMemberId!==config.owner)return {status:"DISABLED_OR_NOT_SELECTED" as const,events:[]};
+ const events=websiteEmailEvents(v,index);
+ if(!events.length)return {status:"NO_COMMITTED_EVENT" as const,events:[]};
+ try{
+  const app=await findMemberIntake(config.owner);
+  if(!app||app.data.memberId!==config.owner||await testAccountDesignation(app)!=="TEST_CUSTOMER"||normalizeCheckoutEmail(app.data.customerEmail)!==config.customer)return {status:"IDENTITY_UNVERIFIED" as const,events:[]};
+  const sim=asRecord(readIntakeAnswers(app).checkoutSimulation);
+  if(sim?.reference!=="TEST-"+config.order||sim.email!==config.customer)return {status:"IDENTITY_UNVERIFIED" as const,events:[]};
+  async function current(){
+   const row=await getOrder(config!.order,"TEST"),d=row?.data;
+   if(!row||!d||d.title!=="TEST-"+config!.order||d.paymentStatus!=="SIMULATED"||d.registrationStatus!=="REGISTERED"||d.memberId!==config!.owner||d.applicationId!==app!.id||typeof d.customerEmail!=="string"||!studioMailMatches(config!,v,{order:row.id,owner:String(d.memberId),customer:d.customerEmail,verified:true}))return null;
+   let evidence;try{evidence=asRecord(JSON.parse(String(d.providerEvidence)));}catch{return null;}
+   if(!evidence||evidence.realPayment!==false||evidence.receiptDelivery!=="simulated")return null;
+   const ledger:Record<string,unknown>|null=evidence.websiteEmailDispatch===undefined?{}:asRecord(evidence.websiteEmailDispatch);
+   if(!ledger||Object.keys(ledger).length>200)return null;
+   return {row,evidence,ledger};
+  }
+  const port:WebsiteMailPort={
+   async reserve(event){
+    const c=await current();if(!c)return {acquired:false,state:"NOT_DISPATCHED"};
+    const prior=asRecord(c.ledger[event.key]);
+    if(Object.prototype.hasOwnProperty.call(c.ledger,event.key)){
+     const state=prior?.status;return {acquired:false,state:(["SENDING","ACCEPTED_BY_WIX","REVIEW_REQUIRED"].includes(String(state))?state:"REVIEW_REQUIRED") as WebsiteDeliveryState};
+    }
+    if(Object.keys(c.ledger).length>=200)return {acquired:false,state:"REVIEW_REQUIRED"};
+    const token=randomUUID(),entry={project:v.id,index:event.index,stage:event.stage,audience:event.audience,token,status:"SENDING",reservedAt:new Date().toISOString()};
+    await patch(c.row,{providerEvidence:JSON.stringify({...c.evidence,websiteEmailDispatch:{...c.ledger,[event.key]:entry}})});
+    return {acquired:true,token};
+   },
+   async send(event,token){
+    const emailTransmission=buildStudioCorrespondence(event,event.audience==="admin"?config.admin:config.customer);
+    const response=await fetch("https://www.wixapis.com/emails/transmissions/v1/email-transmissions/send",{method:"POST",headers:{Authorization:config.key,"wix-site-id":config.site,"Content-Type":"application/json"},body:JSON.stringify({emailTransmission,idempotencyKey:token}),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(6000)});
+    const t=(await response.json().catch(()=>null))?.emailTransmission;
+    return {accepted:response.ok&&["ACCEPTED","PROCESSED"].includes(t?.status),transmissionId:typeof t?.id==="string"?t.id:undefined};
+   },
+   async settle(event,token,status,transmissionId){
+    const c=await current(),entry=asRecord(c?.ledger[event.key]);
+    if(!c||!entry||entry.token!==token||entry.status!=="SENDING")return false;
+    // A concurrent Formation write can invalidate this CAS. The persisted SENDING reservation
+    // remains a review-required lock, never a reason to transmit again.
+    await patch(c.row,{providerEvidence:JSON.stringify({...c.evidence,websiteEmailDispatch:{...c.ledger,[event.key]:{...entry,status,transmissionId,settledAt:new Date().toISOString()}}})});
+    return true;
+   }
+  };
+  const results=[];
+  for(const event of events)results.push({audience:event.audience,state:await deliverWebsiteEvent(event,port)});
+  return {status:"PROCESSED" as const,events:results};
+ }catch{return {status:"REVIEW_REQUIRED" as const,events:[]};}
 }

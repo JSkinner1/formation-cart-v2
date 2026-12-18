@@ -301,6 +301,21 @@ try{
   const state=await staticPage.locator(".phase7-water").evaluate(bg=>({background:getComputedStyle(bg).backgroundColor,display:getComputedStyle(bg.querySelector("canvas")).display,code:bg.dataset.codeReveal}));
   assert.equal(state.background,"rgb(0, 0, 0)");assert.equal(state.display,"none");assert.equal(state.code,undefined);
  });await staticStudio.close();
+
+ for(const [width,height] of [[1440,900],[390,844]]){
+  const ctx=await browser.newContext({viewport:{width,height},reducedMotion:"reduce"});const page=await ctx.newPage();
+  await check(width+" separate Form Flow and Website Studio correspondence preview",async()=>{
+   await page.goto(origin+"/design-preview/emails",{waitUntil:"domcontentloaded"});await page.getByRole("heading",{name:"Email design review"}).waitFor();
+   assert.equal(await page.locator("iframe[title$='email design']").count(),4);
+   for(const [name,brand,bg,title] of [["Form Flow · Customer","Form Flow","rgb(231, 235, 239)","Ready for review"],["Website Studio · Customer","Website Studio","rgb(16, 17, 19)","Your vision is in motion."],["Form Flow · Administrator","Form Flow","rgb(231, 235, 239)","Review the application"],["Website Studio · Administrator","Website Studio","rgb(16, 17, 19)","A new brief is ready."]]){
+    const selector='iframe[title="'+name+' email design"]',frame=page.frameLocator(selector);
+    await frame.getByRole("heading",{name:title,exact:true}).waitFor();
+    const measured=await frame.locator("body").evaluate(el=>({background:getComputedStyle(el).backgroundColor,scroll:el.scrollWidth,viewport:document.documentElement.clientWidth,text:el.innerText,links:el.querySelectorAll("a").length,images:el.querySelectorAll("img,script,form,iframe").length}));
+    assert.equal(measured.background,bg);assert.ok(measured.text.includes(brand)&&measured.text.includes("TEST ONLY"));assert.equal(measured.links,1);assert.equal(measured.images,0);assert.ok(measured.scroll<=measured.viewport+2,JSON.stringify(measured));
+    await page.locator(selector).screenshot({path:out+"/"+width+"-email-"+name.replace(/[^a-z0-9]/gi,"-")+".png"});
+   }
+  });await ctx.close();
+ }
  const reduced=await browser.newContext({reducedMotion:"reduce",colorScheme:"dark",viewport:{width:1280,height:800}});const p=await reduced.newPage();await check("Reduced motion uses static background",async()=>{await p.goto(origin);assert.equal(await p.locator(".phase7-water canvas").evaluate(el=>getComputedStyle(el).display),"none");assert.equal(await p.locator(".phase7-motion").evaluate(el=>getComputedStyle(el).display),"none");});await reduced.close();
 }finally{await browser.close();await writeFile(out+"/results.json",JSON.stringify({engine,scope:"Local browser against actual branch source; no real account, payment or email actions",checks,failed},null,2));}
 assert.equal(failed,0,failed+" browser checks failed");
